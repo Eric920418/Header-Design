@@ -5480,3 +5480,6 @@ final result: passed
 - 本機驗收：184 個操作欄位均有單一實際焦點或明確未顯示說明；57 個唯一官網錨點、12 組單欄草稿預覽、1440／1024／768／390 四種寬度、優惠消息原有兩組草稿／取消回歸均通過。29 頁編輯器原文件相同，臨時測試帳號及自身預覽已移除，65 份文件／147 個版本／schema 指紋不變。
 - 部署前已保存兩個正式網域各 57 份內容資源、55 頁連結與圖片／影片來源，以及 163 個既有目的地、14 份 PDF 的比對基準。YouTube 機器請求的 header overflow 另以實際瀏覽器確認頻道 HTTP 200；未改動原網址。
 - `pnpm typecheck`、`pnpm build`、共用設定／workbench／workflow／預覽狀態／欄位導覽／名稱／目的地／消息標題／建商系列回歸通過；建商智能整合另以正式 SSR、實際 JS 與原三圖檢查通過。
+- 正式部署：來源 `7bd4c80a25523fe96fcb691980abc485b2e05c52`，Vercel 自動部署 `dpl_8oDH3k8hLvkt6U6poUbeDHVYkpqL` Ready；`sakura-demo-vanlantech.com` 與 `header-design-two.vercel.app` 已綁定相同版本，兩站新後台資產內容雜湊一致。
+- 部署後兩站各 57 個實際位置錨點均唯一存在；57 份公開內容、55 頁連結與各 2,221 筆圖片／影片來源和部署前完全相同。163 個既有目的地沒有新增失敗，14 份 PDF 可讀取且檔頭樣本雜湊一致。建商系列正式 API、九組卡片／20 張 WebP、相簿與三處預約入口亦通過。
+- 查核證據維持在忽略目錄 `.gstack/qa-reports/cms-destination-reading-release-20261122/shared-settings-*`；沒有新增其他 Markdown 文件，也沒有修改正式內容或資料庫版本。
