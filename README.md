@@ -5646,3 +5646,5 @@ final result: passed
 ## 2026-11-29 品牌主視覺預約固定連結
 
 - 依21.57.52截圖，SAKURA KITCHEN品牌主視覺的預約目的地改為「固定連結位置」唯讀說明，明列「建商專區 → 品牌館資訊與預約」，保留原網址與兩行按鈕文字的編輯能力。聚焦說明或文字時，右側對應左下方預約按鈕與精準官網位置；若原資料存有其他自訂網址，唯讀說明仍顯示原值，不會冒稱標準預約區或覆寫資料。既有工作台／內容引導／共用欄位／連結與58個建商欄位回歸、兩行文字的精準連結配對／合併顯示、空值與原自訂網址保留、pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。本機無目的地下拉控制、原連結與兩次文字修改隔離預覽、實際預約跳轉、1440／768／390位置示意、自訂網址顯示與建商首頁固定連結兩次預覽回歸均通過；65文件／147版本含schema指紋不變，自己的測試帳號與預覽已清除。兩正式域三頁原圖文／連結、所有館別與系列圖庫、實際PDF下載基準已保存。證據builder-series-fixed-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
+
+- ceb110c2a8a29e740661aa43ecab3b9b26431f79已部署Production dpl_8Dh28pTPNtEdFY4nTMUBcn89h5BL，READY且雙正式域指向同版。兩域固定連結說明與原自訂網址保留的新後台資產hash一致；原品牌主視覺預約按鈕實際前往建商預約區正常，三頁原圖文／全部連結與五份內容資料逐項一致，館別切換／系列圖庫與型錄PDF預覽及實際下載均通過。正式未建立CMS帳號或修改內容，未做本輪實機Safari測試。證據builder-series-fixed-local.json、builder-series-fixed-public-before.json、builder-series-fixed-public-after.json及builder-series-fixed-production-assets.json；完成紀錄僅提交README，不再次部署。
