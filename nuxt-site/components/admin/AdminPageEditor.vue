@@ -76,7 +76,7 @@ const knowledgeSection=computed(()=>legacyKnowledgeSection(route.query.block))
 const basePositionBlock=computed(()=>{
  const original=storeCaseContentPosition(active.value,workbench.selection.value,focusedField.value,bodies.value['data-storeCases']?.storeCases)
  const block=original?.displayName?{...original,name:original.displayName}:original
- if(block?.kind==='franchise-faq')return {...block,previewPage:'/franchising/intro#'+franchiseFaqAnchor(focusedField.value,workbench.selection.value)}
+ if(block?.kind==='franchise-faq'||block?.id==='franchise:加盟資料下載入口')return {...block,previewPage:'/franchising/intro#'+franchiseFaqAnchor(focusedField.value,workbench.selection.value)}
  if(block?.kind==='franchise-support')return {...block,previewPage:'/franchising/intro#'+franchiseSupportAnchor(focusedField.value,workbench.selection.value)}
  if(block?.kind==='franchise-marketing')return {...block,previewPage:'/franchising/intro#'+franchiseMarketingAnchor(focusedField.value,workbench.selection.value)}
  if(block?.kind==='franchise-invitation')return {...block,previewPage:'/franchising/intro#'+franchiseInvitationAnchor(focusedField.value)}
@@ -180,14 +180,7 @@ provide('cms-media-context',computed(()=>pageMedia(docs.value,bodies.value,block
 const collections=computed(()=>active.value?.fields.filter((f:any)=>f.schema.type==='array'&&!systemCabinetFields.value.includes(f))||[])
 const franchiseFaq=computed(()=>active.value?.kind==='franchise-faq')
 const faqCover=computed(()=>bodies.value[franchiseMarqueeDocument]?.copy?.field53)
-function editableBlockFields(block:any){
- const fields=block?.fields||[]
- if(block?.kind!=='franchise-faq')return fields
- const card=blocks.value.find(b=>b.id==='franchise:加盟資料下載入口')
- const cardFields=(card?.fields||[]).filter((field:any)=>['copy.field52','copy.field53','copy.field54'].includes(field.path))
-  .map((field:any)=>field.path==='copy.field52'?{...field,schema:{...field.schema,help:'封面點開的頁面。若封面和標題原本使用同一個連結，會一起更新。'}}:field)
- return [...fields,...cardFields]
-}
+const editableBlockFields=(block:any)=>block?.fields||[]
 const visibleFields=computed(()=>editableBlockFields(active.value))
 const hardwareTitleField=computed(()=>props.id==='product-catalogue'?visibleFields.value.find((f:any)=>f.path==='copy.kitchenwareTitle'):undefined)
 function catalogueDisplayName(row:any){return productCatalogueTitle(row,bodies.value[productCatalogueDocument]?.copy)}
@@ -223,7 +216,7 @@ const commonFields=computed<any[]>(()=>{
  const repeated=active.value?.kind==='franchise-marquee'?franchiseMarqueeRows.filter(row=>valueAt(body,row.image)===valueAt(body,row.loop)).map(row=>row.loop):[]
  return visibleFields.value.filter((f:any)=>f.schema.type!=='array'&&!f.schema.advanced&&f!==hardwareTitleField.value&&!catalogueFields.value.includes(f)&&!systemCabinetFields.value.includes(f)&&!homeOneSettings.value.includes(f)&&!builderNoticeFields.value.includes(f)&&!repeated.includes(f.path))
 })
-const partnerSettings=computed(()=>franchiseFaq.value?[{title:'區塊標題',help:'顯示在問答與下載卡片上方，所有問題共用。',fields:commonFields.value.filter(f=>isFranchiseFaqHeading(f.path))},{title:'右側加盟資料卡片',help:'卡片封面與前往頁面；不會更改問答內容。',fields:commonFields.value.filter(f=>!isFranchiseFaqHeading(f.path))}]:active.value?.kind==='franchise-marketing'?[{title:'區塊標題',help:'顯示在文章輪播上方與左側；不會更改文章卡片標題。',fields:commonFields.value.filter(f=>isFranchiseMarketingHeading(f.path))},{title:'區塊介紹',help:'顯示在區塊標題下方、文章輪播上方。',fields:commonFields.value.filter(f=>f.path==='copy.text42')}]:active.value?.kind==='franchise-partners'?[{title:'區塊標題',help:'顯示在影片上方與左側的區塊標題。',fields:commonFields.value.filter(f=>isFranchisePartnerHeading(f.path))},{title:'共用影片',help:'此區塊共用一支影片；下方人物分享是獨立的文字與照片。',fields:commonFields.value.filter(f=>!isFranchisePartnerHeading(f.path))}]:active.value?.kind==='franchise-advantages'?[{title:'區塊標題',help:'官網優勢卡片左側的中英文標題。',fields:commonFields.value.filter(f=>isFranchiseAdvantageHeading(f.path))},{title:'區塊介紹',help:'顯示在左側標題下方。',fields:commonFields.value.filter(f=>f.path==='copy.text30')},{title:'卡片編號文字',help:'六張優勢卡片編號後方共用的文字；不是左側大型組別數字。',fields:commonFields.value.filter(f=>f.path==='copy.text31')}]:[])
+const partnerSettings=computed(()=>franchiseFaq.value?[{title:'區塊標題',help:'顯示在問答與下載卡片上方，所有問題共用。',fields:commonFields.value.filter(f=>isFranchiseFaqHeading(f.path))}]:active.value?.kind==='franchise-marketing'?[{title:'區塊標題',help:'顯示在文章輪播上方與左側；不會更改文章卡片標題。',fields:commonFields.value.filter(f=>isFranchiseMarketingHeading(f.path))},{title:'區塊介紹',help:'顯示在區塊標題下方、文章輪播上方。',fields:commonFields.value.filter(f=>f.path==='copy.text42')}]:active.value?.kind==='franchise-partners'?[{title:'區塊標題',help:'顯示在影片上方與左側的區塊標題。',fields:commonFields.value.filter(f=>isFranchisePartnerHeading(f.path))},{title:'共用影片',help:'此區塊共用一支影片；下方人物分享是獨立的文字與照片。',fields:commonFields.value.filter(f=>!isFranchisePartnerHeading(f.path))}]:active.value?.kind==='franchise-advantages'?[{title:'區塊標題',help:'官網優勢卡片左側的中英文標題。',fields:commonFields.value.filter(f=>isFranchiseAdvantageHeading(f.path))},{title:'區塊介紹',help:'顯示在左側標題下方。',fields:commonFields.value.filter(f=>f.path==='copy.text30')},{title:'卡片編號文字',help:'六張優勢卡片編號後方共用的文字；不是左側大型組別數字。',fields:commonFields.value.filter(f=>f.path==='copy.text31')}]:[])
 const brochureSettings=computed(()=>franchiseDownloadCommon.value?commonFields.value.filter(f=>franchiseDownloadActions.includes(f.path)):[])
 const downloadSettings=computed(()=>franchiseDownloadCommon.value?franchiseDownloadSettings.map(group=>({...group,fields:commonFields.value.filter(f=>group.fields.includes(f.path))})):[])
 const mainFields=computed(()=>commonFields.value.filter(f=>!brochureSettings.value.includes(f)&&!downloadSettings.value.some(group=>group.fields.includes(f))))
@@ -348,7 +341,7 @@ async function selectBlock(id:string){locationOpen.value=false;await router.repl
 function update(f:any,value:any){
  const body=bodies.value[f.documentId]
  const next=f.documentId===franchiseMarqueeDocument&&active.value?.kind==='franchise-marquee'?updateFranchiseMarqueeImage(body,f.path,value)
-  :f.documentId===franchiseMarqueeDocument&&franchiseFaq.value&&f.path==='copy.field52'?updateFranchiseFaqDestination(body,value):withValue(body,f.path,value)
+  :f.documentId===franchiseMarqueeDocument&&active.value?.id==='franchise:加盟資料下載入口'&&f.path==='copy.field52'?updateFranchiseFaqDestination(body,value):withValue(body,f.path,value)
  bodies.value={...bodies.value,[f.documentId]:next}
 }
 async function load(){error.value='';try{const result=await api('page-editors/'+props.id,{timeout:20000,retry:0});if(!Array.isArray(result?.documents)||!Array.isArray(result?.blocks))throw Error('伺服器未回傳完整頁面內容，請確認連線後重試。');workbench.rows.value={};pageData.value=result;docs.value=result.documents;bodies.value=Object.fromEntries(result.documents.map((d:any)=>[d.id,d.body]));baseline.value=JSON.parse(JSON.stringify(bodies.value));if(props.id==='knowledge'&&!active.value?.secondary&&(isSystemCabinetDocument(route.query.legacy)||knowledgeSection.value)){
@@ -443,6 +436,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <NuxtLink v-if="heroImageEditor" :to="heroImageEditor" class="cms-button">前往更換共用背景圖片 →</NuxtLink>
    </section>
    <div v-if="active?.id==='franchise:加盟資料下載入口'" class="cms-download-editor-link">
+    <button type="button" class="cms-button" :disabled="busy" data-cms-keep-field @click="selectBlock('franchise:了解加盟資訊')">返回「了解加盟資訊」</button>
     <p class="cms-field-help">這裡編輯加盟介紹上的入口。下載頁的大圖、主標題和按鈕請到下載頁編輯。</p>
     <NuxtLink :to="pageEditorLink('franchise-download',route.query)" class="cms-button">編輯「加盟資料下載」頁 →</NuxtLink>
    </div>
@@ -476,6 +470,10 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
      </div>
     </fieldset>
    </section>
+   <aside v-if="franchiseFaq" class="cms-download-editor-link" data-faq-download-shortcut>
+    <p class="cms-field-help">右側下載卡片的封面、標題、介紹、連結與 PDF，統一在「加盟資料下載入口」編輯。</p>
+    <button type="button" class="cms-button" :disabled="busy" data-cms-keep-field @click="selectBlock('franchise:加盟資料下載入口')">編輯加盟資料下載入口 →</button>
+   </aside>
    <fieldset :disabled="busy" class="cms-edit-form cms-collection-fields"><template v-for="f in collections" :key="f.documentId+':'+f.path+(newsRecent?':recent':'')"><div v-if="f.documentId===headerId&&f.path==='leftNav'" class="cms-block-field">
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" :has-related-changes="catalogueChanged" @update:model-value="update(f,$event)" @cancel-related="restoreCatalogue">
      <template #item-settings="{row}"><fieldset v-if="usesDesktopCatalogue(row.value)&&catalogueFields.length" class="cms-fields">

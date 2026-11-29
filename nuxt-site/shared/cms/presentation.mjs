@@ -171,6 +171,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId==='view-pages-news-index'&&normalized==='newsCategories')return{label:'側欄分類按鈕',searchLabel:'搜尋分類按鈕名稱',newItemLabel:'分類按鈕'}
  if(resourceId==='data-catalogues'&&normalized==='KITCHEN_CATALOGUES')return{label:'型錄清單',searchLabel:'搜尋型錄名稱'}
  if(resourceId==='view-pages-gallery-slug-'&&normalized==='copy.heroTitle')return{label:'主視覺標題',singleLine:true}
+ if(resourceId===franchiseFaqDocument&&normalized==='copy.field52')return{label:'封面前往頁面',help:'若封面和標題原本使用同一個連結，修改此處會一起更新；不同連結則各自保留。'}
  if(resourceId===franchiseFaqDocument&&normalized.startsWith('copy.')&&Object.hasOwn(franchiseFaqHeadingFields,key))return{label:franchiseFaqHeadingFields[key].label,singleLine:true}
  if(resourceId===franchiseMarketingDocument&&normalized.startsWith('copy.')&&Object.hasOwn(franchiseMarketingHeadingFields,key))return{label:franchiseMarketingHeadingFields[key].label,singleLine:true}
  if(resourceId===franchiseInvitationDocument&&normalized==='copy.'+franchiseInvitationTitleField)return{label:'區塊英文主標題',singleLine:true}

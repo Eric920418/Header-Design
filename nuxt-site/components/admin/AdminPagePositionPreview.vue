@@ -188,7 +188,7 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
      <small v-if="scene.destination">前往 {{ destinationTitle }}</small>
     </div>
    </article>
-   <div v-else-if="scene.kind==='franchise-faq'" class="cms-franchise-faq-preview">
+   <div v-else-if="scene.kind==='franchise-faq'||block?.id==='franchise:加盟資料下載入口'&&focusedField!=='FRANCHISE_BROCHURE_URL'" class="cms-franchise-faq-preview">
     <header class="cms-franchise-faq-heading" data-faq-heading-area>
      <small data-faq-heading="faqEnglishLabel" :class="{'is-focused':highlighted('copy.faqEnglishLabel')}">{{ faqHeading.faqEnglishLabel }}</small>
      <h3 data-faq-heading="faqChineseTitle" :class="{'is-focused':highlighted('copy.faqChineseTitle')}">{{ faqHeading.faqChineseTitle }}</h3>
@@ -201,9 +201,11 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
       <p v-if="index===(selected?.index??0)" :data-faq-answer="index" :class="{'is-focused':faqFocus(index,'answer')}">{{ item.answer }}</p>
      </div>
     </div>
-    <aside v-if="franchiseDownloadCard" class="cms-franchise-faq-card" :class="{'is-focused':['copy.field52','copy.field53','copy.field54'].includes(focusedField||'')}">
-     <AdminThumbnail :src="franchiseDownloadCard.field53" :alt="franchiseDownloadCard.field54||'加盟資料封面'" contain />
-     <strong>{{ franchiseDownloadCard.text56 }}</strong>
+    <aside v-if="franchiseDownloadCard" class="cms-franchise-faq-card" data-faq-download-card>
+     <div data-faq-download-cover :class="{'is-focused':['copy.field52','copy.field53','copy.field54'].includes(focusedField||'')}"><AdminThumbnail :src="franchiseDownloadCard.field53" :alt="franchiseDownloadCard.field54||'加盟資料封面'" contain /></div>
+     <strong data-faq-download-title :class="{'is-focused':['copy.field55','copy.text56'].includes(focusedField||'')}">{{ franchiseDownloadCard.text56 }}</strong>
+     <p data-faq-download-description :class="{'is-focused':focusedField==='copy.text57'}">{{ franchiseDownloadCard.text57 }}</p>
+     <small v-if="scene.kind==='franchise-faq'">卡片內容請到「加盟資料下載入口」編輯。</small>
      <small>封面前往 {{ destinationName(franchiseDownloadCard.field52,destinations) }}</small>
      <small v-if="franchiseDownloadCard.field55!==franchiseDownloadCard.field52">標題前往 {{ destinationName(franchiseDownloadCard.field55,destinations) }}</small>
     </aside>
