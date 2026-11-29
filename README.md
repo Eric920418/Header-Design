@@ -5658,3 +5658,5 @@ final result: passed
 ## 2026-11-29 品牌承諾導覽卡片欄位整理
 
 - 依23.25.44截圖，將「品牌承諾入口」改為「品牌承諾導覽卡片」，明列卡片圖片、卡片標題、卡片說明文字、導覽連結文字與導覽連結位置；導覽文字排在目的地前，圖片朗讀設定獨立保留。連結配對由中段說明改為官網實際底部導覽文字，右側沿用主視覺右下方卡片位置並逐欄高亮；原卡片圖文、整張卡片的網址與官網排列均保留。舊區塊名稱保留為導向同一張卡片的別名，不搬移或覆寫資料。既有工作台／58個建商欄位／內容引導／共用設定／連結回歸、明確名稱與欄位順序／舊別名／底部文字配對檢查、pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。本機五欄逐一高亮原官網卡片位置、原內容及圖片／標題／說明／導覽文字／目的地共六次隔離預覽、舊區塊網址與1440／768／390畫面均通過；65文件／147版本含schema指紋不變，自己的測試帳號與預覽已清除。兩正式域原三頁圖文／連結、卡片實際開啟、預約跳轉、全部館別與系列圖庫、實際PDF預覽及下載基準已保存。證據builder-commitment-card-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
+
+- 3763b9bcb7d97b2f0aff6c5a815d0c348bdd7df4已部署Production dpl_4vNbgty33kEcfnJaRz2FjNsgDGke，READY且雙正式域指向同版。兩域新卡片名稱、欄位與連結順序後台資產hash一致；原卡片圖文、網址與整張卡片實際開啟品牌優勢正常，三頁原圖片／標題／全部連結及五份內容資料逐項一致。原預約跳轉、館別切換、系列圖庫與型錄PDF預覽／下載及檔案SHA256均正常。正式未建立CMS帳號或修改內容，未做本輪實機Safari測試。證據builder-commitment-card-local.json、builder-commitment-card-public-before.json、builder-commitment-card-public-after.json及builder-commitment-card-production-assets.json；完成紀錄僅提交README，不再次部署。
