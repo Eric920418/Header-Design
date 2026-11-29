@@ -5580,3 +5580,5 @@ final result: passed
 ## 2026-11-29 品牌信賴標題欄位與文章位置
 
 - 依14.03.00截圖，補上官網原固定的區塊英文標籤、主標題前置英文、區塊中文主標題及兩段英文主標題；未儲存時沿用原文，舊text37–41保留且不回填資料庫。區塊介紹與文章卡片分開，右側顯示共用標題／介紹及選中卡片，官網各位置增加唯一定位；原未顯示於官網的卡片摘要不再混入預覽。原五篇資料、圖片及輪播保留。工作台／共用設定／內容引導／命名回歸通過，包含五欄合法隔離修改、精準定位、舊文案與空值保留、原文預設無虛假待發布狀態。本機五欄各一次實際隔離預覽、六處共用欄位定位、五篇逐張選取、第5篇原編輯入口與單欄位隔離預覽及1440／768／390三尺寸檢查通過。65文件／147版本含schema指紋不變，臨時測試帳號與自己的預覽已清除。雙正式域五篇原內容／圖片／連結、輪播控制與標題尺寸字色／截圖基準已保存；證據franchise-marketing-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，pnpm typecheck及pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告），部署複驗待補。
+
+- ace911fa5ae2593fbb5732e7a2eba515aeb2f9db已部署Production dpl_GwbpsXvq3XhFcw7sGgWm7G728yD3，READY且兩正式域指向同版。兩域五篇原資料／圖片／區塊連結與標題文字、尺寸、字色逐項相同；標題更新前後截圖逐像素皆0差異，原輪播暫停／繼續與前後控制操作正常。27個標題／介紹／五篇卡片定位各自唯一，雙域後台新資產hash一致。正式未建立CMS帳號或修改內容，後台六次隔離預覽及三尺寸在本機驗證；未做本輪實機Safari測試。證據franchise-marketing-public-after.json、franchise-marketing-heading-pixels.json、franchise-marketing-production-anchors.json及franchise-marketing-production-assets.json。完成紀錄僅提交README，不再次部署。
