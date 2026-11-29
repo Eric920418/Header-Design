@@ -21,6 +21,7 @@ const places={
  'builders:智能整合':'建商智能整合圖文上方','builders:HOME IN ONE':'建商三項服務區','builders:品牌館資訊與預約':'建商品牌館資訊與預約區','builder-series:品牌系列':'建商品牌系列圖片上方','builder-catalogues:型錄管理':'建商型錄卡片','menu:左側主導覽':'桌機展開選單','footer:網站地圖與隱私權入口':'官網頁尾','visuals:共用主視覺背景':'消息、案例、知識與型錄頁首',
 }
 const specific={
+ 'view-pages-builders-index:copy.text9':'區塊中文主標題',
  ...Object.fromEntries(Object.entries(franchiseNewsHeadingFields).map(([key,f])=>[franchiseNewsDocument+':copy.'+key,f.label])),
  ...Object.fromEntries(Object.entries(franchiseFaqHeadingFields).map(([key,f])=>[franchiseFaqDocument+':copy.'+key,f.label])),
  ...Object.fromEntries(Object.entries(franchiseMarketingHeadingFields).map(([key,f])=>[franchiseMarketingDocument+':copy.'+key,f.label])),
@@ -79,7 +80,7 @@ export function clarifySharedBlock(page,block){
   const help=[field.schema.help,'官網位置：'+location+'。'+scope+'。'].filter(Boolean).join(' ')
   return {...field,label,searchTerms:(field.searchTerms||'')+' '+field.label,schema:{...field.schema,label,help,sharedSetting}}
  })
- return {...block,fields,sharedSettingsTitle:block.id==='franchise:專業品牌實力'?'區塊標題、介紹與卡片編號':block.id==='franchise:加盟夥伴真實分享'?'區塊標題與共用影片':place+'的共用文字與按鈕'}
+ return {...block,fields,sharedSettingsTitle:block.id==='builders:廚房品牌介紹'?'本區塊共用設定':block.id==='franchise:專業品牌實力'?'區塊標題、介紹與卡片編號':block.id==='franchise:加盟夥伴真實分享'?'區塊標題與共用影片':place+'的共用文字與按鈕'}
 }
 export function focusedSharedSetting(block,bodies,path='',documentId=''){
  const fields=(block?.fields||[]).filter(f=>f.schema.sharedSetting)

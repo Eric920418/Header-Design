@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {builderBrandCards} from '~/shared/cms/builder-brands.mjs'
 import {franchiseNewsHeading} from '~/shared/cms/franchise-news-headings.mjs'
 import {franchiseFaqHeading} from '~/shared/cms/franchise-faq.mjs'
 import {franchiseSupportParts} from '~/shared/cms/franchise-support.mjs'
@@ -17,7 +18,7 @@ import {pagePositionContent,newsBreadcrumbPosition} from '~/shared/cms/workbench
 import {linkSetting} from '~/shared/cms/link-settings.mjs'
 import {valueAt} from '~/shared/cms/page-editors.mjs'
 import {franchiseDownloadDocument,franchiseMarqueeDocument,franchiseMarqueeRows,franchiseSupportImagePath} from '~/shared/cms/positions.mjs'
-import {builderBrandHeading,builderComingSoonImages,type builderProjectCards} from '~/data/builders'
+import {builderBrandHeading} from '~/data/builders'
 import {builderStrengthsDocument,builderStrengthsCopy,builderStrengthImageAlt} from '~/shared/cms/builder-strengths.mjs'
 import {builderHomeOneDocument,builderHomeOneImage,builderHomeOneImages} from '~/shared/cms/builder-home-one.mjs'
 import {builderAppointmentHeading} from '~/shared/cms/builder-appointment.mjs'
@@ -117,7 +118,8 @@ const catalogueCards=computed(()=>{
  return items.map(item=>({...item,title:isProductCatalogue.value?productCatalogueTitle(item.value,productCatalogueCopy.value):item.title}))
 })
 const catalogueItemPath=(id:string)=>catalogueListPath.value+'.'+catalogueRows.value.findIndex(row=>row.id===id)
-const builderBrandProject=computed(()=>(props.bodies['data-builders']?.builderProjectCards as typeof builderProjectCards|undefined)?.find(card=>card.type==='project'))
+const builderBrands=computed(()=>builderBrandCards(props.bodies['data-builders']))
+const brandFocus=(card:any,index:number)=>props.focusedField?.startsWith('builderBrandCards.'+index+'.')||!props.focusedField?.startsWith('copy.')&&props.selected?.path==='builderBrandCards'&&props.selected.value.id===card.id
 const strengthsHeading=computed(()=>builderStrengthsCopy(props.bodies[builderStrengthsDocument]?.copy))
 const strengthIndex=computed(()=>props.selected?.path==='strengths'?props.selected.index:0)
 const strengthItem=computed<{value:string[];lines:string[];background:string}|undefined>(()=>props.bodies[builderStrengthsDocument]?.strengths?.[strengthIndex.value])
@@ -326,14 +328,10 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
      <p :class="{'is-focused':highlighted('copy.text11')}">{{ buildersCopy.text11 }}</p>
     </header>
     <div class="cms-builders-brand-cards">
-     <div v-if="builderBrandProject" class="cms-builders-brand-card cms-builders-project-card" :class="{'is-focused':highlighted('copy.field12')||highlighted('copy.field13')}">
-      <AdminThumbnail :src="builderBrandProject.image" :alt="buildersCopy.field12" />
-      <AdminThumbnail v-if="builderBrandProject.logo" :src="builderBrandProject.logo" :alt="buildersCopy.field13" class="cms-builders-card-logo" contain />
-      <span class="cms-builders-card-caption"><span><strong>{{ builderBrandProject.title }}</strong><br />{{ builderBrandProject.subtitle }}</span><ArrowRight :size="14" aria-hidden="true" /></span>
-     </div>
-     <div class="cms-builders-brand-card cms-builders-coming-soon" :class="{'is-focused':highlighted('copy.field14')}">
-      <AdminThumbnail :src="builderComingSoonImages[0]" :alt="buildersCopy.field14" />
-      <strong><span :class="{'is-focused':highlighted('copy.text15')}">{{ buildersCopy.text15 }}</span><br /><span :class="{'is-focused':highlighted('copy.text16')}">{{ buildersCopy.text16 }}</span></strong>
+     <div v-for="(card,index) in builderBrands" :key="card.id" :data-builder-brand="card.id" class="cms-builders-brand-card" :class="[card.type==='project'?'cms-builders-project-card':'cms-builders-coming-soon',{'is-focused':brandFocus(card,index)||card.type==='project'&&(highlighted('copy.field12')||highlighted('copy.field13'))||card.type!=='project'&&highlighted('copy.field14')}]">
+      <AdminThumbnail :src="card.image" :alt="card.type==='project'?buildersCopy.field12:buildersCopy.field14" />
+      <template v-if="card.type==='project'"><AdminThumbnail v-if="card.logo" :src="card.logo" :alt="buildersCopy.field13" class="cms-builders-card-logo" contain /><span class="cms-builders-card-caption"><span><strong>{{ card.title }}</strong><br />{{ card.subtitle }}</span><ArrowRight :size="14" aria-hidden="true" /></span></template>
+      <strong v-else><span :class="{'is-focused':highlighted('copy.text15')}">{{ buildersCopy.text15 }}</span><br /><span :class="{'is-focused':highlighted('copy.text16')}">{{ buildersCopy.text16 }}</span></strong>
      </div>
     </div>
    </div>

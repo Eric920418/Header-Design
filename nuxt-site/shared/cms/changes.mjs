@@ -1,3 +1,4 @@
+import {effectiveBuilderBrandsBody} from './builder-brands.mjs'
 import {effectiveFranchiseNewsBody} from './franchise-news-headings.mjs'
 import {effectiveFranchiseFaqBody} from './franchise-faq.mjs'
 import {effectiveFranchiseSupportBody} from './franchise-support.mjs'
@@ -32,7 +33,7 @@ export function hasPageChanges(blocks,published,draft){
  }))
 }
 export function itemPublication(document,path,value,index){
- const rows=valueAt(document?.publishedBody,path),identity=value&&typeof value==='object'?(value.id??value.slug):undefined
+ const rows=pageFieldValue({[document?.id]:document?.publishedBody},{documentId:document?.id,path}),identity=value&&typeof value==='object'?(value.id??value.slug):undefined
  const item=Array.isArray(rows)?identity===undefined?rows[index]:rows.find(i=>(i.id??i.slug)===identity):undefined
  const visible=item!==undefined&&document.publishedBody?.cmsSettings?.visible!==false&&item?.enabled!==false&&item?.available!==false
  return {item,visible,label:!visible?item===undefined?'尚未刊登':'官網未顯示':sameContent(item,value)?'官網已刊登':'有待更新修改'}
@@ -64,7 +65,7 @@ export function contentChanges(previous,next,schema,path='',labels=[]){
 }
 
 export function pageChanges(blocks,documents,previous,next,context={}){
- return documents.flatMap(d=>contentChanges(effectiveFranchiseNewsBody(d.id,effectiveFranchiseFaqBody(d.id,effectiveFranchiseSupportBody(d.id,effectiveFranchiseMarketingBody(d.id,effectiveFranchiseInvitationBody(d.id,effectiveFranchiseAdvantagesBody(d.id,effectiveFranchisePartnersBody(d.id,effectiveHomeHeadingBody(d.id,effectiveServiceHeadingBody(d.id,previous[d.id]))))))))),effectiveFranchiseNewsBody(d.id,effectiveFranchiseFaqBody(d.id,effectiveFranchiseSupportBody(d.id,effectiveFranchiseMarketingBody(d.id,effectiveFranchiseInvitationBody(d.id,effectiveFranchiseAdvantagesBody(d.id,effectiveFranchisePartnersBody(d.id,effectiveHomeHeadingBody(d.id,effectiveServiceHeadingBody(d.id,next[d.id]))))))))),editingSchema(d.schema,d.id))
+ return documents.flatMap(d=>contentChanges(effectiveFranchiseNewsBody(d.id,effectiveFranchiseFaqBody(d.id,effectiveFranchiseSupportBody(d.id,effectiveFranchiseMarketingBody(d.id,effectiveFranchiseInvitationBody(d.id,effectiveFranchiseAdvantagesBody(d.id,effectiveFranchisePartnersBody(d.id,effectiveHomeHeadingBody(d.id,effectiveServiceHeadingBody(d.id,effectiveBuilderBrandsBody(d.id,previous[d.id])))))))))),effectiveFranchiseNewsBody(d.id,effectiveFranchiseFaqBody(d.id,effectiveFranchiseSupportBody(d.id,effectiveFranchiseMarketingBody(d.id,effectiveFranchiseInvitationBody(d.id,effectiveFranchiseAdvantagesBody(d.id,effectiveFranchisePartnersBody(d.id,effectiveHomeHeadingBody(d.id,effectiveServiceHeadingBody(d.id,effectiveBuilderBrandsBody(d.id,next[d.id])))))))))),editingSchema(d.schema,d.id))
   .filter(change=>d.id!=='data-builders'||!overlaps('builderPartners',change.path)).map(change=>{
   const body=change.kind==='remove'?previous[d.id]:next[d.id]
   const owns=f=>f.documentId===d.id&&overlaps(f.path,change.path)&&inRowScope(f.schema,change.path.startsWith(f.path+'.')?valueAt(body,f.path+'.'+change.path.slice(f.path.length+1).split('.')[0]):undefined)

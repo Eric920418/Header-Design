@@ -8,12 +8,6 @@ export const builderBrandHeading = {
   line2: ' Family',
 } as const
 
-export const builderComingSoonImages = [
-  '/section-6/builders/team/coming-soon-1.png',
-  '/section-6/builders/team/coming-soon-2.png',
-  '/section-6/builders/team/coming-soon-3.png',
-] as const
-
 export const builderPartners = [
   { name: '麗寶集團 LIH PAO GROUP', logo: '/section-6/builders/partners/leyoung.png' },
   { name: '興富發集團 Highwealth Corporation', logo: '/section-6/builders/partners/highwealth.png' },
@@ -26,13 +20,4 @@ export const builderPartners = [
   { name: '茂德建設', logo: '/section-6/builders/partners/mawder.png' },
 ] as const
 
-export const builderProjectCards = [
-  {
-    type: 'project',
-    title: 'SAKURA KITCHEN',
-    subtitle: '建商整體廚房',
-    image: '/section-6/builders/contact-kitchen.jpg',
-    logo: '/section-6/builders/sakura-kitchen-white.png',
-    href: '/builders/sakura-kitchen',
-  },
-] as const
+export {builderProjectCards,builderComingSoonImages} from '~/shared/cms/builder-brands.mjs'

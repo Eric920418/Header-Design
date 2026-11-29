@@ -1,3 +1,4 @@
+import {builderBrandsSchema} from './builder-brands.mjs'
 import {franchiseNewsSchema,franchiseNewsDocument,franchiseNewsHeadingFields} from './franchise-news-headings.mjs'
 import {franchiseFaqSchema,franchiseFaqDocument,franchiseFaqHeadingFields} from './franchise-faq.mjs'
 import {franchiseSupportSchema,franchiseSupportFields} from './franchise-support.mjs'
@@ -165,6 +166,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId===HOME_PROMISE_ID&&normalized==='copy.chineseTitle')return{label:headingLabels.chineseTitle,singleLine:true}
  if(['view-components-home-HomeProject',HOME_SERVICES_ID].includes(resourceId)&&normalized==='copy.'+key&&Object.hasOwn(headingLabels,key))return{label:headingLabels[key],singleLine:true}
  if(schema.autoDestination||key==='buttonDestinations'&&resourceId==='data-kitchenSeries')return{label:schema.label}
+ if(resourceId==='data-builders'&&normalized.startsWith('builderBrandCards'))return{label:schema.label||'品牌卡片'}
  if(resourceId==='data-builders'&&normalized==='BUILDER_APPOINTMENT_HASH')return{label:'固定連結位置',readOnly:true,fixedDestination:'本頁品牌館資訊與預約',help:'此按鈕固定前往下方的品牌館資訊與預約，無需選擇連結位置。',enum:['#appointment','/builders#appointment'],optionLabels:['本頁品牌館資訊與預約','建商首頁的預約區']}
  if(resourceId===builderAppointmentDocument&&isBuilderAppointmentHeading(normalized))return{label:schema.label}
  if(resourceId==='view-pages-news-index'&&normalized==='copy.text3')return{label:'分類按鈕上方的標題文字',singleLine:true,help:'顯示在官網文章右側，「優惠活動／最新消息／媒體影音」三個按鈕上方。'}
@@ -272,7 +274,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  return{label:'內容欄位',help:'此欄位尚未提供位置說明，請先確認對應範圍。',unmapped:true}
 }
 export function editingSchema(schema,resourceId,path=''){
- if(!path)schema=franchiseNewsSchema(resourceId,franchiseFaqSchema(resourceId,franchiseSupportSchema(resourceId,franchiseMarketingSchema(resourceId,franchiseInvitationSchema(resourceId,franchiseAdvantagesSchema(resourceId,franchisePartnersSchema(resourceId,serviceHeadingSchema(resourceId,pageDestinationSchema(resourceId,homeHeadingSchema(resourceId,homeGallerySchema(resourceId,homeHeroSchema(resourceId,schema))))))))))))
+ if(!path)schema=builderBrandsSchema(resourceId,franchiseNewsSchema(resourceId,franchiseFaqSchema(resourceId,franchiseSupportSchema(resourceId,franchiseMarketingSchema(resourceId,franchiseInvitationSchema(resourceId,franchiseAdvantagesSchema(resourceId,franchisePartnersSchema(resourceId,serviceHeadingSchema(resourceId,pageDestinationSchema(resourceId,homeHeadingSchema(resourceId,homeGallerySchema(resourceId,homeHeroSchema(resourceId,schema)))))))))))))
  const result={...schema},info=fieldPresentation(resourceId,path,schema)
  if(path)Object.assign(result,info)
  const caption=copyButtonText[resourceId.slice(5)]?.[path.match(/^copy\.field(\d+)$/)?.[1]]

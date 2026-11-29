@@ -230,7 +230,7 @@ export const pagePositions={
  ]},
  builders:{hero:[view('builders-index'),'copy.field6'],sections:[
   {...section('主視覺標題','主標題、預約按鈕與廚房大圖','hero','builders-title'),aliases:['builders:頁面最上方']},
-  section('廚房品牌介紹','品牌卡片上方的中文主標題、介紹文字與即將推出卡片文字','builders-brand-intro','builders-team-title',['data-builders','builderProjectCards.0.image']),
+  section('廚房品牌介紹','品牌清單、卡片圖片與連結；下方設定共用標題與即將推出文字','builders-brand-intro','builders-team-title',['data-builders','builderProjectCards.0.image']),
   section('智能整合','區塊共用標題、介紹與三張統計圖文','builders-strengths','builders-capability-title'),
   section('HOME IN ONE','更換橫幅、服務合圖與編輯下方說明','builders-home-one',builderHomeOneImages[0].anchor,[builderHomeOneDocument,'copy.homeOneBanner']),
   {...section('SAKURA iCare','更換官網的 iCare 服務說明圖片','builders-icare','builders-icare',[view('builders-index'),'copy.field28']),aliases:['builders:售後服務']},
@@ -267,7 +267,7 @@ const dataGroups={
  'data-service':{serviceSteps:'服務流程',faqGroups:'服務指南'},
  'data-brandPavilions':{brandPavilions:'品牌館地址與時間',pavilionNotice:'參觀注意事項'},
  'data-franchise':{FRANCHISE_FORM_URL:'主視覺標題',FRANCHISE_OFFICIAL_FORM_URL:'主視覺標題',FRANCHISE_BROCHURE_URL:'加盟簡介與下載按鈕',franchiseAdvantages:'專業品牌實力',franchiseTestimonials:'加盟夥伴真實分享',franchiseMarketingStories:'品牌信賴',franchiseQualifications:'加盟資格與條件',franchiseSupportHighlights:'總部支援',franchiseFaqItems:'了解加盟資訊'},
- 'data-builders':{BUILDER_APPOINTMENT_HASH:'主視覺標題'},
+ 'data-builders':{BUILDER_APPOINTMENT_HASH:'主視覺標題',builderBrandCards:'廚房品牌介紹'},
  'data-storeCases':{storeCases:'案例管理',regionCities:'區域與縣市'},
  'data-productCatalogues':{PRODUCT_CATALOGUES:'型錄管理',PRODUCT_CARE_CATEGORIES:'清潔與保養問答'},
  'data-kitchenSystemCabinet':{systemCabinetImportance:'系統櫃材質重點',systemCabinetMaterials:'系統櫃板材比較',systemCabinetSelectionSteps:'系統櫃挑選步驟',systemCabinetCaseStudies:'系統櫃推薦案例'},

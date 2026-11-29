@@ -1,3 +1,4 @@
+import {builderBrandCards,builderBrandAnchor,effectiveBuilderBrandsBody,updateBuilderBrandCards} from '../shared/cms/builder-brands.mjs'
 import {franchiseNewsDocument,franchiseNewsHeadingFields,franchiseNewsHeading,franchiseNewsSecondParts,effectiveFranchiseNewsBody,franchiseNewsAnchor} from '../shared/cms/franchise-news-headings.mjs'
 import {franchiseFaqDocument,franchiseFaqHeadingFields,franchiseFaqHeading,franchiseFaqParts,effectiveFranchiseFaqBody,franchiseFaqAnchor} from '../shared/cms/franchise-faq.mjs'
 import {updateFranchiseSupportPart,franchiseSupportParts,franchiseSupportFields,effectiveFranchiseSupportBody,franchiseSupportAnchor} from '../shared/cms/franchise-support.mjs'
@@ -331,7 +332,7 @@ assert.equal(builderBrand.href,'/builders#builders-team-title')
 assert.equal(builderBrand.kind,'builders-brand-intro')
 assert.equal(builderBrand.fields.find(f=>f.path==='copy.text9').label,'區塊中文主標題')
 const brandScene=pagePositionContent(builderBrand,previewBodies)
-assert.deepEqual(brandScene.heading,[{path:'copy.text9',label:'區塊中文主標題',value:previewBodies['view-pages-builders-index'].copy.text9}])
+assert.deepEqual(brandScene.heading,[{path:'copy.text9',label:'區塊中文主標題',role:'heading',value:previewBodies['view-pages-builders-index'].copy.text9}])
 assert.equal(brandScene.mappedImage,previewBodies['data-builders'].builderProjectCards[0].image)
 const iCare=builders.find(b=>b.id==='builders:SAKURA iCare')
 assert(iCare.aliases.includes('builders:售後服務'))
@@ -695,7 +696,7 @@ const script=source.match(/<script setup[^>]*>([\s\S]*?)<\/script>/)[1].replace(
 const code=ts.transpileModule(script+'\nthis.ui={choose,back,item,add,move,remove,rows,active,visible,page,search,itemSchema,reorder,startDrag,drop,toggleVisibility,dragged,cancelItem,changed,focusRow,root};',{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText
 const model=reactive({modelValue:Array.from({length:8},(_,i)=>({id:'row-'+i,title:'內容 '+i,image:'/image.webp'})),schema:{type:'array',label:'輪播內容',item:{type:'object',fields:{id:{type:'string'},title:{type:'string'}}},template:{id:'',title:''}},documentId:'home',path:'slides'})
 const route=reactive({query:{}}),state=ref({}),errors=ref([]),workbench={rows:ref({}),baseline:ref({home:{slides:JSON.parse(JSON.stringify(model.modelValue))}}),focused:ref(''),editing:ref(''),selection:ref(null),metadata:ref({}),busy:ref(false),select:()=>{}},emitted=[]
-const context={ref,computed,watch,nextTick,useRoute:()=>route,useRouter:()=>({replace:async value=>{route.query=value.query}}),sameContent,itemPublication,compareNewsDates,recentArticleIndexes,defineProps:()=>model,defineEmits:()=>((_,v)=>{emitted.push(v);model.modelValue=v}),inject:(key,fallback)=>({'cms-workbench':workbench,'cms-item-selections':state,'cms-field-errors':errors}[key]??fallback),provide:()=>{},valueAt,itemKey,itemCaption,itemThumbnail,freshArticleValue,articleDateLabel,newStoreId:()=>123,crypto:{randomUUID},CSS:{escape:x=>x},document:{querySelector:()=>null},window:{confirm:()=>true},JSON}
+const context={ref,computed,watch,nextTick,useRoute:()=>route,useRouter:()=>({replace:async value=>{route.query=value.query}}),sameContent,itemPublication,compareNewsDates,recentArticleIndexes,defineProps:()=>model,defineEmits:()=>((_,v)=>{emitted.push(v);model.modelValue=v}),inject:(key,fallback)=>({'cms-workbench':workbench,'cms-item-selections':state,'cms-field-errors':errors}[key]??fallback),provide:()=>{},valueAt,pageFieldValue,itemKey,itemCaption,itemThumbnail,freshArticleValue,articleDateLabel,newStoreId:()=>123,crypto:{randomUUID},CSS:{escape:x=>x},document:{querySelector:()=>null},window:{confirm:()=>true},JSON}
 const scope=effectScope();scope.run(()=>runInNewContext(code,context))
 await nextTick();const ui=context.ui
 assert.equal(ui.visible.value.length,6);assert.equal(workbench.selection.value.caption,'內容 0');assert.equal(workbench.editing.value,'')
@@ -1114,4 +1115,10 @@ console.log('PASS single invitation title, untouched legacy segments/colors, ori
  for(const id of franchiseNewsIds)assert.equal(franchiseNewsAnchor('items',{value:{id}}),'franchise-news-article-'+id)
  assert.equal(franchiseNewsAnchor('items',{value:{id:'unrelated'}}),'franchise-news-title');assert.equal(franchiseNewsAnchor('copy.field62'),'franchise-news-more')
  assert.equal(JSON.stringify(docs),snapshot);console.log('PASS five canonical franchise news headings, legal isolated edits, original fallback/legacy values, precise article/action anchors and no phantom defaults')
+}
+
+{
+ const d=docs.find(d=>d.id==='data-builders'),snapshot=JSON.stringify(d),rows=builderBrandCards(d.body),page=pageEditors.find(p=>p.id==='builders'),blocks=pageBlocks(page,[d]),field=blocks.flatMap(b=>b.fields).find(f=>f.path==='builderBrandCards');assert.equal(field.label,'品牌清單');assert.equal(rows.length,4);assert.equal(builderBrandCards(d.body),rows);assert.deepEqual(rows[0],{...d.body.builderProjectCards[0],id:'project-1'});assert.deepEqual(rows.slice(1).map(r=>r.type),['coming-soon','coming-soon','coming-soon']);assert.deepEqual(builderBrandCards({builderBrandCards:[]}),[]);
+ assert.equal(pageChanges(blocks,[d],{[d.id]:d.body},{[d.id]:effectiveBuilderBrandsBody(d.id,d.body)}).length,0);
+ const edited=structuredClone(rows);edited[2].image='/brand-preview.webp';const next=updateBuilderBrandCards(d.body,edited,d.body);validate(next,d.schema);checkPageBody(page,d.id,d.body,next,d.schema);const diff=pageChanges(blocks,[d],{[d.id]:d.body},{[d.id]:next});assert.equal(diff.length,1);assert.equal(diff[0].path,'builderBrandCards.2.image');assert.deepEqual(next.builderProjectCards,d.body.builderProjectCards);assert.deepEqual(updateBuilderBrandCards(next,rows,d.body),d.body);assert.equal(itemPublication({...d,publishedBody:d.body},'builderBrandCards',rows[0],0).label,'官網已刊登');assert.equal(builderBrandAnchor(rows[2]),'builders-brand-coming-2');assert.equal(JSON.stringify(d),snapshot);console.log('PASS four fallback brand cards, no phantom defaults, single-card edit, immutable legacy data, cancellation and published status')
 }

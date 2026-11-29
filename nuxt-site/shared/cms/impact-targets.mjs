@@ -82,6 +82,7 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
   return [target('品牌系列 → '+slug,'/home-style/'+encodeURIComponent(slug))]
  if (documentId === 'data-brandPavilions' && key === 'pavilionNotice') return targets.slice(0,1)
  if(documentId==='view-pages-builders-index'&&path==='copy.text5'||documentId==='data-builders'&&path==='BUILDER_APPOINTMENT_HASH')return[target('建商專區首頁 → 主視覺預約按鈕','/builders#builders-hero-booking')]
+ if(documentId==='data-builders'&&path.startsWith('builderBrandCards'))return[target('建商專區首頁 → 品牌清單','/builders#'+(rowId?'builders-brand-'+encodeURIComponent(rowId):'builders-brand-list'))]
  if (documentId === 'data-builders') {
   const projects=target('建商專區首頁 → 廚房品牌介紹圖文','/builders#builders-team-title')
   if (!path) return [projects,...targets]

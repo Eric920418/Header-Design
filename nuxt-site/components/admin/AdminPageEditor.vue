@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {updateBuilderBrandCards} from '~/shared/cms/builder-brands.mjs'
 import {franchiseNewsAnchor,isFranchiseNewsHeading} from '~/shared/cms/franchise-news-headings.mjs'
 import {franchiseFaqAnchor,isFranchiseFaqHeading} from '~/shared/cms/franchise-faq.mjs'
 import {franchiseSupportAnchor} from '~/shared/cms/franchise-support.mjs'
@@ -77,6 +78,7 @@ const knowledgeSection=computed(()=>legacyKnowledgeSection(route.query.block))
 const basePositionBlock=computed(()=>{
  const original=storeCaseContentPosition(active.value,workbench.selection.value,focusedField.value,bodies.value['data-storeCases']?.storeCases)
  const block=original?.displayName?{...original,name:original.displayName}:original
+ if(block?.kind==='builders-brand-intro'&&workbench.focused.value==='data-builders:builderBrandCards'&&workbench.selection.value?.path==='builderBrandCards'){const card=workbench.selection.value.value;return {...block,previewPage:'/builders#builders-brand-'+encodeURIComponent(card.id)}}
  if(block?.kind==='franchise-news'&&(!workbench.editing.value||isFranchiseNewsHeading(focusedField.value)||['copy.field62','copy.text63'].includes(focusedField.value)))return {...block,previewPage:'/franchising/intro#'+franchiseNewsAnchor(focusedField.value,workbench.selection.value,bodies.value['news-articles']?.items)}
  if(block?.kind==='franchise-faq'||block?.id==='franchise:加盟資料下載入口')return {...block,previewPage:'/franchising/intro#'+franchiseFaqAnchor(focusedField.value,workbench.selection.value)}
  if(block?.kind==='franchise-support')return {...block,previewPage:'/franchising/intro#'+franchiseSupportAnchor(focusedField.value,workbench.selection.value)}
@@ -342,7 +344,7 @@ const payload=(action:string)=>({action,documents:docs.value.map(d=>({id:d.id,re
 async function selectBlock(id:string){locationOpen.value=false;await router.replace({query:{...route.query,block:id,legacy:undefined,field:undefined,list:undefined,item:undefined}});await nextTick();formRoot.value?.querySelector<HTMLElement>('.cms-block-title')?.focus({preventScroll:true})}
 function update(f:any,value:any){
  const body=bodies.value[f.documentId]
- const next=f.documentId===franchiseMarqueeDocument&&active.value?.kind==='franchise-marquee'?updateFranchiseMarqueeImage(body,f.path,value)
+ const next=f.documentId==='data-builders'&&f.path==='builderBrandCards'?updateBuilderBrandCards(body,value,baseline.value[f.documentId]):f.documentId===franchiseMarqueeDocument&&active.value?.kind==='franchise-marquee'?updateFranchiseMarqueeImage(body,f.path,value)
   :f.documentId===franchiseMarqueeDocument&&active.value?.id==='franchise:加盟資料下載入口'&&f.path==='copy.field52'?updateFranchiseFaqDestination(body,value):withValue(body,f.path,value)
  bodies.value={...bodies.value,[f.documentId]:next}
 }
@@ -457,6 +459,9 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
    <fieldset v-if="newsOverviewSettings" :disabled="busy" class="cms-edit-form cms-news-category-title-settings">
     <AdminFields v-for="f in commonFields" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </fieldset>
+   <fieldset v-if="active?.kind==='builders-brand-intro'" :disabled="busy" class="cms-edit-form cms-collection-fields">
+    <AdminItems v-for="f in collections" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
+   </fieldset>
    <section v-if="collections.length&&commonFields.length&&!franchiseCatalogue&&!newsOverviewSettings" class="cms-common-settings cms-shared-settings">
     <h3>{{ franchiseFaq||franchiseNews?'本區塊共用設定':active?.sharedSettingsTitle|| (newsRecent?'側欄標題設定':active?.kind==='product-care'?'選購指南標題與共用文字':active?.id==='home:主視覺輪播'?'輪播區塊共用設定':'本區塊共用設定') }}</h3>
     <p v-if="active?.kind==='builders-strengths'" class="cms-field-help">這些文字顯示在官網圖文旁，留空時沿用官網原文。</p>
@@ -476,7 +481,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <p class="cms-field-help">右側下載卡片的封面、標題、介紹、連結與 PDF，統一在「加盟資料下載入口」編輯。</p>
     <button type="button" class="cms-button" :disabled="busy" data-cms-keep-field @click="selectBlock('franchise:加盟資料下載入口')">編輯加盟資料下載入口 →</button>
    </aside>
-   <fieldset :disabled="busy" class="cms-edit-form cms-collection-fields"><template v-for="f in collections" :key="f.documentId+':'+f.path+(newsRecent?':recent':'')"><div v-if="f.documentId===headerId&&f.path==='leftNav'" class="cms-block-field">
+   <fieldset v-if="active?.kind!=='builders-brand-intro'" :disabled="busy" class="cms-edit-form cms-collection-fields"><template v-for="f in collections" :key="f.documentId+':'+f.path+(newsRecent?':recent':'')"><div v-if="f.documentId===headerId&&f.path==='leftNav'" class="cms-block-field">
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" :has-related-changes="catalogueChanged" @update:model-value="update(f,$event)" @cancel-related="restoreCatalogue">
      <template #item-settings="{row}"><fieldset v-if="usesDesktopCatalogue(row.value)&&catalogueFields.length" class="cms-fields">
       <legend>型錄按鈕</legend>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {valueAt} from '~/shared/cms/page-editors.mjs'
+import {valueAt,pageFieldValue} from '~/shared/cms/page-editors.mjs'
 import {itemKey,itemCaption,itemThumbnail,freshArticleValue,articleDateLabel,recentArticleIndexes} from '~/shared/cms/workbench.mjs'
 import {newStoreId} from '~/shared/cms/store-location.mjs'
 import {seriesEditorSchema,seriesEditorSection} from '~/shared/cms/series-editor.mjs'
@@ -17,7 +17,7 @@ const selected=computed({get:()=>state.value[viewScope.value],set:value=>state.v
 const tracking=computed(()=>{
  if(!workbench?.rows)return null
  if(!workbench.rows.value[scope.value]){
-  const before=valueAt(workbench.baseline.value[props.documentId||''],props.path||'')||[]
+  const before=pageFieldValue(workbench.baseline.value,{documentId:props.documentId,path:props.path||''})||[]
   workbench.rows.value[scope.value]={order:(props.modelValue||[]).map(itemKey),saved:Object.fromEntries(before.map((v:any,i:number)=>[itemKey(v,i),JSON.parse(JSON.stringify(v))]))}
  }
  return workbench.rows.value[scope.value]
@@ -39,6 +39,7 @@ const editing=computed(()=>active.value&&(!workbench||workbench.editing.value===
 const itemSchema=computed(()=>{
  const s=JSON.parse(JSON.stringify(props.schema.item))
  if(props.schema.itemLabels?.[active.value?.index??-1])s.label=props.schema.itemLabels[active.value!.index]
+ if(props.schema.editor==='builder-brands'){const coming=active.value?.value.type!=='project';for(const key of ['subtitle','logo','href'])s.fields[key].hidden=coming;s.fields.title.label=coming?'品牌名稱（清單辨識用）':'品牌名稱';s.fields.title.help=coming?'官網維持顯示共用的即將推出文字。':undefined}
  if(props.schema.source&&s.fields)for(const k of ['id','name'])if(s.fields[k])s.fields[k].readOnly=true
  if(props.schema.rowFilter&&props.schema.newCategory&&s.fields?.summary?.fields?.category)s.fields.summary.fields.category={...s.fields.summary.fields.category,readOnly:true,enum:[props.schema.newCategory]}
  if(props.documentId==='knowledge-articles'&&active.value?.value.slug==='systemcabinet'&&s.fields?.detail)s.fields.detail.hidden=true
@@ -94,7 +95,7 @@ watch([()=>route.query.item,()=>route.query.list,allRows],()=>{const target=Stri
 watch(()=>route.query.create,async target=>{if(!workbench||props.schema.source||fixedArticleIds.value||target!==scope.value)return;await nextTick();if(route.query.create!==scope.value)return;await router.replace({query:{...route.query,create:undefined}});add()},{immediate:true})
 </script>
 <template>
- <section ref="root" class="cms-items" :class="{'cms-items-workbench':workbench,'cms-case-manager':caseTable}">
+ <section ref="root" :data-cms-document="schema.editor==='builder-brands'?documentId:undefined" :data-cms-path="schema.editor==='builder-brands'?path:undefined" class="cms-items" :class="{'cms-items-workbench':workbench,'cms-case-manager':caseTable}">
   <template v-if="workbench||!active">
    <slot name="list" :rows="allRows" :choose="choose" :add="add" :reorder="reorder" :publication="publication">
    <div v-if="caseTable&&!allRows.length" class="cms-case-empty">
@@ -116,6 +117,7 @@ watch(()=>route.query.create,async target=>{if(!workbench||props.schema.source||
       <button type="button" class="cms-item-open" :aria-pressed="workbench?selected===r.key&&workbench.focused.value===scope:undefined" @click="choose(r)">
        <AdminThumbnail :src="thumbnail(r)" :alt="caption(r)+'縮圖'" :contain="/標誌|標識|圖示/.test(label)" />
        <span>{{ caption(r) }}
+        <small v-if="schema.editor==='builder-brands'" class="cms-news-row-meta">{{ r.value.type==='project'?'已開放品牌':'即將推出' }}</small>
         <small v-if="schema.newsOverview" class="cms-news-row-meta">{{ r.value.summary.categoryLabel }} · {{ r.value.summary.displayDate||r.value.summary.publishedAt }} · {{ publication(r).label }}</small>
         <small v-if="displayLimit!==undefined&&r.index>=displayLimit" class="cms-news-row-meta">超出官網顯示範圍</small>
         <small v-if="changed(r)" class="cms-item-modified">尚未儲存</small>

@@ -5624,3 +5624,7 @@ final result: passed
 - 依16.49.06截圖，原下拉選項實際都前往同一個預約區，改為「固定連結位置」唯讀說明，明列「本頁品牌館資訊與預約」，不再要求使用者選擇。原連結值與既有兩種網址表示法保留；按鈕文字仍可編輯。說明可聚焦並對應右側預約按鈕，保留原精準定位與跳轉功能。既有工作台／內容引導／共用欄位／連結回歸、pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。本機確認不再出現select／input／textarea目的地控制、固定說明與右側按鈕高亮、原連結預覽與按鈕文字隔離預覽、1440／768／390三尺寸正常；65文件／147版本含schema指紋不變，自己的測試帳號與預覽已清除。兩正式域原圖／文字／連結及實際跳轉基準已保存。證據builders-booking-fixed-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
 
 - f0340cd27509b7f70c2bf12649d3617875329ad6已部署Production dpl_Bfi3ftN5JAdeLnj8vABHp9U3GfZ8，READY且雙正式域指向同版。兩域唯讀固定位置新資產hash一致；官網原主圖、文字與連結逐項一致，實際操作原預約按鈕仍正確前往品牌館資訊與預約。正式未建立CMS帳號或修改內容，未做本輪實機Safari測試。證據builders-booking-fixed-local.json、builders-booking-fixed-public-before.json、builders-booking-fixed-public-after.json及builders-booking-fixed-production-assets.json；完成紀錄僅提交README，不再次部署。
+
+## 2026-11-29 建商廚房品牌清單編輯
+
+- 依17.03.55截圖，將原本分散於既有品牌資料與程式常數的品牌卡片整合為置頂的「品牌清單」，下方集中共用文字設定，預設沿用原一張已開放品牌與三張即將推出卡片。可編輯圖片、名稱與狀態，已開放品牌提供標誌、介紹與連結設定；即將推出維持無連結。右側依官網順序完整呈現四張卡片，桌機並排、窄螢幕兩欄以維持文字可讀，並對應選取位置。採選填清單覆寫，未編輯時不回填或搬移資料，原builderProjectCards與共用Coming／Soon文字保留。預設清單投影在同一份內容下維持穩定參照，避免清單選取回報造成重複渲染。既有工作台／內容引導／共用欄位／連結回歸、四張預設卡片與無虛假修改／單張修改／取消還原／刊登狀態單元檢查、pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。本機四次名稱／連結／圖片／狀態隔離預覽、原四張圖片與精準定位、圖片選擇與取消、狀態欄位條件顯示、排序還原、新增取消，以及1440／768／390版面與點選均通過。65文件／147版本含schema指紋不變，自己的測試帳號與預覽已清除；雙正式域原四張卡片圖文、順序、即將推出無連結與原品牌連結實際開啟基準已保存。證據builders-brands-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。

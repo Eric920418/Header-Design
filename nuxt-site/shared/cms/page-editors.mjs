@@ -1,3 +1,4 @@
+import {builderBrandCards} from './builder-brands.mjs'
 import {effectiveFranchiseNewsBody} from './franchise-news-headings.mjs'
 import {effectiveFranchiseFaqBody} from './franchise-faq.mjs'
 import {effectiveFranchiseMarketingBody} from './franchise-marketing.mjs'
@@ -120,6 +121,7 @@ export const valueAt=(body,path)=>path.split('.').reduce((v,key)=>v?.[key],body)
 export const inRowScope=(schema,row)=>(!schema.rowFilter||valueAt(row,schema.rowFilter.path)===schema.rowFilter.value)&&(!schema.rowIds||schema.rowIds.includes(row?.id))
 export function pageFieldValue(bodies, field){
  const body=bodies?.[field.documentId]
+ if(field.documentId==='data-builders'&&field.path==='builderBrandCards')return builderBrandCards(body)
  if(field.documentId===productCatalogueDocument&&field.path.startsWith('copy.')){
   const key=field.path.slice(5)
   if(Object.hasOwn(productCatalogueFields,key))return body?.copy?.[key]??productCatalogueFields[key].fallback
