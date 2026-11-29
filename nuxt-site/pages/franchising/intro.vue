@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {franchiseSupportParts} from '~/shared/cms/franchise-support.mjs'
 import {franchiseMarketingHeading,franchiseMarketingParts} from '~/shared/cms/franchise-marketing.mjs'
 import {franchiseInvitationHeading} from '~/shared/cms/franchise-invitation.mjs'
 import {franchiseAdvantagesHeading,franchiseAdvantageSecondParts} from '~/shared/cms/franchise-advantages.mjs'
@@ -7,6 +8,7 @@ const cmsVisuals=await useCmsResource('site-visuals',{"images":{"asset_7692def0"
 
 const cmsCopy = await useCmsResource('view-pages-franchising-intro', {"copy":{"field1":"/section-6/franchise/hero-building.jpg","field2":"SAKURA KITCHEN 櫻花整體廚房門市建築外觀","text3":"FRANCHISE WITH US","text4":"為什麼選擇加盟","text5":"櫻花整體廚房?","text6":"為什麼選擇加盟櫻花整體廚房？","text7":"台灣櫻花陪伴消費者超過四十六年，在台灣家庭的滲透率超過73%，使用櫻花產品或服務的家庭總數超過700萬戶。","text8":"不僅連續36年獲得理想品牌，更穩坐熱水器、除油煙機、瓦斯爐三冠王寶座。","text9":"立即申請加盟 ","field10":"/section-6/franchise/hero-store.jpg","field11":"SAKURA KITCHEN 櫻花整體廚房加盟門市","field12":"/news/latest/2026-franchise-seminar","text13":"加盟說明會","text14":"加盟夥伴真實分享","text15":"Hear from Our Partners","text16":"","field17":"SAKURA KITCHEN Store Manager Stories","field18":"/section-6/franchise/marquee-1.webp","field19":"SAKURA KITCHEN 加盟夥伴與門市成果","field20":"/section-6/franchise/marquee-1.webp","field21":"","field22":"/section-6/franchise/marquee-2.webp","field23":"SAKURA KITCHEN 品牌活動與設計成果","field24":"/section-6/franchise/marquee-2.webp","field25":"","text26":"Franchise Advantages","text27":"Franchise ","text28":"Success Starts","text29":" Here","text30":"從生產、商品、品牌、展店到售後與人才培育，六大優勢建立能長期經營的完整系統。","text31":" · SAKURA","text32":"BUILD YOUR FUTURE WITH US","text33":"Join ","text34":"SAKURA KITCHEN","text35":"從開業到經營，讓您起步沒壓力！開店補助金讓您起步沒壓力，業績獎金幫您多賺一筆，還有專業教育訓練，穩穩站穩市場！","text36":"立即加盟","text37":"Celebrity ","text38":"Stories That","text39":" Inspire","text40":"Beautiful","text41":" Living","text42":"集團採用強勢整合行銷策略，結合多媒體廣告與數位行銷資源，持續推出高效宣傳活動，快速提升品牌影響力，為加盟店打造穩固的市場優勢。","text43":"加盟流程與辦法","field44":"/section-6/franchise/franchise-process.svg","field45":"加盟諮詢、資格審核、商圈與店址評估、營運計畫確認、簽約與店面規劃、教育訓練與實習、開幕與持續輔導七步流程","text46":"我要加盟","supportDestination":"","text47":"加盟資格與條件","text48":"最新加盟消息","text49":"Franchise Updates","text50":"","text51":"","field52":"/franchising/download","field53":"/section-6/franchise/franchise-download-cover-20261030.webp","field54":"櫻花整體廚房加盟資料封面","field55":"/franchising/download","text56":"加盟資料下載","text57":"報名加盟培訓課程，透過專業教育訓練與實戰支持，掌握廚具銷售核心技巧，為您開啟成功創業之路！","text58":"Franchise Information","text59":"Behind ","text60":"Every Statistic Pulses","text61":" A Human Story","field62":"/news/latest","text63":"查看更多 "},"cmsSettings":{"visible":true,"seoTitle":"","seoDescription":""}})
 
+const supportItems=computed(()=>franchiseSupportHighlights.map(franchiseSupportParts))
 const marketingHeading=computed(()=>franchiseMarketingHeading(cmsCopy.copy))
 const marketingFirst=computed(()=>franchiseMarketingParts(marketingHeading.value.marketingEnglishTitleFirst))
 const marketingSecond=computed(()=>franchiseMarketingParts(marketingHeading.value.marketingEnglishTitleSecond,true))
@@ -281,13 +283,10 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           <article id="franchise-support" v-reveal="{ anim: 'opalMoveRight' }" class="franchise-support-panel">
             <div class="franchise-support-panel__shade" aria-hidden="true" />
             <div class="franchise-support-panel__content">
-              <div v-for="(item, index) in franchiseSupportHighlights" :key="item.title" v-reveal="{ anim: 'opalMoveUp', delay: index * 65 }" class="franchise-support-item">
+              <div v-for="(item, index) in supportItems" :key="index" :id="'franchise-support-item-'+index" v-reveal="{ anim: 'opalMoveUp', delay: index * 65 }" class="franchise-support-item">
                 <!-- 深色照片上的白／金標題保留原配色，不套一般內容的中英分色。 -->
-                <h3>
-                  <template v-if="index === 0">{{ item.detail.split('！')[0] }}！</template>
-                  <template v-else>{{ item.title }} <span>{{ item.detail.split('！')[0] }}！</span></template>
-                </h3>
-                <p>{{ item.detail.split('！').slice(1).join('！') }}</p>
+                <h3><span :id="'franchise-support-item-'+index+'-heading'" style="color:inherit">{{ item.heading }}</span><template v-if="item.emphasis">{{ ' ' }}<span :id="'franchise-support-item-'+index+'-emphasis'">{{ item.emphasis }}</span></template><span v-else :id="'franchise-support-item-'+index+'-emphasis'" /></h3>
+                <p :id="'franchise-support-item-'+index+'-description'">{{ item.description }}</p>
               </div>
               <NuxtLink v-reveal="{ anim: 'opalScaleUp', delay: 260 }" :to="cmsCopy.copy.supportDestination || FRANCHISE_FORM_URL" target="_blank" rel="noopener" class="franchise-support-panel__cta site-content-cta"><span>{{ cmsCopy.copy.text46 }}</span><span class="site-cta-icon"><ArrowRight aria-hidden="true" /></span></NuxtLink>
             </div>

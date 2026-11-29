@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {franchiseSupportParts} from '~/shared/cms/franchise-support.mjs'
 import {franchiseMarketingHeading} from '~/shared/cms/franchise-marketing.mjs'
 import {franchiseInvitationHeading} from '~/shared/cms/franchise-invitation.mjs'
 import {franchiseAdvantagesHeading} from '~/shared/cms/franchise-advantages.mjs'
@@ -80,7 +81,8 @@ const marqueeRows=computed(()=>{
  const body=props.bodies[franchiseMarqueeDocument]
  return franchiseMarqueeRows.map(row=>({...row,src:valueAt(body,row.image),loopSrc:valueAt(body,row.loop),description:valueAt(body,row.alt)}))
 })
-const supportItems=computed<{title:string;detail:string}[]>(()=>props.bodies['data-franchise']?.franchiseSupportHighlights||[])
+const supportItems=computed(()=>props.bodies['data-franchise']?.franchiseSupportHighlights?.map(franchiseSupportParts)||[])
+const supportFocus=(index:number,key:string)=>props.focusedField==='franchiseSupportHighlights.'+index+'.'+key
 const franchiseQuestions=computed<{question:string;answer:string}[]>(()=>props.bodies['data-franchise']?.franchiseFaqItems?.slice(0,FRANCHISE_FAQ_DISPLAY_LIMIT)||[])
 const franchiseDownloadCard=computed(()=>props.bodies[franchiseMarqueeDocument]?.copy)
 const franchiseDownloadCopy=computed(()=>props.bodies[franchiseDownloadDocument]?.copy)
@@ -174,9 +176,9 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
    </div>
    <article v-else-if="scene.kind==='franchise-support'" class="cms-scene-franchise-support" :class="{'is-focused':highlighted(franchiseSupportImagePath)}">
     <AdminThumbnail :src="scene.mappedImage" alt="官網總部支援區的背景圖片" />
-    <div v-for="(item,index) in supportItems" :key="index" :class="{'is-focused':selected?.index===index}">
-     <h3><template v-if="index!==0">{{ item.title }} </template>{{ item.detail.split('！')[0] }}！</h3>
-     <p>{{ item.detail.split('！').slice(1).join('！') }}</p>
+    <div v-for="(item,index) in supportItems" :key="index" :data-support-item="index" :class="{'is-focused':selected?.index===index&&!/\.(heading|emphasis|description)$/.test(focusedField||'')}">
+     <h3><span :data-support-heading="index" :class="{'is-focused':supportFocus(index,'heading')}">{{ item.heading }}</span><template v-if="item.emphasis">{{ ' ' }}<span :data-support-emphasis="index" class="cms-support-gold" :class="{'is-focused':supportFocus(index,'emphasis')}">{{ item.emphasis }}</span></template><small v-else-if="supportFocus(index,'emphasis')" class="is-focused" :data-support-emphasis="index">金色文字目前留空，官網不顯示。</small></h3>
+     <p :data-support-description="index" :class="{'is-focused':supportFocus(index,'description')}">{{ item.description }}</p>
     </div>
     <div class="cms-scene-franchise-support-button">
      <span v-for="field in scene.buttons" :key="field.path" :class="{'is-focused':highlighted(field.path)||highlighted(scene.destination?.path)}">{{ field.value }} <ArrowRight :size="14" aria-hidden="true" /></span>

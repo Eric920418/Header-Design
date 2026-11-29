@@ -1,3 +1,4 @@
+import {franchiseSupportAnchor} from './franchise-support.mjs'
 import {franchiseMarketingDocument,isFranchiseMarketingHeading,franchiseMarketingAnchor} from './franchise-marketing.mjs'
 import {franchiseInvitationDocument,franchiseInvitationAnchor} from './franchise-invitation.mjs'
 import {franchiseAdvantagesDocument,isFranchiseAdvantageHeading,franchiseAdvantageAnchor} from './franchise-advantages.mjs'
@@ -94,7 +95,7 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
  }
  if (documentId === 'data-franchise' && path) {
   if(key==='FRANCHISE_FORM_URL')return[target('加盟介紹 → 主視覺申請按鈕','/franchising/intro#franchise-hero-apply'),target('加盟介紹 → 加盟邀請按鈕','/franchising/intro#franchise-invitation-action'),target('加盟介紹 → 總部支援按鈕（未另設連結時）','/franchising/intro#franchise-support')]
-  if (key === 'franchiseSupportHighlights') return [target('加盟介紹 → 總部支援','/franchising/intro#franchise-support')]
+  if (key === 'franchiseSupportHighlights') return [target('加盟介紹 → 總部支援','/franchising/intro#'+franchiseSupportAnchor(path))]
   if (key === 'franchiseFaqItems') return [target('加盟介紹 → 了解加盟資訊','/franchising/intro#franchise-faq-title')]
   if (key === 'franchiseMarketingStories') return [target('加盟介紹 → 品牌信賴','/franchising/intro#'+franchiseMarketingAnchor(path))]
   if (key === 'franchiseProcessSteps') return []

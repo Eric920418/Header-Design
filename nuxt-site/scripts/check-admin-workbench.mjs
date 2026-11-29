@@ -1,3 +1,4 @@
+import {updateFranchiseSupportPart,franchiseSupportParts,franchiseSupportFields,effectiveFranchiseSupportBody,franchiseSupportAnchor} from '../shared/cms/franchise-support.mjs'
 import {franchiseMarketingDocument,franchiseMarketingHeadingFields,franchiseMarketingHeading,franchiseMarketingParts,franchiseMarketingAnchor,effectiveFranchiseMarketingBody} from '../shared/cms/franchise-marketing.mjs'
 import {franchiseInvitationHeading,franchiseInvitationAnchor,effectiveFranchiseInvitationBody} from '../shared/cms/franchise-invitation.mjs'
 import {franchiseAdvantageHeadingFields,franchiseAdvantagesHeading,franchiseAdvantageAnchor,effectiveFranchiseAdvantagesBody} from '../shared/cms/franchise-advantages.mjs'
@@ -1055,4 +1056,31 @@ console.log('PASS single invitation title, untouched legacy segments/colors, ori
  for(const key of ['text37','text38','text39','text40','text41'])assert.equal(effectiveFranchiseMarketingBody(doc.id,doc.body).copy[key],doc.body.copy[key])
  assert.equal(JSON.stringify(docs),snapshot)
  console.log('PASS five canonical marketing headings, legal isolated edits, unchanged fallback/legacy content, no phantom changes and five article card locations')
+}
+
+{
+ const doc=docs.find(d=>d.id==='data-franchise'),page=pageEditors.find(p=>p.id==='franchise'),snapshot=JSON.stringify(docs),array=doc.schema.fields.franchiseSupportHighlights
+ assert.equal(array.editor,'franchise-support');assert(array.item.fields.title.hidden&&array.item.fields.detail.hidden)
+ for(const[index,item]of doc.body.franchiseSupportHighlights.entries()){
+  const parts=franchiseSupportParts(item,index),[first,...rest]=item.detail.split('！');assert.equal(parts.heading,index===0?first+'！':item.title);assert.equal(parts.emphasis,index===0?'':first+'！');assert.equal(parts.description,rest.join('！'))
+  for(const key of Object.keys(franchiseSupportFields)){
+   const edited=structuredClone(doc.body);edited.franchiseSupportHighlights[index][key]='自訂！文字，不因標點改變位置';validate(edited,doc.schema);checkPageBody(page,doc.id,doc.body,edited,doc.schema)
+   assert.equal(franchiseSupportParts(edited.franchiseSupportHighlights[index],index)[key],'自訂！文字，不因標點改變位置')
+   const diff=pageChanges(franchise,[doc],{[doc.id]:doc.body},{[doc.id]:edited});assert.equal(diff.length,1);assert.equal(diff[0].path,'franchiseSupportHighlights.'+index+'.'+key)
+   assert.equal(franchiseSupportAnchor(diff[0].path),'franchise-support-item-'+index+'-'+key)
+   assert.equal(franchiseSupportParts({...item,[key]:''},index)[key],'')
+   assert.equal(edited.franchiseSupportHighlights[index].title,item.title);assert.equal(edited.franchiseSupportHighlights[index].detail,item.detail)
+  }
+ }
+ assert.equal(pageChanges(franchise,[doc],{[doc.id]:doc.body},{[doc.id]:effectiveFranchiseSupportBody(doc.id,doc.body)}).length,0)
+ assert.deepEqual(franchiseSupportParts({title:'項目',detail:'沒有分隔符'},1),{heading:'項目',emphasis:'沒有分隔符！',description:''})
+ assert.equal(JSON.stringify(docs),snapshot);console.log('PASS four support rows with three explicit fields, preserved original punctuation/color cases, exact anchors, valid isolated writes and no phantom defaults')
+}
+
+{
+ const old={title:'加盟補助金',detail:'讓您起步沒壓力！原說明'},changed=updateFranchiseSupportPart(old,1,'heading','新！標題',old)
+ assert.deepEqual(updateFranchiseSupportPart(changed,1,'heading',old.title,old),old)
+ const stored={...old,heading:old.title},edited=updateFranchiseSupportPart(stored,1,'heading','新標題',stored)
+ assert.deepEqual(updateFranchiseSupportPart(edited,1,'heading',old.title,stored),stored)
+ console.log('PASS support edit/revert restores exact original presence, including already-stored fallback values')
 }
