@@ -5556,3 +5556,5 @@ final result: passed
 ## 2026-11-29 加盟夥伴分享標題與影片位置
 
 - 依11.08.11截圖核對：官網區塊中英文標題原為程式內固定字，後台僅有影片名稱／ID，預覽還把選中人物照片當影片封面。本次補四個標準標題欄位，缺少值時沿用官網原文，不回填資料庫；右側使用同一組文字及原影片元件，分開區塊標題、共用影片與人物分享，定位到各標題／影片／人物。影片播放名稱明示為輔助閱讀，YouTube欄位明示接受網址或ID。原文字、樣式、人物資料、影片與連結保留。既有工作台／共用設定／命名／連結／內容引導檢查通過，新增原文預設、單欄位合法寫入、精準影響位置、無虛假待發布狀態及原物件不變測試。本機六欄位定位、四次單欄位隔離實際預覽、原影片播放入口、三尺寸及兩個人物選取／原編輯入口／人物內容隔離預覽通過。65文件／147版本含schema指紋完全不變，暫存測試帳號與自己的預覽資料已清除。pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。雙正式域六頁原內容、標題尺寸與字色、影片及兩個主視覺按鈕的原目的地已保存，證據franchise-partners-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
+
+- d95db56f4a3a6c9008accf7ac8ef03e5b8595daa已部署Production dpl_3d1nScoCBmRLfKmvmiwEztwJXTjB，READY且雙正式域指向同版。兩域六頁原文件、全文、圖片、href／target／rel逐項相同；原標題822×120尺寸、字級／字色／字型相同，兩域標題截圖逐像素比較均0差異。原影片實際點擊後建立相同YouTube ID的iframe（未宣告驗證完整外部串流），兩個加盟按鈕仍開啟原頁；七個標題／影片／人物定位點各自唯一。雙域後台新資產hash一致；正式不建立帳號或修改內容，後台互動與隔離預覽在本機驗證。證據franchise-partners-public-after.json、franchise-partners-heading-pixels.json、franchise-partners-production-anchors.json及franchise-partners-production-assets.json；未做本輪實機Safari測試。完成紀錄僅提交README，不再次部署。
