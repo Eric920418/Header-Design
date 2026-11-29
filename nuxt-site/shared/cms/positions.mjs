@@ -318,3 +318,19 @@ export function decoratePosition(page,block){
 export function positionImage(reference,bodies){
  return Array.isArray(reference)?reference[1].split('.').reduce((value,key)=>value?.[key],bodies[reference[0]]):reference||''
 }
+
+export const sharedHeroImageScopes={
+ 'images.asset_7692def0':'優惠消息、優惠活動、最新消息列表、媒體影音、設計靈感、案例門市、門市案例、廚房裝修指南與系統櫃專題、品牌系列型錄、廚房商品型錄、建商專區型錄及廚電商品頁。',
+ 'images.asset_44761f00':'服務流程、最新消息文章內頁。',
+}
+// Editor guidance only: keep all source fields, image sharing and legacy block IDs.
+export function heroImageGuidance(block){
+ if(!block?.id?.endsWith(':主視覺標題'))return
+ const page=block.id.split(':')[0],reference=page==='inspiration'?commonHero:pagePositions[page]?.hero
+ if(!Array.isArray(reference))return
+ const [documentId,path]=reference,own=block.fields.some(f=>f.documentId===documentId&&f.path===path)
+ if(own)return {mode:'page',documentId,path,title:'主視覺設定',description:'這裡可修改本頁主視覺的圖片與文字。只改文字時不必更換圖片；未更換會保留原圖。',scope:'圖片只影響本頁主視覺。'}
+ if(documentId!=='site-visuals')return
+ const service=path==='images.asset_44761f00'
+ return {mode:'shared',documentId,path,title:'主視覺設定',description:'這裡修改本頁標題。背景圖片由多個頁面共用，請從下方入口更換；只改標題時不必換圖。',scope:sharedHeroImageScopes[path],block:service?'visuals:品牌與服務背景':'visuals:共用主視覺背景'}
+}

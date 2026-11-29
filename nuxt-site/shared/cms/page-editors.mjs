@@ -9,7 +9,7 @@ import {builderCatalogueDocument,builderCatalogueNoticeFields,isBuilderCatalogue
 import {productCatalogueDocument,productCatalogueFields} from './product-catalogue.mjs'
 import {workspaceFor,firstImage} from './workflow.mjs'
 import {editingSchema,resourceGuide,homeResources,placeDestinations} from './presentation.mjs'
-import {positionGroup,positionField,pagePositions,decoratePosition,franchiseSupportImagePath,storeCaseSharedSections,storeCaseSharedGroup} from './positions.mjs'
+import {positionGroup,positionField,pagePositions,decoratePosition,heroImageGuidance,sharedHeroImageScopes,franchiseSupportImagePath,storeCaseSharedSections,storeCaseSharedGroup} from './positions.mjs'
 import {franchiseNewsIds} from './public-content.mjs'
 
 const view=id=>'view-pages-'+id
@@ -242,7 +242,7 @@ export function pageBlocks(p,documents){
    const cleanLabel=(s.destination||s.imageReading||s.linkCaption?s.label:location?.label)||(displaySettings?(resourceGuide(d.id)?.tabTitle||resourceGuide(d.id)?.location[0]||p.name)+'的顯示與搜尋設定':(s.label||'內容').replace(/^.*?・/,''))
    const labels=s=>[s.label||'',s.positionLegacyLabel||'',s.readingGroup?'朗讀 輔助閱讀 螢幕閱讀器':'',s.imageReading?'圖片說明 圖片替代文字':'',...(s.destination?[s.help]:[]),...Object.values(s.fields||{}).flatMap(labels),...(s.item?labels(s.item):[])]
    const newsList=d.id==='news-articles'&&(p.id==='franchise'?{newsOverview:true,rowIds:franchiseNewsIds}:p.category?{rowFilter:{path:'summary.category',value:p.category},newCategory:p.category,...(p.id==='news-latest'?{newsOverview:true}:{})}:{newsOverview:true,newCategory:'latest'})
-   block.fields.push({documentId:d.id,path,label:cleanLabel,...(formGroup?{formGroup}:{}),searchTerms:labels(s).join(' '),schema:{...s,label:cleanLabel,...(location?{singleLine:location.singleLine}:{}),...(location?.readingGroup?{advanced:true,readingGroup:location.readingGroup,help:location.help}:{}),...newsList}})
+   block.fields.push({documentId:d.id,path,label:cleanLabel,...(formGroup?{formGroup}:{}),searchTerms:labels(s).join(' '),schema:{...s,label:cleanLabel,...(d.id==='site-visuals'&&sharedHeroImageScopes[path]?{help:[s.help,'更換共用圖片會影響：'+sharedHeroImageScopes[path]+' 不需要更換時，保留原圖即可。'].filter(Boolean).join(' ')}:{}),...(location?{singleLine:location.singleLine}:{}),...(location?.readingGroup?{advanced:true,readingGroup:location.readingGroup,help:location.help}:{}),...newsList}})
   }
   if(p.scopes?.[d.id]){for(const path of p.scopes[d.id]){const s=path.split('.').reduce((s,key)=>s?.fields?.[key],schema);if(s)add(path,s)}continue}
   for(const[key,s]of Object.entries(schema.fields||{})){
@@ -254,7 +254,7 @@ export function pageBlocks(p,documents){
  }
  for(const block of blocks)block.fields=placeDestinations(block.fields,f=>f.documentId+':'+f.path,f=>f.schema.destinationAfter)
  const sorted=pagePositions[p.id]?.sections.length?pagePositions[p.id].sections.map(s=>s.name):order[p.id]||[]
- return blocks.map(b=>{const positioned=decoratePosition(p.id,b),located=positioned.anchor?{...positioned,href:p.href.split('#')[0]+'#'+positioned.anchor}:positioned;return clarifySharedBlock(p.id,located)}).sort((a,b)=>Number(a.secondary)-Number(b.secondary)||(sorted.includes(a.name)?sorted.indexOf(a.name):99)-(sorted.includes(b.name)?sorted.indexOf(b.name):99))
+ return blocks.map(b=>{const positioned=decoratePosition(p.id,b),located=positioned.anchor?{...positioned,href:p.href.split('#')[0]+'#'+positioned.anchor}:positioned;const heroEditing=heroImageGuidance(located);return {...clarifySharedBlock(p.id,located),...(heroEditing?{displayName:heroEditing.title,heroEditing}:{})}}).sort((a,b)=>Number(a.secondary)-Number(b.secondary)||(sorted.includes(a.name)?sorted.indexOf(a.name):99)-(sorted.includes(b.name)?sorted.indexOf(b.name):99))
 }
 export function pageSummary(p,rows,documents=[]){
  const summaries=rows.filter(w=>w.ids.some(id=>p.ids.includes(id)))
@@ -265,7 +265,7 @@ export function pageSummary(p,rows,documents=[]){
  const caseRows=bodies[storeCasesResource]?.storeCases
  const caseThumbnail=p.id===storeCasesPageId?caseRows?.map(row=>firstImage(row.images)).find(Boolean):p.id==='stores'?firstImage(caseRows?.[0]?.cover):''
  const thumbnail=caseThumbnail||blocks.map(b=>blockThumbnail(b,bodies)).find(Boolean)||(p.id==='inspiration'?firstImage(bodies[storeCasesResource]?.storeCases?.[0]):'')
- return{...p,title,sectionTitle:primary?.sectionTitle||p.name,thumbnail:thumbnail||summaries.map(w=>w.thumbnail).find(Boolean)||'',pending:summaries.some(w=>w.pending),updatedAt:summaries.map(w=>w.updatedAt).filter(Boolean).sort((a,b)=>new Date(b)-new Date(a))[0],blocks,searchTerms:[p.name,title,...summaries.map(w=>w.searchTerms),...blocks.flatMap(b=>[b.name,...b.fields.map(f=>f.label)])].join(' ')}
+ return{...p,title,sectionTitle:primary?.sectionTitle||p.name,thumbnail:thumbnail||summaries.map(w=>w.thumbnail).find(Boolean)||'',pending:summaries.some(w=>w.pending),updatedAt:summaries.map(w=>w.updatedAt).filter(Boolean).sort((a,b)=>new Date(b)-new Date(a))[0],blocks,searchTerms:[p.name,title,...summaries.map(w=>w.searchTerms),...blocks.flatMap(b=>[b.name,b.displayName||'',...b.fields.map(f=>f.label)])].join(' ')}
 }
 export function blockThumbnail(block,bodies){
  const images=block.fields.filter(f=>!/(?:pdf|brochure)Url$|FRANCHISE_BROCHURE_URL$/i.test(f.path)&&!/(?:PDF|型錄|下載)檔案/.test(f.label)).map(f=>{let value=valueAt(bodies[f.documentId],f.path);if(Array.isArray(value)&&f.schema.rowFilter)value=value.filter(v=>valueAt(v,f.schema.rowFilter.path)===f.schema.rowFilter.value);if(Array.isArray(value)&&f.schema.rowImage)value=value.map(row=>valueAt(row,f.schema.rowImage));const image=firstImage(value);return{image,priority:/封面|主視覺/.test(f.label)?0:/裝飾|線稿|標誌|logo|\/decor\//i.test(f.label+' '+image)?2:1}}).filter(i=>i.image)
@@ -279,8 +279,8 @@ export function searchPages(pages,search){
  const results=pages.flatMap(p=>{
   if(!words.length)return[{page:p}]
   const match=text=>words.every(w=>text.toLocaleLowerCase().includes(w))
-  const items=p.blocks.flatMap(block=>(block.items||[]).filter(item=>words.some(w=>item.caption.toLocaleLowerCase().includes(w))&&match(p.title+' '+block.name+' '+item.caption+' '+block.fields.map(f=>f.searchTerms||'').join(' '))).map(item=>({page:p,block,item})))
-  const found=p.blocks.filter(b=>match(p.title+' '+b.name+' '+(b.aliases||[]).map(a=>a.split(':').at(-1)).join(' ')+' '+b.fields.map(f=>f.label+' '+(f.searchTerms||'')).join(' ')))
+  const items=p.blocks.flatMap(block=>(block.items||[]).filter(item=>words.some(w=>item.caption.toLocaleLowerCase().includes(w))&&match(p.title+' '+block.name+' '+(block.displayName||'')+' '+item.caption+' '+block.fields.map(f=>f.searchTerms||'').join(' '))).map(item=>({page:p,block,item})))
+  const found=p.blocks.filter(b=>match(p.title+' '+b.name+' '+(b.displayName||'')+' '+(b.aliases||[]).map(a=>a.split(':').at(-1)).join(' ')+' '+b.fields.map(f=>f.label+' '+(f.searchTerms||'')).join(' ')))
   return [...items,...(found.length?found.map(block=>({page:p,block})):!items.length&&match(p.searchTerms||p.title)?[{page:p}]:[])]
  }).sort((a,b)=>Number(!!b.item)-Number(!!a.item)||Number(b.item?.caption.toLocaleLowerCase()===String(search).trim().toLocaleLowerCase())-Number(a.item?.caption.toLocaleLowerCase()===String(search).trim().toLocaleLowerCase()))
  const articles=new Set()

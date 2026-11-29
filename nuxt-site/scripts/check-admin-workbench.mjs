@@ -962,3 +962,24 @@ assert(sameContent({title:'相同',image:'/a.jpg'},{image:'/a.jpg',title:'相同
  assert.equal(changes.length,4);assert(changes.every(c=>c.impacts.some(i=>i.href.startsWith('/gallery/case10#store-case-'))))
  assert.deepEqual(document.body,before)
 }
+
+const heroSnapshot=JSON.stringify(docs),heroSettings=[]
+for(const page of pageEditors){
+ const bs=pageBlocks(page,docs),hero=bs.find(b=>b.id===page.id+':主視覺標題')
+ if(!hero)continue
+ assert.equal(hero.displayName,'主視覺設定');assert(hero.heroEditing.description.includes('不必'))
+ assert(searchPages([{title:page.name,blocks:bs}],page.name+' 主視覺設定').some(r=>r.block?.id===hero.id),'Search must locate the new visible entry while preserving legacy names')
+ const {mode,documentId,path,scope}=hero.heroEditing
+ assert(scope&&path&&documentId)
+ if(mode==='page')assert(hero.fields.some(f=>f.documentId===documentId&&f.path===path&&f.schema.format==='media'))
+ else{
+  const target=pageBlocks(pageEditors.find(p=>p.id==='visuals'),docs).find(b=>b.id===hero.heroEditing.block)
+  const field=target.fields.find(f=>f.documentId===documentId&&f.path===path)
+  assert.equal(field.schema.format,'media');assert(field.schema.help.includes(scope))
+  assert(!hero.fields.some(f=>f.documentId===documentId&&f.path===path),'Do not duplicate a shared image into individual page write scopes')
+ }
+ heroSettings.push(mode)
+}
+assert.equal(heroSettings.length,16);assert.equal(heroSettings.filter(mode=>mode==='page').length,4)
+assert.equal(JSON.stringify(docs),heroSnapshot,'Hero guidance must never change source data, schemas or images')
+console.log('PASS 16 clear hero editors, four existing page images, 12 shared image shortcuts, explicit impact scopes and unchanged source data')

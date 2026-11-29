@@ -4,7 +4,7 @@ const props=defineProps<{block:any;bodies:Record<string,any>;selected?:any;pageT
 <template>
  <section class="cms-position" aria-label="官網位置示意">
   <header><h2>官網位置預覽</h2><span class="cms-position-badge">局部預覽</span></header>
-  <div class="cms-position-trail">{{ pageTitle }}<template v-if="block?.name&&block.name!==pageTitle"><span aria-hidden="true"> › </span>{{ block.name }}</template><template v-if="selected"> › {{ selected.caption }}</template></div>
+  <div class="cms-position-trail">{{ pageTitle }}<template v-if="(block?.displayName||block?.name)&&block.name!==pageTitle"><span aria-hidden="true"> › </span>{{ block.displayName||block.name }}</template><template v-if="selected"> › {{ selected.caption }}</template></div>
   <section v-if="linkTarget" class="cms-link-target" aria-label="正在設定的官網連結" :data-link-path="linkTarget.path" :data-shared-path="sharedTarget?.path">
    <h3>{{ sharedTarget?.label||linkTarget.label }}</h3>
    <small>{{ sharedTarget?.scope||(linkTarget.shared?'所有相關頁面共用':linkTarget.item?'此筆內容的連結':'本區塊的連結') }} · {{ linkTarget.state }}</small>
