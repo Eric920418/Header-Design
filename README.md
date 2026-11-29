@@ -5628,3 +5628,5 @@ final result: passed
 ## 2026-11-29 建商廚房品牌清單編輯
 
 - 依17.03.55截圖，將原本分散於既有品牌資料與程式常數的品牌卡片整合為置頂的「品牌清單」，下方集中共用文字設定，預設沿用原一張已開放品牌與三張即將推出卡片。可編輯圖片、名稱與狀態，已開放品牌提供標誌、介紹與連結設定；即將推出維持無連結。右側依官網順序完整呈現四張卡片，桌機並排、窄螢幕兩欄以維持文字可讀，並對應選取位置。採選填清單覆寫，未編輯時不回填或搬移資料，原builderProjectCards與共用Coming／Soon文字保留。預設清單投影在同一份內容下維持穩定參照，避免清單選取回報造成重複渲染。既有工作台／內容引導／共用欄位／連結回歸、四張預設卡片與無虛假修改／單張修改／取消還原／刊登狀態單元檢查、pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。本機四次名稱／連結／圖片／狀態隔離預覽、原四張圖片與精準定位、圖片選擇與取消、狀態欄位條件顯示、排序還原、新增取消，以及1440／768／390版面與點選均通過。65文件／147版本含schema指紋不變，自己的測試帳號與預覽已清除；雙正式域原四張卡片圖文、順序、即將推出無連結與原品牌連結實際開啟基準已保存。證據builders-brands-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
+
+- cdac51bdf09cdf4e603194f2cc39b369bcc57844已部署Production dpl_AP8ASJgTjXKSp8YgqwvRrcLQvp4T，READY且雙正式域指向同版。兩域新品牌清單與編輯資產hash一致；原四張卡片圖文／順序／已開放與即將推出狀態、原資料逐項一致，原品牌卡片實際開啟正常。四個品牌精準定位唯一且正常；前一輪固定預約按鈕原連結與實際前往預約區亦通過。正式未建立CMS帳號或修改內容，未做本輪實機Safari測試。證據builders-brands-local.json、builders-brands-public-before.json、builders-brands-public-after.json、builders-brands-production-assets.json及builders-brands-final-1440／768／390.jpg；完成紀錄僅提交README，不再次部署。
