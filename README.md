@@ -5537,3 +5537,5 @@ final result: passed
 
 - 依10.30.51截圖，媒體影音「文章旁的分類選單」統一為「頁面共用設定」，保留舊入口別名；比照最新消息依官網順序區分「文章分類標籤」與「底部分類導覽」，各按鈕文字和目的地成對，右側僅聚焦目前操作的區域與欄位。
 - 查核實際模板發現優惠活動、媒體影音文章上方分類連結仍在使用，先前後台標為未使用的判斷錯誤；本次恢復其編輯，移入各自頁面共用設定，並補上article-header-categories定位。保留原資料路徑、文字、圖片、影片與各自連結，不做正式資料庫更新。既有連結／工作台／共用設定與內容引導檢查通過；本機30欄位精準定位、六次隔離實際預覽、三頁×四尺寸排版與無溢位、原文件不變通過。暫存測試帳號及其預覽已清除，65文件／147版本含schema指紋完全一致，pnpm typecheck通過；pnpm build通過（既有Tailwind sourcemap與JSON import attributes警告保留）。雙正式域三種列表及九篇文章共24頁更新前基準已保存，含三個影音播放入口的原YouTube ID／案例連結。證據位於.gstack/qa-reports/cms-destination-reading-release-20261122/video-shared-*；部署後將逐項比對。
+
+- d3785e7724172073b57e0255c99b86bdd869e7bc已部署Production dpl_35JFrLMUgnNRWMzy3epRviNWkqhi，READY且兩正式域皆已指向該版。正式24頁更新前後文件、文章文字、圖片來源、連結完全一致；九篇文章上方與底部分類的原文字／目的地逐項相符，新增定位唯一且正確；三篇影音在雙域實際點擊後均建立原YouTube ID的播放iframe，案例連結保留（未宣告驗證完整外部影片串流）。四分類目的頁雙域均200。雙域後台新版資產hash一致；測試初次把動態串接的舊入口ID誤當完整靜態字串而失敗，修正資產斷言後通過，未因此修改產品。證據video-shared-public-after.json、video-shared-production-assets.json、video-shared-destinations.json；未做本輪實機Safari測試。完成紀錄僅提交README，不重複部署。
