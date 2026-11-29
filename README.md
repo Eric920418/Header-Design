@@ -5604,3 +5604,5 @@ final result: passed
 ## 2026-11-29 最新加盟資訊文章清單名稱
 
 - 依15.59.30截圖，「最新加盟資訊」的清單標題由「加盟文章」統一為「文章清單」。僅調整工作台顯示名稱，保留原指定三篇文章、搜尋與編輯入口、引用順序及與優惠消息共用的原文資料，不修改資料庫或官網內容。既有工作台／命名回歸、原三篇ID與來源物件不變的投影確認、編譯後清單名稱檢查及pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。兩正式域三篇原順序、每篇實際連結與查看更多入口基準已保存，證據franchise-news-label-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
+
+- f68a03803518e0ea539b402fc867ec967453075d已部署Production dpl_7DiA8qJcRaeDWdmfWWcw3agrSvxT，READY且雙正式域指向同版。兩域後台資產均包含加盟頁專用「文章清單」新名稱，hash相同；三篇原文章／引用順序、原文資料與查看更多連結逐項一致，各篇實際開啟正常。正式未建立CMS帳號或修改資料；證據franchise-news-label-public-after.json與franchise-news-label-production-assets.json，未另做本輪正式CMS登入互動或實機Safari測試。完成紀錄僅提交README，不再次部署。
