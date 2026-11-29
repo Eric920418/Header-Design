@@ -3,7 +3,7 @@ import {destinationGroups,destinationName} from '~/shared/cms/navigation.mjs'
 const props=defineProps<{block:any;bodies:Record<string,any>;selected?:any;pageTitle:string;presentation?:any;focusedField?:string;linkTarget?:any;sharedTarget?:any}>()
 const {data:sitePages}=useNuxtData<any[]>('cms-pages')
 const {data:workspaces}=useNuxtData<any[]>('cms-workspaces')
-const targetName=computed(()=>destinationName(props.linkTarget?.effective,destinationGroups(sitePages.value||[],workspaces.value||[])))
+const targetName=computed(()=>props.linkTarget?.destinationTitle||destinationName(props.linkTarget?.effective,destinationGroups(sitePages.value||[],workspaces.value||[])))
 </script>
 <template>
  <section class="cms-position" aria-label="官網位置示意">

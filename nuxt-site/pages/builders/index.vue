@@ -190,7 +190,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           <h1 id="builders-title"><span>{{ cmsCopy.copy.text2 }}</span><br />{{ cmsCopy.copy.text3 }}</h1>
         </div>
         <div v-reveal="{ anim: 'opalMoveLeft', delay: 120 }" data-ev="opalMoveLeft" class="builders-hero__aside ev">
-          <a :href="BUILDER_APPOINTMENT_HASH" class="builders-round-link">
+          <a id="builders-hero-booking" :href="BUILDER_APPOINTMENT_HASH" class="builders-round-link">
             <span>{{ heroContactLabel }}</span>
             <span class="site-cta-icon builders-round-link__icon"><ArrowRight aria-hidden="true" /></span>
           </a>
