@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {franchiseAdvantageAnchor,isFranchiseAdvantageHeading} from '~/shared/cms/franchise-advantages.mjs'
 import {franchisePartnerAnchor,isFranchisePartnerHeading} from '~/shared/cms/franchise-partners.mjs'
 import {valueAt,withValue,pageFieldValue,pageEditorLink,storeCasesPageId,desktopCatalogueFields,usesDesktopCatalogue,inspirationSharedGroups} from '~/shared/cms/page-editors.mjs'
 import {cmsDate,firstImage} from '~/shared/cms/workflow.mjs'
@@ -71,6 +72,7 @@ const knowledgeSection=computed(()=>legacyKnowledgeSection(route.query.block))
 const basePositionBlock=computed(()=>{
  const original=storeCaseContentPosition(active.value,workbench.selection.value,focusedField.value,bodies.value['data-storeCases']?.storeCases)
  const block=original?.displayName?{...original,name:original.displayName}:original
+ if(block?.kind==='franchise-advantages')return {...block,previewPage:'/franchising/intro#'+franchiseAdvantageAnchor(focusedField.value,workbench.selection.value,bodies.value['data-franchise']?.franchiseAdvantages)}
  if(block?.kind==='franchise-partners')return {...block,previewPage:'/franchising/intro#'+franchisePartnerAnchor(focusedField.value,workbench.selection.value)}
  if(sharedStoreCases.value)return storeCaseSharedPosition(block,pageData.value?.positionPresentation,focusedGroup.value,String(route.query.block||''),focusedField.value)
  if(block?.kind==='builder-catalogue-cards'&&focusedGroup.value===builderCatalogueNoticeAnchor)
@@ -213,7 +215,7 @@ const commonFields=computed<any[]>(()=>{
  const repeated=active.value?.kind==='franchise-marquee'?franchiseMarqueeRows.filter(row=>valueAt(body,row.image)===valueAt(body,row.loop)).map(row=>row.loop):[]
  return visibleFields.value.filter((f:any)=>f.schema.type!=='array'&&!f.schema.advanced&&f!==hardwareTitleField.value&&!catalogueFields.value.includes(f)&&!systemCabinetFields.value.includes(f)&&!homeOneSettings.value.includes(f)&&!builderNoticeFields.value.includes(f)&&!repeated.includes(f.path))
 })
-const partnerSettings=computed(()=>active.value?.kind==='franchise-partners'?[{title:'區塊標題',fields:commonFields.value.filter(f=>isFranchisePartnerHeading(f.path))},{title:'共用影片',fields:commonFields.value.filter(f=>!isFranchisePartnerHeading(f.path))}]:[])
+const partnerSettings=computed(()=>active.value?.kind==='franchise-partners'?[{title:'區塊標題',help:'顯示在影片上方與左側的區塊標題。',fields:commonFields.value.filter(f=>isFranchisePartnerHeading(f.path))},{title:'共用影片',help:'此區塊共用一支影片；下方人物分享是獨立的文字與照片。',fields:commonFields.value.filter(f=>!isFranchisePartnerHeading(f.path))}]:active.value?.kind==='franchise-advantages'?[{title:'區塊標題',help:'官網優勢卡片左側的中英文標題。',fields:commonFields.value.filter(f=>isFranchiseAdvantageHeading(f.path))},{title:'區塊介紹',help:'顯示在左側標題下方。',fields:commonFields.value.filter(f=>f.path==='copy.text30')},{title:'卡片編號文字',help:'六張優勢卡片編號後方共用的文字；不是左側大型組別數字。',fields:commonFields.value.filter(f=>f.path==='copy.text31')}]:[])
 const brochureSettings=computed(()=>franchiseDownloadCommon.value?commonFields.value.filter(f=>franchiseDownloadActions.includes(f.path)):[])
 const downloadSettings=computed(()=>franchiseDownloadCommon.value?franchiseDownloadSettings.map(group=>({...group,fields:commonFields.value.filter(f=>group.fields.includes(f.path))})):[])
 const mainFields=computed(()=>commonFields.value.filter(f=>!brochureSettings.value.includes(f)&&!downloadSettings.value.some(group=>group.fields.includes(f))))
@@ -457,7 +459,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <p v-if="active?.kind==='builders-appointment'" class="cms-field-help">中英文主標題及前置英文留空時沿用官網原文。</p>
     <fieldset v-for="group in partnerSettings" :key="group.title" :disabled="busy" class="cms-edit-form">
      <legend>{{ group.title }}</legend>
-     <p class="cms-field-help">{{ group.title==='區塊標題'?'顯示在影片上方與左側的區塊標題。':'此區塊共用一支影片；下方人物分享是獨立的文字與照片。' }}</p>
+     <p class="cms-field-help">{{ group.help }}</p>
      <AdminFields v-for="f in group.fields" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
     </fieldset>
     <fieldset v-if="!partnerSettings.length" :disabled="busy" class="cms-edit-form" :class="{'cms-franchise-support-settings':active?.kind==='franchise-support'}">

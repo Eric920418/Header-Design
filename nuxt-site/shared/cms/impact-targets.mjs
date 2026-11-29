@@ -1,3 +1,4 @@
+import {franchiseAdvantagesDocument,isFranchiseAdvantageHeading,franchiseAdvantageAnchor} from './franchise-advantages.mjs'
 import {franchisePartnersDocument,isFranchisePartnerHeading,franchisePartnerAnchor} from './franchise-partners.mjs'
 import { resourceGuide } from './presentation.mjs'
 import { HOME_HERO_ID, heroSeriesTitle } from './hero-media.mjs'
@@ -47,6 +48,8 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
  if(documentId==='view-pages-service-process'&&serviceHeadingPaths.includes(path))return[target('服務流程 → 介紹標題與英文標籤','/service-process#service-intro-title')]
  const targets = resourceGuide(documentId)?.impacts || []
  const [key, index, property] = path.split('.')
+ if(documentId===franchiseAdvantagesDocument&&(isFranchiseAdvantageHeading(path)||['copy.text30','copy.text31'].includes(path)))return[target('加盟介紹 → 專業品牌實力','/franchising/intro#'+franchiseAdvantageAnchor(path))]
+ if(documentId==='data-franchise'&&key==='franchiseAdvantages')return[target('加盟介紹 → 優勢卡片','/franchising/intro#'+franchiseAdvantageAnchor(path,rowId?{value:{id:rowId}}:undefined))]
  if (documentId === HOME_HERO_ID && (!path || /^slides(?:\.\d+(?:\.(?:title|route))?)?$/.test(path))) {
   const pages = context.heroTitlePages
   if (previous && next && pages) {

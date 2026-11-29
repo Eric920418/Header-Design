@@ -1,3 +1,4 @@
+import {franchiseAdvantageHeadingFields,franchiseAdvantagesHeading,franchiseAdvantageAnchor,effectiveFranchiseAdvantagesBody} from '../shared/cms/franchise-advantages.mjs'
 import {franchisePartnersDocument,franchisePartnerHeadingFields,franchisePartnersHeading,franchisePartnerAnchor,effectiveFranchisePartnersBody} from '../shared/cms/franchise-partners.mjs'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
@@ -999,3 +1000,21 @@ assert.equal(franchisePartnersHeading({partnersChineseTitle:''}).partnersChinese
 assert.equal(franchisePartnerAnchor('franchiseVideoId'),'franchise-partners-video');assert.equal(franchisePartnerAnchor('franchiseTestimonials.1.quote'),'franchise-partner-1')
 assert.equal(JSON.stringify(partnerDoc),partnerBefore,'No fallback headings may be written into original documents or schemas')
 console.log('PASS editable original partner headings, exact fields and anchors, isolated changes, no phantom defaults, explicit blanks and unchanged source')
+
+const advantagesBlock=franchise.find(b=>b.id==='franchise:專業品牌實力'),advantagesDoc=docs.find(d=>d.id==='view-pages-franchising-intro'),advantagesSnapshot=JSON.stringify(docs)
+assert.equal(advantagesBlock.kind,'franchise-advantages')
+for(const[key,field]of Object.entries(franchiseAdvantageHeadingFields)){
+ const f=advantagesBlock.fields.find(f=>f.path==='copy.'+key);assert.equal(f.label,field.label);assert.equal(pageFieldValue(previewBodies,f),advantagesDoc.body.copy[key]??field.fallback)
+ const edited=structuredClone(advantagesDoc.body);edited.copy[key]='自訂品牌實力標題';validate(edited,advantagesDoc.schema);checkPageBody(partnerPage,advantagesDoc.id,advantagesDoc.body,edited,advantagesDoc.schema)
+ const changes=pageChanges(franchise,[advantagesDoc],{[advantagesDoc.id]:advantagesDoc.body},{[advantagesDoc.id]:edited});assert.equal(changes.length,1);assert.equal(changes[0].path,f.path)
+ assert.equal(franchiseAdvantageAnchor(f.path),field.anchor);assert.equal(franchiseAdvantagesHeading(edited.copy)[key],'自訂品牌實力標題')
+}
+assert.equal(advantagesBlock.fields.find(f=>f.path==='copy.text31').label,'優勢卡片編號後的文字')
+const originalCards=previewBodies['data-franchise'].franchiseAdvantages
+assert.equal(originalCards.length,6)
+for(const[index,row]of originalCards.entries())for(const[part,suffix]of [['image','image'],['title','title'],['summary','summary'],['features.0.label','feature-0']])assert.equal(franchiseAdvantageAnchor('franchiseAdvantages.'+index+'.'+part,{index,value:row},originalCards),'franchise-advantage-'+row.id+'-'+suffix)
+assert.equal(franchiseAdvantageAnchor('copy.text31',{index:4,value:originalCards[4]},originalCards),'franchise-advantage-'+originalCards[4].id+'-meta')
+assert.equal(pageChanges(franchise,[advantagesDoc],{[advantagesDoc.id]:advantagesDoc.body},{[advantagesDoc.id]:effectiveFranchiseAdvantagesBody(advantagesDoc.id,advantagesDoc.body)}).length,0)
+assert.equal(franchiseAdvantagesHeading({advantagesChineseTitle:''}).advantagesChineseTitle,'')
+assert.equal(JSON.stringify(docs),advantagesSnapshot)
+console.log('PASS four canonical advantage heading labels, preserved original fallbacks, isolated valid edits, six stable card locations, shared metadata and unchanged source')

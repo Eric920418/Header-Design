@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {franchiseAdvantagesHeading} from '~/shared/cms/franchise-advantages.mjs'
 import {franchisePartnersHeading} from '~/shared/cms/franchise-partners.mjs'
 import {ArrowRight,ArrowUpRight,Play,Plus,Search,MessageSquare,Download,MapPin,ExternalLink,Check,Clock3} from 'lucide-vue-next'
 import type {BrandPavilion} from '~/types/content'
@@ -24,6 +25,10 @@ const {data:sitePages}=useNuxtData<any[]>('cms-pages')
 const {data:workspaces}=useNuxtData<any[]>('cms-workspaces')
 const destinations=computed(()=>destinationGroups(sitePages.value||[],workspaces.value||[]))
 const destinationTitle=computed(()=>destinationName(scene.value.destination?.value,destinations.value)||'沿用既有連結')
+const advantageHeading=computed(()=>franchiseAdvantagesHeading(props.bodies['view-pages-franchising-intro']?.copy))
+const advantageExample=computed(()=>props.selected?.value||props.bodies['data-franchise']?.franchiseAdvantages?.[0])
+const advantageIndex=computed(()=>props.selected?.index??0)
+const advantageFocus=(part:string)=>highlighted('franchiseAdvantages.'+advantageIndex.value+'.'+part)
 const partnerHeading=computed(()=>franchisePartnersHeading(props.bodies['view-pages-franchising-intro']?.copy))
 const partnerVideoId=computed(()=>{const raw=props.bodies['site-visuals']?.franchiseVideoId||'';if(/^[\w-]{11}$/.test(raw))return raw;try{const u=new URL(raw);const id=['youtu.be','www.youtu.be'].includes(u.hostname)?u.pathname.slice(1):['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(u.hostname)?u.searchParams.get('v')||u.pathname.split('/')[2]:'';return u.protocol==='https:'&&/^[\w-]{11}$/.test(id||'')?id:''}catch{return''}})
 const scene=computed(()=>pagePositionContent(props.block,props.bodies,props.presentation,props.selected,props.focusedField))
@@ -114,7 +119,7 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
 <template>
  <div class="cms-page-position-scene cms-website-scene" :data-position-kind="scene.kind">
   <div class="cms-position-sitebar"><span>設計案例 · 廚房產品 · 門市與服務</span><img src="/home-2026/logos/sakura-kitchen-horizontal.svg" alt="SAKURA KITCHEN" /><span>品牌承諾 · 我要加盟</span></div>
-  <div v-if="scene.contextImage&&!scene.displaySettings.length&&!['franchise-partners','home-promise','hero','builder-series-hero','breadcrumb','page-breadcrumb','case-header','case-breadcrumb','inactive','news-shared','franchise-application','franchise-download-breadcrumb'].includes(scene.kind)&&!scene.fixedAction" class="cms-scene-context-image" :class="{'cms-franchise-download-context':franchiseDownloadCopy}">
+  <div v-if="scene.contextImage&&!scene.displaySettings.length&&!['franchise-advantages','franchise-partners','home-promise','hero','builder-series-hero','breadcrumb','page-breadcrumb','case-header','case-breadcrumb','inactive','news-shared','franchise-application','franchise-download-breadcrumb'].includes(scene.kind)&&!scene.fixedAction" class="cms-scene-context-image" :class="{'cms-franchise-download-context':franchiseDownloadCopy}">
    <AdminThumbnail :src="scene.contextImage" :alt="pageTitle+'頁面位置參照'" /><span>{{ franchiseDownloadCopy?.text4 || cataloguePageCopy?.text1 || pageTitle }}</span>
   </div>
   <section class="cms-scene-target" :aria-label="block?.name+'的位置示意'">
@@ -528,7 +533,7 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
      <small :class="{'is-focused':highlighted('copy.englishLabel')}">{{ serviceIntro.englishLabel }}</small>
      <div><h3 :class="{'is-focused':highlighted('copy.text2')}">{{ bodies[serviceHeadingDocument]?.copy?.text2 }}</h3><strong :class="{'is-focused':highlighted('copy.englishTitle')}">{{ serviceIntro.englishTitle }}</strong><p :class="{'is-focused':highlighted('copy.text6')}">{{ bodies[serviceHeadingDocument]?.copy?.text6 }}</p></div>
     </header>
-    <header v-else-if="scene.kind!=='franchise-partners'&&(headings.length||eyebrows.length)" class="cms-scene-heading"><small v-for="f in eyebrows" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</small><h3 v-for="f in headings" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</h3></header>
+    <header v-else-if="!['franchise-advantages','franchise-partners'].includes(scene.kind)&&(headings.length||eyebrows.length)" class="cms-scene-heading"><small v-for="f in eyebrows" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</small><h3 v-for="f in headings" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</h3></header>
     <template v-if="scene.kind==='filter'">
      <div class="cms-scene-filter">
       <strong :class="{'is-focused':highlighted('copy.text3')}">{{ bodies['view-pages-gallery-index']?.copy?.text3 }}</strong>
@@ -557,6 +562,18 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
      <dl v-if="scene.kind==='map'&&regions.length" class="cms-scene-details"><template v-for="[region,cities] in regions" :key="region"><dt>{{ region }}</dt><dd>{{ cities.join('、') }}</dd></template></dl>
      <dl v-if="scene.details.length" class="cms-scene-details"><template v-for="f in scene.details" :key="f.label"><dt>{{ f.label }}</dt><dd>{{ f.value }}</dd></template></dl>
     </template>
+    <template v-else-if="scene.kind==='franchise-advantages'">
+     <p data-advantage-heading="text26" :class="{'is-focused':highlighted('copy.text26')}">{{ advantageHeading.text26 }}</p>
+     <h3 v-for="key in ['advantagesChineseTitle','advantagesEnglishTitleFirst','advantagesEnglishTitleSecond']" :key="key" :data-advantage-heading="key" :class="{'is-focused':highlighted('copy.'+key)}">{{ advantageHeading[key] }}</h3>
+     <p data-advantage-intro :class="{'is-focused':highlighted('copy.text30')}">{{ bodies['view-pages-franchising-intro']?.copy?.text30 }}</p>
+     <article v-if="advantageExample" data-advantage-card>
+      <div data-advantage-image style="position:relative" :class="{'is-focused':advantageFocus('image')||advantageFocus('imageAlt')||advantageFocus('badge')}"><AdminThumbnail :src="advantageExample.image" :alt="advantageExample.imageAlt" class="cms-scene-wide-image" style="height:auto;aspect-ratio:1.68/1;object-fit:cover" /><small v-if="advantageExample.badge" style="position:absolute;left:12px;top:12px;border-radius:999px;background:#caa05c;color:#fff;padding:6px 10px">{{ advantageExample.badge }}</small></div>
+      <small data-advantage-meta :class="{'is-focused':highlighted('copy.text31')||advantageFocus('number')}">{{ advantageExample.number }}{{ bodies['view-pages-franchising-intro']?.copy?.text31 }}</small>
+      <h3 data-advantage-title :class="{'is-focused':advantageFocus('title')}">{{ advantageExample.title }}</h3>
+      <p :class="{'is-focused':advantageFocus('summary')}">{{ advantageExample.summary }}</p>
+      <ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;list-style:none;padding:12px 0 0;border-top:1px solid #e3e3e8"><li v-for="(feature,index) in advantageExample.features" style="display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center" :key="index" :class="{'is-focused':advantageFocus('features.'+index+'.icon')||advantageFocus('features.'+index+'.label')}"><AdminThumbnail :src="feature.icon" :alt="feature.label+'圖示'" style="width:34px;height:34px;object-fit:contain" />{{ feature.label }}</li></ul>
+     </article>
+    </template>
     <template v-else-if="scene.kind==='franchise-partners'">
     <p :class="{'is-focused':highlighted('copy.partnersEnglishLabel')}" data-partner-heading="partnersEnglishLabel">{{ partnerHeading.partnersEnglishLabel }}</p>
     <h3 v-for="key in ['partnersChineseTitle','partnersEnglishTitleFirst','partnersEnglishTitleSecond']" :key="key" :data-partner-heading="key" :class="{'is-focused':highlighted('copy.'+key)}">{{ partnerHeading[key] }}</h3>
@@ -578,7 +595,7 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
      <div class="cms-scene-cards" :class="{'is-single':scene.items.length===1,'is-logo':scene.kind==='logos','is-catalogue':scene.kind==='catalogue','is-timeline':scene.kind==='timeline','is-step':scene.kind==='steps'}"><article v-for="(item,index) in scene.items" :key="index"><AdminThumbnail v-if="item.image" :src="item.image" :alt="item.title+'對應圖片'" :contain="['logos','products','steps'].includes(scene.kind)" /><small v-if="item.value?.number||item.value?.englishTitle||item.value?.eyebrow">{{ item.value.number||item.value.englishTitle||item.value.eyebrow }}</small><h3>{{ item.title }}</h3><p v-if="itemText(item)">{{ itemText(item) }}</p><p v-if="item.value?.enabled===false" class="cms-scene-paused">此內容目前暫停顯示</p></article></div></template>
     <template v-else><div v-if="media.length>1" class="cms-scene-media-grid"><figure v-for="f in media" :key="f.path" :class="{'is-focused':highlighted(f.path)}"><AdminThumbnail :src="f.image" :alt="f.label+'對應圖片'" /><figcaption>{{ f.label }}</figcaption></figure></div><AdminThumbnail v-else-if="scene.image" :src="scene.image" :alt="block?.name+(scene.image?'對應圖片':'位置示意圖')" class="cms-scene-wide-image" :contain="!scene.image||scene.kind==='logos'" /><dl v-if="scene.details.length" class="cms-scene-details"><template v-for="f in scene.details" :key="f.label"><dt>{{ f.label }}</dt><dd>{{ f.value }}</dd></template></dl></template>
     <div v-if="focusedDestination?.button&&block?.id?.startsWith('knowledge:')&&!scene.fixedAction" class="cms-scene-buttons"><span class="is-focused">{{ focusedDestination.button }}<ArrowRight :size="13" /></span></div>
-    <div v-if="!['franchise-partners','filter','results','empty','navigation','footer','form','table','comments','download'].includes(scene.kind)" class="cms-scene-reading"><p v-for="f in captions" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</p></div>
+    <div v-if="!['franchise-advantages','franchise-partners','filter','results','empty','navigation','footer','form','table','comments','download'].includes(scene.kind)" class="cms-scene-reading"><p v-for="f in captions" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</p></div>
    </template>
    <div v-if="block?.id!=='news:頁面共用設定'&&!storeExampleKind&&!['franchise-news','home-promise','builder-series-hero','builder-catalogue-cards','download-catalogue','product-care','breadcrumb','page-breadcrumb','case-header','case-breadcrumb','news-shared','franchise-support','franchise-download-document','franchise-download-catalogue','franchise-download-breadcrumb','franchise-application'].includes(scene.kind)&&scene.buttons.length" class="cms-scene-buttons">
     <span v-for="field in scene.buttons" :key="field.path" :class="{'is-focused':highlighted(field.path)}">{{ field.value }}<ArrowRight :size="13" /></span>

@@ -1,3 +1,4 @@
+import {franchiseAdvantagesDocument,franchiseAdvantageHeadingFields,franchiseAdvantageAnchor} from '../shared/cms/franchise-advantages.mjs'
 import {franchisePartnersDocument,franchisePartnerHeadingFields} from '../shared/cms/franchise-partners.mjs'
 import {serviceHeadingDocument,serviceHeadingFields} from '../shared/cms/service-headings.mjs'
 import assert from 'node:assert/strict'
@@ -147,6 +148,7 @@ for(const[id,file]of Object.entries(files)){
  const source=await readFile(new URL(file,root),'utf8'),schema=editingSchema(seed.find(d=>d.id===id).schema,id)
  const linkSource=id==='view-pages-knowledge-design-slug-'?await readFile(new URL('components/internal/KnowledgeRelatedCarousel.vue',root),'utf8'):source
  const used=new Set([...source.matchAll(/cmsCopy\.copy\.([a-zA-Z0-9_]+)/g)].map(m=>m[1]))
+ if(id===franchiseAdvantagesDocument&&source.includes('franchiseAdvantagesHeading(cmsCopy.copy)'))for(const key of Object.keys(franchiseAdvantageHeadingFields))if(source.includes('.'+key))used.add(key)
  if(id===franchisePartnersDocument&&source.includes('franchisePartnersHeading(cmsCopy.copy)'))for(const key of Object.keys(franchisePartnerHeadingFields))if(source.includes('.'+key))used.add(key)
  if(id===serviceHeadingDocument&&source.includes('serviceHeading(cmsCopy.copy)'))for(const key of Object.keys(serviceHeadingFields))if(source.includes('introHeading.'+key))used.add(key)
  if(id===HOME_PROJECT_ID&&source.includes('homeProjectHeading(cmsCopy.copy)'))for(const key of Object.keys(homeProjectHeading()))if(source.includes('heading.'+key))used.add(key)
@@ -183,3 +185,6 @@ assert.deepEqual(newsBreadcrumb({breadcrumbHome:' ',breadcrumbList:'更新總覽
 for(const f of overviewTrail.fields)assert.deepEqual(fieldImpacts({documentId:f.documentId,path:f.path}),[{label:'優惠消息總覽 → 位置導覽',href:'/news#news-breadcrumb'}])
 assert.equal(JSON.stringify(overview),overviewOriginal)
 console.log('PASS news overview breadcrumb order, editable optional labels, original blank defaults, exact source anchor, isolated impacts and immutable source')
+
+for(const[key,f]of Object.entries(franchiseAdvantageHeadingFields))assert.deepEqual(fieldImpacts({documentId:franchiseAdvantagesDocument,path:'copy.'+key}),[{label:'加盟介紹 → 專業品牌實力',href:'/franchising/intro#'+f.anchor}])
+assert.equal(fieldImpacts({documentId:'data-franchise',path:'franchiseAdvantages.3.image',rowId:'stable-card'})[0].href,'/franchising/intro#franchise-advantage-stable-card-image')
