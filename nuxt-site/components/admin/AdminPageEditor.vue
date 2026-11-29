@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {franchiseFaqAnchor,isFranchiseFaqHeading} from '~/shared/cms/franchise-faq.mjs'
 import {franchiseSupportAnchor} from '~/shared/cms/franchise-support.mjs'
 import {franchiseMarketingAnchor,isFranchiseMarketingHeading} from '~/shared/cms/franchise-marketing.mjs'
 import {franchiseInvitationAnchor} from '~/shared/cms/franchise-invitation.mjs'
@@ -75,6 +76,7 @@ const knowledgeSection=computed(()=>legacyKnowledgeSection(route.query.block))
 const basePositionBlock=computed(()=>{
  const original=storeCaseContentPosition(active.value,workbench.selection.value,focusedField.value,bodies.value['data-storeCases']?.storeCases)
  const block=original?.displayName?{...original,name:original.displayName}:original
+ if(block?.kind==='franchise-faq')return {...block,previewPage:'/franchising/intro#'+franchiseFaqAnchor(focusedField.value,workbench.selection.value)}
  if(block?.kind==='franchise-support')return {...block,previewPage:'/franchising/intro#'+franchiseSupportAnchor(focusedField.value,workbench.selection.value)}
  if(block?.kind==='franchise-marketing')return {...block,previewPage:'/franchising/intro#'+franchiseMarketingAnchor(focusedField.value,workbench.selection.value)}
  if(block?.kind==='franchise-invitation')return {...block,previewPage:'/franchising/intro#'+franchiseInvitationAnchor(focusedField.value)}
@@ -221,7 +223,7 @@ const commonFields=computed<any[]>(()=>{
  const repeated=active.value?.kind==='franchise-marquee'?franchiseMarqueeRows.filter(row=>valueAt(body,row.image)===valueAt(body,row.loop)).map(row=>row.loop):[]
  return visibleFields.value.filter((f:any)=>f.schema.type!=='array'&&!f.schema.advanced&&f!==hardwareTitleField.value&&!catalogueFields.value.includes(f)&&!systemCabinetFields.value.includes(f)&&!homeOneSettings.value.includes(f)&&!builderNoticeFields.value.includes(f)&&!repeated.includes(f.path))
 })
-const partnerSettings=computed(()=>active.value?.kind==='franchise-marketing'?[{title:'區塊標題',help:'顯示在文章輪播上方與左側；不會更改文章卡片標題。',fields:commonFields.value.filter(f=>isFranchiseMarketingHeading(f.path))},{title:'區塊介紹',help:'顯示在區塊標題下方、文章輪播上方。',fields:commonFields.value.filter(f=>f.path==='copy.text42')}]:active.value?.kind==='franchise-partners'?[{title:'區塊標題',help:'顯示在影片上方與左側的區塊標題。',fields:commonFields.value.filter(f=>isFranchisePartnerHeading(f.path))},{title:'共用影片',help:'此區塊共用一支影片；下方人物分享是獨立的文字與照片。',fields:commonFields.value.filter(f=>!isFranchisePartnerHeading(f.path))}]:active.value?.kind==='franchise-advantages'?[{title:'區塊標題',help:'官網優勢卡片左側的中英文標題。',fields:commonFields.value.filter(f=>isFranchiseAdvantageHeading(f.path))},{title:'區塊介紹',help:'顯示在左側標題下方。',fields:commonFields.value.filter(f=>f.path==='copy.text30')},{title:'卡片編號文字',help:'六張優勢卡片編號後方共用的文字；不是左側大型組別數字。',fields:commonFields.value.filter(f=>f.path==='copy.text31')}]:[])
+const partnerSettings=computed(()=>franchiseFaq.value?[{title:'區塊標題',help:'顯示在問答與下載卡片上方，所有問題共用。',fields:commonFields.value.filter(f=>isFranchiseFaqHeading(f.path))},{title:'右側加盟資料卡片',help:'卡片封面與前往頁面；不會更改問答內容。',fields:commonFields.value.filter(f=>!isFranchiseFaqHeading(f.path))}]:active.value?.kind==='franchise-marketing'?[{title:'區塊標題',help:'顯示在文章輪播上方與左側；不會更改文章卡片標題。',fields:commonFields.value.filter(f=>isFranchiseMarketingHeading(f.path))},{title:'區塊介紹',help:'顯示在區塊標題下方、文章輪播上方。',fields:commonFields.value.filter(f=>f.path==='copy.text42')}]:active.value?.kind==='franchise-partners'?[{title:'區塊標題',help:'顯示在影片上方與左側的區塊標題。',fields:commonFields.value.filter(f=>isFranchisePartnerHeading(f.path))},{title:'共用影片',help:'此區塊共用一支影片；下方人物分享是獨立的文字與照片。',fields:commonFields.value.filter(f=>!isFranchisePartnerHeading(f.path))}]:active.value?.kind==='franchise-advantages'?[{title:'區塊標題',help:'官網優勢卡片左側的中英文標題。',fields:commonFields.value.filter(f=>isFranchiseAdvantageHeading(f.path))},{title:'區塊介紹',help:'顯示在左側標題下方。',fields:commonFields.value.filter(f=>f.path==='copy.text30')},{title:'卡片編號文字',help:'六張優勢卡片編號後方共用的文字；不是左側大型組別數字。',fields:commonFields.value.filter(f=>f.path==='copy.text31')}]:[])
 const brochureSettings=computed(()=>franchiseDownloadCommon.value?commonFields.value.filter(f=>franchiseDownloadActions.includes(f.path)):[])
 const downloadSettings=computed(()=>franchiseDownloadCommon.value?franchiseDownloadSettings.map(group=>({...group,fields:commonFields.value.filter(f=>group.fields.includes(f.path))})):[])
 const mainFields=computed(()=>commonFields.value.filter(f=>!brochureSettings.value.includes(f)&&!downloadSettings.value.some(group=>group.fields.includes(f))))
@@ -460,7 +462,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <AdminFields v-for="f in commonFields" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </fieldset>
    <section v-if="collections.length&&commonFields.length&&!franchiseCatalogue&&!newsOverviewSettings" class="cms-common-settings cms-shared-settings">
-    <h3>{{ active?.sharedSettingsTitle|| (franchiseFaq?'右側加盟資料卡片':newsRecent?'側欄標題設定':active?.kind==='product-care'?'選購指南標題與共用文字':active?.id==='home:主視覺輪播'?'輪播區塊共用設定':'本區塊共用設定') }}</h3>
+    <h3>{{ franchiseFaq?'本區塊共用設定':active?.sharedSettingsTitle|| (newsRecent?'側欄標題設定':active?.kind==='product-care'?'選購指南標題與共用文字':active?.id==='home:主視覺輪播'?'輪播區塊共用設定':'本區塊共用設定') }}</h3>
     <p v-if="active?.kind==='builders-strengths'" class="cms-field-help">這些文字顯示在官網圖文旁，留空時沿用官網原文。</p>
     <p v-if="active?.kind==='builders-appointment'" class="cms-field-help">中英文主標題及前置英文留空時沿用官網原文。</p>
     <fieldset v-for="group in partnerSettings" :key="group.title" :disabled="busy" class="cms-edit-form">
@@ -508,7 +510,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)">
      <template #list="{rows,choose,add,reorder,publication}"><AdminCaseManager :library="pageData.positionPresentation?.caseLibrary||[]" :custom-rows="rows" :published-custom="publishedCustomCases" :choose="choose" :add="add" :reorder="reorder" :publication="publication" /></template>
     </AdminItems>
-   </div><div v-else-if="active?.kind==='franchise-support'||franchiseFaq" class="cms-block-field">
+   </div><div v-else-if="active?.kind==='franchise-support'||franchiseFaq" class="cms-block-field" :data-cms-document="f.documentId" :data-cms-path="f.path">
     <p v-if="franchiseFaq" class="cms-field-help">官網顯示排序前 {{ FRANCHISE_FAQ_DISPLAY_LIMIT }} 題。</p>
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" :fallback-image="franchiseFaq?faqCover:franchiseSupportImage(bodies)" :display-limit="franchiseFaq?FRANCHISE_FAQ_DISPLAY_LIMIT:undefined" @update:model-value="update(f,$event)" />
    </div><div v-else-if="active?.kind==='builders-home-one'" class="cms-block-field">

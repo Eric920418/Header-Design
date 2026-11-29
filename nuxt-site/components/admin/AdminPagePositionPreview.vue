@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {franchiseFaqHeading} from '~/shared/cms/franchise-faq.mjs'
 import {franchiseSupportParts} from '~/shared/cms/franchise-support.mjs'
 import {franchiseMarketingHeading} from '~/shared/cms/franchise-marketing.mjs'
 import {franchiseInvitationHeading} from '~/shared/cms/franchise-invitation.mjs'
@@ -28,6 +29,8 @@ const {data:sitePages}=useNuxtData<any[]>('cms-pages')
 const {data:workspaces}=useNuxtData<any[]>('cms-workspaces')
 const destinations=computed(()=>destinationGroups(sitePages.value||[],workspaces.value||[]))
 const destinationTitle=computed(()=>destinationName(scene.value.destination?.value,destinations.value)||'沿用既有連結')
+const faqHeading=computed(()=>franchiseFaqHeading(props.bodies['view-pages-franchising-intro']?.copy))
+const faqFocus=(index:number,key:string)=>props.focusedField==='franchiseFaqItems.'+index+'.'+key
 const marketingHeading=computed(()=>franchiseMarketingHeading(props.bodies['view-pages-franchising-intro']?.copy))
 const marketingExample=computed(()=>props.selected?.value||props.bodies['data-franchise']?.franchiseMarketingStories?.[0])
 const marketingIndex=computed(()=>props.selected?.index??0)
@@ -186,12 +189,16 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
     </div>
    </article>
    <div v-else-if="scene.kind==='franchise-faq'" class="cms-franchise-faq-preview">
+    <header class="cms-franchise-faq-heading" data-faq-heading-area>
+     <small data-faq-heading="faqEnglishLabel" :class="{'is-focused':highlighted('copy.faqEnglishLabel')}">{{ faqHeading.faqEnglishLabel }}</small>
+     <h3 data-faq-heading="faqChineseTitle" :class="{'is-focused':highlighted('copy.faqChineseTitle')}">{{ faqHeading.faqChineseTitle }}</h3>
+     <strong v-for="key in ['faqEnglishTitleFirst','faqEnglishTitleSecond']" :key="key" :data-faq-heading="key" :class="{'is-focused':highlighted('copy.'+key)}">{{ faqHeading[key] }}</strong>
+    </header>
     <div class="cms-franchise-faq-questions">
-     <h3>了解加盟資訊</h3>
      <p v-if="selected?.index>=FRANCHISE_FAQ_DISPLAY_LIMIT" class="cms-field-help">這題目前超出官網顯示範圍。</p>
-     <div v-for="(item,index) in franchiseQuestions" :key="index" class="cms-scene-question" :class="{'is-focused':index===selected?.index}">
-      <strong>{{ item.question }}</strong><Plus :size="15" aria-hidden="true" />
-      <p v-if="index===(selected?.index??0)">{{ item.answer }}</p>
+     <div v-for="(item,index) in franchiseQuestions" :key="index" class="cms-scene-question" :class="{'is-focused':index===selected?.index&&!/\.(question|answer)$/.test(focusedField||'')}">
+      <strong :data-faq-question="index" :class="{'is-focused':faqFocus(index,'question')}">{{ item.question }}</strong><Plus v-if="index!==(selected?.index??0)" :size="15" aria-hidden="true" /><span v-else aria-hidden="true">−</span>
+      <p v-if="index===(selected?.index??0)" :data-faq-answer="index" :class="{'is-focused':faqFocus(index,'answer')}">{{ item.answer }}</p>
      </div>
     </div>
     <aside v-if="franchiseDownloadCard" class="cms-franchise-faq-card" :class="{'is-focused':['copy.field52','copy.field53','copy.field54'].includes(focusedField||'')}">

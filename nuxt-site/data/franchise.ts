@@ -1,4 +1,4 @@
-export const FRANCHISE_FAQ_DISPLAY_LIMIT = 4
+export {FRANCHISE_FAQ_DISPLAY_LIMIT} from '~/shared/cms/franchise-faq.mjs'
 
 export interface FranchiseAdvantage {
   id: string
