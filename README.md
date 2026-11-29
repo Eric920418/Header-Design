@@ -5592,3 +5592,5 @@ final result: passed
 ## 2026-11-29 了解加盟資訊共用標題與問答位置
 
 - 依14.34.34截圖，補上官網原固定的英文標籤、中文主標題與兩段英文主標題，四欄採全站標準名稱，未設定時沿用原文、不回填資料庫。「本區塊共用設定」內分開區塊標題與右側加盟資料卡片；右側標題、問題、解答與下載卡片各自對應實際位置。保留原五題、官網只顯示前四題的規則、預設展開狀態、圖片與原下載連結。新增逐題精準定位，連到某題時自動展開；超出顯示範圍的第5題仍只在後台管理。修正共用標題切換到問答時殘留上個欄位的定位，預覽正負號與展開狀態一致。工作台／內容引導／共用設定／命名／連結回歸與四欄合法隔離寫入、原文／空值保留及無虛假預設修改檢查通過。本機4處標題定位、五題逐筆選取、4標題＋第3題解答＋原卡片條件連結同步共6次實際隔離預覽，以及1440／768／390三尺寸通過。65文件／147版本含schema指紋不變，自己的測試帳號與預覽已清除。雙正式域原問答、原文與標題截圖、四題開合及兩個實際下載入口基準已保存；pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告），部署複驗待補。證據franchise-faq-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/。
+
+- 7aa81ef922ea6717a475d21010180b602f58e95c已部署Production dpl_CozB8Yq7N2UtDjGzzDPnJvMBHsk6，READY且兩正式域指向同版。兩域原五題資料、四題顯示上限、預設展開與逐題開合、原解答、封面圖片與兩個下載入口href／target／rel逐項相同，實際點擊封面及標題均開啟原目的頁。原標題文字、尺寸、字色相同，標題截圖逐像素皆0差異；21個標題／問題／解答／卡片定位各自唯一，直接前往正式第三題解答也能展開原解答並位於視窗內。兩域後台新版資產hash一致，正式未建立CMS帳號或修改內容。本機65文件／147版本含schema指紋保持不變，測試帳號與自己的預覽已清除；未做本輪實機Safari測試。證據franchise-faq-public-after.json、franchise-faq-heading-pixels.json、franchise-faq-production-assets.json、franchise-faq-production-anchors.json及franchise-faq-production-deeplinks.json。完成紀錄僅提交README，不再次部署。
