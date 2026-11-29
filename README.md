@@ -5574,3 +5574,5 @@ final result: passed
 ## 2026-11-29 品牌信賴文章清單命名
 
 - 依14.02.52截圖，品牌信賴下的「品牌行銷案例」清單改為「文章清單」，搜尋提示統一「搜尋文章標題」，新增入口改「新增文章」。僅調整後台呈現文字，沿用franchiseMarketingStories原欄位、五篇資料、編輯入口及官網定位；不修改資料庫內容或官網版面。既有工作台／內容引導／命名回歸通過，並以工作台投影確認清單、搜尋、新增名稱與原五篇欄位及官網定位一致、來源物件不變。pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。兩正式域五篇原文章、圖片與輪播暫停／繼續／前後控制基準已保存；證據franchise-stories-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
+
+- 3b1aac2c5cbf1f03ccc8c8cccd390daf867e0387已部署Production dpl_5e4i1opxZXYN9h4tPm4DRBAVt7Cn，READY且兩正式域指向同版。雙域後台編譯資產均含該清單的三個新名稱，hash一致；五篇原資料、圖片、區塊連結逐項比對不變，輪播暫停／繼續與前後控制實際操作通過，無前端pageerror。正式未建立CMS帳號或修改內容。證據franchise-stories-public-before.json、franchise-stories-public-after.json及franchise-stories-production-assets.json；本輪為呈現名稱調整，未另做正式CMS登入互動或實機Safari測試。完成紀錄僅提交README，不再次部署。
