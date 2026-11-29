@@ -5606,3 +5606,7 @@ final result: passed
 - 依15.59.30截圖，「最新加盟資訊」的清單標題由「加盟文章」統一為「文章清單」。僅調整工作台顯示名稱，保留原指定三篇文章、搜尋與編輯入口、引用順序及與優惠消息共用的原文資料，不修改資料庫或官網內容。既有工作台／命名回歸、原三篇ID與來源物件不變的投影確認、編譯後清單名稱檢查及pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。兩正式域三篇原順序、每篇實際連結與查看更多入口基準已保存，證據franchise-news-label-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
 
 - f68a03803518e0ea539b402fc867ec967453075d已部署Production dpl_7DiA8qJcRaeDWdmfWWcw3agrSvxT，READY且雙正式域指向同版。兩域後台資產均包含加盟頁專用「文章清單」新名稱，hash相同；三篇原文章／引用順序、原文資料與查看更多連結逐項一致，各篇實際開啟正常。正式未建立CMS帳號或修改資料；證據franchise-news-label-public-after.json與franchise-news-label-production-assets.json，未另做本輪正式CMS登入互動或實機Safari測試。完成紀錄僅提交README，不再次部署。
+
+## 2026-11-29 最新加盟資訊共用標題與精準定位
+
+- 依16.18.06截圖，左側是最新加盟資訊、右下參考圖卻是問答區；本次以最新加盟資訊實際官網內容為準，補齊標準標題欄位，並將實際存在的Explore Our前置英文一併開放。保留原英文標籤，新增中文與兩段英文主標題／前置英文；未設定時沿用原文，不覆寫舊text59–61或回填資料庫。共用標題與查看更多按鈕分組，各標題說明明列小標籤／前置小字／中文主標題／英文第一與第二行的實際位置，右側標題／三篇文章／按鈕各自精準定位，保留文章與優惠消息共用編輯及原連結。既有工作台／內容引導／共用欄位／連結／命名回歸、pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。本機確認五個標題、三篇原文章與查看更多精準定位，五次標題、一次按鈕文字及一次第三篇原文章編輯共七次隔離預覽，1440／768／390三尺寸正常。65文件／147版本含schema指紋不變，自己的測試帳號與預覽已清除。雙正式域原文、三篇文章順序與實際開啟、查看更多原連結及標題完整像素基準已保存，證據franchise-news-heading-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。

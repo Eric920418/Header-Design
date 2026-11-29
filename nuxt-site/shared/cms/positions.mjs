@@ -76,7 +76,7 @@ const copyGroups={
   ['了解加盟資訊',{faqEnglishLabel:'區塊英文標籤',faqChineseTitle:'區塊中文主標題',faqEnglishTitleFirst:'區塊英文主標題（第一段）',faqEnglishTitleSecond:'區塊英文主標題（第二段）'}],['品牌信賴',{marketingEnglishLabel:'區塊英文標籤',marketingEnglishLead:'主標題前置英文',marketingChineseTitle:'區塊中文主標題',marketingEnglishTitleFirst:'區塊英文主標題（第一段）',marketingEnglishTitleSecond:'區塊英文主標題（第二段）',text42:'區塊介紹文字'}],['加盟流程與辦法',{text43:'區塊中文主標題',field44:'流程圖',field45:'流程圖圖片說明'}],
   ['加盟資格與條件',{text47:'區塊中文主標題'}],['總部支援',{text46:'按鈕文字',supportDestination:'前往頁面'}],
   ['加盟資料下載入口',{field52:'封面前往頁面',field53:'下載封面圖片',field54:'封面圖片說明',field55:'標題前往頁面',text56:'卡片標題',text57:'卡片介紹文字'}],
-  ['最新加盟資訊',{text58:'區塊英文標籤',field62:'更多消息前往頁面',text63:'更多消息按鈕文字'}],
+  ['最新加盟資訊',{text58:'區塊英文標籤',newsEnglishLead:'主標題前置英文',newsChineseTitle:'區塊中文主標題',newsEnglishTitleFirst:'區塊英文主標題（第一段）',newsEnglishTitleSecond:'區塊英文主標題（第二段）',field62:'更多消息前往頁面',text63:'更多消息按鈕文字'}],
  ],
  'franchising-form':[['加盟申請表單',{text1:'區塊英文標籤',text2:'區塊中文主標題',text3:'表單介紹文字',field4:'下載按鈕前往頁面',text5:'下載按鈕文字'}]],
  'franchising-download':[

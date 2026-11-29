@@ -1,3 +1,4 @@
+import {franchiseNewsSchema,franchiseNewsDocument,franchiseNewsHeadingFields} from './franchise-news-headings.mjs'
 import {franchiseFaqSchema,franchiseFaqDocument,franchiseFaqHeadingFields} from './franchise-faq.mjs'
 import {franchiseSupportSchema,franchiseSupportFields} from './franchise-support.mjs'
 import {franchiseMarketingSchema,franchiseMarketingDocument,franchiseMarketingHeadingFields} from './franchise-marketing.mjs'
@@ -172,6 +173,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId==='data-catalogues'&&normalized==='KITCHEN_CATALOGUES')return{label:'型錄清單',searchLabel:'搜尋型錄名稱'}
  if(resourceId==='view-pages-gallery-slug-'&&normalized==='copy.heroTitle')return{label:'主視覺標題',singleLine:true}
  if(resourceId===franchiseFaqDocument&&normalized==='copy.field52')return{label:'封面前往頁面',help:'若封面和標題原本使用同一個連結，修改此處會一起更新；不同連結則各自保留。'}
+ if(resourceId===franchiseNewsDocument&&normalized.startsWith('copy.')&&Object.hasOwn(franchiseNewsHeadingFields,key))return{label:franchiseNewsHeadingFields[key].label,singleLine:true}
  if(resourceId===franchiseFaqDocument&&normalized.startsWith('copy.')&&Object.hasOwn(franchiseFaqHeadingFields,key))return{label:franchiseFaqHeadingFields[key].label,singleLine:true}
  if(resourceId===franchiseMarketingDocument&&normalized.startsWith('copy.')&&Object.hasOwn(franchiseMarketingHeadingFields,key))return{label:franchiseMarketingHeadingFields[key].label,singleLine:true}
  if(resourceId===franchiseInvitationDocument&&normalized==='copy.'+franchiseInvitationTitleField)return{label:'區塊英文主標題',singleLine:true}
@@ -270,7 +272,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  return{label:'內容欄位',help:'此欄位尚未提供位置說明，請先確認對應範圍。',unmapped:true}
 }
 export function editingSchema(schema,resourceId,path=''){
- if(!path)schema=franchiseFaqSchema(resourceId,franchiseSupportSchema(resourceId,franchiseMarketingSchema(resourceId,franchiseInvitationSchema(resourceId,franchiseAdvantagesSchema(resourceId,franchisePartnersSchema(resourceId,serviceHeadingSchema(resourceId,pageDestinationSchema(resourceId,homeHeadingSchema(resourceId,homeGallerySchema(resourceId,homeHeroSchema(resourceId,schema)))))))))))
+ if(!path)schema=franchiseNewsSchema(resourceId,franchiseFaqSchema(resourceId,franchiseSupportSchema(resourceId,franchiseMarketingSchema(resourceId,franchiseInvitationSchema(resourceId,franchiseAdvantagesSchema(resourceId,franchisePartnersSchema(resourceId,serviceHeadingSchema(resourceId,pageDestinationSchema(resourceId,homeHeadingSchema(resourceId,homeGallerySchema(resourceId,homeHeroSchema(resourceId,schema))))))))))))
  const result={...schema},info=fieldPresentation(resourceId,path,schema)
  if(path)Object.assign(result,info)
  const caption=copyButtonText[resourceId.slice(5)]?.[path.match(/^copy\.field(\d+)$/)?.[1]]

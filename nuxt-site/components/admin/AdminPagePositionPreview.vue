@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {franchiseNewsHeading} from '~/shared/cms/franchise-news-headings.mjs'
 import {franchiseFaqHeading} from '~/shared/cms/franchise-faq.mjs'
 import {franchiseSupportParts} from '~/shared/cms/franchise-support.mjs'
 import {franchiseMarketingHeading} from '~/shared/cms/franchise-marketing.mjs'
@@ -29,6 +30,7 @@ const {data:sitePages}=useNuxtData<any[]>('cms-pages')
 const {data:workspaces}=useNuxtData<any[]>('cms-workspaces')
 const destinations=computed(()=>destinationGroups(sitePages.value||[],workspaces.value||[]))
 const destinationTitle=computed(()=>destinationName(scene.value.destination?.value,destinations.value)||'沿用既有連結')
+const newsHeading=computed(()=>franchiseNewsHeading(props.bodies['view-pages-franchising-intro']?.copy))
 const faqHeading=computed(()=>franchiseFaqHeading(props.bodies['view-pages-franchising-intro']?.copy))
 const faqFocus=(index:number,key:string)=>props.focusedField==='franchiseFaqItems.'+index+'.'+key
 const marketingHeading=computed(()=>franchiseMarketingHeading(props.bodies['view-pages-franchising-intro']?.copy))
@@ -436,16 +438,17 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
     </p>
    </div>
    <div v-else-if="scene.kind==='franchise-news'" class="cms-scene-franchise-news">
-    <span class="cms-franchise-news-eyebrow" :class="{'is-focused':highlighted('copy.text58')}">{{ franchiseDownloadCard?.text58 }}</span>
-    <h3>最新加盟資訊</h3>
-    <p class="cms-franchise-news-heading">Latest Franchise News<br />With <strong>SAKURA KITCHEN</strong></p>
+    <span class="cms-franchise-news-eyebrow" data-news-heading="text58" :class="{'is-focused':highlighted('copy.text58')}">{{ newsHeading.text58 }}</span>
+    <small data-news-heading="newsEnglishLead" :class="{'is-focused':highlighted('copy.newsEnglishLead')}">{{ newsHeading.newsEnglishLead }}</small>
+    <h3 data-news-heading="newsChineseTitle" :class="{'is-focused':highlighted('copy.newsChineseTitle')}">{{ newsHeading.newsChineseTitle }}</h3>
+    <p class="cms-franchise-news-heading"><span data-news-heading="newsEnglishTitleFirst" :class="{'is-focused':highlighted('copy.newsEnglishTitleFirst')}">{{ newsHeading.newsEnglishTitleFirst }}</span><br /><span data-news-heading="newsEnglishTitleSecond" :class="{'is-focused':highlighted('copy.newsEnglishTitleSecond')}">{{ newsHeading.newsEnglishTitleSecond }}</span></p>
     <ol v-if="scene.items.length">
-     <li v-for="item in scene.items" :key="item.id" :class="{'is-focused':item.id===selected?.value?.id}">
+     <li v-for="item in scene.items" :key="item.id" :data-news-article="item.id" :class="{'is-focused':item.id===selected?.value?.id}">
       <span>{{ item.title }}</span><ArrowRight :size="16" aria-hidden="true" />
      </li>
     </ol>
     <p v-else class="cms-field-help">目前沒有顯示中的加盟文章。</p>
-    <div class="cms-scene-buttons"><span :class="{'is-focused':highlighted('copy.text63')}">{{ franchiseDownloadCard?.text63 }}<ArrowRight :size="13" /></span></div>
+    <div class="cms-scene-buttons"><span data-news-more :class="{'is-focused':highlighted('copy.text63')||highlighted('copy.field62')}">{{ franchiseDownloadCard?.text63 }}<ArrowRight :size="13" /></span></div>
    </div>
    <div v-else-if="scene.kind==='news-overview'" class="cms-scene-news-overview">
     <article v-for="item in scene.items" :key="item.title">

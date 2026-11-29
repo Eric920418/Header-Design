@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {franchiseNewsAnchor,isFranchiseNewsHeading} from '~/shared/cms/franchise-news-headings.mjs'
 import {franchiseFaqAnchor,isFranchiseFaqHeading} from '~/shared/cms/franchise-faq.mjs'
 import {franchiseSupportAnchor} from '~/shared/cms/franchise-support.mjs'
 import {franchiseMarketingAnchor,isFranchiseMarketingHeading} from '~/shared/cms/franchise-marketing.mjs'
@@ -76,6 +77,7 @@ const knowledgeSection=computed(()=>legacyKnowledgeSection(route.query.block))
 const basePositionBlock=computed(()=>{
  const original=storeCaseContentPosition(active.value,workbench.selection.value,focusedField.value,bodies.value['data-storeCases']?.storeCases)
  const block=original?.displayName?{...original,name:original.displayName}:original
+ if(block?.kind==='franchise-news'&&(!workbench.editing.value||isFranchiseNewsHeading(focusedField.value)||['copy.field62','copy.text63'].includes(focusedField.value)))return {...block,previewPage:'/franchising/intro#'+franchiseNewsAnchor(focusedField.value,workbench.selection.value,bodies.value['news-articles']?.items)}
  if(block?.kind==='franchise-faq'||block?.id==='franchise:加盟資料下載入口')return {...block,previewPage:'/franchising/intro#'+franchiseFaqAnchor(focusedField.value,workbench.selection.value)}
  if(block?.kind==='franchise-support')return {...block,previewPage:'/franchising/intro#'+franchiseSupportAnchor(focusedField.value,workbench.selection.value)}
  if(block?.kind==='franchise-marketing')return {...block,previewPage:'/franchising/intro#'+franchiseMarketingAnchor(focusedField.value,workbench.selection.value)}
@@ -216,7 +218,7 @@ const commonFields=computed<any[]>(()=>{
  const repeated=active.value?.kind==='franchise-marquee'?franchiseMarqueeRows.filter(row=>valueAt(body,row.image)===valueAt(body,row.loop)).map(row=>row.loop):[]
  return visibleFields.value.filter((f:any)=>f.schema.type!=='array'&&!f.schema.advanced&&f!==hardwareTitleField.value&&!catalogueFields.value.includes(f)&&!systemCabinetFields.value.includes(f)&&!homeOneSettings.value.includes(f)&&!builderNoticeFields.value.includes(f)&&!repeated.includes(f.path))
 })
-const partnerSettings=computed(()=>franchiseFaq.value?[{title:'區塊標題',help:'顯示在問答與下載卡片上方，所有問題共用。',fields:commonFields.value.filter(f=>isFranchiseFaqHeading(f.path))}]:active.value?.kind==='franchise-marketing'?[{title:'區塊標題',help:'顯示在文章輪播上方與左側；不會更改文章卡片標題。',fields:commonFields.value.filter(f=>isFranchiseMarketingHeading(f.path))},{title:'區塊介紹',help:'顯示在區塊標題下方、文章輪播上方。',fields:commonFields.value.filter(f=>f.path==='copy.text42')}]:active.value?.kind==='franchise-partners'?[{title:'區塊標題',help:'顯示在影片上方與左側的區塊標題。',fields:commonFields.value.filter(f=>isFranchisePartnerHeading(f.path))},{title:'共用影片',help:'此區塊共用一支影片；下方人物分享是獨立的文字與照片。',fields:commonFields.value.filter(f=>!isFranchisePartnerHeading(f.path))}]:active.value?.kind==='franchise-advantages'?[{title:'區塊標題',help:'官網優勢卡片左側的中英文標題。',fields:commonFields.value.filter(f=>isFranchiseAdvantageHeading(f.path))},{title:'區塊介紹',help:'顯示在左側標題下方。',fields:commonFields.value.filter(f=>f.path==='copy.text30')},{title:'卡片編號文字',help:'六張優勢卡片編號後方共用的文字；不是左側大型組別數字。',fields:commonFields.value.filter(f=>f.path==='copy.text31')}]:[])
+const partnerSettings=computed(()=>franchiseNews.value?[{title:'區塊標題',help:'文章清單上方的共用標題，不會更改各篇文章標題。',fields:commonFields.value.filter(f=>isFranchiseNewsHeading(f.path))},{title:'查看更多按鈕',help:'文章清單下方的按鈕文字與前往頁面。',fields:commonFields.value.filter(f=>['copy.text63','copy.field62'].includes(f.path))}]:franchiseFaq.value?[{title:'區塊標題',help:'顯示在問答與下載卡片上方，所有問題共用。',fields:commonFields.value.filter(f=>isFranchiseFaqHeading(f.path))}]:active.value?.kind==='franchise-marketing'?[{title:'區塊標題',help:'顯示在文章輪播上方與左側；不會更改文章卡片標題。',fields:commonFields.value.filter(f=>isFranchiseMarketingHeading(f.path))},{title:'區塊介紹',help:'顯示在區塊標題下方、文章輪播上方。',fields:commonFields.value.filter(f=>f.path==='copy.text42')}]:active.value?.kind==='franchise-partners'?[{title:'區塊標題',help:'顯示在影片上方與左側的區塊標題。',fields:commonFields.value.filter(f=>isFranchisePartnerHeading(f.path))},{title:'共用影片',help:'此區塊共用一支影片；下方人物分享是獨立的文字與照片。',fields:commonFields.value.filter(f=>!isFranchisePartnerHeading(f.path))}]:active.value?.kind==='franchise-advantages'?[{title:'區塊標題',help:'官網優勢卡片左側的中英文標題。',fields:commonFields.value.filter(f=>isFranchiseAdvantageHeading(f.path))},{title:'區塊介紹',help:'顯示在左側標題下方。',fields:commonFields.value.filter(f=>f.path==='copy.text30')},{title:'卡片編號文字',help:'六張優勢卡片編號後方共用的文字；不是左側大型組別數字。',fields:commonFields.value.filter(f=>f.path==='copy.text31')}]:[])
 const brochureSettings=computed(()=>franchiseDownloadCommon.value?commonFields.value.filter(f=>franchiseDownloadActions.includes(f.path)):[])
 const downloadSettings=computed(()=>franchiseDownloadCommon.value?franchiseDownloadSettings.map(group=>({...group,fields:commonFields.value.filter(f=>group.fields.includes(f.path))})):[])
 const mainFields=computed(()=>commonFields.value.filter(f=>!brochureSettings.value.includes(f)&&!downloadSettings.value.some(group=>group.fields.includes(f))))
@@ -374,7 +376,7 @@ const publicLocation=computed(()=>{
  if(caseManagement.value&&selected?.source&&selected.href)return selected.href
  if(newsArticleList.value&&!workbench.editing.value){
   const listId=franchiseNews.value?franchiseMarqueeDocument:props.id==='news-latest'?'view-pages-news-latest-index':'view-pages-news-index'
-  return docs.value.find(d=>d.id===listId)?.publishedBody?positionBlock.value?.href:''
+  return docs.value.find(d=>d.id===listId)?.publishedBody?(franchiseNews.value?positionBlock.value?.previewPage||positionBlock.value?.href:positionBlock.value?.href):''
  }
  if(props.id!=='home'&&selected&&(itemWebsitePath(selected.documentId,selected.value)||selected.href)){
   const published=itemPublication(docs.value.find(d=>d.id===selected.documentId),selected.path,selected.value,selected.index)
@@ -456,7 +458,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <AdminFields v-for="f in commonFields" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </fieldset>
    <section v-if="collections.length&&commonFields.length&&!franchiseCatalogue&&!newsOverviewSettings" class="cms-common-settings cms-shared-settings">
-    <h3>{{ franchiseFaq?'本區塊共用設定':active?.sharedSettingsTitle|| (newsRecent?'側欄標題設定':active?.kind==='product-care'?'選購指南標題與共用文字':active?.id==='home:主視覺輪播'?'輪播區塊共用設定':'本區塊共用設定') }}</h3>
+    <h3>{{ franchiseFaq||franchiseNews?'本區塊共用設定':active?.sharedSettingsTitle|| (newsRecent?'側欄標題設定':active?.kind==='product-care'?'選購指南標題與共用文字':active?.id==='home:主視覺輪播'?'輪播區塊共用設定':'本區塊共用設定') }}</h3>
     <p v-if="active?.kind==='builders-strengths'" class="cms-field-help">這些文字顯示在官網圖文旁，留空時沿用官網原文。</p>
     <p v-if="active?.kind==='builders-appointment'" class="cms-field-help">中英文主標題及前置英文留空時沿用官網原文。</p>
     <fieldset v-for="group in partnerSettings" :key="group.title" :disabled="busy" class="cms-edit-form">

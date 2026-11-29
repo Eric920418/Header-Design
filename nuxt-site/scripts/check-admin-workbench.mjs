@@ -1,3 +1,4 @@
+import {franchiseNewsDocument,franchiseNewsHeadingFields,franchiseNewsHeading,franchiseNewsSecondParts,effectiveFranchiseNewsBody,franchiseNewsAnchor} from '../shared/cms/franchise-news-headings.mjs'
 import {franchiseFaqDocument,franchiseFaqHeadingFields,franchiseFaqHeading,franchiseFaqParts,effectiveFranchiseFaqBody,franchiseFaqAnchor} from '../shared/cms/franchise-faq.mjs'
 import {updateFranchiseSupportPart,franchiseSupportParts,franchiseSupportFields,effectiveFranchiseSupportBody,franchiseSupportAnchor} from '../shared/cms/franchise-support.mjs'
 import {franchiseMarketingDocument,franchiseMarketingHeadingFields,franchiseMarketingHeading,franchiseMarketingParts,franchiseMarketingAnchor,effectiveFranchiseMarketingBody} from '../shared/cms/franchise-marketing.mjs'
@@ -396,7 +397,7 @@ const franchise=workbenchBlocks('franchise',pageBlocks(pageEditors.find(p=>p.id=
  const article=draft.items.find(i=>i.id===franchiseNewsIds[0])
  assert(!page.unpublishIds.includes(newsDoc.id))
  assert.equal(block.href,'/franchising/intro#franchise-news-title')
- assert.deepEqual(block.fields.map(f=>f.path).sort(),['copy.field62','copy.text58','copy.text63','items'])
+ assert.deepEqual(block.fields.map(f=>f.path).sort(),['copy.field62','copy.text58','copy.text63','items',...Object.keys(franchiseNewsHeadingFields).filter(k=>k!=='text58').map(k=>'copy.'+k)].sort())
  const items=pageSearchItems(block,{[newsDoc.id]:body})
  assert.deepEqual(items.map(i=>i.key).sort(),franchiseNewsIds.slice().sort())
  const publishedIds=franchiseNewsIds.filter(id=>body.items.some(i=>i.id===id&&i.enabled))
@@ -1098,4 +1099,19 @@ console.log('PASS single invitation title, untouched legacy segments/colors, ori
  assert.equal(franchiseFaqAnchor('franchiseFaqItems.2.question'),'franchise-faq-question-2');assert.equal(franchiseFaqAnchor('franchiseFaqItems.2.answer'),'franchise-faq-panel-2');assert.equal(franchiseFaqAnchor('franchiseFaqItems.4.answer'),'franchise-faq-title')
  assert.equal(franchiseFaqAnchor('copy.field53'),'franchise-faq-download-cover');assert.equal(JSON.stringify(docs),snapshot)
  console.log('PASS four FAQ headings, exact original text runs, legal isolated edits, explicit blanks, no phantom defaults, four visible/fifth hidden question anchors and original card link locations')
+}
+
+{
+ const doc=docs.find(d=>d.id===franchiseNewsDocument),page=pageEditors.find(p=>p.id==='franchise'),block=franchise.find(b=>b.kind==='franchise-news'),snapshot=JSON.stringify(docs)
+ for(const[key,f]of Object.entries(franchiseNewsHeadingFields)){
+  const field=block.fields.find(field=>field.path==='copy.'+key);assert.equal(field.label,f.label);assert.equal(pageFieldValue(previewBodies,field),doc.body.copy[key]??f.fallback);assert.equal(field.schema.sharedSetting.location,f.location);assert.equal(field.schema.sharedSetting.scope,'僅最新加盟資訊區塊使用，文章內容與原連結獨立保留')
+  const edited={...doc.body,copy:{...doc.body.copy,[key]:'自訂消息標題'}};validate(edited,doc.schema);checkPageBody(page,doc.id,doc.body,edited,doc.schema)
+  const diff=pageChanges(franchise,[doc],{[doc.id]:doc.body},{[doc.id]:edited});assert.equal(diff.length,1);assert.equal(diff[0].path,field.path);assert.equal(franchiseNewsAnchor(field.path),f.anchor);assert.equal(franchiseNewsHeading({[key]:''})[key],'')
+ }
+ assert.deepEqual(franchiseNewsSecondParts('With SAKURA KITCHEN'),[' With ','SAKURA KITCHEN'])
+ assert.equal(pageChanges(franchise,[doc],{[doc.id]:doc.body},{[doc.id]:effectiveFranchiseNewsBody(doc.id,doc.body)}).length,0)
+ for(const key of ['text59','text60','text61'])assert.equal(effectiveFranchiseNewsBody(doc.id,doc.body).copy[key],doc.body.copy[key])
+ for(const id of franchiseNewsIds)assert.equal(franchiseNewsAnchor('items',{value:{id}}),'franchise-news-article-'+id)
+ assert.equal(franchiseNewsAnchor('items',{value:{id:'unrelated'}}),'franchise-news-title');assert.equal(franchiseNewsAnchor('copy.field62'),'franchise-news-more')
+ assert.equal(JSON.stringify(docs),snapshot);console.log('PASS five canonical franchise news headings, legal isolated edits, original fallback/legacy values, precise article/action anchors and no phantom defaults')
 }

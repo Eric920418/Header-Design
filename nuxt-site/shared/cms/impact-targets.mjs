@@ -1,3 +1,4 @@
+import {franchiseNewsDocument,isFranchiseNewsHeading,franchiseNewsAnchor} from './franchise-news-headings.mjs'
 import {franchiseFaqDocument,isFranchiseFaqHeading,franchiseFaqAnchor} from './franchise-faq.mjs'
 import {franchiseSupportAnchor} from './franchise-support.mjs'
 import {franchiseMarketingDocument,isFranchiseMarketingHeading,franchiseMarketingAnchor} from './franchise-marketing.mjs'
@@ -52,6 +53,7 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
  if(documentId==='view-pages-service-process'&&serviceHeadingPaths.includes(path))return[target('服務流程 → 介紹標題與英文標籤','/service-process#service-intro-title')]
  const targets = resourceGuide(documentId)?.impacts || []
  const [key, index, property] = path.split('.')
+ if(documentId===franchiseNewsDocument&&(isFranchiseNewsHeading(path)||['copy.field62','copy.text63'].includes(path)))return[target('加盟介紹 → 最新加盟資訊','/franchising/intro#'+franchiseNewsAnchor(path))]
  if(documentId===franchiseFaqDocument&&['copy.field52','copy.field53','copy.field54','copy.field55','copy.text56','copy.text57'].includes(path))return[target('加盟介紹 → 加盟資料卡片','/franchising/intro#'+franchiseFaqAnchor(path))]
  if(documentId===franchiseFaqDocument&&isFranchiseFaqHeading(path))return[target('加盟介紹 → 了解加盟資訊','/franchising/intro#'+franchiseFaqAnchor(path))]
  if(documentId===franchiseMarketingDocument&&(isFranchiseMarketingHeading(path)||path==='copy.text42'))return[target('加盟介紹 → 品牌信賴','/franchising/intro#'+franchiseMarketingAnchor(path))]
