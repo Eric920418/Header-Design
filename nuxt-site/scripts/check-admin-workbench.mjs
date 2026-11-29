@@ -1,3 +1,4 @@
+import {franchisePartnersDocument,franchisePartnerHeadingFields,franchisePartnersHeading,franchisePartnerAnchor,effectiveFranchisePartnersBody} from '../shared/cms/franchise-partners.mjs'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {runInNewContext} from 'node:vm'
@@ -983,3 +984,18 @@ for(const page of pageEditors){
 assert.equal(heroSettings.length,16);assert.equal(heroSettings.filter(mode=>mode==='page').length,4)
 assert.equal(JSON.stringify(docs),heroSnapshot,'Hero guidance must never change source data, schemas or images')
 console.log('PASS 16 clear hero editors, four existing page images, 12 shared image shortcuts, explicit impact scopes and unchanged source data')
+
+const partnerDoc=docs.find(d=>d.id===franchisePartnersDocument),partnerPage=pageEditors.find(p=>p.id==='franchise'),partnerBlock=franchise.find(b=>b.id==='franchise:加盟夥伴真實分享'),partnerBefore=JSON.stringify(partnerDoc)
+assert.equal(partnerBlock.kind,'franchise-partners')
+assert.deepEqual(franchisePartnersHeading(),{partnersEnglishLabel:'Our Partners',partnersChineseTitle:'加盟夥伴真實分享',partnersEnglishTitleFirst:'Here From Our',partnersEnglishTitleSecond:'Franchise Partners'})
+for(const[key,field]of Object.entries(franchisePartnerHeadingFields)){
+ const f=partnerBlock.fields.find(f=>f.path==='copy.'+key);assert.equal(f.label,field.label);assert.equal(pageFieldValue(previewBodies,f),field.fallback)
+ const edited=structuredClone(partnerDoc.body);edited.copy[key]='測試自訂標題';validate(edited,partnerDoc.schema);checkPageBody(partnerPage,partnerDoc.id,partnerDoc.body,edited,partnerDoc.schema)
+ assert.equal(franchisePartnersHeading(edited.copy)[key],'測試自訂標題');assert.equal(franchisePartnerAnchor(f.path),field.anchor)
+ const changes=pageChanges(franchise,[partnerDoc],{[partnerDoc.id]:partnerDoc.body},{[partnerDoc.id]:edited});assert.equal(changes.length,1);assert.equal(changes[0].path,f.path)
+}
+assert.equal(pageChanges(franchise,[partnerDoc],{[partnerDoc.id]:partnerDoc.body},{[partnerDoc.id]:effectiveFranchisePartnersBody(partnerDoc.id,partnerDoc.body)}).length,0,'Unstored original fallback headings must not create false pending changes')
+assert.equal(franchisePartnersHeading({partnersChineseTitle:''}).partnersChineseTitle,'','Explicit empty content must be retained')
+assert.equal(franchisePartnerAnchor('franchiseVideoId'),'franchise-partners-video');assert.equal(franchisePartnerAnchor('franchiseTestimonials.1.quote'),'franchise-partner-1')
+assert.equal(JSON.stringify(partnerDoc),partnerBefore,'No fallback headings may be written into original documents or schemas')
+console.log('PASS editable original partner headings, exact fields and anchors, isolated changes, no phantom defaults, explicit blanks and unchanged source')

@@ -70,7 +70,7 @@ const copyGroups={
  'catalogues-kitchenware-catalog':[['主視覺標題',{text1:'主視覺標題'}],['型錄管理',{text2:readingField('型錄區塊','型錄區塊名稱（僅供朗讀）'),text3:'預覽按鈕文字',text4:'下載按鈕文字'}]],
  'franchising-intro':[
   ['主視覺標題',{field1:'背景圖片',field2:'背景圖片說明',text3:'區塊英文標籤',text4:'區塊中文主標題（第一段）',text5:'區塊中文主標題（第二段）',text7:'介紹文字第一段',text8:'介紹文字第二段',text9:'申請加盟按鈕文字',field10:'門市大圖',field11:'門市圖片說明',field12:'說明會前往頁面',text13:'說明會按鈕文字'}],
-  ['加盟夥伴真實分享',{field17:'影片名稱'}],['加盟介紹輪播圖',{field18:franchiseMarqueeRows[0].label,field19:'上排圖片朗讀文字',field20:'上排接續圖片（桌機）',field22:franchiseMarqueeRows[1].label,field23:'下排圖片朗讀文字',field24:'下排接續圖片（桌機）'}],
+  ['加盟夥伴真實分享',{partnersEnglishLabel:'區塊英文標籤',partnersChineseTitle:'區塊中文主標題',partnersEnglishTitleFirst:'區塊英文主標題（第一段）',partnersEnglishTitleSecond:'區塊英文主標題（第二段）',field17:'影片播放名稱（輔助閱讀）'}],['加盟介紹輪播圖',{field18:franchiseMarqueeRows[0].label,field19:'上排圖片朗讀文字',field20:'上排接續圖片（桌機）',field22:franchiseMarqueeRows[1].label,field23:'下排圖片朗讀文字',field24:'下排接續圖片（桌機）'}],
   ['專業品牌實力',{text26:'區塊英文標籤',text30:'介紹文字',text31:'圖片上的裝飾文字'}],
   ['加盟邀請',{text32:'區塊英文標籤',text33:'區塊英文主標題（第一段）',text34:'區塊英文主標題（第二段）',text35:'介紹文字',text36:'按鈕文字'}],
   ['品牌信賴',{text42:'介紹文字'}],['加盟流程與辦法',{text43:'區塊中文主標題',field44:'流程圖',field45:'流程圖圖片說明'}],
@@ -214,7 +214,7 @@ export const pagePositions={
  pavilions:{hero:'/section-5/brand-pavilion/banner.jpg',sections:[section('品牌館影片','頁面最上方的品牌影片','video','pavilion-hero-title'),section('品牌館空間介紹','空間介紹與左右兩張照片','cards','pavilion-fundamentals-title'),section('品牌館地址與時間','館別照片、聯絡資訊與預約按鈕','stores','pavilion-gallery-title'),section('參觀注意事項','頁面下方的注意事項','article','pavilion-styles-title')]},
  franchise:{hero:[franchiseMarqueeDocument,'copy.field1'],sections:[
   {...section('主視覺標題','加盟介紹、門市大圖與申請入口','hero','franchise-page-title'),aliases:['franchise:頁面最上方']},
-  section('加盟夥伴真實分享','加盟故事、影片與夥伴分享','video','franchise-story-title'),
+  section('加盟夥伴真實分享','區塊標題、共用影片與人物分享','franchise-partners','franchise-story-title'),
   {...section('加盟介紹輪播圖','更換官網上下兩排的循環照片','franchise-marquee','franchise-intro-marquee'),aliases:['franchise:品牌成果圖片']},
   section('專業品牌實力','加盟優勢的介紹與圖文','cards','franchise-advantage-title'),section('加盟邀請','邀請文案與加盟按鈕','text','franchise-conversion-title',['site-visuals','images.asset_b3dcb152']),
   {...section('品牌信賴','介紹文字與品牌案例','cards','franchise-marketing-title'),aliases:['franchise:品牌信賴與行銷']},

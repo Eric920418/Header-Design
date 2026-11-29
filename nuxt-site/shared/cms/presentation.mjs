@@ -1,3 +1,4 @@
+import {franchisePartnersSchema,franchisePartnersDocument,franchisePartnerHeadingFields} from './franchise-partners.mjs'
 import {serviceHeadingDocument,serviceHeadingFields,serviceHeadingSchema} from './service-headings.mjs'
 import {linkFieldPresentation,linkCaptionPresentation} from './link-settings.mjs'
 import copyFields from './presentation-copy.json' with {type:'json'}
@@ -165,6 +166,9 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId==='view-pages-news-index'&&normalized==='newsCategories')return{label:'側欄分類按鈕',searchLabel:'搜尋分類按鈕名稱',newItemLabel:'分類按鈕'}
  if(resourceId==='data-catalogues'&&normalized==='KITCHEN_CATALOGUES')return{label:'型錄清單',searchLabel:'搜尋型錄名稱'}
  if(resourceId==='view-pages-gallery-slug-'&&normalized==='copy.heroTitle')return{label:'主視覺標題',singleLine:true}
+ if(resourceId===franchisePartnersDocument&&normalized.startsWith('copy.')&&Object.hasOwn(franchisePartnerHeadingFields,key))return{label:franchisePartnerHeadingFields[key].label,singleLine:true}
+ if(resourceId===franchisePartnersDocument&&normalized==='copy.field17')return{label:'影片播放名稱（輔助閱讀）',singleLine:true,help:'用於播放按鈕、封面與播放器的朗讀名稱，不是官網區塊標題。'}
+ if(resourceId==='site-visuals'&&normalized==='franchiseVideoId')return{label:'YouTube 影片（網址或影片 ID）',help:'此區塊共用一支影片；下方人物分享不會改變這支影片。可輸入 YouTube 網址或影片 ID。'}
  if(resourceId===serviceHeadingDocument&&normalized.startsWith('copy.')&&Object.hasOwn(serviceHeadingFields,key))return{label:serviceHeadingFields[key].label,singleLine:true}
  if(resourceId===builderStrengthsDocument&&normalized==='strengths')return{label:'智能整合圖文',newItemLabel:'圖文項目'}
  if(resourceId===builderStrengthsDocument&&isBuilderStrengthsCopy(normalized))return{label:schema.label}
@@ -252,7 +256,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  return{label:'內容欄位',help:'此欄位尚未提供位置說明，請先確認對應範圍。',unmapped:true}
 }
 export function editingSchema(schema,resourceId,path=''){
- if(!path)schema=serviceHeadingSchema(resourceId,pageDestinationSchema(resourceId,homeHeadingSchema(resourceId,homeGallerySchema(resourceId,homeHeroSchema(resourceId,schema)))))
+ if(!path)schema=franchisePartnersSchema(resourceId,serviceHeadingSchema(resourceId,pageDestinationSchema(resourceId,homeHeadingSchema(resourceId,homeGallerySchema(resourceId,homeHeroSchema(resourceId,schema))))))
  const result={...schema},info=fieldPresentation(resourceId,path,schema)
  if(path)Object.assign(result,info)
  const caption=copyButtonText[resourceId.slice(5)]?.[path.match(/^copy\.field(\d+)$/)?.[1]]

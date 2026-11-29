@@ -1,3 +1,4 @@
+import {franchisePartnersDocument,franchisePartnerHeadingFields,isFranchisePartnerHeading} from './franchise-partners.mjs'
 // Presentation only: preserve original values, document paths, defaults and destinations.
 export const newsSharedGroups={
  '文章標題上方的分類連結':{title:'文章分類標籤',anchor:'article-header-categories'},
@@ -16,6 +17,7 @@ const places={
  'builders:智能整合':'建商智能整合圖文上方','builders:HOME IN ONE':'建商三項服務區','builders:品牌館資訊與預約':'建商品牌館資訊與預約區','builder-series:品牌系列':'建商品牌系列圖片上方','builder-catalogues:型錄管理':'建商型錄卡片','menu:左側主導覽':'桌機展開選單','footer:網站地圖與隱私權入口':'官網頁尾','visuals:共用主視覺背景':'消息、案例、知識與型錄頁首',
 }
 const specific={
+ ...Object.fromEntries(Object.entries(franchisePartnerHeadingFields).map(([key,field])=>[franchisePartnersDocument+':copy.'+key,field.label])),
  ...Object.fromEntries([['latest',[8,10,12]],['activities',[7,9,11]],['video',[7,9,11]]].flatMap(([category,indexes])=>indexes.map((index,i)=>['view-pages-news-'+category+'-slug-:copy.text'+index,['優惠活動','最新消息','媒體影音'][i]+'按鈕文字']))),
  ...Object.fromEntries(['activities','video'].flatMap(category=>[[`view-pages-news-${category}-slug-:copy.text3`,'優惠消息按鈕文字'],[`view-pages-news-${category}-slug-:copy.text5`,(category==='activities'?'優惠活動':'媒體影音')+'按鈕文字']])),
  'view-pages-news-latest-slug-:copy.text3':'優惠消息按鈕文字',
@@ -55,10 +57,10 @@ export function clarifySharedBlock(page,block){
  const place=places[block.id]||block.name
  const fields=block.fields.map(field=>{
   if(!candidates.includes(field)||field.schema.sharedSetting)return field
-  const context=field.formGroup&&/^(?:inspiration|knowledge|store-cases|news-latest|news-activities|news-video)$/.test(page)?newsSharedGroups[field.formGroup]?.title||field.formGroup:place
+  const context=block.id==='franchise:加盟夥伴真實分享'?(isFranchisePartnerHeading(field.path)?'加盟夥伴真實分享 → 區塊標題':field.path==='copy.field17'?'加盟夥伴真實分享 → 影片播放名稱':'加盟夥伴真實分享 → 共用影片'):field.formGroup&&/^(?:inspiration|knowledge|store-cases|news-latest|news-activities|news-video)$/.test(page)?newsSharedGroups[field.formGroup]?.title||field.formGroup:place
   const system=field.documentId==='view-pages-knowledge-design-systemcabinet'||field.documentId==='data-kitchenSystemCabinet'
   const hardware=page==='product-catalogue'&&field.path==='copy.kitchenwareTitle'
-  const scope=hardware?'僅廚房配備型錄卡片使用':page==='footer'?'全站頁尾共用':page==='menu'?'全站導覽列共用':page==='visuals'?'使用此背景的所有頁面共用':system?'系統櫃專題的這個段落使用':page==='store-cases'?'所有門市案例內頁共用':page==='knowledge'?'一般廚房知識文章共用':page==='news-latest'?'最新消息文章內頁共用':page==='news-activities'?'所有優惠活動文章內頁共用':page==='news-video'?'所有媒體影音文章內頁共用':'此區塊的所有項目共用'
+  const scope=block.id==='franchise:加盟夥伴真實分享'?'僅加盟夥伴真實分享區塊使用，人物分享內容獨立編輯':hardware?'僅廚房配備型錄卡片使用':page==='footer'?'全站頁尾共用':page==='menu'?'全站導覽列共用':page==='visuals'?'使用此背景的所有頁面共用':system?'系統櫃專題的這個段落使用':page==='store-cases'?'所有門市案例內頁共用':page==='knowledge'?'一般廚房知識文章共用':page==='news-latest'?'最新消息文章內頁共用':page==='news-activities'?'所有優惠活動文章內頁共用':page==='news-video'?'所有媒體影音文章內頁共用':'此區塊的所有項目共用'
   const location=page==='knowledge'&&system?'系統櫃文章 → '+context:page==='knowledge'?'廚房知識文章 → '+context:context
   const label=clarifiedLabel(field,context)
   const href=page==='visuals'&&field.path==='images.asset_7692def0'?'/news#news-page-title':field.documentId==='view-pages-builders-index'&&field.path==='copy.homeOneServicesImage'?'/builders#builder-dedicated-services':field.documentId==='view-pages-franchising-intro'&&field.path==='copy.text47'?'/franchising/intro#franchise-qualification-title':undefined
@@ -66,7 +68,7 @@ export function clarifySharedBlock(page,block){
   const help=[field.schema.help,'官網位置：'+location+'。'+scope+'。'].filter(Boolean).join(' ')
   return {...field,label,searchTerms:(field.searchTerms||'')+' '+field.label,schema:{...field.schema,label,help,sharedSetting}}
  })
- return {...block,fields,sharedSettingsTitle:place+'的共用文字與按鈕'}
+ return {...block,fields,sharedSettingsTitle:block.id==='franchise:加盟夥伴真實分享'?'區塊標題與共用影片':place+'的共用文字與按鈕'}
 }
 export function focusedSharedSetting(block,bodies,path='',documentId=''){
  const fields=(block?.fields||[]).filter(f=>f.schema.sharedSetting)
