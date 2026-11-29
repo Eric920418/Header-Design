@@ -641,10 +641,14 @@ for(const category of ['latest','activities','video']){
   assert(!shared.fields.some(f=>/^copy\.(field2|text3|field4|text5)$/.test(f.path)),'Unused legacy header links must not appear as active common controls')
  }
  if(category==='latest'){
-  assert.deepEqual(blocks.filter(b=>!b.secondary).map(b=>b.name),['主視覺標題','麵包屑編輯設定','消息文章管理','頁面共用設定'])
+  assert.deepEqual(blocks.filter(b=>!b.secondary).map(b=>b.name),['主視覺標題','麵包屑編輯設定','最新消息列表','頁面共用設定'])
   assert(blocks[2].aliases.includes(id+':消息管理')&&blocks[2].aliases.includes(id+':文章報名圖片提示'))
   assert(blocks[3].aliases.includes(id+':文章旁的分類選單'))
   assert.equal(blocks[2].href,'/news/latest#latest-list-title')
+  assert(blocks[2].aliases.includes(id+':消息文章管理')&&blocks[2].aliases.includes(id+':消息列表'))
+  const items=blocks[2].fields.find(f=>f.documentId==='news-articles')
+  assert.equal(items.schema.label,'文章清單');assert.equal(items.schema.searchLabel,'搜尋文章標題');assert.equal(items.schema.newItemLabel,'消息')
+  assert.deepEqual(items.schema.rowFilter,{path:'summary.category',value:'latest'});assert(items.schema.newsOverview)
   const listDoc=docs.find(d=>d.id==='view-pages-news-latest-index'),articleDoc=docs.find(d=>d.id==='view-pages-news-latest-slug-'),edited=structuredClone(listDoc.body)
   assert.deepEqual(scene.trail,{breadcrumbHome:'首頁',breadcrumbParent:'優惠消息',breadcrumbList:'最新消息'})
   edited.copy.breadcrumbHome='返回首頁';edited.copy.breadcrumbList='品牌動態'
