@@ -413,8 +413,8 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
    <div v-else-if="block?.id==='builder-series:品牌優勢'&&builderSeriesCopy" class="cms-builder-common-section">
     <h3><span data-builder-common="copy.text18" :class="{'is-focused':highlighted('copy.text18')}">{{ builderSeriesCopy.text18 }}</span><br /><em data-builder-common="copy.text19" :class="{'is-focused':highlighted('copy.text19')}">{{ builderSeriesCopy.text19 }}</em></h3>
     <p data-builder-common="copy.text20" :class="{'is-focused':highlighted('copy.text20')}">{{ builderSeriesCopy.text20 }}</p><p data-builder-common="copy.text21" :class="{'is-focused':highlighted('copy.text21')}">{{ builderSeriesCopy.text21 }}</p>
-    <AdminThumbnail :src="builderSeriesCopy.field22" :alt="builderSeriesCopy.field23" data-builder-common="copy.field22" :class="{'is-focused':['copy.field22','copy.field23'].includes(focusedField||'')}" />
-    <div class="cms-scene-buttons"><span data-builder-common="copy.text25" :class="{'is-focused':['copy.text25','copy.field24'].includes(focusedField||'')}">{{ builderSeriesCopy.text25 }}<ArrowRight :size="13" /></span></div>
+    <div class="cms-builder-advantage-photo"><AdminThumbnail :src="builderSeriesCopy.field22" :alt="builderSeriesCopy.field23" data-builder-common="copy.field22" :class="{'is-focused':['copy.field22','copy.field23'].includes(focusedField||'')}" />
+    <div class="cms-scene-buttons"><span data-builder-common="copy.text25" :class="{'is-focused':['copy.text25','copy.field24'].includes(focusedField||'')}">{{ builderSeriesCopy.text25 }}<ArrowRight :size="13" /></span></div></div>
    </div>
    <div v-else-if="block?.id==='builder-series:品牌系列'&&builderSeriesCopy" class="cms-builder-common-section">
     <InternalSectionPill data-builder-common="copy.text26" :class="{'is-focused':highlighted('copy.text26')}">{{ builderSeriesCopy.text26 }}</InternalSectionPill>
