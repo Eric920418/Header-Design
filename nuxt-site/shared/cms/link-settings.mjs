@@ -42,7 +42,7 @@ export const linkSettings={
  'view-pages-franchising-form':copy({field4:link('加盟申請表單的資料下載按鈕連結','franchise-application-title','copy.text5')}),
  'view-pages-franchising-download':copy({field22:link('加盟資料頁底部返回按鈕連結','franchise-download-back','copy.text23')}),
  'data-builders':{'builderBrandCards.*.href':link('品牌卡片連結位置','','builderBrandCards.*.title',{conditional:'builder-brand'}),BUILDER_APPOINTMENT_HASH:link('固定連結位置','builders-hero-booking','copy.text5',{captionDocument:'view-pages-builders-index',note:'建商專區頁首主視覺的預約按鈕；原連結前往本頁下方的品牌館資訊與預約。'})},
- 'view-pages-builders-sakura-kitchen':copy({field9:link('品牌主視覺預約按鈕連結','builder-sakura-hero','copy.text11'),field12:link('品牌承諾入口卡片連結','builder-sakura-hero','copy.text16'),field24:link('品牌優勢區預約按鈕連結','sakura-kitchen-advantage-title','copy.text25'),field30:link('品牌系列區預約按鈕連結','sakura-kitchen-series-title','copy.text31')}),
+ 'view-pages-builders-sakura-kitchen':copy({field9:link('品牌主視覺預約按鈕連結','builder-sakura-booking','copy.text11'),field12:link('品牌承諾入口卡片連結','builder-sakura-commitment','copy.text16'),field24:link('品牌優勢區預約按鈕連結','builder-advantage-booking','copy.text25'),field30:link('品牌系列區預約按鈕連結','builder-series-booking','copy.text31')}),
  'view-components-SiteHeader':{
   ...copy({field1:link('桌機展開選單的型錄按鈕連結','site-header','copy.text2',{note:'展開含型錄入口的桌機選單後顯示。'}),field9:link('桌機頁首品牌標誌連結','site-header','',{button:'SAKURA KITCHEN 品牌標誌'}),field12:link('手機頁首品牌標誌連結','site-header','',{button:'手機品牌標誌',note:'手機版頁首顯示。'}),field19:link('手機選單的型錄連結','site-header','copy.text20',{note:'開啟手機選單後顯示。'})}),
   ...Object.fromEntries(['leftNav.*.to','leftNav.*.children.*.to','leftNav.*.mega.*.to','rightNav.*.to','rightNav.*.children.*.to'].map(path=>[path,link((path.startsWith('left')?'左側':'右側')+(path.includes('children')?'子選單項目':path.includes('mega')?'展開選單卡片':'主選單項目')+'連結','site-header',path.replace(/\.to$/,'.label'),{note:'含子項目時，需展開官網對應選單查看。'})])),
@@ -129,6 +129,7 @@ export function focusedLinkSetting(block,bodies,selected,path='',documentId=''){
  if(setting.conditional==='video-article'&&item?.summary?.category!=='video'){state='本篇未使用此連結';effective='';note='只用於媒體影音文章下方的案例連結。'}
  if(setting.conditional==='available-series'&&item?.available===false){state='此系列尚未開放';effective='';note='原連結保留；官網目前顯示尚未開放的系列卡片。'}
  let anchor=setting.anchor
+ if(targetDocument==='view-pages-builders-catalogues'&&/^catalogues\.\d+\.pdfUrl$/.test(targetPath)){const card=body?.catalogues?.[Number(targetPath.split('.')[1])];if(card)anchor='builder-catalogue-preview-'+encodeURIComponent(card.id)}
  if(setting.conditional==='builder-brand'){const index=Number(targetPath.split('.')[1]),card=body?.builderBrandCards?.[index];if(card){anchor='builders-brand-'+encodeURIComponent(card.id);if(card.type!=='project'){effective='';state='即將推出，官網不提供連結';note='切換為已開放品牌後才會使用此連結。'}}}
  const suiteIndex=targetPath.match(/^KITCHEN_SERIES_PAGES\.\d+\.suites\.(\d+)\./)?.[1],suite=suiteIndex!==undefined?item?.suites?.[Number(suiteIndex)]:undefined
  if(suite?.id){anchor='suite-tab-'+suite.id;note='官網會開啟「'+(suite.name||suite.title||suite.id)+'」套系分頁。'}

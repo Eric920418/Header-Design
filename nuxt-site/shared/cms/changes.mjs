@@ -1,3 +1,4 @@
+import {effectiveBuilderCommonBody} from './builder-common.mjs'
 import {effectiveBuilderBrandsBody} from './builder-brands.mjs'
 import {effectiveFranchiseNewsBody} from './franchise-news-headings.mjs'
 import {effectiveFranchiseFaqBody} from './franchise-faq.mjs'
@@ -65,7 +66,7 @@ export function contentChanges(previous,next,schema,path='',labels=[]){
 }
 
 export function pageChanges(blocks,documents,previous,next,context={}){
- return documents.flatMap(d=>contentChanges(effectiveFranchiseNewsBody(d.id,effectiveFranchiseFaqBody(d.id,effectiveFranchiseSupportBody(d.id,effectiveFranchiseMarketingBody(d.id,effectiveFranchiseInvitationBody(d.id,effectiveFranchiseAdvantagesBody(d.id,effectiveFranchisePartnersBody(d.id,effectiveHomeHeadingBody(d.id,effectiveServiceHeadingBody(d.id,effectiveBuilderBrandsBody(d.id,previous[d.id])))))))))),effectiveFranchiseNewsBody(d.id,effectiveFranchiseFaqBody(d.id,effectiveFranchiseSupportBody(d.id,effectiveFranchiseMarketingBody(d.id,effectiveFranchiseInvitationBody(d.id,effectiveFranchiseAdvantagesBody(d.id,effectiveFranchisePartnersBody(d.id,effectiveHomeHeadingBody(d.id,effectiveServiceHeadingBody(d.id,effectiveBuilderBrandsBody(d.id,next[d.id])))))))))),editingSchema(d.schema,d.id))
+ return documents.flatMap(d=>contentChanges(effectiveFranchiseNewsBody(d.id,effectiveFranchiseFaqBody(d.id,effectiveFranchiseSupportBody(d.id,effectiveFranchiseMarketingBody(d.id,effectiveFranchiseInvitationBody(d.id,effectiveFranchiseAdvantagesBody(d.id,effectiveFranchisePartnersBody(d.id,effectiveHomeHeadingBody(d.id,effectiveServiceHeadingBody(d.id,effectiveBuilderBrandsBody(d.id,effectiveBuilderCommonBody(d.id,previous[d.id]))))))))))),effectiveFranchiseNewsBody(d.id,effectiveFranchiseFaqBody(d.id,effectiveFranchiseSupportBody(d.id,effectiveFranchiseMarketingBody(d.id,effectiveFranchiseInvitationBody(d.id,effectiveFranchiseAdvantagesBody(d.id,effectiveFranchisePartnersBody(d.id,effectiveHomeHeadingBody(d.id,effectiveServiceHeadingBody(d.id,effectiveBuilderBrandsBody(d.id,effectiveBuilderCommonBody(d.id,next[d.id]))))))))))),editingSchema(d.schema,d.id))
   .filter(change=>d.id!=='data-builders'||!overlaps('builderPartners',change.path)).map(change=>{
   const body=change.kind==='remove'?previous[d.id]:next[d.id]
   const owns=f=>f.documentId===d.id&&overlaps(f.path,change.path)&&inRowScope(f.schema,change.path.startsWith(f.path+'.')?valueAt(body,f.path+'.'+change.path.slice(f.path.length+1).split('.')[0]):undefined)

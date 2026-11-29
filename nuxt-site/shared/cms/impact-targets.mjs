@@ -1,3 +1,4 @@
+import {builderCommonField} from './builder-common.mjs'
 import {builderBrandHeadingDocument,isBuilderBrandHeading,builderBrandHeadingAnchor} from './builder-brands.mjs'
 import {franchiseNewsDocument,isFranchiseNewsHeading,franchiseNewsAnchor} from './franchise-news-headings.mjs'
 import {franchiseFaqDocument,isFranchiseFaqHeading,franchiseFaqAnchor} from './franchise-faq.mjs'
@@ -52,6 +53,8 @@ const visuals = {
 
 export function fieldImpacts({ documentId, path = '', category, slug, rowId, blockHref }, context = {}, previous, next) {
  if(documentId==='view-pages-service-process'&&serviceHeadingPaths.includes(path))return[target('服務流程 → 介紹標題與英文標籤','/service-process#service-intro-title')]
+ const builderField=builderCommonField(documentId,path)
+ if(builderField)return[target('建商專區 → '+builderField.block,(documentId==='view-pages-builders-index'?'/builders':documentId==='view-pages-builders-sakura-kitchen'?'/builders/sakura-kitchen':'/builders/catalogues')+'#'+builderField.anchor)]
  const targets = resourceGuide(documentId)?.impacts || []
  const [key, index, property] = path.split('.')
  if(documentId===franchiseNewsDocument&&(isFranchiseNewsHeading(path)||['copy.field62','copy.text63'].includes(path)))return[target('加盟介紹 → 最新加盟資訊','/franchising/intro#'+franchiseNewsAnchor(path))]

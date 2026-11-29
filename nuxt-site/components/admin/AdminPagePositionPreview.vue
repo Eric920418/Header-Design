@@ -12,6 +12,7 @@ import type {BrandPavilion} from '~/types/content'
 import type {ProductCatalogue} from '~/data/productCatalogues'
 import {destinationGroups,destinationName} from '~/shared/cms/navigation.mjs'
 import {builderCatalogueBreadcrumb,franchiseDownloadBreadcrumb,knowledgeBreadcrumb,newsBreadcrumb,productCatalogueBreadcrumb,seriesCatalogueBreadcrumb,storeBreadcrumb,storeCaseBreadcrumb} from '~/shared/cms/page-breadcrumbs.mjs'
+import {builderSeriesHeading} from '~/shared/cms/builder-common.mjs'
 import {builderCatalogueDocument,builderCatalogueNoticeFields,builderCatalogueNotice} from '~/shared/cms/builder-catalogue.mjs'
 import {cataloguePreviewHref,productCatalogueDocument,productCatalogueText,productCatalogueTitle,seriesCatalogueDocument} from '~/shared/cms/product-catalogue.mjs'
 import {pagePositionContent,newsBreadcrumbPosition} from '~/shared/cms/workbench.mjs'
@@ -103,6 +104,9 @@ const brochureFile=computed(()=>props.bodies['data-franchise']?.FRANCHISE_BROCHU
 const franchiseApplication=computed(()=>props.bodies['view-pages-franchising-form']?.copy)
 const buildersCopy=computed(()=>props.bodies['view-pages-builders-index']?.copy)
 const builderSeriesCopy=computed(()=>props.bodies['view-pages-builders-sakura-kitchen']?.copy)
+const builderCollectionHeading=computed(()=>builderSeriesHeading(builderSeriesCopy.value))
+const builderCollectionFirst=computed(()=>builderBrandTitleParts(builderCollectionHeading.value.seriesEnglishTitleFirst))
+const builderCollectionSecond=computed(()=>builderBrandTitleParts(builderCollectionHeading.value.seriesEnglishTitleSecond,true))
 const builderCatalogueCopy=computed(()=>props.bodies[builderCatalogueDocument]?.copy)
 const productCatalogueCopy=computed(()=>props.bodies[productCatalogueDocument]?.copy)
 const cataloguePageCopy=computed(()=>isBuilderCatalogue.value?builderCatalogueCopy.value:isProductCatalogue.value?productCatalogueCopy.value:isCatalogueTrail.value?props.bodies[seriesCatalogueDocument]?.copy:undefined)
@@ -190,7 +194,7 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
      <p :data-support-description="index" :class="{'is-focused':supportFocus(index,'description')}">{{ item.description }}</p>
     </div>
     <div class="cms-scene-franchise-support-button">
-     <span v-for="field in scene.buttons" :key="field.path" :class="{'is-focused':highlighted(field.path)||highlighted(scene.destination?.path)}">{{ field.value }} <ArrowRight :size="14" aria-hidden="true" /></span>
+     <span v-for="field in scene.buttons" :data-builder-common="field.path" :key="field.path" :class="{'is-focused':highlighted(field.path)||highlighted(scene.destination?.path)}">{{ field.value }} <ArrowRight :size="14" aria-hidden="true" /></span>
      <small v-if="scene.destination">前往 {{ destinationTitle }}</small>
     </div>
    </article>
@@ -339,56 +343,56 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
    </div>
    <div v-else-if="scene.kind==='builders-strengths'" class="cms-scene-builders-strengths">
     <header>
-     <InternalSectionPill tone="dark" :class="{'is-focused':highlighted('copy.strengthsLabel')}">{{ strengthsHeading.strengthsLabel }}</InternalSectionPill>
+     <InternalSectionPill tone="dark" data-builder-common="copy.strengthsLabel" :class="{'is-focused':highlighted('copy.strengthsLabel')}">{{ strengthsHeading.strengthsLabel }}</InternalSectionPill>
      <h3>
-      <b :class="{'is-focused':highlighted('copy.strengthsChineseTitle')}">{{ strengthsHeading.strengthsChineseTitle }}</b>
-      <span :class="{'is-focused':highlighted('copy.strengthsEnglishTitleFirst')}">{{ strengthsHeading.strengthsEnglishTitleFirst }}</span><br />
-      <span :class="{'is-focused':highlighted('copy.strengthsEnglishTitleSecond')}">{{ strengthsHeading.strengthsEnglishTitleSecond }}</span>
+      <b data-builder-common="copy.strengthsChineseTitle" :class="{'is-focused':highlighted('copy.strengthsChineseTitle')}">{{ strengthsHeading.strengthsChineseTitle }}</b>
+      <span data-builder-common="copy.strengthsEnglishTitleFirst" :class="{'is-focused':highlighted('copy.strengthsEnglishTitleFirst')}">{{ strengthsHeading.strengthsEnglishTitleFirst }}</span><br />
+      <span data-builder-common="copy.strengthsEnglishTitleSecond" :class="{'is-focused':highlighted('copy.strengthsEnglishTitleSecond')}">{{ strengthsHeading.strengthsEnglishTitleSecond }}</span>
      </h3>
-     <p :class="{'is-focused':highlighted('copy.strengthsIntro')}">{{ strengthsHeading.strengthsIntro }}</p>
+     <p data-builder-common="copy.strengthsIntro" :class="{'is-focused':highlighted('copy.strengthsIntro')}">{{ strengthsHeading.strengthsIntro }}</p>
     </header>
     <AdminThumbnail v-if="strengthItem?.background" class="cms-builders-strength-image" :src="strengthItem.background" :alt="builderStrengthImageAlt(strengthIndex)" />
-    <div v-if="strengthItem" class="cms-builders-strength-stat">
+    <div v-if="strengthItem" class="cms-builders-strength-stat" :data-builder-strength="strengthIndex" :class="{'is-focused':selected?.path==='strengths'&&!focusedField?.startsWith('copy.')}">
      <p>{{ strengthItem.lines[1]?.replaceAll('\n','') }}</p>
      <strong>{{ strengthItem.value.join(strengthIndex===0?'+':'') }}</strong>
      <p>{{ strengthItem.lines[0] }}<br />{{ strengthItem.lines[2] }}</p>
     </div>
    </div>
    <div v-else-if="scene.kind==='builders-home-one'" class="cms-scene-home-one">
-    <figure v-for="(asset,index) in homeOneAssets" :key="asset.imageKey" :class="{'is-focused':highlighted('copy.'+asset.imageKey)||highlighted('copy.'+asset.altKey)}">
+    <figure v-for="(asset,index) in homeOneAssets" :data-builder-common="'copy.'+asset.imageKey" :key="asset.imageKey" :class="{'is-focused':highlighted('copy.'+asset.imageKey)||highlighted('copy.'+asset.altKey)}">
      <figcaption>{{ asset.label }}</figcaption>
      <AdminThumbnail :src="asset.src" :alt="asset.alt" class="cms-home-one-image" :class="{'cms-home-one-montage':index===1}" :contain="index===1" />
     </figure>
     <div class="cms-home-one-service-grid">
-     <article v-for="(service,index) in homeOneServices" :key="index" :class="{'is-focused':selected?.path==='services'&&selected.index===index&&(!focusedField||focusedField.startsWith('services.'))}">
+     <article v-for="(service,index) in homeOneServices" :data-builder-service="index" :key="index" :class="{'is-focused':selected?.path==='services'&&selected.index===index&&(!focusedField||focusedField==='services'||focusedField.startsWith('services.'))}">
       <h3><Check :size="15" aria-hidden="true" /><InternalHeadingText :text="service.title" /></h3>
       <p v-for="(line,lineIndex) in service.copy" :key="lineIndex">{{ line }}</p>
      </article>
     </div>
    </div>
-   <div v-else-if="scene.kind==='builders-icare'&&buildersCopy?.field28" class="cms-scene-builders-icare" role="region" :aria-label="buildersCopy.text24" :class="{'is-focused':['copy.text24','copy.field28','copy.field29'].includes(focusedField||'')}">
+   <div v-else-if="scene.kind==='builders-icare'&&buildersCopy?.field28" class="cms-scene-builders-icare" data-builder-common="copy.field28" role="region" :aria-label="buildersCopy.text24" :class="{'is-focused':['copy.text24','copy.field28','copy.field29'].includes(focusedField||'')}">
     <AdminThumbnail :src="buildersCopy.field28" :alt="buildersCopy.field29" contain />
    </div>
    <div v-else-if="scene.kind==='builders-appointment'&&buildersCopy" class="cms-builder-appointment-preview">
     <header class="cms-builder-appointment-heading">
-     <InternalSectionPill :class="{'is-focused':highlighted('copy.text33')}">{{ buildersCopy.text33 }}</InternalSectionPill>
+     <InternalSectionPill data-builder-common="copy.text33" :class="{'is-focused':highlighted('copy.text33')}">{{ buildersCopy.text33 }}</InternalSectionPill>
      <h3>
-      <span class="cms-appointment-eyebrow" :class="{'is-focused':highlighted('copy.appointmentEyebrow')}">{{ appointmentHeading.eyebrow }}</span>
-      <b :class="{'is-focused':highlighted('copy.appointmentChineseTitle')}"><InternalHeadingText :text="appointmentHeading.chinese" /></b>
-      <span :class="{'is-focused':highlighted('copy.appointmentEnglishTitleFirst')}"><InternalHeadingText :text="appointmentHeading.firstText" /><strong><InternalHeadingText :text="appointmentHeading.firstAccent" /></strong></span><br />
-      <span :class="{'is-focused':highlighted('copy.appointmentEnglishTitleSecond')}"><strong><InternalHeadingText :text="appointmentHeading.secondAccent" /></strong><InternalHeadingText :text="appointmentHeading.secondText" /></span>
+      <span class="cms-appointment-eyebrow" data-builder-common="copy.appointmentEyebrow" :class="{'is-focused':highlighted('copy.appointmentEyebrow')}">{{ appointmentHeading.eyebrow }}</span>
+      <b data-builder-common="copy.appointmentChineseTitle" :class="{'is-focused':highlighted('copy.appointmentChineseTitle')}"><InternalHeadingText :text="appointmentHeading.chinese" /></b>
+      <span data-builder-common="copy.appointmentEnglishTitleFirst" :class="{'is-focused':highlighted('copy.appointmentEnglishTitleFirst')}"><InternalHeadingText :text="appointmentHeading.firstText" /><strong><InternalHeadingText :text="appointmentHeading.firstAccent" /></strong></span><br />
+      <span data-builder-common="copy.appointmentEnglishTitleSecond" :class="{'is-focused':highlighted('copy.appointmentEnglishTitleSecond')}"><strong><InternalHeadingText :text="appointmentHeading.secondAccent" /></strong><InternalHeadingText :text="appointmentHeading.secondText" /></span>
      </h3>
     </header>
     <div class="cms-builder-appointment-grid">
      <div class="cms-appointment-pavilion">
       <h4>
-       <span :class="{'is-focused':highlighted('copy.text38')}">{{ buildersCopy.text38 }}</span><br />
-       <span :class="{'is-focused':highlighted('copy.text39')}">{{ buildersCopy.text39 }}</span>
+       <span data-builder-common="copy.text38" :class="{'is-focused':highlighted('copy.text38')}">{{ buildersCopy.text38 }}</span><br />
+       <span data-builder-common="copy.text39" :class="{'is-focused':highlighted('copy.text39')}">{{ buildersCopy.text39 }}</span>
       </h4>
-      <p :class="{'is-focused':highlighted('copy.text40')}">{{ buildersCopy.text40 }}</p>
+      <p data-builder-common="copy.text40" :class="{'is-focused':highlighted('copy.text40')}">{{ buildersCopy.text40 }}</p>
       <dl v-if="appointmentPavilion" class="cms-scene-details">
-       <dt :class="{'is-focused':highlighted('copy.text41')}"><MapPin :size="13" aria-hidden="true" />{{ buildersCopy.text41 }}</dt><dd>{{ appointmentPavilion.address }}</dd>
-       <dt :class="{'is-focused':highlighted('copy.text42')}"><Clock3 :size="13" aria-hidden="true" />{{ buildersCopy.text42 }}</dt><dd>{{ appointmentPavilion.hours }}</dd>
+       <dt data-builder-common="copy.text41" :class="{'is-focused':highlighted('copy.text41')}"><MapPin :size="13" aria-hidden="true" />{{ buildersCopy.text41 }}</dt><dd>{{ appointmentPavilion.address }}</dd>
+       <dt data-builder-common="copy.text42" :class="{'is-focused':highlighted('copy.text42')}"><Clock3 :size="13" aria-hidden="true" />{{ buildersCopy.text42 }}</dt><dd>{{ appointmentPavilion.hours }}</dd>
       </dl>
       <div v-if="appointmentPavilion" class="cms-appointment-tabs">
        <span v-for="pavilion in appointmentPavilions" :key="pavilion.id" :class="{'is-active':pavilion.id===appointmentPavilion.id}">{{ pavilion.name.replace('館','') }}</span>
@@ -398,12 +402,32 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
      <InternalBuilderAppointmentForm preview />
     </div>
    </div>
+   <div v-else-if="block?.id==='builder-series:品牌承諾入口'&&builderSeriesCopy" class="cms-builder-series-hero">
+    <AdminThumbnail :src="builderSeriesCopy.field1" alt="品牌主視覺位置參照" class="cms-builder-series-background" />
+    <div class="cms-builder-commitment-target" :class="{'is-focused':focusedField==='copy.field12'}">
+     <AdminThumbnail :src="builderSeriesCopy.field13" :alt="builderSeriesCopy.field14" data-builder-common="copy.field13" :class="{'is-focused':['copy.field13','copy.field14'].includes(focusedField||'')}" />
+     <div><strong data-builder-common="copy.text15" :class="{'is-focused':highlighted('copy.text15')}">{{ builderSeriesCopy.text15 }}</strong><p data-builder-common="copy.text16" :class="{'is-focused':highlighted('copy.text16')}">{{ builderSeriesCopy.text16 }}</p><small data-builder-common="copy.text17" :class="{'is-focused':highlighted('copy.text17')}">{{ builderSeriesCopy.text17 }}</small></div>
+    </div>
+   </div>
+   <div v-else-if="block?.id==='builder-series:品牌優勢'&&builderSeriesCopy" class="cms-builder-common-section">
+    <h3><span data-builder-common="copy.text18" :class="{'is-focused':highlighted('copy.text18')}">{{ builderSeriesCopy.text18 }}</span><br /><em data-builder-common="copy.text19" :class="{'is-focused':highlighted('copy.text19')}">{{ builderSeriesCopy.text19 }}</em></h3>
+    <p data-builder-common="copy.text20" :class="{'is-focused':highlighted('copy.text20')}">{{ builderSeriesCopy.text20 }}</p><p data-builder-common="copy.text21" :class="{'is-focused':highlighted('copy.text21')}">{{ builderSeriesCopy.text21 }}</p>
+    <AdminThumbnail :src="builderSeriesCopy.field22" :alt="builderSeriesCopy.field23" data-builder-common="copy.field22" :class="{'is-focused':['copy.field22','copy.field23'].includes(focusedField||'')}" />
+    <div class="cms-scene-buttons"><span data-builder-common="copy.text25" :class="{'is-focused':['copy.text25','copy.field24'].includes(focusedField||'')}">{{ builderSeriesCopy.text25 }}<ArrowRight :size="13" /></span></div>
+   </div>
+   <div v-else-if="block?.id==='builder-series:品牌系列'&&builderSeriesCopy" class="cms-builder-common-section">
+    <InternalSectionPill data-builder-common="copy.text26" :class="{'is-focused':highlighted('copy.text26')}">{{ builderSeriesCopy.text26 }}</InternalSectionPill>
+    <h3><b data-builder-common="copy.seriesChineseTitle" :class="{'is-focused':highlighted('copy.seriesChineseTitle')}">{{ builderCollectionHeading.seriesChineseTitle }}</b><br /><span data-builder-common="copy.seriesEnglishTitleFirst" :class="{'is-focused':highlighted('copy.seriesEnglishTitleFirst')}"><InternalHeadingText :text="builderCollectionFirst[0]" /><em><InternalHeadingText :text="builderCollectionFirst[1]" /></em></span><br /><span data-builder-common="copy.seriesEnglishTitleSecond" :class="{'is-focused':highlighted('copy.seriesEnglishTitleSecond')}"><em><InternalHeadingText :text="builderCollectionSecond[0]" /></em><InternalHeadingText :text="builderCollectionSecond[1]" /></span></h3>
+    <p data-builder-common="copy.text29" :class="{'is-focused':highlighted('copy.text29')}">{{ builderSeriesCopy.text29 }}</p>
+    <div class="cms-builder-series-cards"><article v-for="(item,index) in bodies['view-pages-builders-sakura-kitchen']?.series||[]" :key="index" :data-builder-series="index" :class="{'is-focused':selected?.path==='series'&&selected.index===index&&!focusedField?.startsWith('copy.')}"><AdminThumbnail :src="item.image" :alt="item.name" /><strong>{{ item.name }}</strong><small v-if="item.subtitle">{{ item.subtitle }}</small></article></div>
+    <div class="cms-scene-buttons"><span data-builder-common="copy.text31" :class="{'is-focused':['copy.text31','copy.field30'].includes(focusedField||'')}">{{ builderSeriesCopy.text31 }}<ArrowRight :size="13" /></span></div>
+   </div>
    <div v-else-if="scene.kind==='builder-series-hero'&&builderSeriesCopy" class="cms-builder-series-hero" role="region" :aria-label="builderSeriesCopy.text3" :class="{'is-focused':['copy.field1','copy.field2','copy.text3'].includes(focusedField||'')}">
     <AdminThumbnail :src="builderSeriesCopy.field1" :alt="builderSeriesCopy.field2" class="cms-builder-series-background" />
     <div class="cms-builder-series-brand">
      <AdminThumbnail :src="builderSeriesCopy.field4" :alt="builderSeriesCopy.field5" :class="{'is-focused':highlighted('copy.field4')||highlighted('copy.field5')}" contain />
      <AdminThumbnail :src="builderSeriesCopy.field6" :alt="builderSeriesCopy.field7" :class="{'is-focused':highlighted('copy.field6')||highlighted('copy.field7')}" contain />
-     <p :class="{'is-focused':highlighted('copy.text8')}">{{ builderSeriesCopy.text8 }}</p>
+     <p data-builder-common="copy.text8" :class="{'is-focused':highlighted('copy.text8')}">{{ builderSeriesCopy.text8 }}</p>
      <span class="cms-builder-series-booking" :class="{'is-focused':['copy.field9','copy.text10','copy.text11'].includes(focusedField||'')}">{{ builderSeriesCopy.text10 }}<br />{{ builderSeriesCopy.text11 }}</span>
     </div>
    </div>
@@ -429,12 +453,12 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
      </div>
      <div class="cms-builder-catalogue-title">
       <h3>{{ item.title }}</h3>
-      <a v-if="item.value.pdfUrl" :href="item.value.pdfUrl" download class="cms-button" :class="{'is-focused':highlighted('copy.text3')}"><Download :size="14" aria-hidden="true" />{{ builderCatalogueCopy.text3 }}</a>
+      <a v-if="item.value.pdfUrl" :href="item.value.pdfUrl" download class="cms-button" data-builder-common="copy.text3" :class="{'is-focused':highlighted('copy.text3')}"><Download :size="14" aria-hidden="true" />{{ builderCatalogueCopy.text3 }}</a>
      </div>
      <p>{{ item.value.description }}</p>
     </article>
     <p class="cms-builder-catalogue-notice">
-     <span v-for="(_,key) in builderCatalogueNoticeFields" :key="key" :class="{'is-focused':highlighted('copy.'+key)}">{{ builderCatalogueNotice(builderCatalogueCopy,key) }}</span>
+     <span :data-builder-common="'copy.'+key" v-for="(_,key) in builderCatalogueNoticeFields" :key="key" :class="{'is-focused':highlighted('copy.'+key)}">{{ builderCatalogueNotice(builderCatalogueCopy,key) }}</span>
     </p>
    </div>
    <div v-else-if="scene.kind==='franchise-news'" class="cms-scene-franchise-news">
@@ -541,7 +565,7 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
     </div>
    </template>
    <template v-else-if="scene.kind==='hero'">
-    <div class="cms-scene-hero"><AdminThumbnail v-if="scene.image||scene.contextImage" :src="scene.image||scene.contextImage" :alt="block?.name+'主圖片位置'" :class="{'is-focused':highlighted('images.asset_7692def0')||scene.media.some((f:any)=>highlighted(f.path)&&f.image===scene.image)}" /><div class="cms-scene-hero-copy"><span v-for="f in eyebrows" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</span><h3 v-for="f in headings" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</h3><h3 v-if="!headings.length">{{ scene.title }}</h3><p v-for="f in captions.slice(0,2)" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</p></div></div>
+    <div class="cms-scene-hero"><AdminThumbnail v-if="scene.image||scene.contextImage" :src="scene.image||scene.contextImage" :alt="block?.name+'主圖片位置'" :class="{'is-focused':highlighted('images.asset_7692def0')||scene.media.some((f:any)=>highlighted(f.path)&&f.image===scene.image)}" /><div class="cms-scene-hero-copy"><span v-for="f in eyebrows" :data-builder-common="f.path" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</span><h3 v-for="f in headings" :data-builder-common="f.path" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</h3><h3 v-if="!headings.length">{{ scene.title }}</h3><p v-for="f in captions.slice(0,2)" :data-builder-common="f.path" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</p></div></div>
    </template>
    <template v-else>
     <header v-if="scene.fixedAction" class="cms-scene-heading">
@@ -637,8 +661,8 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
     <div v-if="focusedDestination?.button&&block?.id?.startsWith('knowledge:')&&!scene.fixedAction" class="cms-scene-buttons"><span class="is-focused">{{ focusedDestination.button }}<ArrowRight :size="13" /></span></div>
     <div v-if="!['franchise-marketing','franchise-invitation','franchise-advantages','franchise-partners','filter','results','empty','navigation','footer','form','table','comments','download'].includes(scene.kind)" class="cms-scene-reading"><p v-for="f in captions" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</p></div>
    </template>
-   <div v-if="block?.id!=='news:頁面共用設定'&&!storeExampleKind&&!['franchise-marketing','franchise-invitation','franchise-news','home-promise','builder-series-hero','builder-catalogue-cards','download-catalogue','product-care','breadcrumb','page-breadcrumb','case-header','case-breadcrumb','news-shared','franchise-support','franchise-download-document','franchise-download-catalogue','franchise-download-breadcrumb','franchise-application'].includes(scene.kind)&&scene.buttons.length" class="cms-scene-buttons">
-    <span v-for="field in scene.buttons" :key="field.path" :class="{'is-focused':highlighted(field.path)}">{{ field.value }}<ArrowRight :size="13" /></span>
+   <div v-if="block?.id!=='news:頁面共用設定'&&!['builder-series:品牌系列','builder-series:品牌優勢','builder-series:品牌承諾入口'].includes(block?.id)&&!storeExampleKind&&!['franchise-marketing','franchise-invitation','franchise-news','home-promise','builder-series-hero','builder-catalogue-cards','download-catalogue','product-care','breadcrumb','page-breadcrumb','case-header','case-breadcrumb','news-shared','franchise-support','franchise-download-document','franchise-download-catalogue','franchise-download-breadcrumb','franchise-application'].includes(scene.kind)&&scene.buttons.length" class="cms-scene-buttons">
+    <span v-for="field in scene.buttons" :data-builder-common="field.path" :key="field.path" :class="{'is-focused':highlighted(field.path)}">{{ field.value }}<ArrowRight :size="13" /></span>
    </div>
    <p v-if="!['franchise-marketing','franchise-invitation','franchise-support','franchise-application','franchise-download-document'].includes(scene.kind)&&scene.destination&&(scene.fixedAction||highlighted(scene.destination.path))" class="cms-scene-a11y">前往頁面 <span>{{ destinationTitle }}</span></p>
    <dl v-if="scene.auxiliary.some((f:any)=>highlighted(f.path))" class="cms-scene-details"><template v-for="field in scene.auxiliary.filter((f:any)=>highlighted(f.path))" :key="field.path"><dt>螢幕閱讀器會讀到</dt><dd>{{ field.value }}</dd></template></dl>

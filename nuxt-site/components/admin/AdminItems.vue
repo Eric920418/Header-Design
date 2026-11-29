@@ -95,7 +95,7 @@ watch([()=>route.query.item,()=>route.query.list,allRows],()=>{const target=Stri
 watch(()=>route.query.create,async target=>{if(!workbench||props.schema.source||fixedArticleIds.value||target!==scope.value)return;await nextTick();if(route.query.create!==scope.value)return;await router.replace({query:{...route.query,create:undefined}});add()},{immediate:true})
 </script>
 <template>
- <section ref="root" :data-cms-document="schema.editor==='builder-brands'?documentId:undefined" :data-cms-path="schema.editor==='builder-brands'?path:undefined" class="cms-items" :class="{'cms-items-workbench':workbench,'cms-case-manager':caseTable}">
+ <section ref="root" :data-cms-document="schema.editor==='builder-brands'||documentId?.startsWith('view-pages-builders')||documentId==='data-brandPavilions'&&route.query.sitePage==='builders'?documentId:undefined" :data-cms-path="schema.editor==='builder-brands'||documentId?.startsWith('view-pages-builders')||documentId==='data-brandPavilions'&&route.query.sitePage==='builders'?path:undefined" class="cms-items" :class="{'cms-items-workbench':workbench,'cms-case-manager':caseTable}">
   <template v-if="workbench||!active">
    <slot name="list" :rows="allRows" :choose="choose" :add="add" :reorder="reorder" :publication="publication">
    <div v-if="caseTable&&!allRows.length" class="cms-case-empty">

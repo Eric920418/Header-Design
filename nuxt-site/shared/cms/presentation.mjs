@@ -1,3 +1,4 @@
+import {builderCommonSchema,builderCommonField} from './builder-common.mjs'
 import {builderBrandsSchema,builderBrandHeadingDocument,builderBrandHeadingFields,isBuilderBrandHeading} from './builder-brands.mjs'
 import {franchiseNewsSchema,franchiseNewsDocument,franchiseNewsHeadingFields} from './franchise-news-headings.mjs'
 import {franchiseFaqSchema,franchiseFaqDocument,franchiseFaqHeadingFields} from './franchise-faq.mjs'
@@ -166,6 +167,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId===HOME_PROMISE_ID&&normalized==='copy.chineseTitle')return{label:headingLabels.chineseTitle,singleLine:true}
  if(['view-components-home-HomeProject',HOME_SERVICES_ID].includes(resourceId)&&normalized==='copy.'+key&&Object.hasOwn(headingLabels,key))return{label:headingLabels[key],singleLine:true}
  if(schema.autoDestination||key==='buttonDestinations'&&resourceId==='data-kitchenSeries')return{label:schema.label}
+ if(builderCommonField(resourceId,normalized))return{label:builderCommonField(resourceId,normalized).label,...(builderCommonField(resourceId,normalized).previewTone?{previewTone:builderCommonField(resourceId,normalized).previewTone}:{}),...(builderCommonField(resourceId,normalized).help?{help:builderCommonField(resourceId,normalized).help}:{})}
  if(resourceId===builderBrandHeadingDocument&&isBuilderBrandHeading(normalized))return{label:builderBrandHeadingFields[key].label,singleLine:key!=='text11'}
  if(resourceId==='data-builders'&&normalized.startsWith('builderBrandCards'))return{label:schema.label||'品牌卡片'}
  if(resourceId==='data-builders'&&normalized==='BUILDER_APPOINTMENT_HASH')return{label:'固定連結位置',readOnly:true,fixedDestination:'本頁品牌館資訊與預約',help:'此按鈕固定前往下方的品牌館資訊與預約，無需選擇連結位置。',enum:['#appointment','/builders#appointment'],optionLabels:['本頁品牌館資訊與預約','建商首頁的預約區']}
@@ -275,7 +277,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  return{label:'內容欄位',help:'此欄位尚未提供位置說明，請先確認對應範圍。',unmapped:true}
 }
 export function editingSchema(schema,resourceId,path=''){
- if(!path)schema=builderBrandsSchema(resourceId,franchiseNewsSchema(resourceId,franchiseFaqSchema(resourceId,franchiseSupportSchema(resourceId,franchiseMarketingSchema(resourceId,franchiseInvitationSchema(resourceId,franchiseAdvantagesSchema(resourceId,franchisePartnersSchema(resourceId,serviceHeadingSchema(resourceId,pageDestinationSchema(resourceId,homeHeadingSchema(resourceId,homeGallerySchema(resourceId,homeHeroSchema(resourceId,schema)))))))))))))
+ if(!path)schema=builderCommonSchema(resourceId,builderBrandsSchema(resourceId,franchiseNewsSchema(resourceId,franchiseFaqSchema(resourceId,franchiseSupportSchema(resourceId,franchiseMarketingSchema(resourceId,franchiseInvitationSchema(resourceId,franchiseAdvantagesSchema(resourceId,franchisePartnersSchema(resourceId,serviceHeadingSchema(resourceId,pageDestinationSchema(resourceId,homeHeadingSchema(resourceId,homeGallerySchema(resourceId,homeHeroSchema(resourceId,schema))))))))))))))
  const result={...schema},info=fieldPresentation(resourceId,path,schema)
  if(path)Object.assign(result,info)
  const caption=copyButtonText[resourceId.slice(5)]?.[path.match(/^copy\.field(\d+)$/)?.[1]]

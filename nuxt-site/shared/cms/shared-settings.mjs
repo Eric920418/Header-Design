@@ -1,3 +1,4 @@
+import {builderCommonField} from './builder-common.mjs'
 import {builderBrandHeadingDocument,builderBrandHeadingFields} from './builder-brands.mjs'
 import {franchiseNewsDocument,franchiseNewsHeadingFields} from './franchise-news-headings.mjs'
 import {franchiseFaqDocument,franchiseFaqHeadingFields} from './franchise-faq.mjs'
@@ -57,6 +58,7 @@ export function previewFieldRole(field){
 }
 function clarifiedLabel(field,place){
  const old=field.label||''
+ if(builderCommonField(field.documentId,field.path))return builderCommonField(field.documentId,field.path).label
  if(specific[field.documentId+':'+field.path])return specific[field.documentId+':'+field.path]
  if(field.schema.destination||field.schema.linkCaption)return old
  if(/^區塊/.test(old))return place+'的'+old.replace(/^區塊/,'')
@@ -70,18 +72,19 @@ export function clarifySharedBlock(page,block){
  const place=places[block.id]||block.name
  const fields=block.fields.map(field=>{
   if(!candidates.includes(field)||field.schema.sharedSetting)return field
-  const context=block.id==='builders:廚房品牌介紹'?(builderBrandHeadingFields[field.path.slice(5)]?.location||'廚房品牌介紹 → 即將推出卡片上的共用文字'):block.id==='franchise:最新加盟資訊'?(franchiseNewsHeadingFields[field.path.slice(5)]?.location||'最新加盟資訊 → 文章清單下方的查看更多按鈕'):block.id==='franchise:專業品牌實力'?(isFranchiseAdvantageHeading(field.path)?'專業品牌實力 → 區塊標題':field.path==='copy.text30'?'專業品牌實力 → 標題下方介紹':'專業品牌實力 → 優勢卡片編號後綴'):block.id==='franchise:加盟夥伴真實分享'?(isFranchisePartnerHeading(field.path)?'加盟夥伴真實分享 → 區塊標題':field.path==='copy.field17'?'加盟夥伴真實分享 → 影片播放名稱':'加盟夥伴真實分享 → 共用影片'):field.formGroup&&/^(?:inspiration|knowledge|store-cases|news-latest|news-activities|news-video)$/.test(page)?newsSharedGroups[field.formGroup]?.title||field.formGroup:place
+  const common=builderCommonField(field.documentId,field.path)
+  const context=common?.location|| (block.id==='builders:廚房品牌介紹'?(builderBrandHeadingFields[field.path.slice(5)]?.location||'廚房品牌介紹 → 即將推出卡片上的共用文字'):block.id==='franchise:最新加盟資訊'?(franchiseNewsHeadingFields[field.path.slice(5)]?.location||'最新加盟資訊 → 文章清單下方的查看更多按鈕'):block.id==='franchise:專業品牌實力'?(isFranchiseAdvantageHeading(field.path)?'專業品牌實力 → 區塊標題':field.path==='copy.text30'?'專業品牌實力 → 標題下方介紹':'專業品牌實力 → 優勢卡片編號後綴'):block.id==='franchise:加盟夥伴真實分享'?(isFranchisePartnerHeading(field.path)?'加盟夥伴真實分享 → 區塊標題':field.path==='copy.field17'?'加盟夥伴真實分享 → 影片播放名稱':'加盟夥伴真實分享 → 共用影片'):field.formGroup&&/^(?:inspiration|knowledge|store-cases|news-latest|news-activities|news-video)$/.test(page)?newsSharedGroups[field.formGroup]?.title||field.formGroup:place)
   const system=field.documentId==='view-pages-knowledge-design-systemcabinet'||field.documentId==='data-kitchenSystemCabinet'
   const hardware=page==='product-catalogue'&&field.path==='copy.kitchenwareTitle'
-  const scope=block.id==='builders:廚房品牌介紹'?(['copy.text15','copy.text16'].includes(field.path)?'所有即將推出卡片共用':'僅廚房品牌介紹區塊使用，品牌卡片內容獨立編輯'):block.id==='franchise:最新加盟資訊'?'僅最新加盟資訊區塊使用，文章內容與原連結獨立保留':block.id==='franchise:專業品牌實力'?(field.path==='copy.text31'?'六張優勢卡片共用此編號後綴':'僅專業品牌實力區塊使用'):block.id==='franchise:加盟夥伴真實分享'?'僅加盟夥伴真實分享區塊使用，人物分享內容獨立編輯':hardware?'僅廚房配備型錄卡片使用':page==='footer'?'全站頁尾共用':page==='menu'?'全站導覽列共用':page==='visuals'?'使用此背景的所有頁面共用':system?'系統櫃專題的這個段落使用':page==='store-cases'?'所有門市案例內頁共用':page==='knowledge'?'一般廚房知識文章共用':page==='news-latest'?'最新消息文章內頁共用':page==='news-activities'?'所有優惠活動文章內頁共用':page==='news-video'?'所有媒體影音文章內頁共用':'此區塊的所有項目共用'
+  const scope=common?.scope|| (block.id==='builders:廚房品牌介紹'?(['copy.text15','copy.text16'].includes(field.path)?'所有即將推出卡片共用':'僅廚房品牌介紹區塊使用，品牌卡片內容獨立編輯'):block.id==='franchise:最新加盟資訊'?'僅最新加盟資訊區塊使用，文章內容與原連結獨立保留':block.id==='franchise:專業品牌實力'?(field.path==='copy.text31'?'六張優勢卡片共用此編號後綴':'僅專業品牌實力區塊使用'):block.id==='franchise:加盟夥伴真實分享'?'僅加盟夥伴真實分享區塊使用，人物分享內容獨立編輯':hardware?'僅廚房配備型錄卡片使用':page==='footer'?'全站頁尾共用':page==='menu'?'全站導覽列共用':page==='visuals'?'使用此背景的所有頁面共用':system?'系統櫃專題的這個段落使用':page==='store-cases'?'所有門市案例內頁共用':page==='knowledge'?'一般廚房知識文章共用':page==='news-latest'?'最新消息文章內頁共用':page==='news-activities'?'所有優惠活動文章內頁共用':page==='news-video'?'所有媒體影音文章內頁共用':'此區塊的所有項目共用')
   const location=page==='knowledge'&&system?'系統櫃文章 → '+context:page==='knowledge'?'廚房知識文章 → '+context:context
   const label=clarifiedLabel(field,context)
-  const href=page==='visuals'&&field.path==='images.asset_7692def0'?'/news#news-page-title':field.documentId==='view-pages-builders-index'&&field.path==='copy.homeOneServicesImage'?'/builders#builder-dedicated-services':field.documentId==='view-pages-franchising-intro'&&field.path==='copy.text47'?'/franchising/intro#franchise-qualification-title':undefined
+  const href=page==='visuals'&&field.path==='images.asset_7692def0'?'/news#news-page-title':!common&&field.documentId==='view-pages-builders-index'&&field.path==='copy.homeOneServicesImage'?'/builders#builder-dedicated-services':field.documentId==='view-pages-franchising-intro'&&field.path==='copy.text47'?'/franchising/intro#franchise-qualification-title':undefined
   const sharedSetting={href,sourceLabel:field.label,location,scope,retainSelection:system||page==='menu'||hardware||block.id==='franchise:專業品牌實力'&&field.path==='copy.text31',role:previewFieldRole(field)}
   const help=[field.schema.help,'官網位置：'+location+'。'+scope+'。'].filter(Boolean).join(' ')
   return {...field,label,searchTerms:(field.searchTerms||'')+' '+field.label,schema:{...field.schema,label,help,sharedSetting}}
  })
- return {...block,fields,sharedSettingsTitle:block.id==='builders:廚房品牌介紹'?'本區塊共用設定':block.id==='franchise:專業品牌實力'?'區塊標題、介紹與卡片編號':block.id==='franchise:加盟夥伴真實分享'?'區塊標題與共用影片':place+'的共用文字與按鈕'}
+ return {...block,fields,sharedSettingsTitle:/^(builders|builder-series|builder-catalogues):/.test(block.id)?'本區塊共用設定':block.id==='builders:廚房品牌介紹'?'本區塊共用設定':block.id==='franchise:專業品牌實力'?'區塊標題、介紹與卡片編號':block.id==='franchise:加盟夥伴真實分享'?'區塊標題與共用影片':place+'的共用文字與按鈕'}
 }
 export function focusedSharedSetting(block,bodies,path='',documentId=''){
  const fields=(block?.fields||[]).filter(f=>f.schema.sharedSetting)

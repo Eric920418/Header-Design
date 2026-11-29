@@ -52,13 +52,14 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
         <ul class="builder-catalogue-grid" aria-label="建商專區型錄清單">
           <li
             v-for="(catalogue, index) in catalogues"
+            :id="'builder-catalogue-card-'+encodeURIComponent(catalogue.id)"
             :key="catalogue.id"
             v-reveal="{ anim: 'opalMoveUp', delay: Math.min(index * 80, 240) }"
             class="builder-catalogue-card"
           >
             <article>
               <a
-                :href="catalogue.pdfUrl"
+                :id="'builder-catalogue-preview-'+encodeURIComponent(catalogue.id)" :href="catalogue.pdfUrl"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="builder-catalogue-card__link"
@@ -78,7 +79,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
               <div class="builder-catalogue-card__text">
                 <div class="builder-catalogue-card__title-row">
                   <a :href="catalogue.pdfUrl" target="_blank" rel="noopener noreferrer"><strong><InternalHeadingText :text="catalogue.title" /></strong></a>
-                  <a :href="catalogue.pdfUrl" download="SAKURA-建商專區型錄-2026.pdf" class="builder-catalogue-card__download" aria-label="下載建商專區型錄 PDF"><Download aria-hidden="true" /><span>{{ cmsCopy.copy.text3 }}</span></a>
+                  <a :id="'builder-catalogue-download-'+encodeURIComponent(catalogue.id)" :href="catalogue.pdfUrl" download="SAKURA-建商專區型錄-2026.pdf" class="builder-catalogue-card__download" aria-label="下載建商專區型錄 PDF"><Download aria-hidden="true" /><span>{{ cmsCopy.copy.text3 }}</span></a>
                 </div>
                 <span>{{ catalogue.description }}</span>
               </div>
@@ -86,8 +87,8 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           </li>
         </ul>
         <p :id="builderCatalogueNoticeAnchor" class="builder-catalogue-notice">
-          <span>{{ builderCatalogueNotice(cmsCopy.copy, 'noticeFirst') }}</span>
-          <span>{{ builderCatalogueNotice(cmsCopy.copy, 'noticeSecond') }}</span>
+          <span id="builder-catalogue-notice-first">{{ builderCatalogueNotice(cmsCopy.copy, 'noticeFirst') }}</span>
+          <span id="builder-catalogue-notice-second">{{ builderCatalogueNotice(cmsCopy.copy, 'noticeSecond') }}</span>
         </p>
       </div>
     </section>

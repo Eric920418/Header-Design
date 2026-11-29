@@ -7,6 +7,7 @@ import { brandPavilions as cmsSeed_brandPavilions } from '~/data/brandPavilions'
 import { builderStrengthsCopy, builderStrengthImageAlt } from '~/shared/cms/builder-strengths.mjs'
 import { builderHomeOneImage, builderHomeOneImages } from '~/shared/cms/builder-home-one.mjs'
 import {builderBrandCards,builderBrandAnchor,builderBrandHeadings,builderBrandTitleParts} from '~/shared/cms/builder-brands.mjs'
+import {builderPavilionForHash} from '~/shared/cms/builder-common.mjs'
 import { builderAppointmentHeading } from '~/shared/cms/builder-appointment.mjs'
 const builderData = await useCmsResource('data-builders', { BUILDER_APPOINTMENT_HASH: cmsSeed_BUILDER_APPOINTMENT_HASH, builderProjectCards: cmsSeed_builderProjectCards })
 const BUILDER_APPOINTMENT_HASH=builderData.BUILDER_APPOINTMENT_HASH
@@ -166,6 +167,10 @@ const selectPavilion = (id: (typeof brandPavilions)[number]['id']) => {
   activePavilionId.value = id
 }
 
+const builderRoute=useRoute()
+function scrollPavilionHash(){if(builderPavilionForHash(builderRoute.hash,brandPavilions)===activePavilionId.value)document.getElementById(builderRoute.hash.slice(1))?.scrollIntoView({block:'start'})}
+onMounted(()=>watch(()=>builderRoute.hash,hash=>{const id=builderPavilionForHash(hash,brandPavilions);if(id)selectPavilion(id)},{immediate:true}))
+
 const movePavilionFocus = (event: KeyboardEvent, currentIndex: number) => {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
   event.preventDefault()
@@ -191,9 +196,9 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
       <span class="builders-hero__deco" aria-hidden="true" />
       <div class="builders-rail-wide builders-hero__inner internal-rail-safe">
         <div v-reveal="{ anim: 'opalMoveRight' }" data-ev="opalMoveRight" class="builders-hero__headline ev">
-          <InternalSectionPill tone="dark"><span>{{ cmsCopy.copy.text1 }}</span></InternalSectionPill>
+          <InternalSectionPill id="builders-hero-label" tone="dark"><span>{{ cmsCopy.copy.text1 }}</span></InternalSectionPill>
           <p class="builders-hero__eyebrow">櫻花 HOME IN O.N.E</p>
-          <h1 id="builders-title"><span>{{ cmsCopy.copy.text2 }}</span><br />{{ cmsCopy.copy.text3 }}</h1>
+          <h1 id="builders-title"><span id="builders-hero-chinese-first">{{ cmsCopy.copy.text2 }}</span><br /><span id="builders-hero-chinese-second" style="color:inherit">{{ cmsCopy.copy.text3 }}</span></h1>
         </div>
         <div v-reveal="{ anim: 'opalMoveLeft', delay: 120 }" data-ev="opalMoveLeft" class="builders-hero__aside ev">
           <a id="builders-hero-booking" :href="BUILDER_APPOINTMENT_HASH" class="builders-round-link">
@@ -205,7 +210,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
     </section>
 
     <div v-reveal="{ anim: 'opalMoveUp', delay: 220 }" data-ev="opalMoveUp" class="builders-rail-wide builders-hero-media ev">
-      <InternalBuilderImage :src="cmsCopy.copy.field6" :alt="cmsCopy.copy.field7" eager />
+      <InternalBuilderImage id="builders-hero-image" :src="cmsCopy.copy.field6" :alt="cmsCopy.copy.field7" eager />
     </div>
 
     <section class="builders-team" aria-labelledby="builders-team-title">
@@ -248,9 +253,9 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           <header ref="strengthsCopy" class="builders-strengths-copy">
             <div ref="strengthsContent" class="builders-strengths-content">
               <div v-reveal="{ anim: 'opalMoveUp' }" class="builders-strengths-heading">
-                <InternalSectionPill tone="dark">{{ strengthsHeading.strengthsLabel }}</InternalSectionPill>
-                <h2 id="builders-capability-title"><b>{{ strengthsHeading.strengthsChineseTitle }}</b>{{ strengthsHeading.strengthsEnglishTitleFirst }}<br /><span>{{ strengthsHeading.strengthsEnglishTitleSecond }}</span></h2>
-                <p><template v-for="(line, index) in strengthsHeading.strengthsIntro.split('\n')" :key="index"><br v-if="index" />{{ line }}</template></p>
+                <InternalSectionPill id="builders-strengths-label" tone="dark">{{ strengthsHeading.strengthsLabel }}</InternalSectionPill>
+                <h2 id="builders-capability-title"><b id="builders-strengths-chinese-title">{{ strengthsHeading.strengthsChineseTitle }}</b><span id="builders-strengths-english-first" style="color:inherit">{{ strengthsHeading.strengthsEnglishTitleFirst }}</span><br /><span id="builders-strengths-english-second">{{ strengthsHeading.strengthsEnglishTitleSecond }}</span></h2>
+                <p id="builders-strengths-introduction"><template v-for="(line, index) in strengthsHeading.strengthsIntro.split('\n')" :key="index"><br v-if="index" />{{ line }}</template></p>
               </div>
               <div v-if="activeStrength" v-reveal="{ anim: 'opalMoveUp' }" class="builders-solution__copy" :data-active-strength="activeStrengthIndex">
                 <p class="builders-solution__lead">{{ activeStrength.lines[1].replaceAll('\n', '') }}</p>
@@ -262,6 +267,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           <div ref="strengthsList" class="builders-strengths-list">
             <article
               v-for="(item, index) in strengths"
+              :id="'builders-strength-'+(index+1)"
               :key="item.lines[0]"
               :data-strength-index="index"
               v-reveal="{ anim: 'opalMoveUp', duration: 'slow' }"
@@ -294,12 +300,12 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 
           <div id="builder-dedicated-services" v-reveal="{ anim: 'opalMoveUp' }" class="builders-services-panel">
             <InternalBuilderImage
-              v-bind="homeOneServicesImage"
+              id="builder-dedicated-services-image" v-bind="homeOneServicesImage"
               class="builders-services-panel__visual"
               fit="contain"
             />
             <div class="builders-services">
-              <article v-for="service in services" :key="service.title" class="builders-service">
+              <article v-for="(service,index) in services" :id="'builders-service-'+(index+1)" :key="service.title" class="builders-service">
                 <h3><Check aria-hidden="true" /><InternalHeadingText :text="service.title" /></h3>
                 <p><span v-for="line in service.copy" :key="line">{{ line }}</span></p>
               </article>
@@ -308,7 +314,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 
           <section id="builders-icare" v-reveal="{ anim: 'opalMoveUp' }" class="builders-lifetime" aria-labelledby="builders-lifetime-title">
             <h3 id="builders-lifetime-title" class="sr-only">{{ cmsCopy.copy.text24 }}</h3>
-            <InternalBuilderImage :src="cmsCopy.copy.field28" :alt="cmsCopy.copy.field29" class="builders-lifetime__visual" fit="contain" />
+            <InternalBuilderImage id="builders-icare-image" :src="cmsCopy.copy.field28" :alt="cmsCopy.copy.field29" class="builders-lifetime__visual" fit="contain" />
           </section>
         </div>
       </div>
@@ -317,20 +323,20 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
     <section id="appointment" class="builders-contact" aria-labelledby="builders-contact-title">
       <div class="builders-rail internal-rail-safe">
         <header v-reveal="{ anim: 'opalMoveUp' }" class="builders-section-heading builders-section-heading--split builders-contact__heading">
-          <InternalTemplateHeadingRail :label="cmsCopy.copy.text33" />
+          <InternalTemplateHeadingRail id="builders-appointment-label" :label="cmsCopy.copy.text33" />
           <div>
-            <h2 id="builders-contact-title"><span class="bilingual-heading-lead"><span class="builders-contact-eyebrow">{{ appointmentHeading.eyebrow }}</span><b class="builders-contact-chinese"><InternalHeadingText :text="appointmentHeading.chinese" /></b></span><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText :text="appointmentHeading.firstText" /><span v-if="appointmentHeading.firstAccent"><InternalHeadingText :text="appointmentHeading.firstAccent" /></span><br /> <span><InternalHeadingText :text="appointmentHeading.secondAccent" /></span><InternalHeadingText :text="appointmentHeading.secondText" /></span></h2>
+            <h2 id="builders-contact-title"><span class="bilingual-heading-lead"><span id="builders-appointment-lead" class="builders-contact-eyebrow">{{ appointmentHeading.eyebrow }}</span><b id="builders-appointment-chinese-title" class="builders-contact-chinese"><InternalHeadingText :text="appointmentHeading.chinese" /></b></span><span class="bilingual-heading-english" style="color: inherit"><span id="builders-appointment-english-first" style="color:inherit"><InternalHeadingText :text="appointmentHeading.firstText" /><span v-if="appointmentHeading.firstAccent"><InternalHeadingText :text="appointmentHeading.firstAccent" /></span></span><br /> <span id="builders-appointment-english-second" style="color:inherit"><span><InternalHeadingText :text="appointmentHeading.secondAccent" /></span><InternalHeadingText :text="appointmentHeading.secondText" /></span></span></h2>
           </div>
         </header>
 
         <div class="builders-contact__grid">
           <aside v-reveal="{ anim: 'opalMoveRight' }" data-ev="opalMoveRight" class="builders-contact__aside ev">
             <div class="builders-contact__copy">
-              <h3><InternalHeadingText :text="cmsCopy.copy.text38" /><br /><span><InternalHeadingText :text="cmsCopy.copy.text39" /></span></h3>
-              <p>{{ cmsCopy.copy.text40 }}</p>
+              <h3><span id="builders-appointment-venue-title" style="color:inherit"><InternalHeadingText :text="cmsCopy.copy.text38" /></span><br /><span id="builders-appointment-method"><InternalHeadingText :text="cmsCopy.copy.text39" /></span></h3>
+              <p id="builders-appointment-introduction">{{ cmsCopy.copy.text40 }}</p>
               <dl>
-                <div><dt><MapPin aria-hidden="true" />{{ cmsCopy.copy.text41 }}</dt><dd>{{ activePavilion.address }}</dd></div>
-                <div><dt><Clock3 aria-hidden="true" />{{ cmsCopy.copy.text42 }}</dt><dd>{{ activePavilion.hours }}</dd></div>
+                <div><dt id="builders-appointment-address-label"><MapPin aria-hidden="true" />{{ cmsCopy.copy.text41 }}</dt><dd>{{ activePavilion.address }}</dd></div>
+                <div><dt id="builders-appointment-hours-label"><Clock3 aria-hidden="true" />{{ cmsCopy.copy.text42 }}</dt><dd>{{ activePavilion.hours }}</dd></div>
               </dl>
             </div>
             <div class="builders-contact__visual">
@@ -350,7 +356,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
                   {{ pavilion.name.replace('館', '') }}
                 </button>
               </div>
-              <Transition name="builders-pavilion" mode="out-in">
+              <Transition name="builders-pavilion" mode="out-in" @after-enter="scrollPavilionHash">
                 <div
                   :id="`builder-pavilion-panel-${activePavilion.id}`"
                   :key="activePavilion.id"
