@@ -5600,3 +5600,7 @@ final result: passed
 - 依15.06.20截圖，移除「了解加盟資訊」共用設定中重複的封面與連結表單，僅保留前往「加盟資料下載入口」的編輯捷徑。下載入口集中管理既有封面、文字、各自連結及 PDF，提供返回問答區按鈕，同頁切換保留未儲存內容。原封面／標題連結相同時同步、不同時分別保留的規則移至正式卡片編輯入口，原值不變。右側卡片預覽補上問答位置參照與各欄位精準定位；不搬移或改寫資料庫資料。既有工作台／內容引導／連結回歸通過；本機確認問答區無重複卡片欄位、捷徑與返回切換保留未儲存問答及卡片修改、五處卡片欄位精準定位、標題及原條件連結同步兩次隔離預覽，以及1440／768／390三尺寸正常。65文件／147版本含schema指紋不變，自己的測試帳號與預覽已清除。兩正式域卡片、下載頁原圖片／文字／連結、實際線上PDF預覽、PDF下載內容與hash基準已保存；pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。證據franchise-card-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
 
 - 25f1f0cf7824652a948c6b6fbb25c6c75a37d330已部署Production dpl_Fi1Yx9fNwQw3K8gDxBL4qRUNraXR，READY且雙正式域指向同版。兩域原入口／下載頁公開資料、圖片、文字、連結及實際下載PDF的SHA-256逐項一致；線上預覽另開PDF、實際下載有效PDF內容與原檔名，以及回到加盟介紹的連結均通過。雙域後台整合入口與卡片定位新資產hash相同。本機單一表單、未儲存內容往返保留與三尺寸已驗證，65文件／147版本含schema指紋完全不變，自己的測試帳號與預覽已清除；正式未建立CMS帳號或修改內容，未做本輪實機Safari測試。證據franchise-card-public-before.json、franchise-card-public-after.json、franchise-card-production-assets.json與franchise-card-local.json。完成紀錄僅提交README，不再次部署。
+
+## 2026-11-29 最新加盟資訊文章清單名稱
+
+- 依15.59.30截圖，「最新加盟資訊」的清單標題由「加盟文章」統一為「文章清單」。僅調整工作台顯示名稱，保留原指定三篇文章、搜尋與編輯入口、引用順序及與優惠消息共用的原文資料，不修改資料庫或官網內容。既有工作台／命名回歸、原三篇ID與來源物件不變的投影確認、編譯後清單名稱檢查及pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。兩正式域三篇原順序、每篇實際連結與查看更多入口基準已保存，證據franchise-news-label-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
