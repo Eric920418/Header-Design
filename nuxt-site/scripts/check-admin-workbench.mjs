@@ -262,7 +262,7 @@ assert.equal(builderNoticeChanges.find(c=>c.path==='copy.noticeFirst').after,'�
 assert.equal(builderCatalogueNotice(builderNoticeEdit.copy,'noticeSecond'),builderCatalogueNoticeFields.noticeSecond.fallback)
 assert.deepEqual(changeImpacts(builderNoticeChanges).map(i=>i.href),['/builders/catalogues#builder-catalogue-notice-first','/builders/catalogues#builder-catalogue-notice-second'])
 const builderSeriesBlocks=pageBlocks(pageEditors.find(p=>p.id==='builder-series'),docs)
-assert.deepEqual(builderSeriesBlocks.filter(b=>!b.secondary).map(b=>b.name),['主視覺標題','品牌承諾入口','品牌優勢','品牌系列'])
+assert.deepEqual(builderSeriesBlocks.filter(b=>!b.secondary).map(b=>b.name),['主視覺標題','品牌承諾導覽卡片','品牌優勢','品牌系列'])
 assert(builderSeriesBlocks[0].aliases.includes('builder-series:頁面最上方'))
 assert(builderSeriesBlocks[0].fields.find(f=>f.path==='copy.field4').schema.previewTone==='dark')
 const identity=pageBlocks(pageEditors.find(p=>p.id==='about'),docs).find(b=>b.name==='專屬品牌識別')
@@ -1131,3 +1131,5 @@ console.log('PASS single invitation title, untouched legacy segments/colors, ori
 
 for(const name of ['麵包屑編輯設定','型錄管理'])for(const prefix of ['builder-series:','builder-catalogues:']){const original={sitePage:'builder-series',block:prefix+name,section:'builders',q:'型錄',field:'copy.breadcrumbParent',list:'view-pages-builders-catalogues:catalogues',item:'developer-catalogue-2026'},snapshot=JSON.stringify(original),redirect=builderCatalogueRedirect(original);assert.equal(redirect.path,'/admin/content');assert.equal(redirect.query.sitePage,'builder-catalogues');assert.equal(redirect.query.block,'builder-catalogues:'+name);for(const key of ['section','q','field','list','item'])assert.equal(redirect.query[key],original[key]);assert.equal(JSON.stringify(original),snapshot)}
 for(const query of [{sitePage:'builder-series',block:'builder-series:主視覺標題'},{sitePage:'builder-series',block:'builder-series:品牌系列'},{sitePage:'builder-catalogues',block:'builder-catalogues:型錄管理'},{sitePage:'builders',block:'builder-catalogues:型錄管理'}])assert.equal(builderCatalogueRedirect(query),undefined);assert(!pageBlocks(pageEditors.find(p=>p.id==='builder-series'),docs).some(b=>b.fields.some(f=>f.documentId==='view-pages-builders-catalogues')));console.log('PASS canonical builder catalogue ownership and narrow legacy shortcut redirects with field/item/query preservation');
+
+const builderCommitment=builderSeriesBlocks.find(b=>b.id==='builder-series:品牌承諾導覽卡片');assert(builderCommitment.aliases.includes('builder-series:品牌承諾入口'));assert.deepEqual(builderCommitment.fields.filter(f=>!f.schema.advanced).map(f=>f.path),['copy.field13','copy.text15','copy.text16','copy.text17','copy.field12']);assert.deepEqual(builderCommitment.fields.filter(f=>!f.schema.advanced).map(f=>f.label),['卡片圖片','卡片標題','卡片說明文字','導覽連結文字','導覽連結位置']);console.log('PASS clear brand commitment navigation card name, original alias, explicit field labels and caption before destination');

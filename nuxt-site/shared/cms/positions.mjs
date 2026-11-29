@@ -58,7 +58,7 @@ const copyGroups={
  ],
  'builders-sakura-kitchen':[
   ['主視覺標題',{field1:'主圖片',field2:'主圖片說明',text3:readingField('頁首','頁面名稱'),field4:'英文品牌標誌',field5:'英文標誌說明',field6:'中文品牌標誌',field7:'中文標誌說明',text8:'介紹文字',field9:'預約按鈕前往頁面',text10:'預約按鈕第一行',text11:'預約按鈕第二行'}],
-  ['品牌承諾入口',{field12:'前往頁面',field13:'入口圖片',field14:'圖片說明',text15:'按鈕英文文字',text16:'按鈕介紹文字',text17:'區塊英文標籤'}],
+  ['品牌承諾導覽卡片',{field12:'導覽連結位置',field13:'卡片圖片',field14:'卡片圖片說明',text15:'卡片標題',text16:'卡片說明文字',text17:'導覽連結文字'}],
   ['品牌優勢',{text18:'區塊中文主標題（第一段）',text19:'區塊中文主標題（第二段）',text20:'介紹文字第一段',text21:'介紹文字第二段',field22:'區塊圖片',field23:'圖片說明',field24:'預約按鈕前往頁面',text25:'預約按鈕文字'}],
   ['品牌系列',{seriesChineseTitle:'區塊中文主標題',seriesEnglishTitleFirst:'區塊英文主標題（第一段）',seriesEnglishTitleSecond:'區塊英文主標題（第二段）',text26:'區塊英文標籤',text29:'介紹文字',field30:'預約按鈕前往頁面',text31:'預約按鈕文字'}],
  ],
@@ -238,7 +238,7 @@ export const pagePositions={
  ]},
  'builder-series':{hero:[view('builders-sakura-kitchen'),'copy.field1'],sections:[
   {...section('主視覺標題','主圖片、品牌標誌與介紹','builder-series-hero','builder-sakura-hero'),aliases:['builder-series:頁面最上方']},
-  section('品牌承諾入口','主視覺右下方的品牌承諾卡片','cards','builder-sakura-commitment'),
+  {...section('品牌承諾導覽卡片','主視覺右下方的卡片圖片、標題、說明與導覽連結','cards','builder-sakura-commitment'),aliases:['builder-series:品牌承諾入口']},
   section('品牌優勢','品牌優勢介紹與圖片','cards','sakura-kitchen-advantage-title'),
   section('品牌系列','系列圖片、介紹與預約按鈕','cards','sakura-kitchen-series-title'),
  ]},

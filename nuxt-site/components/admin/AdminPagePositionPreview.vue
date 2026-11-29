@@ -403,7 +403,7 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
      <InternalBuilderAppointmentForm preview />
     </div>
    </div>
-   <div v-else-if="block?.id==='builder-series:品牌承諾入口'&&builderSeriesCopy" class="cms-builder-series-hero">
+   <div v-else-if="block?.id==='builder-series:品牌承諾導覽卡片'&&builderSeriesCopy" class="cms-builder-series-hero">
     <AdminThumbnail :src="builderSeriesCopy.field1" alt="品牌主視覺位置參照" class="cms-builder-series-background" />
     <div class="cms-builder-commitment-target" :class="{'is-focused':focusedField==='copy.field12'}">
      <AdminThumbnail :src="builderSeriesCopy.field13" :alt="builderSeriesCopy.field14" data-builder-common="copy.field13" :class="{'is-focused':['copy.field13','copy.field14'].includes(focusedField||'')}" />
@@ -662,7 +662,7 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
     <div v-if="focusedDestination?.button&&block?.id?.startsWith('knowledge:')&&!scene.fixedAction" class="cms-scene-buttons"><span class="is-focused">{{ focusedDestination.button }}<ArrowRight :size="13" /></span></div>
     <div v-if="!['franchise-marketing','franchise-invitation','franchise-advantages','franchise-partners','filter','results','empty','navigation','footer','form','table','comments','download'].includes(scene.kind)" class="cms-scene-reading"><p v-for="f in captions" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</p></div>
    </template>
-   <div v-if="block?.id!=='news:頁面共用設定'&&!['builder-series:品牌系列','builder-series:品牌優勢','builder-series:品牌承諾入口'].includes(block?.id)&&!storeExampleKind&&!['franchise-marketing','franchise-invitation','franchise-news','home-promise','builder-series-hero','builder-catalogue-cards','download-catalogue','product-care','breadcrumb','page-breadcrumb','case-header','case-breadcrumb','news-shared','franchise-support','franchise-download-document','franchise-download-catalogue','franchise-download-breadcrumb','franchise-application'].includes(scene.kind)&&scene.buttons.length" class="cms-scene-buttons">
+   <div v-if="block?.id!=='news:頁面共用設定'&&!['builder-series:品牌系列','builder-series:品牌優勢','builder-series:品牌承諾導覽卡片'].includes(block?.id)&&!storeExampleKind&&!['franchise-marketing','franchise-invitation','franchise-news','home-promise','builder-series-hero','builder-catalogue-cards','download-catalogue','product-care','breadcrumb','page-breadcrumb','case-header','case-breadcrumb','news-shared','franchise-support','franchise-download-document','franchise-download-catalogue','franchise-download-breadcrumb','franchise-application'].includes(scene.kind)&&scene.buttons.length" class="cms-scene-buttons">
     <span v-for="field in scene.buttons" :data-builder-common="field.path" :key="field.path" :class="{'is-focused':highlighted(field.path)}">{{ field.value }}<ArrowRight :size="13" /></span>
    </div>
    <p v-if="!['franchise-marketing','franchise-invitation','franchise-support','franchise-application','franchise-download-document'].includes(scene.kind)&&scene.destination&&(scene.fixedAction||highlighted(scene.destination.path))" class="cms-scene-a11y">前往頁面 <span>{{ destinationTitle }}</span></p>

@@ -129,7 +129,7 @@ const copyButtonText={
  'components-home-HomeHero':{5:9},
  'components-home-HomeGallery':{4:5},
  'components-home-HomeWhatWeDo':{8:9},
- 'pages-builders-sakura-kitchen':{9:11,12:16,24:25,30:31},
+ 'pages-builders-sakura-kitchen':{9:11,12:17,24:25,30:31},
  'pages-franchising-intro':{12:13,55:56,62:63},
  'pages-franchising-form':{4:5},
  'pages-franchising-download':{22:23},
