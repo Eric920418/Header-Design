@@ -66,7 +66,9 @@ for(const[path,documentId]of [['FRANCHISE_FORM_URL','data-franchise'],['copy.tex
 assert.equal(workbenchBlocks('franchise',workbenchBlocks('franchise',pageBlocks(pageEditors.find(p=>p.id==='franchise'),seed))).find(b=>b.id==='franchise:加盟邀請').fields.filter(f=>f.aliasOf).length,1)
 console.log('PASS idempotent invitation alias, shared original value, actual caption and exact banner action location')
 
-const builderHero=block('builders:主視覺標題');assert.equal(builderHero.fields.find(f=>f.path==='BUILDER_APPOINTMENT_HASH').label,'預約按鈕連結位置');
+const builderHero=block('builders:主視覺標題');assert.equal(builderHero.fields.find(f=>f.path==='BUILDER_APPOINTMENT_HASH').label,'固定連結位置');
 for(const [documentId,path]of [['data-builders','BUILDER_APPOINTMENT_HASH'],['view-pages-builders-index','copy.text5']]){const target=focusedLinkSetting(builderHero,bodies,null,path,documentId);assert.equal(linkSettingLocation(target,builderHero,bodies,'/builders'),'/builders#builders-hero-booking');assert.equal(target.destinationTitle,'本頁品牌館資訊與預約');assert.equal(fieldImpacts({documentId,path})[0].href,'/builders#builders-hero-booking')}
 const builderCustom=structuredClone(bodies);builderCustom['view-pages-builders-index'].copy.text5='洽詢建商服務';assert.equal(focusedLinkSetting(builderHero,builderCustom,null,'BUILDER_APPOINTMENT_HASH','data-builders').caption,'洽詢建商服務');assert.equal(JSON.stringify(seed),original);
 console.log('PASS clear builder hero destination label, exact booking anchor, paired custom caption and unchanged original URLs')
+
+const fixedBuilderDestination=builderHero.fields.find(f=>f.path==='BUILDER_APPOINTMENT_HASH').schema;assert.equal(fixedBuilderDestination.readOnly,true);assert.equal(fixedBuilderDestination.fixedDestination,'本頁品牌館資訊與預約');assert.deepEqual(fixedBuilderDestination.enum,['#appointment','/builders#appointment']);
