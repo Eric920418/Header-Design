@@ -1,3 +1,4 @@
+import {franchiseInvitationDocument,franchiseInvitationAnchor} from './franchise-invitation.mjs'
 import {franchiseAdvantagesDocument,isFranchiseAdvantageHeading,franchiseAdvantageAnchor} from './franchise-advantages.mjs'
 import {franchisePartnersDocument,isFranchisePartnerHeading,franchisePartnerAnchor} from './franchise-partners.mjs'
 import { resourceGuide } from './presentation.mjs'
@@ -48,6 +49,7 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
  if(documentId==='view-pages-service-process'&&serviceHeadingPaths.includes(path))return[target('服務流程 → 介紹標題與英文標籤','/service-process#service-intro-title')]
  const targets = resourceGuide(documentId)?.impacts || []
  const [key, index, property] = path.split('.')
+ if(documentId===franchiseInvitationDocument&&['copy.invitationEnglishTitle','copy.text32','copy.text35','copy.text36'].includes(path))return[target('加盟介紹 → 加盟邀請','/franchising/intro#'+franchiseInvitationAnchor(path))]
  if(documentId===franchiseAdvantagesDocument&&(isFranchiseAdvantageHeading(path)||['copy.text30','copy.text31'].includes(path)))return[target('加盟介紹 → 專業品牌實力','/franchising/intro#'+franchiseAdvantageAnchor(path))]
  if(documentId==='data-franchise'&&key==='franchiseAdvantages')return[target('加盟介紹 → 優勢卡片','/franchising/intro#'+franchiseAdvantageAnchor(path,rowId?{value:{id:rowId}}:undefined))]
  if (documentId === HOME_HERO_ID && (!path || /^slides(?:\.\d+(?:\.(?:title|route))?)?$/.test(path))) {
@@ -89,6 +91,7 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
    return [target('建商專區首頁 → SAKURA iCare', '/builders#builders-icare')]
  }
  if (documentId === 'data-franchise' && path) {
+  if(key==='FRANCHISE_FORM_URL')return[target('加盟介紹 → 主視覺申請按鈕','/franchising/intro#franchise-hero-apply'),target('加盟介紹 → 加盟邀請按鈕','/franchising/intro#franchise-invitation-action'),target('加盟介紹 → 總部支援按鈕（未另設連結時）','/franchising/intro#franchise-support')]
   if (key === 'franchiseSupportHighlights') return [target('加盟介紹 → 總部支援','/franchising/intro#franchise-support')]
   if (key === 'franchiseFaqItems') return [target('加盟介紹 → 了解加盟資訊','/franchising/intro#franchise-faq-title')]
   if (key === 'franchiseMarketingStories') return [target('加盟介紹 → 品牌信賴','/franchising/intro#franchise-marketing-title')]

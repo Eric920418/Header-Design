@@ -1331,3 +1331,11 @@
 .cms .cms-link-current{margin:0;color:var(--cms-muted);font-size:12px;overflow-wrap:anywhere;}
 
 .cms-shared-settings{margin:0 0 20px;padding:0 0 18px;border-bottom:1px solid #e6e3dd}.cms-shared-settings>h3{font-size:15px;margin:0 0 14px}.cms-shared-target p{margin:6px 0}
+
+/* Match the invitation banner context without changing public-page styles. */
+.cms .cms-invitation-preview{display:flex;min-height:300px;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:42px 20px;border-radius:18px;background-position:center 58%;background-size:cover;color:#fff;text-align:center;}
+.cms .cms-invitation-preview p,.cms .cms-invitation-preview h3{margin:0;color:#fff;}
+.cms .cms-invitation-preview h3{font-size:26px;line-height:1.25;}
+.cms .cms-invitation-preview h3>span{color:#caa05c;}
+.cms .cms-invitation-preview [data-invitation-action]{display:inline-flex;align-items:center;gap:12px;padding:10px 16px;border-radius:999px;background:#fff;color:#1c1c1d;}
+.cms .cms-invitation-preview p.is-focused,.cms .cms-invitation-preview h3.is-focused{background:#1c1c1c99;}

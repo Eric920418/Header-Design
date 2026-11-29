@@ -1,3 +1,4 @@
+import {franchiseInvitationSchema,franchiseInvitationDocument,franchiseInvitationTitleField} from './franchise-invitation.mjs'
 import {franchiseAdvantagesSchema,franchiseAdvantagesDocument,franchiseAdvantageHeadingFields} from './franchise-advantages.mjs'
 import {franchisePartnersSchema} from './franchise-partners.mjs'
 import { homeHeroSchema } from './hero-media.mjs'
@@ -16,7 +17,7 @@ import { serviceHeadingSchema } from './service-headings.mjs'
 import { productCatalogueSchema } from './product-catalogue.mjs'
 
 export function documentSchema(id, schema) {
-  for (const extend of [homeHeroSchema, homeGallerySchema, builderSeriesSchema, kitchenSeriesHeroSchema, customCasesSchema, homeHeadingSchema, pageDestinationSchema, breadcrumbSchema, builderStrengthsSchema, builderHomeOneSchema, builderAppointmentSchema, builderCatalogueSchema, productCatalogueSchema, serviceHeadingSchema, franchisePartnersSchema, franchiseAdvantagesSchema]) {
+  for (const extend of [homeHeroSchema, homeGallerySchema, builderSeriesSchema, kitchenSeriesHeroSchema, customCasesSchema, homeHeadingSchema, pageDestinationSchema, breadcrumbSchema, builderStrengthsSchema, builderHomeOneSchema, builderAppointmentSchema, builderCatalogueSchema, productCatalogueSchema, serviceHeadingSchema, franchisePartnersSchema, franchiseAdvantagesSchema, franchiseInvitationSchema]) {
     schema = extend(id, schema)
   }
   return schema

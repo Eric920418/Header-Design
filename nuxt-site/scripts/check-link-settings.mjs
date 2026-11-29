@@ -1,3 +1,4 @@
+import {workbenchBlocks} from '../shared/cms/workbench.mjs'
 import assert from 'node:assert/strict'
 import {fieldImpacts} from '../shared/cms/impact-targets.mjs'
 import{readFile}from'node:fs/promises'
@@ -55,3 +56,12 @@ for(const[path,documentId,anchor]of [['copy.field12','view-pages-franchising-int
 const legacy=focusedLinkSetting(franchise,bodies,null,'FRANCHISE_OFFICIAL_FORM_URL','data-franchise')
 assert(legacy.unused);assert.equal(legacy.effective,'');assert.equal(legacy.raw,bodies['data-franchise'].FRANCHISE_OFFICIAL_FORM_URL)
 console.log('PASS distinct franchise hero button anchors, unchanged destinations and unused legacy URL retained')
+
+const invitationAlias=workbenchBlocks('franchise',pageBlocks(pageEditors.find(p=>p.id==='franchise'),seed)).find(b=>b.id==='franchise:加盟邀請')
+for(const[path,documentId]of [['FRANCHISE_FORM_URL','data-franchise'],['copy.text36','view-pages-franchising-intro']]){
+ const target=focusedLinkSetting(invitationAlias,bodies,null,path,documentId)
+ assert.equal(target.documentId,'data-franchise');assert.equal(target.raw,bodies['data-franchise'].FRANCHISE_FORM_URL);assert.equal(target.caption,bodies['view-pages-franchising-intro'].copy.text36)
+ assert.equal(linkSettingLocation(target,invitationAlias,bodies,'/franchising/intro'),'/franchising/intro#franchise-invitation-action');assert(target.shared)
+}
+assert.equal(workbenchBlocks('franchise',workbenchBlocks('franchise',pageBlocks(pageEditors.find(p=>p.id==='franchise'),seed))).find(b=>b.id==='franchise:加盟邀請').fields.filter(f=>f.aliasOf).length,1)
+console.log('PASS idempotent invitation alias, shared original value, actual caption and exact banner action location')

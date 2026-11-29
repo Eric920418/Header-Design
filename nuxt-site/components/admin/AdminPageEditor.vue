@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {franchiseInvitationAnchor} from '~/shared/cms/franchise-invitation.mjs'
 import {franchiseAdvantageAnchor,isFranchiseAdvantageHeading} from '~/shared/cms/franchise-advantages.mjs'
 import {franchisePartnerAnchor,isFranchisePartnerHeading} from '~/shared/cms/franchise-partners.mjs'
 import {valueAt,withValue,pageFieldValue,pageEditorLink,storeCasesPageId,desktopCatalogueFields,usesDesktopCatalogue,inspirationSharedGroups} from '~/shared/cms/page-editors.mjs'
@@ -72,6 +73,7 @@ const knowledgeSection=computed(()=>legacyKnowledgeSection(route.query.block))
 const basePositionBlock=computed(()=>{
  const original=storeCaseContentPosition(active.value,workbench.selection.value,focusedField.value,bodies.value['data-storeCases']?.storeCases)
  const block=original?.displayName?{...original,name:original.displayName}:original
+ if(block?.kind==='franchise-invitation')return {...block,previewPage:'/franchising/intro#'+franchiseInvitationAnchor(focusedField.value)}
  if(block?.kind==='franchise-advantages')return {...block,previewPage:'/franchising/intro#'+franchiseAdvantageAnchor(focusedField.value,workbench.selection.value,bodies.value['data-franchise']?.franchiseAdvantages)}
  if(block?.kind==='franchise-partners')return {...block,previewPage:'/franchising/intro#'+franchisePartnerAnchor(focusedField.value,workbench.selection.value)}
  if(sharedStoreCases.value)return storeCaseSharedPosition(block,pageData.value?.positionPresentation,focusedGroup.value,String(route.query.block||''),focusedField.value)

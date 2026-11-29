@@ -100,7 +100,7 @@ export function focusedLinkSetting(block,bodies,selected,path='',documentId=''){
  if(!setting&&!schema.destination){
   const paired=(block?.fields||[]).find(f=>f.schema.destinationAfter===root.documentId+':'+path)
   if(paired){targetDocument=paired.documentId;targetPath=paired.path;setting=linkSetting(paired.documentId,paired.path)}
-  else if(root.documentId==='view-pages-franchising-intro'&&path==='copy.text36'){targetDocument='data-franchise';targetPath='FRANCHISE_FORM_URL';setting={...linkSetting(targetDocument,targetPath),anchor:'franchise-conversion-title'}}
+  else if(root.documentId==='view-pages-franchising-intro'&&path==='copy.text36'){targetDocument='data-franchise';targetPath='FRANCHISE_FORM_URL';setting={...linkSetting(targetDocument,targetPath),anchor:'franchise-invitation-action'}}
   else{
    const entry=Object.entries(linkSettings[root.documentId]||{}).find(([key,s])=>s.caption&&normalized(s.caption)===normalized(path)&&(block.fields||[]).some(f=>f.documentId===root.documentId&&(concrete(key,path)===f.path||concrete(key,path).startsWith(f.path+'.'))))
    if(!entry)return
@@ -108,6 +108,7 @@ export function focusedLinkSetting(block,bodies,selected,path='',documentId=''){
   }
  }
  if(!setting)return
+ if(block?.id==='franchise:加盟邀請'&&targetDocument==='data-franchise'&&targetPath==='FRANCHISE_FORM_URL')setting={...setting,label:'加盟邀請按鈕共用連結',anchor:'franchise-invitation-action',caption:'copy.text36',captionDocument:'view-pages-franchising-intro'}
  const body=bodies[targetDocument],editedCaption=targetDocument!==root.documentId?at(bodies[root.documentId],path):''
  const raw=at(body,targetPath),prefix=targetPath.match(/^[^.]+\.\d+/)?.[0],item=prefix?at(body,prefix):undefined
  let effective=raw||setting.fallback||'',state=raw?'目前設定':'沿用官網原本連結',note=setting.note||''

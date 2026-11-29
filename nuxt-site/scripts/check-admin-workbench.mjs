@@ -1,3 +1,4 @@
+import {franchiseInvitationHeading,franchiseInvitationAnchor,effectiveFranchiseInvitationBody} from '../shared/cms/franchise-invitation.mjs'
 import {franchiseAdvantageHeadingFields,franchiseAdvantagesHeading,franchiseAdvantageAnchor,effectiveFranchiseAdvantagesBody} from '../shared/cms/franchise-advantages.mjs'
 import {franchisePartnersDocument,franchisePartnerHeadingFields,franchisePartnersHeading,franchisePartnerAnchor,effectiveFranchisePartnersBody} from '../shared/cms/franchise-partners.mjs'
 import assert from 'node:assert/strict'
@@ -66,7 +67,9 @@ const newsDoc=docs.find(d=>d.id==='news-articles'),invalid=structuredClone(newsD
 assert.throws(()=>normalizeVideos(invalid,newsDoc.schema),e=>{const issue=readableError(e,newsDoc.id,editingSchema(newsDoc.schema,newsDoc.id),invalid);assert.equal(issue.fieldErrors[0].path,'items.0.detail.videoId');assert.match(issue.message,/YouTube/);assert(issue.message.includes(invalid.items[0].summary.title));return true})
 for(const p of pageEditors){
  const old=pageBlocks(p,docs.filter(d=>p.ids.includes(d.id))),before=JSON.stringify(old),next=workbenchBlocks(p.id,old)
- const paths=blocks=>blocks.flatMap(b=>b.fields.map(f=>f.documentId+':'+f.path)).sort()
+ const paths=blocks=>blocks.flatMap(b=>b.fields.filter(f=>!f.aliasOf).map(f=>f.documentId+':'+f.path)).sort()
+ const aliases=next.flatMap(b=>b.fields.filter(f=>f.aliasOf));assert.equal(aliases.length,p.id==='franchise'?1:0,'Only the explicit shared invitation control may alias an existing field')
+ for(const field of aliases)assert(old.find(b=>b.id===field.aliasOf)?.fields.some(f=>f.documentId===field.documentId&&f.path===field.path),'An alias must reference an unchanged canonical field')
  assert.deepEqual(paths(next),paths(old),p.id+' must preserve every field exactly once')
  assert.equal(JSON.stringify(old),before,'Display grouping cannot mutate server field definitions')
  for(const b of old)assert(next.some(n=>n.aliases.includes(b.id)),'Old block link missing: '+b.id)
@@ -1018,3 +1021,20 @@ assert.equal(pageChanges(franchise,[advantagesDoc],{[advantagesDoc.id]:advantage
 assert.equal(franchiseAdvantagesHeading({advantagesChineseTitle:''}).advantagesChineseTitle,'')
 assert.equal(JSON.stringify(docs),advantagesSnapshot)
 console.log('PASS four canonical advantage heading labels, preserved original fallbacks, isolated valid edits, six stable card locations, shared metadata and unchanged source')
+
+const invitation=franchise.find(b=>b.id==='franchise:加盟邀請'),invitationDoc=docs.find(d=>d.id==='view-pages-franchising-intro'),formDoc=docs.find(d=>d.id==='data-franchise'),invitationSnapshot=JSON.stringify(docs)
+assert.deepEqual(invitation.fields.filter(f=>!f.schema.advanced).map(f=>f.path),['copy.text32','copy.invitationEnglishTitle','copy.text35','copy.text36','FRANCHISE_FORM_URL'],'Invitation controls must follow the actual banner order')
+assert.equal(invitation.kind,'franchise-invitation');assert(!invitation.fields.some(f=>['copy.text33','copy.text34'].includes(f.path)))
+const unified=invitation.fields.find(f=>f.path==='copy.invitationEnglishTitle');assert.equal(unified.label,'區塊英文主標題')
+assert.equal(pageFieldValue(previewBodies,unified),invitationDoc.body.copy.text33+invitationDoc.body.copy.text34)
+const originalHeading=franchiseInvitationHeading(invitationDoc.body.copy);assert.equal(originalHeading.lead,invitationDoc.body.copy.text33);assert.equal(originalHeading.accent,invitationDoc.body.copy.text34)
+const combined=structuredClone(invitationDoc.body);combined.copy.invitationEnglishTitle='Partner With SAKURA KITCHEN';validate(combined,invitationDoc.schema);checkPageBody(partnerPage,invitationDoc.id,invitationDoc.body,combined,invitationDoc.schema)
+assert.equal(combined.copy.text33,invitationDoc.body.copy.text33);assert.equal(combined.copy.text34,invitationDoc.body.copy.text34)
+assert.equal(pageChanges(franchise,[invitationDoc],{[invitationDoc.id]:invitationDoc.body},{[invitationDoc.id]:combined}).length,1)
+assert.equal(pageChanges(franchise,[invitationDoc],{[invitationDoc.id]:invitationDoc.body},{[invitationDoc.id]:effectiveFranchiseInvitationBody(invitationDoc.id,invitationDoc.body)}).length,0)
+assert.equal(franchiseInvitationHeading({...invitationDoc.body.copy,invitationEnglishTitle:''}).title,'')
+const alias=invitation.fields.find(f=>f.aliasOf);assert.equal(alias.documentId,'data-franchise');assert.equal(alias.path,'FRANCHISE_FORM_URL');assert(alias.schema.help.includes('同步'))
+const changedForm={...formDoc.body,FRANCHISE_FORM_URL:'/franchising/form?source=invitation'};checkPageBody(partnerPage,formDoc.id,formDoc.body,changedForm,formDoc.schema)
+const sharedChanges=pageChanges(franchise,[formDoc],{[formDoc.id]:formDoc.body},{[formDoc.id]:changedForm});assert.equal(sharedChanges.length,1);assert.equal(sharedChanges[0].path,'FRANCHISE_FORM_URL')
+assert.equal(franchiseInvitationAnchor('FRANCHISE_FORM_URL'),'franchise-invitation-action');assert.equal(JSON.stringify(docs),invitationSnapshot)
+console.log('PASS single invitation title, untouched legacy segments/colors, original shared URL alias, one real change and no phantom defaults')
