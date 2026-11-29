@@ -5616,3 +5616,5 @@ final result: passed
 ## 2026-11-29 建商主視覺預約連結位置
 
 - 依16.25.11截圖，建商專區主視覺的目的地欄位改為「預約按鈕連結位置」，並明列是頁首主視覺的按鈕，原本連結前往本頁下方品牌館資訊與預約。保留原連結與文字值，新增實際按鈕定位builders-hero-booking；右側按鈕高亮與官網／預覽定位對應同一個按鈕，並沿用目前編輯的實際按鈕文字；目的地明列「本頁品牌館資訊與預約」，沿用既有選項名稱而不只顯示#appointment。既有連結／內容引導／共用欄位／工作台回歸、pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。本機確認原目的地名稱、實際按鈕高亮、官網／預覽精準定位、原連結預覽與自訂按鈕文字隔離預覽、1440／768／390三尺寸正常。65文件／147版本含schema指紋不變，自己的測試帳號與預覽已清除；兩正式域原連結實際前往預約區、原主圖與文字基準已保存。證據builders-booking-location-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
+
+- e775d3c1a53374e7b0a41ffb7df5a92180bdb332已部署Production dpl_A5TsHMz4tsQr4AiquDM9GbKt68pM，READY且雙正式域指向同版。兩域新欄位名稱／按鈕定位／可讀目的地後台資產hash一致，官網實際按鈕已包含精準定位；原連結、原主圖與主視覺文字逐項一致，實際操作原按鈕仍正確前往品牌館資訊與預約。正式未建立CMS帳號或修改內容，未做本輪實機Safari測試。證據builders-booking-location-local.json、builders-booking-location-public-before.json、builders-booking-location-public-after.json及builders-booking-location-production-assets.json；完成紀錄僅提交README，不再次部署。
