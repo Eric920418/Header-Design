@@ -42,3 +42,16 @@ const duplicate={fields:[{documentId:'view-pages-gallery-slug-',path:'copy.field
 assert.equal(focusedLinkSetting(duplicate,bodies,null,'copy.field1','view-pages-knowledge-design-slug-').documentId,'view-pages-knowledge-design-slug-')
 assert.equal(JSON.stringify(seed),original,'Presentation and fallback resolution must never mutate stored values or schema')
 console.log('PASS '+pageEditors.length+' page editors and '+count+' destination definitions: explicit names, unchanged schema/data, exact nested/caption/tuple targets, source-document isolation, original fallbacks, conditional/unused fields and article anchors')
+
+const franchise=block('franchise:主視覺標題')
+for(const[path,documentId,anchor]of [['copy.field12','view-pages-franchising-intro','franchise-hero-seminar'],['FRANCHISE_FORM_URL','data-franchise','franchise-hero-apply']]){
+ const target=focusedLinkSetting(franchise,bodies,null,path,documentId)
+ const original=path.startsWith('copy.')?bodies[documentId].copy[path.slice(5)]:bodies[documentId][path]
+ assert.equal(target.raw,original)
+ assert.equal(linkSettingLocation(target,franchise,bodies,'/franchising/intro'),'/franchising/intro#'+anchor)
+ assert(target.label.includes(path==='copy.field12'?'第二個按鈕':'第一個按鈕'))
+ assert.equal(target.caption,bodies['view-pages-franchising-intro'].copy[path==='copy.field12'?'text13':'text9'])
+}
+const legacy=focusedLinkSetting(franchise,bodies,null,'FRANCHISE_OFFICIAL_FORM_URL','data-franchise')
+assert(legacy.unused);assert.equal(legacy.effective,'');assert.equal(legacy.raw,bodies['data-franchise'].FRANCHISE_OFFICIAL_FORM_URL)
+console.log('PASS distinct franchise hero button anchors, unchanged destinations and unused legacy URL retained')

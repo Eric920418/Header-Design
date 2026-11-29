@@ -87,6 +87,9 @@ export function workspaceNames(workspaces,published={}){
   }else if(w.id==='data-productBrands')pageTitle=sectionTitle
   let pageLinks=[{href:b.route&&b.route!=='series'?b.route:w.href,title:pageTitle}]
   if(w.id.startsWith('catalog-'))pageLinks.push({href:w.href,title:pageTitle+'｜商品列表'})
+  if(w.id==='news-articles')pageLinks.push(...(published['news-articles']?.items||[])
+   .filter(article=>article.enabled&&['latest','activities','video'].includes(article.summary?.category)&&text(article.slug)&&text(article.summary?.title))
+   .map(article=>({href:'/news/'+article.summary.category+'/'+encodeURIComponent(article.slug),title:({latest:'最新消息文章',activities:'優惠活動文章',video:'媒體影音文章'})[article.summary.category]+'｜'+text(article.summary.title)})))
   if(w.id==='data-productBrands')pageLinks=[]
   if(b.route==='series')pageLinks=(published['data-kitchenStyles']?.KITCHEN_STYLES||[]).map(s=>({href:s.route||'/home-style/'+s.slug,title:text(s.zh)||text(s.en)}))
   return{...w,pageLinks,section:b.section,sectionTitle,sectionOrder:sections.find(s=>s.key===b.section)?.order??-1,pageTitle,purpose:b.purpose,title:pageTitle+'｜'+b.purpose,location:[sectionTitle,pageTitle,b.purpose],searchTerms:[w.title,b.name,b.purpose,sectionTitle,pageTitle,...w.ids].join(' ')}
@@ -149,7 +152,7 @@ export function destinationGroups(pages=[],workspaces=[]){
   key:section.key,
   label:section.key==='shared'?'其他頁面':section.label,
   links:unique(pages.filter(page=>page.section===section.key&&page.id!=='series'&&(section.key!=='shared'||page.id==='privacy'))
-   .flatMap(page=>[page,...sectionLinks(page.href)])),
+   .flatMap(page=>[page,...sectionLinks(page.href)]).concat(section.key==='news'?(workspaces.find(w=>w.id==='news-articles')?.pageLinks||[]).filter(link=>/^\/news\/(latest|activities|video)\//.test(link.href)):[])),
  }))
  const series=workspaces.find(w=>w.id==='data-kitchenSeries')
  const seriesLinks=unique([...(series?.pageLinks||[]),...pages.filter(page=>page.id==='series')])
@@ -173,7 +176,7 @@ export function destinationName(value,groups){
  if(value.startsWith('#')||/^\/(?!\/)/.test(value)){
   const path=value.split(/[?#]/)[0]
   const parent=path==='/'?'首頁':links.find(link=>link.href===path)?.title
-  return parent?parent+'的指定位置':'官網內的連結'
+  return parent?parent+'的指定位置':'官網頁面 · '+value
  }
  if(/^https?:\/\//i.test(value)){
   try{return '外部網站 · '+new URL(value).hostname}catch{return '已儲存的連結'}

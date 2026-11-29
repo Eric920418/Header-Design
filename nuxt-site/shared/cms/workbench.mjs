@@ -138,7 +138,7 @@ export function pagePositionContent(block,bodies,presentation={},selected,focuse
   const value=pageFieldValue(bodies,f)
   return {...f,value:block?.kind==='franchise-support'&&f.path==='copy.supportDestination'?value||bodies['data-franchise']?.FRANCHISE_FORM_URL:value}
  })
- const texts=fields.filter(f=>typeof f.value==='string'&&!f.schema.format&&!f.schema.enum&&!f.schema.advanced).map(f=>({path:f.path,label:f.label,value:f.value,...(f.schema.sharedSetting?{role:previewFieldRole(f)}:{})}))
+ const texts=fields.filter(f=>typeof f.value==='string'&&!f.schema.format&&!f.schema.enum&&!f.schema.advanced).map(f=>({path:f.path,label:f.label,value:f.value,...(f.schema.sharedSetting||f.schema.linkCaption?{role:previewFieldRole(f)}:{})}))
  const arrays=fields.filter(f=>f.schema.type==='array'&&!f.schema.newsOverview).flatMap(f=>(f.value||[]).filter(v=>!f.schema.rowFilter||valueAt(v,f.schema.rowFilter.path)===f.schema.rowFilter.value).slice(0,3).map((v,i)=>({title:itemCaption(v,i,f.schema),image:itemThumbnail(v,f.schema,presentation.rows?.[f.documentId]?.[v?.id]),value:v})))
  const recentField=fields.find(f=>f.schema.recentArticleIds)
  const recentItems=recentField?recentArticleIndexes(recentField.value,recentField.schema.recentArticleIds).map(index=>{

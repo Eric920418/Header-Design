@@ -34,6 +34,7 @@ export function sharedFields(block){
 export function previewFieldRole(field){
  const label=field.schema?.sharedSetting?.sourceLabel||field.label||''
  if(field.schema?.format)return field.schema.format
+ if(field.schema?.linkCaption)return'button'
  if(/英文標籤|英文小標/.test(label))return'eyebrow'
  if(/標題|品牌名稱/.test(label))return'heading'
  if(field.schema?.linkCaption||/按鈕|連結文字|返回文字/.test(label)&&!/介紹|說明|標題/.test(label))return'button'

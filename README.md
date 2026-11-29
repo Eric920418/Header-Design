@@ -5545,3 +5545,8 @@ final result: passed
 - 回應10.40.46截圖：保留原主視覺標題欄位及區塊ID，後台顯示入口統一為「主視覺設定」，明確說明可換圖但不必換圖；本頁專用圖片仍在原處編輯，共用背景提供直達原圖片欄位的入口，並列出影響頁面。使用者確認維持原共用關係，未新增每頁圖片欄位、未更換圖片或修改資料庫。圖片欄位聚焦時右側對應目前圖片，搜尋結果亦顯示新入口名稱並保留舊名稱搜尋。既有工作台／共用設定／連結／內容引導檢查、16入口與12個共用換圖捷徑、4個專用圖片選擇視窗、右側圖片聚焦、六組桌機／手機排版通過；65文件／147版本及schema指紋不變，臨時測試帳號與自己的預覽資料已清除。pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）；雙正式域8種代表頁共16頁更新前基準已保存，證據hero-clarity-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/。部署後複驗待補。
 
 - 4490a5a686342240edf82289f82c0ff5ad384484已部署Production dpl_HKQYGnHzUkJ12rueDM66FYiF7zF6，READY且雙正式域均指向同版。雙域16頁更新前後的原文件、主內容、圖片來源與連結完全一致；新版後台名稱、圖片說明與共用換圖入口的資產hash一致。正式不建立測試帳號、不修改圖片或CMS內容；後台16入口的互動驗證在本機進行，正式複驗公開頁與部署資產，未做本輪實機Safari測試。證據hero-clarity-public-after.json、hero-clarity-production-assets.json及hero-clarity-local.json。完成紀錄僅提交README，不再次部署。
+
+## 2026-11-29 加盟主視覺按鈕與文章目的地辨識
+
+- 依10.54.51截圖核對正式原值：主視覺加盟說明會連到/news/latest/2026-franchise-seminar，立即申請加盟連到/franchising/form；舊FRANCHISE_OFFICIAL_FORM_URL未被官網使用，保留原值與唯讀說明。欄位以主視覺第一個／第二個按鈕辨識，右側顯示目前實際按鈕文字、目的地名稱及原路徑，避免改文案後固定名稱失準；兩個主視覺按鈕增加各自定位點，原網址、文字、另開分頁與圖片不變。
+- 連結下拉選單加入已公開且啟用的消息文章，以原分類與完整文章標題辨識；未知官網路徑顯示實際路徑，不再只寫「官網內的連結」。此為原發布資料的顯示投影，保留原選項、連結及草稿，未修改資料庫。實測發現預覽以「說明」關鍵字排除按鈕，誤把說明會按鈕當介紹文字而漏顯示；改以明確linkCaption用途優先辨識，補回兩個實際按鈕。工作台／目的地命名／共用設定／連結及內容引導回歸通過，含已發布文章改名、停用與未發布草稿隔離、舊選項保留、未知路徑及按鈕語意優先案例。本機兩個精準定位、9篇公開文章選項、原舊網址唯讀保留、單欄位隔離實際預覽與三尺寸檢查通過；本機既有自訂文案及下載連結完全保留。65文件／147版本含schema指紋不變，測試帳號與自己的預覽已清除。pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。雙正式域六頁原內容及實際另開分頁點擊基準已保存；部署複驗待補，證據franchise-action-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/。

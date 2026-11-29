@@ -33,11 +33,11 @@ export const linkSettings={
  'view-pages-news-index':{'newsCategories.*.to':link('側欄分類按鈕連結','news-tags-title','newsCategories.*.label')},
  'view-pages-about-exhibition':copy({bookingDestination:link('品牌館資訊「立即預約」按鈕連結','pavilion-booking-notice','',{button:'立即預約',fallback:'/builders#appointment'})}),
  'data-franchise':{
-  FRANCHISE_FORM_URL:link('加盟申請按鈕共用連結','franchise-page-title','',{button:'申請加盟',shared:true,note:'同時用於主視覺、加盟邀請；總部支援未另設連結時也沿用此網址。'}),
+  FRANCHISE_FORM_URL:link('申請加盟按鈕共用連結（主視覺第一個按鈕）','franchise-hero-apply','copy.text9',{captionDocument:'view-pages-franchising-intro',shared:true,note:'同時用於主視覺、加盟邀請；總部支援未另設連結時也沿用此網址。'}),
   FRANCHISE_OFFICIAL_FORM_URL:link('舊版加盟申請網址（官網未使用）','','',{unused:true}),
   FRANCHISE_BROCHURE_URL:link('加盟型錄預覽與下載 PDF 檔案','franchise-pdf-actions','',{file:true,sourcePage:'/franchising/download'}),
  },
- 'view-pages-franchising-intro':copy({field12:link('主視覺加盟說明會按鈕連結','franchise-page-title','copy.text13'),supportDestination:link('總部支援申請按鈕連結','franchise-support','copy.text46',{automatic:'franchise-apply'}),field52:link('加盟資料卡片封面連結','franchise-faq-title','copy.text56',{note:'原本封面與標題使用同一個網址時，編輯封面連結會維持兩處同步。'}),field55:link('加盟資料卡片標題連結','franchise-faq-title','copy.text56'),field62:link('最新加盟資訊查看更多按鈕連結','franchise-news-title','copy.text63')}),
+ 'view-pages-franchising-intro':copy({field12:link('主視覺第二個按鈕連結','franchise-hero-seminar','copy.text13',{note:'加盟介紹頁首、主視覺右側的第二個按鈕；右側預覽顯示目前實際按鈕文字。'}),supportDestination:link('總部支援申請按鈕連結','franchise-support','copy.text46',{automatic:'franchise-apply'}),field52:link('加盟資料卡片封面連結','franchise-faq-title','copy.text56',{note:'原本封面與標題使用同一個網址時，編輯封面連結會維持兩處同步。'}),field55:link('加盟資料卡片標題連結','franchise-faq-title','copy.text56'),field62:link('最新加盟資訊查看更多按鈕連結','franchise-news-title','copy.text63')}),
  'view-pages-franchising-form':copy({field4:link('加盟申請表單的資料下載按鈕連結','franchise-application-title','copy.text5')}),
  'view-pages-franchising-download':copy({field22:link('加盟資料頁底部返回按鈕連結','franchise-download-back','copy.text23')}),
  'data-builders':{BUILDER_APPOINTMENT_HASH:link('建商主視覺預約按鈕連結','builders-title','',{button:'立即預約'})},
@@ -79,6 +79,8 @@ export function linkFieldPresentation(id,path){
 export function linkCaptionPresentation(id,path,label){
  const explicit={
   'view-pages-builders-index:copy.text5':'建商主視覺預約按鈕文字',
+  'view-pages-franchising-intro:copy.text9':'主視覺第一個按鈕文字',
+  'view-pages-franchising-intro:copy.text13':'主視覺第二個按鈕文字',
   'view-pages-franchising-intro:copy.text36':'加盟邀請申請按鈕文字',
   'view-pages-builders-sakura-kitchen:copy.text10':'品牌主視覺預約按鈕文字（第一行）',
  }
@@ -129,7 +131,7 @@ export function focusedLinkSetting(block,bodies,selected,path='',documentId=''){
  if(suite?.id){anchor='suite-tab-'+suite.id;note='官網會開啟「'+(suite.name||suite.title||suite.id)+'」套系分頁。'}
  if(setting.articleSection){const index=targetPath.match(/\.sections\.(\d+)\./)?.[1];anchor=(root.documentId==='news-articles'?'cms-article-links-':'cms-article-section-')+(Number(index)+1)}
  if(setting.storeSection){const index=targetPath.match(/\.article\.(\d+)\./)?.[1];anchor='case-article-'+(Number(index)+1)}
- const label=editedCaption||(setting.caption&&at(body,concrete(setting.caption,targetPath)))||setting.button||setting.label.replace(/連結|網址$/,'')
+ const label=editedCaption||(setting.caption&&at(setting.captionDocument?bodies[setting.captionDocument]:body,concrete(setting.caption,targetPath)))||setting.button||setting.label.replace(/連結|網址$/,'')
  const caption=targetDocument==='data-builders'&&label==='專人聯繫'?'立即預約':label
  return {...setting,shared:setting.shared||targetDocument.endsWith('-slug-')||['view-components-SiteHeader','view-components-SiteFooter'].includes(targetDocument),path:targetPath,documentId:targetDocument,caption,raw:typeof raw==='string'?raw:'',effective,state,note,anchor,item}
 }

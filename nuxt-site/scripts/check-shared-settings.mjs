@@ -44,6 +44,10 @@ for(const [page,indexes] of [['news-latest',[8,10,12]],['news-activities',[7,9,1
 }
 assert.equal(previewFieldRole({label:'分類按鈕上方的標題文字',schema:{}}),'heading')
 assert.equal(previewFieldRole({label:'一般文章上方返回文字',schema:{}}),'button')
+assert.equal(previewFieldRole({label:'文章標題旁的說明會按鈕文字',schema:{linkCaption:true}}),'button','Explicit button captions must not be mistaken for headings or descriptions')
+const franchiseHero=structuredClone(block('franchise','franchise:主視覺標題'))
+franchiseHero.fields.find(f=>f.path==='copy.text13').label='文章標題旁的說明會按鈕文字'
+assert.deepEqual(pagePositionContent(franchiseHero,bodies).buttons.map(f=>f.path),['copy.text9','copy.text13'],'Both actual franchise hero buttons must appear even when a caption label contains 說明')
 const catalogue=block('series-catalogue','series-catalogue:型錄管理')
 const sample=structuredClone(catalogue);sample.fields.find(f=>f.path==='copy.text3').label='標題旁的預覽按鈕文字'
 assert.equal(pagePositionContent(sample,bodies).buttons.find(f=>f.path==='copy.text3').role,'button','Location wording must not turn a button into a heading')

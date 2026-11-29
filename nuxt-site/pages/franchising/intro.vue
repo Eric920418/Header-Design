@@ -114,8 +114,8 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
             <p>{{ cmsCopy.copy.text7 }}</p>
             <p>{{ cmsCopy.copy.text8 }}</p>
             <div class="franchise-hero__actions">
-              <NuxtLink :to="FRANCHISE_FORM_URL" target="_blank" rel="noopener" class="source-round-link source-round-link--hero">{{ cmsCopy.copy.text9 }}<span class="site-cta-icon source-round-link__icon"><ArrowRight aria-hidden="true" /></span></NuxtLink>
-              <NuxtLink :to="cmsCopy.copy.field12" target="_blank" rel="noopener" class="source-round-link source-round-link--hero">{{ cmsCopy.copy.text13 }}<span class="site-cta-icon source-round-link__icon"><ArrowRight aria-hidden="true" /></span></NuxtLink>
+              <NuxtLink id="franchise-hero-apply" :to="FRANCHISE_FORM_URL" target="_blank" rel="noopener" class="source-round-link source-round-link--hero">{{ cmsCopy.copy.text9 }}<span class="site-cta-icon source-round-link__icon"><ArrowRight aria-hidden="true" /></span></NuxtLink>
+              <NuxtLink id="franchise-hero-seminar" :to="cmsCopy.copy.field12" target="_blank" rel="noopener" class="source-round-link source-round-link--hero">{{ cmsCopy.copy.text13 }}<span class="site-cta-icon source-round-link__icon"><ArrowRight aria-hidden="true" /></span></NuxtLink>
             </div>
           </div>
         </div>

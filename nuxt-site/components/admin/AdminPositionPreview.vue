@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import {destinationGroups,destinationName} from '~/shared/cms/navigation.mjs'
 const props=defineProps<{block:any;bodies:Record<string,any>;selected?:any;pageTitle:string;presentation?:any;focusedField?:string;linkTarget?:any;sharedTarget?:any}>()
+const {data:sitePages}=useNuxtData<any[]>('cms-pages')
+const {data:workspaces}=useNuxtData<any[]>('cms-workspaces')
+const targetName=computed(()=>destinationName(props.linkTarget?.effective,destinationGroups(sitePages.value||[],workspaces.value||[])))
 </script>
 <template>
  <section class="cms-position" aria-label="官網位置示意">
@@ -9,6 +13,7 @@ const props=defineProps<{block:any;bodies:Record<string,any>;selected?:any;pageT
    <h3>{{ sharedTarget?.label||linkTarget.label }}</h3>
    <small>{{ sharedTarget?.scope||(linkTarget.shared?'所有相關頁面共用':linkTarget.item?'此筆內容的連結':'本區塊的連結') }} · {{ linkTarget.state }}</small>
    <strong class="cms-link-target-caption">{{ linkTarget.caption }}</strong>
+   <p v-if="linkTarget.effective" class="cms-link-target-name">目的地：{{ targetName }}</p>
    <p v-if="linkTarget.effective">{{ linkTarget.file?'預覽使用的檔案':'預覽使用的連結' }}<code>{{ linkTarget.effective }}</code></p>
    <p v-else-if="!linkTarget.unused">尚未設定連結。</p>
    <p v-if="linkTarget.raw&&linkTarget.raw!==linkTarget.effective">本欄保留的網址<code>{{ linkTarget.raw }}</code></p>
