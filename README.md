@@ -5640,3 +5640,5 @@ final result: passed
 ## 2026-11-29 建商專區其餘共用設定檢查
 
 - 檢查建商首頁、品牌系列內頁與建商型錄頁，統一智能整合、品牌館預約與系列區塊標題名稱，明列HOME IN ONE橫幅／服務合圖、iCare圖片、館別資訊、型錄說明與各按鈕的實際位置。補齊品牌系列原先寫死的中文與兩段英文標題，沿用官網原文，不覆寫舊text27／text28；新增精準來源定位，保留圖片、文字、網址與共用館別資料。品牌館來源連結會切換到選取館別，承諾卡片對應主視覺右下方，HOME IN ONE與iCare說明圖片中文字需更換圖片編輯。既有工作台／內容引導／共用欄位／連結回歸、新增58欄位的名稱／來源定位／隔離修改／預設不回填檢查、pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。本機48個可見欄位逐一聚焦定位、23次單欄隔離預覽、全部智能整合／三項服務／品牌系列清單選取、末頁品牌館預覽正確切換原圖及1440／768／390版面均通過。四處受影響的官網標題與原正式版逐像素一致（0像素差異）；65文件／147版本含schema指紋不變，自己的測試帳號與預覽已清除。兩正式域原三頁完整圖文與連結、所有館別切換、所有系列圖庫、實際PDF預覽與下載基準已保存。證據builder-common-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
+
+- 10a015f6728f8e051a9ac6636bb172161b8d39fb已部署Production dpl_85dcf18JjsomQDymGgy7f4ujuWwv，READY且雙正式域指向同版。兩域新共用設定與精準來源定位後台資產hash一致，58欄位來源定位唯一且存在；三頁原圖片／標題／連結及五份內容資料逐項一致，原內部目的地皆正常回應。所有品牌館分頁切換、系列圖片對話框與下一張圖片、原預約錨點跳轉，以及型錄PDF預覽／實際下載與檔案SHA256均通過。正式未建立CMS帳號或修改內容，未做本輪實機Safari測試。證據builder-common-local.json、builder-common-heading-pixels.json、builder-common-public-before.json、builder-common-public-after.json及builder-common-production-assets.json；完成紀錄僅提交README，不再次部署。
