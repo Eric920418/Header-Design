@@ -59,7 +59,7 @@ export const linkSettings={
 }
 for(const category of ['latest','activities','video']){
  const latest=category==='latest',name={latest:'最新消息',activities:'優惠活動',video:'媒體影音'}[category]
- const fields={field2:link('文章上方「優惠消息」連結'+(latest?'':'（官網未使用）'),'article-header-categories','copy.text3',{unused:!latest}),field4:link('文章上方「'+name+'」連結'+(latest?'':'（官網未使用）'),'article-header-categories','copy.text5',{unused:!latest})}
+ const fields={field2:link('文章上方「優惠消息」連結','article-header-categories','copy.text3'),field4:link('文章上方「'+name+'」連結','article-header-categories','copy.text5')}
  for(const [index,label]of (latest?[[7,'優惠活動'],[9,'最新消息'],[11,'媒體影音']]:[[6,'優惠活動'],[8,'最新消息'],[10,'媒體影音']]))fields['field'+index]=link('文章分類選單「'+label+'」連結','article-categories','copy.text'+(index+1))
  linkSettings['view-pages-news-'+category+'-slug-']=copy(fields)
 }

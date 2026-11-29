@@ -5532,3 +5532,8 @@ final result: passed
 - 正式部署：來源 `7bd4c80a25523fe96fcb691980abc485b2e05c52`，Vercel 自動部署 `dpl_8oDH3k8hLvkt6U6poUbeDHVYkpqL` Ready；`sakura-demo-vanlantech.com` 與 `header-design-two.vercel.app` 已綁定相同版本，兩站新後台資產內容雜湊一致。
 - 部署後兩站各 57 個實際位置錨點均唯一存在；57 份公開內容、55 頁連結與各 2,221 筆圖片／影片來源和部署前完全相同。163 個既有目的地沒有新增失敗，14 份 PDF 可讀取且檔頭樣本雜湊一致。建商系列正式 API、九組卡片／20 張 WebP、相簿與三處預約入口亦通過。
 - 查核證據維持在忽略目錄 `.gstack/qa-reports/cms-destination-reading-release-20261122/shared-settings-*`；沒有新增其他 Markdown 文件，也沒有修改正式內容或資料庫版本。
+
+## 2026-11-29 媒體影音頁面共用設定與分類定位
+
+- 依10.30.51截圖，媒體影音「文章旁的分類選單」統一為「頁面共用設定」，保留舊入口別名；比照最新消息依官網順序區分「文章分類標籤」與「底部分類導覽」，各按鈕文字和目的地成對，右側僅聚焦目前操作的區域與欄位。
+- 查核實際模板發現優惠活動、媒體影音文章上方分類連結仍在使用，先前後台標為未使用的判斷錯誤；本次恢復其編輯，移入各自頁面共用設定，並補上article-header-categories定位。保留原資料路徑、文字、圖片、影片與各自連結，不做正式資料庫更新。既有連結／工作台／共用設定與內容引導檢查通過；本機30欄位精準定位、六次隔離實際預覽、三頁×四尺寸排版與無溢位、原文件不變通過。暫存測試帳號及其預覽已清除，65文件／147版本含schema指紋完全一致，pnpm typecheck通過；pnpm build通過（既有Tailwind sourcemap與JSON import attributes警告保留）。雙正式域三種列表及九篇文章共24頁更新前基準已保存，含三個影音播放入口的原YouTube ID／案例連結。證據位於.gstack/qa-reports/cms-destination-reading-release-20261122/video-shared-*；部署後將逐項比對。

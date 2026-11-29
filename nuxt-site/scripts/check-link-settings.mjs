@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {fieldImpacts} from '../shared/cms/impact-targets.mjs'
 import{readFile}from'node:fs/promises'
 import{pageEditors,pageBlocks}from'../shared/cms/page-editors.mjs'
 import{linkSetting,focusedLinkSetting,linkSettingLocation}from'../shared/cms/link-settings.mjs'
@@ -26,8 +27,14 @@ assert.equal(target.raw,'');assert.equal(target.effective,'/catalogues/kitchenwa
 assert.equal(linkSettingLocation(target,series,bodies,'/home-style/aikitchen'),'/home-style/'+target.item.slug+'#ai-kitchen-hero-title')
 const noCards=structuredClone(bodies);noCards['data-kitchenSeries'].KITCHEN_SERIES_PAGES[0].cases=[]
 assert.equal(focusedLinkSetting(series,noCards,null,'KITCHEN_SERIES_PAGES.0.buttonDestinations.moreCases').effective,'/design-inspiration')
-const legacy=focusedLinkSetting(block('news-activities:麵包屑導覽設定'),bodies,null,'copy.field2')
-assert(legacy.unused);assert.equal(legacy.effective,'');assert.equal(legacy.raw,bodies['view-pages-news-activities-slug-'].copy.field2)
+for(const category of ['activities','video']){
+ const active=focusedLinkSetting(block('news-'+category+':頁面共用設定'),bodies,null,'copy.field2')
+ assert(!active.unused);assert.equal(active.effective,bodies['view-pages-news-'+category+'-slug-'].copy.field2);assert.equal(active.raw,active.effective)
+ assert.equal(active.anchor,'article-header-categories')
+ const documentId='view-pages-news-'+category+'-slug-',newsDetailRoute='/news/'+category+'/original-article'
+ for(const path of ['copy.text3','copy.field2','copy.text5','copy.field4'])assert.equal(fieldImpacts({documentId,path},{newsDetailRoute})[0].href,newsDetailRoute+'#article-header-categories')
+ for(const path of ['copy.text7','copy.field6','copy.text9','copy.field8','copy.text11','copy.field10'])assert.equal(fieldImpacts({documentId,path},{newsDetailRoute})[0].href,newsDetailRoute+'#article-categories')
+}
 const news=structuredClone(bodies);news['news-articles']={items:[{slug:'example',summary:{category:'latest'},detail:{sections:[{links:[{label:'文章連結',url:'/knowledge'}]}]}}]}
 const article=focusedLinkSetting(block('news-latest:最新消息列表'),news,null,'items.0.detail.sections.0.links.0.url')
 assert.equal(article.caption,'文章連結');assert.equal(article.raw,'/knowledge');assert.equal(linkSettingLocation(article,{},news,'/news/latest'),'/news/latest/example#cms-article-links-1')

@@ -159,6 +159,11 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
   const [label,anchor]=index==='text1'?['文章頁首','#article-breadcrumb']:/^(field2|text3|field4|text5)$/.test(index)?['文章標題上方的分類連結','#article-header-categories']:index==='text6'?['加盟說明會的報名圖片','#article-registration']:['文章底部的分類選單','#article-categories']
   return [target('最新消息 → '+label,index==='text6'?'/news/latest/2026-franchise-seminar'+anchor:context.newsDetailRoute?context.newsDetailRoute+anchor:'/news/latest')]
  }
+ if (/^view-pages-news-(activities|video)-slug-$/.test(documentId) && key==='copy') {
+  const category=documentId.includes('activities')?'activities':'video',name=category==='activities'?'優惠活動':'媒體影音'
+  const [label,anchor]=index==='text1'?['文章頁首','article-breadcrumb']:/^(field2|text3|field4|text5)$/.test(index)?['文章分類標籤','article-header-categories']:['底部分類導覽','article-categories']
+  return [target(name+' → '+label,context.newsDetailRoute?context.newsDetailRoute+'#'+anchor:'/news/'+category)]
+ }
  if (documentId === 'view-pages-knowledge-design-slug-' && key === 'copy' && index === 'moreDestination')
   return [target('系統櫃與指定知識文章 → 延伸文章按鈕','/knowledge/design/systemcabinet#knowledge-related-heading')]
  if (documentId === 'view-pages-design-inspiration-index' && ['cmsSettings','seo'].includes(key)) return targets

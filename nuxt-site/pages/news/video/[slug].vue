@@ -58,7 +58,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
       <div class="media-detail-single-content">
         <header class="media-detail-header entry-header" v-reveal="{ anim: 'opalMoveUp' }">
           <div class="media-detail-meta entry-meta-top">
-            <span class="categories-link">
+            <span id="article-header-categories" class="categories-link">
               <NuxtLink :to="cmsCopy.copy.field2">{{ cmsCopy.copy.text3 }}</NuxtLink>
               <NuxtLink :to="cmsCopy.copy.field4">{{ cmsCopy.copy.text5 }}</NuxtLink>
             </span>

@@ -115,12 +115,12 @@ const copyGroups={
   ['頁面共用設定',{field2:'優惠消息前往頁面',text3:'優惠消息連結文字',field4:'最新消息前往頁面',text5:'最新消息連結文字',field7:'優惠活動前往頁面',text8:'優惠活動連結文字',field9:'最新消息前往頁面',text10:'最新消息連結文字',field11:'媒體影音前往頁面',text12:'媒體影音連結文字'}],
  ],
  'news-activities-slug-':[
-  ['麵包屑導覽設定',{text1:'內頁英文標題',field2:'優惠消息前往頁面',text3:'優惠消息連結文字',field4:'優惠活動前往頁面',text5:'優惠活動連結文字'}],
-  ['頁面共用設定',{field6:'優惠活動前往頁面',text7:'優惠活動連結文字',field8:'最新消息前往頁面',text9:'最新消息連結文字',field10:'媒體影音前往頁面',text11:'媒體影音連結文字'}],
+  ['麵包屑導覽設定',{text1:'內頁英文標題'}],
+  ['頁面共用設定',{field2:'優惠消息前往頁面',text3:'優惠消息連結文字',field4:'優惠活動前往頁面',text5:'優惠活動連結文字',field6:'優惠活動前往頁面',text7:'優惠活動連結文字',field8:'最新消息前往頁面',text9:'最新消息連結文字',field10:'媒體影音前往頁面',text11:'媒體影音連結文字'}],
  ],
  'news-video-slug-':[
-  ['麵包屑導覽設定',{text1:'內頁英文標題',field2:'優惠消息前往頁面',text3:'優惠消息連結文字',field4:'媒體影音前往頁面',text5:'媒體影音連結文字'}],
-  ['文章旁的分類選單',{field6:'優惠活動前往頁面',text7:'優惠活動連結文字',field8:'最新消息前往頁面',text9:'最新消息連結文字',field10:'媒體影音前往頁面',text11:'媒體影音連結文字'}],
+  ['麵包屑導覽設定',{text1:'內頁英文標題'}],
+  ['頁面共用設定',{field2:'優惠消息前往頁面',text3:'優惠消息連結文字',field4:'媒體影音前往頁面',text5:'媒體影音連結文字',field6:'優惠活動前往頁面',text7:'優惠活動連結文字',field8:'最新消息前往頁面',text9:'最新消息連結文字',field10:'媒體影音前往頁面',text11:'媒體影音連結文字'}],
  ],
  privacy:[['頁面標題與修訂日期',{field1:'頁面英文標題',text2:'條款介紹文字',text3:'最後修訂日期',text4:'公司名稱'}]],
  'service-process':[
@@ -208,7 +208,7 @@ export const pagePositions={
   {...section('最新消息列表','封面、標題、日期與完整內文','news-overview','latest-list-title'),aliases:['news-latest:消息文章管理','news-latest:消息管理','news-latest:消息列表','news-latest:文章報名圖片提示']},
   {...section('頁面共用設定','每篇文章共用的分類連結','news-shared'),aliases:['news-latest:文章旁的分類選單']},
  ]},
- ...Object.fromEntries(['activities','video'].map((category,i)=>['news-'+category,{hero:commonHero,sections:[section('主視覺標題','列表最上方的大標題','hero',['activity','video'][i]+'-page-title'),{...section('麵包屑導覽設定','文章頁首的英文標題與分類連結','breadcrumb'),aliases:['news-'+category+':文章最上方與返回導覽']},{...section(['優惠活動列表','媒體影音列表'][i],'封面、標題、日期與完整內文','cards',['activity-list-title','video-list-title'][i]),aliases:i===0?['news-activities:活動管理','news-activities:消息列表']:['news-video:影音管理','news-video:消息列表']},i===0?{...section('頁面共用設定','優惠活動文章底部共用的分類按鈕文字與連結','news-shared'),aliases:['news-activities:文章旁的分類選單']}:section('文章旁的分類選單','文章末段的優惠活動、最新消息與媒體影音連結','navigation')]}])),
+ ...Object.fromEntries(['activities','video'].map((category,i)=>['news-'+category,{hero:commonHero,sections:[section('主視覺標題','列表最上方的大標題','hero',['activity','video'][i]+'-page-title'),{...section('麵包屑導覽設定','文章頁首的英文標題','breadcrumb'),aliases:['news-'+category+':文章最上方與返回導覽']},{...section(['優惠活動列表','媒體影音列表'][i],'封面、標題、日期與完整內文','cards',['activity-list-title','video-list-title'][i]),aliases:i===0?['news-activities:活動管理','news-activities:消息列表']:['news-video:影音管理','news-video:消息列表']},{...section('頁面共用設定','文章上方分類標籤與底部分類導覽的按鈕文字及連結','news-shared'),aliases:['news-'+category+':文章旁的分類選單']}]}])),
  about:{hero:'/section-5/brand-pavilion/pavilion-taichung.jpg',sections:[section('品牌歷程','年份、沿革照片與品牌故事','timeline','about-services-title'),section('品牌承諾','介紹內容與情境圖片','cards','about-values-title'),section('專屬品牌識別','品牌銘板與識別圖片','logos','about-identity-title')]},
  advantage:{hero:'/section-5/brand-advantage/banner.jpg',sections:[section('家庭情境','家庭情境照片、標題與介紹','cards','brand-family-title'),section('品牌優勢','優勢內容與對應圖片','cards'),section('品牌優勢問答','頁面下方的品牌常見問題','faq','brand-advantage-faq-title')]},
  pavilions:{hero:'/section-5/brand-pavilion/banner.jpg',sections:[section('品牌館影片','頁面最上方的品牌影片','video','pavilion-hero-title'),section('品牌館空間介紹','空間介紹與左右兩張照片','cards','pavilion-fundamentals-title'),section('品牌館地址與時間','館別照片、聯絡資訊與預約按鈕','stores','pavilion-gallery-title'),section('參觀注意事項','頁面下方的注意事項','article','pavilion-styles-title')]},

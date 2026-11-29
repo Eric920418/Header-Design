@@ -11,12 +11,13 @@ export function newsSharedGroup(block,group='',path=''){
 const places={
  'home:品牌系列':'首頁品牌系列卡片上方','home:廚房產品':'首頁廚電品牌卡片上方','home:設計案例':'首頁案例輪播旁','home:全台門市據點':'首頁門市地圖上方','home:主視覺輪播':'首頁主視覺輪播','news:最新文章':'文章右側的最新文章清單',
  'inspiration:頁面共用設定':'設計靈感列表與案例內頁','knowledge:頁面共用設定':'廚房知識文章內頁','series-catalogue:型錄管理':'品牌系列型錄卡片','product-catalogue:型錄管理':'廚房商品型錄卡片','product-catalogue:清潔與保養問答':'清潔與保養分類上方','service:服務流程':'服務步驟上方',
- 'store-cases:頁面共用設定':'門市案例內頁','news:頁面共用設定':'優惠消息總覽的文章右側','news-latest:頁面共用設定':'最新消息文章內頁','news-activities:頁面共用設定':'優惠活動文章內頁','about:專屬品牌識別':'品牌標誌清單上方','advantage:家庭情境':'家庭情境圖片上方','pavilions:品牌館地址與時間':'品牌館照片下方的聯絡資訊','pavilions:參觀注意事項':'品牌館參觀注意事項上方',
+ 'store-cases:頁面共用設定':'門市案例內頁','news:頁面共用設定':'優惠消息總覽的文章右側','news-latest:頁面共用設定':'最新消息文章內頁','news-activities:頁面共用設定':'優惠活動文章內頁','news-video:頁面共用設定':'媒體影音文章內頁','about:專屬品牌識別':'品牌標誌清單上方','advantage:家庭情境':'家庭情境圖片上方','pavilions:品牌館地址與時間':'品牌館照片下方的聯絡資訊','pavilions:參觀注意事項':'品牌館參觀注意事項上方',
  'franchise:加盟夥伴真實分享':'加盟夥伴分享影片','franchise:專業品牌實力':'加盟介紹的品牌實力圖文','franchise:品牌信賴':'加盟介紹的品牌信賴圖文','franchise:加盟資格與條件':'加盟流程下方的資格條件','franchise:總部支援':'加盟流程下方的總部支援','franchise:最新加盟資訊':'加盟介紹下方的消息卡片','franchise-download:型錄管理':'加盟型錄預覽與下載','franchise-download:區塊共用設定':'加盟下載頁的型錄簡介',
  'builders:智能整合':'建商智能整合圖文上方','builders:HOME IN ONE':'建商三項服務區','builders:品牌館資訊與預約':'建商品牌館資訊與預約區','builder-series:品牌系列':'建商品牌系列圖片上方','builder-catalogues:型錄管理':'建商型錄卡片','menu:左側主導覽':'桌機展開選單','footer:網站地圖與隱私權入口':'官網頁尾','visuals:共用主視覺背景':'消息、案例、知識與型錄頁首',
 }
 const specific={
- ...Object.fromEntries([['latest',[8,10,12]],['activities',[7,9,11]]].flatMap(([category,indexes])=>indexes.map((index,i)=>['view-pages-news-'+category+'-slug-:copy.text'+index,['優惠活動','最新消息','媒體影音'][i]+'按鈕文字']))),
+ ...Object.fromEntries([['latest',[8,10,12]],['activities',[7,9,11]],['video',[7,9,11]]].flatMap(([category,indexes])=>indexes.map((index,i)=>['view-pages-news-'+category+'-slug-:copy.text'+index,['優惠活動','最新消息','媒體影音'][i]+'按鈕文字']))),
+ ...Object.fromEntries(['activities','video'].flatMap(category=>[[`view-pages-news-${category}-slug-:copy.text3`,'優惠消息按鈕文字'],[`view-pages-news-${category}-slug-:copy.text5`,(category==='activities'?'優惠活動':'媒體影音')+'按鈕文字']])),
  'view-pages-news-latest-slug-:copy.text3':'優惠消息按鈕文字',
  'view-pages-news-latest-slug-:copy.text5':'最新消息按鈕文字',
  'view-pages-news-index:copy.text4':'文章右側最新文章清單的標題',
@@ -53,10 +54,10 @@ export function clarifySharedBlock(page,block){
  const place=places[block.id]||block.name
  const fields=block.fields.map(field=>{
   if(!candidates.includes(field)||field.schema.sharedSetting)return field
-  const context=field.formGroup&&/^(?:inspiration|knowledge|store-cases|news-latest|news-activities)$/.test(page)?newsSharedGroups[field.formGroup]?.title||field.formGroup:place
+  const context=field.formGroup&&/^(?:inspiration|knowledge|store-cases|news-latest|news-activities|news-video)$/.test(page)?newsSharedGroups[field.formGroup]?.title||field.formGroup:place
   const system=field.documentId==='view-pages-knowledge-design-systemcabinet'||field.documentId==='data-kitchenSystemCabinet'
   const hardware=page==='product-catalogue'&&field.path==='copy.kitchenwareTitle'
-  const scope=hardware?'僅廚房配備型錄卡片使用':page==='footer'?'全站頁尾共用':page==='menu'?'全站導覽列共用':page==='visuals'?'使用此背景的所有頁面共用':system?'系統櫃專題的這個段落使用':page==='store-cases'?'所有門市案例內頁共用':page==='knowledge'?'一般廚房知識文章共用':page==='news-latest'?'最新消息文章內頁共用':page==='news-activities'?'所有優惠活動文章內頁共用':'此區塊的所有項目共用'
+  const scope=hardware?'僅廚房配備型錄卡片使用':page==='footer'?'全站頁尾共用':page==='menu'?'全站導覽列共用':page==='visuals'?'使用此背景的所有頁面共用':system?'系統櫃專題的這個段落使用':page==='store-cases'?'所有門市案例內頁共用':page==='knowledge'?'一般廚房知識文章共用':page==='news-latest'?'最新消息文章內頁共用':page==='news-activities'?'所有優惠活動文章內頁共用':page==='news-video'?'所有媒體影音文章內頁共用':'此區塊的所有項目共用'
   const location=page==='knowledge'&&system?'系統櫃文章 → '+context:page==='knowledge'?'廚房知識文章 → '+context:context
   const label=clarifiedLabel(field,context)
   const href=page==='visuals'&&field.path==='images.asset_7692def0'?'/news#news-page-title':field.documentId==='view-pages-builders-index'&&field.path==='copy.homeOneServicesImage'?'/builders#builder-dedicated-services':field.documentId==='view-pages-franchising-intro'&&field.path==='copy.text47'?'/franchising/intro#franchise-qualification-title':undefined

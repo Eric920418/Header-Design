@@ -34,9 +34,10 @@ const latestShared=block('news-latest','news-latest:頁面共用設定'),activit
 assert.equal(newsSharedGroup(latestShared),'文章標題上方的分類連結')
 assert.equal(newsSharedGroup(latestShared,'','copy.text8'),'文章底部的分類選單')
 assert.equal(newsSharedGroup(latestShared,'','copy.field2'),'文章標題上方的分類連結')
-assert.equal(newsSharedGroup(activityShared),'文章底部的分類選單')
-assert.equal(newsSharedGroup(activityShared,'文章標題上方的分類連結'),'文章底部的分類選單','Unavailable header controls must not produce an empty preview')
-for(const [page,indexes] of [['news-latest',[8,10,12]],['news-activities',[7,9,11]]])for(const [i,index] of indexes.entries()){
+assert.equal(newsSharedGroup(activityShared),'文章標題上方的分類連結')
+assert.equal(newsSharedGroup(activityShared,'文章標題上方的分類連結'),'文章標題上方的分類連結')
+assert.equal(newsSharedGroup(block('news-video','news-video:頁面共用設定')),'文章標題上方的分類連結')
+for(const [page,indexes] of [['news-latest',[8,10,12]],['news-activities',[7,9,11]],['news-video',[7,9,11]]])for(const [i,index] of indexes.entries()){
  const f=field(page,page+':頁面共用設定','copy.text'+index)
  assert.equal(f.label,['優惠活動','最新消息','媒體影音'][i]+'按鈕文字')
  assert.equal(f.schema.sharedSetting.location,'底部分類導覽')
