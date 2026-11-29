@@ -5652,3 +5652,5 @@ final result: passed
 ## 2026-11-29 品牌頁移除重複型錄捷徑
 
 - 依23.25.34截圖，移除SAKURA KITCHEN品牌頁側欄與手機位置選單中重複的「麵包屑編輯設定」及「型錄管理」捷徑。原資料一直由「建商專區型錄」獨立管理，這次不搬移或刪除內容；型錄封面、PDF、文字、麵包屑與原連結保留。舊跨頁區塊網址轉到型錄專區的對應位置並保留欄位／清單／項目定位，避免書籤失效；品牌主視覺、承諾、優勢與系列區塊保留。既有工作台／58個建商欄位／連結回歸、型錄資料歸屬與精準轉向參數保存、pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。本機桌機側欄與手機位置選單均無重複入口，建商清單的原型錄入口、麵包屑與PDF編輯、兩次隔離預覽及精準官網位置、舊連結轉向與1440／768／390版面均通過；65文件／147版本含schema指紋不變，自己的測試帳號與預覽已清除。兩正式域三頁原圖文／連結、所有館別與系列圖庫、原預約跳轉、實際PDF預覽與下載基準已保存。證據builder-catalogue-entry-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
+
+- d41bd5fac5855b8d7441937153d76b562df40d4d已部署Production dpl_8Bg7kcZwmQ9tPx5fYkejNFh7Pk3n，READY且雙正式域指向同版。兩域後台區塊選單新資產hash一致，原重複捷徑及其提示文字已不在新版資產；三頁原圖片／標題／連結及五份內容資料逐項一致，原預約跳轉、所有館別切換與系列圖庫正常，型錄PDF預覽／實際下載及檔案SHA256一致。正式未建立CMS帳號或修改內容，未做本輪實機Safari測試。證據builder-catalogue-entry-local.json、builder-catalogue-entry-public-before.json、builder-catalogue-entry-public-after.json及builder-catalogue-entry-production-assets.json；完成紀錄僅提交README，不再次部署。
