@@ -5664,3 +5664,5 @@ final result: passed
 ## 2026-11-30 品牌優勢預約固定連結
 
 - 依23.45.52截圖，品牌優勢的預約目的地改為「固定連結位置」唯讀說明，明列「建商專區 → 品牌館資訊與預約」，保留原網址及可編輯的按鈕文字；原自訂網址仍原樣顯示。右側預約按鈕移回全景圖片上，對應官網桌機下方置中／手機圖片中央的實際位置與原精準錨點，圖片錯誤訊息維持完整呈現；官網圖片、文字、連結與版面保留。既有工作台／58個建商欄位／連結回歸、固定位置與按鈕文字配對／原自訂網址保留檢查、pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。本機無目的地下拉控制、原連結與按鈕文字兩次隔離預覽及實際跳轉、1440／768／390圖片內按鈕位置、自訂網址顯示與圖片錯誤全文呈現均通過；65文件／147版本含schema指紋不變，自己的測試帳號與預覽已清除。兩正式域原三頁完整圖文／連結、品牌優勢預約與主視覺預約實際跳轉、承諾卡片、全部館別及系列圖庫、實際PDF預覽與下載基準已保存。證據builder-advantage-fixed-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
+
+- 1d911e951f14696f5593b737cd58111fc5c665f6已部署Production dpl_CqSa9fD52TATUoYvdtwWsXUYSX3t，READY且雙正式域指向同版。兩域新固定位置與圖片內按鈕示意後台資產hash一致；品牌優勢原預約按鈕實際跳轉至原預約區正常，三頁原圖文／全部連結及五份內容資料逐項一致。主視覺預約、承諾卡片、館別切換、系列圖庫與型錄PDF預覽／實際下載及檔案SHA256均正常。正式未建立CMS帳號或修改內容，未做本輪實機Safari測試。證據builder-advantage-fixed-local.json、builder-advantage-fixed-public-before.json、builder-advantage-fixed-public-after.json及builder-advantage-fixed-production-assets.json；完成紀錄僅提交README，不再次部署。
