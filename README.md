@@ -5634,3 +5634,5 @@ final result: passed
 ## 2026-11-29 建商廚房品牌共用標題欄位
 
 - 依17.16.00截圖，「廚房品牌介紹」本區塊共用設定補齊標準英文標籤、中文主標題、英文主標題第一／第二段與介紹文字。原中文與介紹沿用既有欄位，介紹保留多行編輯；英文內容以選填欄位保留原官網文字及文字分段；不回填或覆寫舊text8／text10。區塊標題、介紹與即將推出卡片的Coming／Soon兩行文字分組，右側精準標示目前編輯位置。保留上方四張品牌清單與原圖片、狀態、連結。既有工作台／內容引導／共用欄位／連結回歸，五個標準欄位的孤立修改、預設文字分段、空字串與不產生虛假修改檢查，以及pnpm typecheck／pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。本機確認三組共用設定、五個欄位精準定位與隔離預覽、Coming／Soon兩次隔離預覽與三張適用卡片高亮、原四張卡片與圖片精準定位，以及1440／768／390版面正常；65文件／147版本含schema指紋不變，自己的測試帳號與預覽已清除。兩正式域原圖文、連結與完整標題像素基準已保存。證據builders-brand-headings-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
+
+- 1f4e18302f0e69d1c5af0e4c7b2052422b84eba6已部署Production dpl_C6Vpj5in5BMLrdwzzEHcqST9Dftp，READY且雙正式域指向同版。兩域新標準共用標題／介紹與分組編輯資產hash一致；15個標題、品牌卡片與Coming／Soon文字定位唯一且正常。原完整標題的文字、尺寸、字型及前後像素逐項一致（雙域皆0像素差異），原四張卡片圖文／順序／狀態與資料內容一致，品牌卡片連結與前一輪固定預約按鈕實際跳轉正常。正式未建立CMS帳號或修改內容，未做本輪實機Safari測試。證據builders-brand-headings-local.json、builders-brand-headings-public-before.json、builders-brand-headings-public-after.json、builders-brand-headings-production-assets.json及builders-brand-headings-pixels.json；完成紀錄僅提交README，不再次部署。
