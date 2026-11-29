@@ -42,7 +42,7 @@ export const linkSettings={
  'view-pages-franchising-form':copy({field4:link('加盟申請表單的資料下載按鈕連結','franchise-application-title','copy.text5')}),
  'view-pages-franchising-download':copy({field22:link('加盟資料頁底部返回按鈕連結','franchise-download-back','copy.text23')}),
  'data-builders':{'builderBrandCards.*.href':link('品牌卡片連結位置','','builderBrandCards.*.title',{conditional:'builder-brand'}),BUILDER_APPOINTMENT_HASH:link('固定連結位置','builders-hero-booking','copy.text5',{captionDocument:'view-pages-builders-index',note:'建商專區頁首主視覺的預約按鈕；原連結前往本頁下方的品牌館資訊與預約。'})},
- 'view-pages-builders-sakura-kitchen':copy({field9:link('品牌主視覺預約按鈕連結','builder-sakura-booking','copy.text11'),field12:link('品牌承諾入口卡片連結','builder-sakura-commitment','copy.text16'),field24:link('品牌優勢區預約按鈕連結','builder-advantage-booking','copy.text25'),field30:link('品牌系列區預約按鈕連結','builder-series-booking','copy.text31')}),
+ 'view-pages-builders-sakura-kitchen':copy({field9:link('固定連結位置','builder-sakura-booking','copy.text11',{note:'品牌主視覺左下方的兩行預約按鈕；原連結保持不變，無需選擇連結位置。'}),field12:link('品牌承諾入口卡片連結','builder-sakura-commitment','copy.text16'),field24:link('品牌優勢區預約按鈕連結','builder-advantage-booking','copy.text25'),field30:link('品牌系列區預約按鈕連結','builder-series-booking','copy.text31')}),
  'view-components-SiteHeader':{
   ...copy({field1:link('桌機展開選單的型錄按鈕連結','site-header','copy.text2',{note:'展開含型錄入口的桌機選單後顯示。'}),field9:link('桌機頁首品牌標誌連結','site-header','',{button:'SAKURA KITCHEN 品牌標誌'}),field12:link('手機頁首品牌標誌連結','site-header','',{button:'手機品牌標誌',note:'手機版頁首顯示。'}),field19:link('手機選單的型錄連結','site-header','copy.text20',{note:'開啟手機選單後顯示。'})}),
   ...Object.fromEntries(['leftNav.*.to','leftNav.*.children.*.to','leftNav.*.mega.*.to','rightNav.*.to','rightNav.*.children.*.to'].map(path=>[path,link((path.startsWith('left')?'左側':'右側')+(path.includes('children')?'子選單項目':path.includes('mega')?'展開選單卡片':'主選單項目')+'連結','site-header',path.replace(/\.to$/,'.label'),{note:'含子項目時，需展開官網對應選單查看。'})])),
@@ -73,6 +73,10 @@ export function linkSetting(id,path){
  if(id==='data-productBrands'&&/^PRODUCT_BRANDS\.(sakura|svago|teka)\.catalogueDestination$/.test(key))return link('商品列表與內頁的型錄共用連結','near-suction-catalogue-title','',{button:'廚房商品型錄下載',fallback:'/catalogues/catalog',shared:true})
  if(/(?:^|\.)(?:pdfUrl|brochureUrl)$/.test(key))return link('型錄預覽與下載 PDF 檔案','','',{file:true})
 }
+export function fixedDestinationName(schema,value){
+ if(!schema?.fixedDestination)return
+ return !schema.fixedDestinationValues||schema.fixedDestinationValues.includes(value)?schema.fixedDestination:(value||'尚未設定連結')
+}
 export function linkFieldPresentation(id,path){
  const setting=linkSetting(id,path)
  return setting?{label:setting.label,...(setting.unused?{advanced:true,readOnly:true,disclosureTitle:setting.label,help:'此舊欄位目前未被官網按鈕使用，原值保留供查閱。'}:{})}:undefined
@@ -101,6 +105,7 @@ export function focusedLinkSetting(block,bodies,selected,path='',documentId=''){
  if(!setting&&!schema.destination){
   const paired=(block?.fields||[]).find(f=>f.schema.destinationAfter===root.documentId+':'+path)
   if(paired){targetDocument=paired.documentId;targetPath=paired.path;setting=linkSetting(paired.documentId,paired.path)}
+  else if(root.documentId==='view-pages-builders-sakura-kitchen'&&path==='copy.text10'){targetPath='copy.field9';setting=linkSetting(root.documentId,targetPath)}
   else if(root.documentId==='view-pages-franchising-intro'&&path==='copy.text36'){targetDocument='data-franchise';targetPath='FRANCHISE_FORM_URL';setting={...linkSetting(targetDocument,targetPath),anchor:'franchise-invitation-action'}}
   else{
    const entry=Object.entries(linkSettings[root.documentId]||{}).find(([key,s])=>s.caption&&normalized(s.caption)===normalized(path)&&(block.fields||[]).some(f=>f.documentId===root.documentId&&(concrete(key,path)===f.path||concrete(key,path).startsWith(f.path+'.'))))
@@ -136,9 +141,9 @@ export function focusedLinkSetting(block,bodies,selected,path='',documentId=''){
  if(setting.articleSection){const index=targetPath.match(/\.sections\.(\d+)\./)?.[1];anchor=(root.documentId==='news-articles'?'cms-article-links-':'cms-article-section-')+(Number(index)+1)}
  if(setting.storeSection){const index=targetPath.match(/\.article\.(\d+)\./)?.[1];anchor='case-article-'+(Number(index)+1)}
  const label=editedCaption||(setting.caption&&at(setting.captionDocument?bodies[setting.captionDocument]:body,concrete(setting.caption,targetPath)))||setting.button||setting.label.replace(/連結|網址$/,'')
- const caption=targetDocument==='data-builders'&&label==='專人聯繫'?'立即預約':label
+ const caption=targetDocument==='view-pages-builders-sakura-kitchen'&&targetPath==='copy.field9'?[at(body,'copy.text10'),at(body,'copy.text11')].filter(value=>typeof value==='string'&&value.length).join('\n'):targetDocument==='data-builders'&&label==='專人聯繫'?'立即預約':label
  const destinationSchema=block.fields.find(f=>f.documentId===targetDocument&&f.path===targetPath)?.schema
- const destinationTitle=destinationSchema?.optionLabels?.[destinationSchema.enum?.indexOf(effective)]
+ const destinationTitle=fixedDestinationName(destinationSchema,effective)||destinationSchema?.optionLabels?.[destinationSchema.enum?.indexOf(effective)]
  return {...setting,shared:setting.shared||targetDocument.endsWith('-slug-')||['view-components-SiteHeader','view-components-SiteFooter'].includes(targetDocument),path:targetPath,documentId:targetDocument,caption,destinationTitle,raw:typeof raw==='string'?raw:'',effective,state,note,anchor,item}
 }
 export function linkSettingLocation(target,block,bodies,base='/'){

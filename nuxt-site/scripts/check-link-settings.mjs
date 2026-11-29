@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {fieldImpacts} from '../shared/cms/impact-targets.mjs'
 import{readFile}from'node:fs/promises'
 import{pageEditors,pageBlocks}from'../shared/cms/page-editors.mjs'
-import{linkSetting,focusedLinkSetting,linkSettingLocation}from'../shared/cms/link-settings.mjs'
+import{linkSetting,focusedLinkSetting,linkSettingLocation,fixedDestinationName}from'../shared/cms/link-settings.mjs'
 const seed=JSON.parse(await readFile(new URL('../shared/cms/seed.json',import.meta.url),'utf8')),original=JSON.stringify(seed),bodies=Object.fromEntries(seed.map(d=>[d.id,d.data])),blocks=pageEditors.flatMap(p=>pageBlocks(p,seed));let count=0
 for(const block of blocks)for(const field of block.fields){
  function walk(s,path){if(s.hidden||Object.hasOwn(s,'fixed'))return;if(s.destination){const setting=linkSetting(field.documentId,path);assert(setting,field.documentId+':'+path);assert.equal(s.label,setting.label);assert(!/^(前往頁面|連結|網址|預約)$/.test(s.label));count++;if(setting.unused){assert(s.readOnly);assert(s.advanced)}}for(const[k,v]of Object.entries(s.fields||{}))walk(v,path+'.'+k);if(s.item)walk(s.item,path+'.*')}
@@ -72,3 +72,8 @@ const builderCustom=structuredClone(bodies);builderCustom['view-pages-builders-i
 console.log('PASS clear builder hero destination label, exact booking anchor, paired custom caption and unchanged original URLs')
 
 const fixedBuilderDestination=builderHero.fields.find(f=>f.path==='BUILDER_APPOINTMENT_HASH').schema;assert.equal(fixedBuilderDestination.readOnly,true);assert.equal(fixedBuilderDestination.fixedDestination,'本頁品牌館資訊與預約');assert.deepEqual(fixedBuilderDestination.enum,['#appointment','/builders#appointment']);
+
+const seriesHero=block('builder-series:主視覺標題'),fixedSeries=seriesHero.fields.find(f=>f.path==='copy.field9');assert.equal(fixedSeries.label,'固定連結位置');assert.equal(fixedSeries.schema.readOnly,true);assert.equal(fixedSeries.schema.fixedDestination,'建商專區 → 品牌館資訊與預約');
+for(const path of ['copy.field9','copy.text10','copy.text11']){const target=focusedLinkSetting(seriesHero,bodies,null,path,'view-pages-builders-sakura-kitchen');assert.equal(target.raw,bodies['view-pages-builders-sakura-kitchen'].copy.field9);assert.equal(target.caption,[bodies['view-pages-builders-sakura-kitchen'].copy.text10,bodies['view-pages-builders-sakura-kitchen'].copy.text11].join('\n'));assert.equal(target.destinationTitle,'建商專區 → 品牌館資訊與預約');assert.equal(linkSettingLocation(target,seriesHero,bodies,'/builders/sakura-kitchen'),'/builders/sakura-kitchen#builder-sakura-booking')}
+const customSeries=structuredClone(bodies);customSeries['view-pages-builders-sakura-kitchen'].copy.field9='/contact';assert.equal(focusedLinkSetting(seriesHero,customSeries,null,'copy.field9','view-pages-builders-sakura-kitchen').destinationTitle,'/contact');assert.equal(JSON.stringify(seed),original);console.log('PASS brand hero readonly booking destination, exact source button, both editable captions and preserved custom URL');
+assert.equal(fixedDestinationName(fixedSeries.schema,''),'尚未設定連結');assert.equal(fixedDestinationName(fixedSeries.schema,'https://example.com/original'),'https://example.com/original');assert.equal(fixedDestinationName({},'/contact'),undefined);

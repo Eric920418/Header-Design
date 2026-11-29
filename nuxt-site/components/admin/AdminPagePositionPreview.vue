@@ -12,6 +12,7 @@ import type {BrandPavilion} from '~/types/content'
 import type {ProductCatalogue} from '~/data/productCatalogues'
 import {destinationGroups,destinationName} from '~/shared/cms/navigation.mjs'
 import {builderCatalogueBreadcrumb,franchiseDownloadBreadcrumb,knowledgeBreadcrumb,newsBreadcrumb,productCatalogueBreadcrumb,seriesCatalogueBreadcrumb,storeBreadcrumb,storeCaseBreadcrumb} from '~/shared/cms/page-breadcrumbs.mjs'
+import {fixedDestinationName} from '~/shared/cms/link-settings.mjs'
 import {builderSeriesHeading} from '~/shared/cms/builder-common.mjs'
 import {builderCatalogueDocument,builderCatalogueNoticeFields,builderCatalogueNotice} from '~/shared/cms/builder-catalogue.mjs'
 import {cataloguePreviewHref,productCatalogueDocument,productCatalogueText,productCatalogueTitle,seriesCatalogueDocument} from '~/shared/cms/product-catalogue.mjs'
@@ -30,7 +31,7 @@ const props=defineProps<{block:any;bodies:Record<string,any>;selected?:any;pageT
 const {data:sitePages}=useNuxtData<any[]>('cms-pages')
 const {data:workspaces}=useNuxtData<any[]>('cms-workspaces')
 const destinations=computed(()=>destinationGroups(sitePages.value||[],workspaces.value||[]))
-const destinationTitle=computed(()=>destinationName(scene.value.destination?.value,destinations.value)||'沿用既有連結')
+const destinationTitle=computed(()=>fixedDestinationName(props.block?.fields.find((field:any)=>field.path===scene.value.destination?.path)?.schema,scene.value.destination?.value)||destinationName(scene.value.destination?.value,destinations.value)||'沿用既有連結')
 const newsHeading=computed(()=>franchiseNewsHeading(props.bodies['view-pages-franchising-intro']?.copy))
 const faqHeading=computed(()=>franchiseFaqHeading(props.bodies['view-pages-franchising-intro']?.copy))
 const faqFocus=(index:number,key:string)=>props.focusedField==='franchiseFaqItems.'+index+'.'+key
