@@ -5550,3 +5550,5 @@ final result: passed
 
 - 依10.54.51截圖核對正式原值：主視覺加盟說明會連到/news/latest/2026-franchise-seminar，立即申請加盟連到/franchising/form；舊FRANCHISE_OFFICIAL_FORM_URL未被官網使用，保留原值與唯讀說明。欄位以主視覺第一個／第二個按鈕辨識，右側顯示目前實際按鈕文字、目的地名稱及原路徑，避免改文案後固定名稱失準；兩個主視覺按鈕增加各自定位點，原網址、文字、另開分頁與圖片不變。
 - 連結下拉選單加入已公開且啟用的消息文章，以原分類與完整文章標題辨識；未知官網路徑顯示實際路徑，不再只寫「官網內的連結」。此為原發布資料的顯示投影，保留原選項、連結及草稿，未修改資料庫。實測發現預覽以「說明」關鍵字排除按鈕，誤把說明會按鈕當介紹文字而漏顯示；改以明確linkCaption用途優先辨識，補回兩個實際按鈕。工作台／目的地命名／共用設定／連結及內容引導回歸通過，含已發布文章改名、停用與未發布草稿隔離、舊選項保留、未知路徑及按鈕語意優先案例。本機兩個精準定位、9篇公開文章選項、原舊網址唯讀保留、單欄位隔離實際預覽與三尺寸檢查通過；本機既有自訂文案及下載連結完全保留。65文件／147版本含schema指紋不變，測試帳號與自己的預覽已清除。pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。雙正式域六頁原內容及實際另開分頁點擊基準已保存；部署複驗待補，證據franchise-action-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/。
+
+- 6a27ee37c8b0b11c9fefc51b8d3927dd8eea5120已部署Production dpl_EaqqJqzvwg9zicCrhXJKAt5SrVJ8，READY且雙正式域指向同版。兩域六頁更新前後文件、全文、圖片、href／target／rel完全一致；實際點擊兩個主視覺按鈕均另開正確原目的頁，新增兩個按鈕定位ID各自正確。正式後台新版目的地名稱／第二個按鈕／未知路徑資產hash一致；正式不登入CMS建立帳號或修改內容，後台互動及單欄位隔離預覽在本機驗證。證據franchise-action-public-after.json、franchise-action-production-assets.json與franchise-action-local.json；未做本輪實機Safari驗證。完成紀錄僅提交README，不再次部署。
