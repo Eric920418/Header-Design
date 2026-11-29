@@ -1,4 +1,4 @@
-import {builderBrandCards,builderBrandAnchor,effectiveBuilderBrandsBody,updateBuilderBrandCards} from '../shared/cms/builder-brands.mjs'
+import {builderBrandCards,builderBrandAnchor,effectiveBuilderBrandsBody,updateBuilderBrandCards,builderBrandHeadingFields,builderBrandHeadings,builderBrandTitleParts,builderBrandHeadingAnchor} from '../shared/cms/builder-brands.mjs'
 import {franchiseNewsDocument,franchiseNewsHeadingFields,franchiseNewsHeading,franchiseNewsSecondParts,effectiveFranchiseNewsBody,franchiseNewsAnchor} from '../shared/cms/franchise-news-headings.mjs'
 import {franchiseFaqDocument,franchiseFaqHeadingFields,franchiseFaqHeading,franchiseFaqParts,effectiveFranchiseFaqBody,franchiseFaqAnchor} from '../shared/cms/franchise-faq.mjs'
 import {updateFranchiseSupportPart,franchiseSupportParts,franchiseSupportFields,effectiveFranchiseSupportBody,franchiseSupportAnchor} from '../shared/cms/franchise-support.mjs'
@@ -332,7 +332,7 @@ assert.equal(builderBrand.href,'/builders#builders-team-title')
 assert.equal(builderBrand.kind,'builders-brand-intro')
 assert.equal(builderBrand.fields.find(f=>f.path==='copy.text9').label,'區塊中文主標題')
 const brandScene=pagePositionContent(builderBrand,previewBodies)
-assert.deepEqual(brandScene.heading,[{path:'copy.text9',label:'區塊中文主標題',role:'heading',value:previewBodies['view-pages-builders-index'].copy.text9}])
+assert.deepEqual(brandScene.heading.map(f=>f.path),['copy.text9','copy.brandEnglishLabel','copy.brandEnglishTitleFirst','copy.brandEnglishTitleSecond'])
 assert.equal(brandScene.mappedImage,previewBodies['data-builders'].builderProjectCards[0].image)
 const iCare=builders.find(b=>b.id==='builders:SAKURA iCare')
 assert(iCare.aliases.includes('builders:售後服務'))
@@ -1121,4 +1121,10 @@ console.log('PASS single invitation title, untouched legacy segments/colors, ori
  const d=docs.find(d=>d.id==='data-builders'),snapshot=JSON.stringify(d),rows=builderBrandCards(d.body),page=pageEditors.find(p=>p.id==='builders'),blocks=pageBlocks(page,[d]),field=blocks.flatMap(b=>b.fields).find(f=>f.path==='builderBrandCards');assert.equal(field.label,'品牌清單');assert.equal(rows.length,4);assert.equal(builderBrandCards(d.body),rows);assert.deepEqual(rows[0],{...d.body.builderProjectCards[0],id:'project-1'});assert.deepEqual(rows.slice(1).map(r=>r.type),['coming-soon','coming-soon','coming-soon']);assert.deepEqual(builderBrandCards({builderBrandCards:[]}),[]);
  assert.equal(pageChanges(blocks,[d],{[d.id]:d.body},{[d.id]:effectiveBuilderBrandsBody(d.id,d.body)}).length,0);
  const edited=structuredClone(rows);edited[2].image='/brand-preview.webp';const next=updateBuilderBrandCards(d.body,edited,d.body);validate(next,d.schema);checkPageBody(page,d.id,d.body,next,d.schema);const diff=pageChanges(blocks,[d],{[d.id]:d.body},{[d.id]:next});assert.equal(diff.length,1);assert.equal(diff[0].path,'builderBrandCards.2.image');assert.deepEqual(next.builderProjectCards,d.body.builderProjectCards);assert.deepEqual(updateBuilderBrandCards(next,rows,d.body),d.body);assert.equal(itemPublication({...d,publishedBody:d.body},'builderBrandCards',rows[0],0).label,'官網已刊登');assert.equal(builderBrandAnchor(rows[2]),'builders-brand-coming-2');assert.equal(JSON.stringify(d),snapshot);console.log('PASS four fallback brand cards, no phantom defaults, single-card edit, immutable legacy data, cancellation and published status')
+}
+
+{
+ const d=docs.find(d=>d.id==='view-pages-builders-index'),page=pageEditors.find(p=>p.id==='builders'),blocks=pageBlocks(page,docs),fields=blocks.flatMap(b=>b.fields),snapshot=JSON.stringify(d);
+ for(const[key,f]of Object.entries(builderBrandHeadingFields)){const field=fields.find(field=>field.path==='copy.'+key);assert.equal(field.label,f.label);assert.equal(field.schema.sharedSetting.location,f.location);assert.equal(pageFieldValue({[d.id]:d.body},field),d.body.copy[key]??f.fallback);const next={...d.body,copy:{...d.body.copy,[key]:'品牌共用標題預覽'}};validate(next,d.schema);checkPageBody(page,d.id,d.body,next,d.schema);const diff=pageChanges(blocks,[d],{[d.id]:d.body},{[d.id]:next});assert.equal(diff.length,1);assert.equal(diff[0].path,'copy.'+key);assert.equal(builderBrandHeadingAnchor('copy.'+key),f.anchor);assert.equal(builderBrandHeadings({[key]:''})[key],'')}
+ assert.deepEqual(builderBrandTitleParts('Creating the Ideal Kitchen'),['Creating the ','Ideal Kitchen']);assert.deepEqual(builderBrandTitleParts('For Every Family',true),['For Every',' Family']);assert.equal(pageChanges(blocks,[d],{[d.id]:d.body},{[d.id]:effectiveBuilderBrandsBody(d.id,d.body)}).length,0);for(const key of['text8','text10'])assert.equal(effectiveBuilderBrandsBody(d.id,d.body).copy[key],d.body.copy[key]);assert.equal(builderBrandHeadingAnchor('copy.text15',{}),'builders-brand-coming-1-coming-first');assert.equal(builderBrandHeadingAnchor('copy.text16',{builderBrandCards:[]}), 'builders-team-title');assert.equal(JSON.stringify(d),snapshot);console.log('PASS five canonical builder brand heading/intro labels, isolated edits, exact original text parts, no phantom defaults and unchanged legacy fields')
 }

@@ -1,4 +1,4 @@
-import {builderBrandsSchema} from './builder-brands.mjs'
+import {builderBrandsSchema,builderBrandHeadingDocument,builderBrandHeadingFields,isBuilderBrandHeading} from './builder-brands.mjs'
 import {franchiseNewsSchema,franchiseNewsDocument,franchiseNewsHeadingFields} from './franchise-news-headings.mjs'
 import {franchiseFaqSchema,franchiseFaqDocument,franchiseFaqHeadingFields} from './franchise-faq.mjs'
 import {franchiseSupportSchema,franchiseSupportFields} from './franchise-support.mjs'
@@ -166,6 +166,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId===HOME_PROMISE_ID&&normalized==='copy.chineseTitle')return{label:headingLabels.chineseTitle,singleLine:true}
  if(['view-components-home-HomeProject',HOME_SERVICES_ID].includes(resourceId)&&normalized==='copy.'+key&&Object.hasOwn(headingLabels,key))return{label:headingLabels[key],singleLine:true}
  if(schema.autoDestination||key==='buttonDestinations'&&resourceId==='data-kitchenSeries')return{label:schema.label}
+ if(resourceId===builderBrandHeadingDocument&&isBuilderBrandHeading(normalized))return{label:builderBrandHeadingFields[key].label,singleLine:key!=='text11'}
  if(resourceId==='data-builders'&&normalized.startsWith('builderBrandCards'))return{label:schema.label||'品牌卡片'}
  if(resourceId==='data-builders'&&normalized==='BUILDER_APPOINTMENT_HASH')return{label:'固定連結位置',readOnly:true,fixedDestination:'本頁品牌館資訊與預約',help:'此按鈕固定前往下方的品牌館資訊與預約，無需選擇連結位置。',enum:['#appointment','/builders#appointment'],optionLabels:['本頁品牌館資訊與預約','建商首頁的預約區']}
  if(resourceId===builderAppointmentDocument&&isBuilderAppointmentHeading(normalized))return{label:schema.label}

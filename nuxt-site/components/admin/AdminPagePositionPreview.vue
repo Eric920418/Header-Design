@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {builderBrandCards} from '~/shared/cms/builder-brands.mjs'
+import {builderBrandCards,builderBrandHeadings,builderBrandTitleParts} from '~/shared/cms/builder-brands.mjs'
 import {franchiseNewsHeading} from '~/shared/cms/franchise-news-headings.mjs'
 import {franchiseFaqHeading} from '~/shared/cms/franchise-faq.mjs'
 import {franchiseSupportParts} from '~/shared/cms/franchise-support.mjs'
@@ -18,7 +18,6 @@ import {pagePositionContent,newsBreadcrumbPosition} from '~/shared/cms/workbench
 import {linkSetting} from '~/shared/cms/link-settings.mjs'
 import {valueAt} from '~/shared/cms/page-editors.mjs'
 import {franchiseDownloadDocument,franchiseMarqueeDocument,franchiseMarqueeRows,franchiseSupportImagePath} from '~/shared/cms/positions.mjs'
-import {builderBrandHeading} from '~/data/builders'
 import {builderStrengthsDocument,builderStrengthsCopy,builderStrengthImageAlt} from '~/shared/cms/builder-strengths.mjs'
 import {builderHomeOneDocument,builderHomeOneImage,builderHomeOneImages} from '~/shared/cms/builder-home-one.mjs'
 import {builderAppointmentHeading} from '~/shared/cms/builder-appointment.mjs'
@@ -119,6 +118,9 @@ const catalogueCards=computed(()=>{
 })
 const catalogueItemPath=(id:string)=>catalogueListPath.value+'.'+catalogueRows.value.findIndex(row=>row.id===id)
 const builderBrands=computed(()=>builderBrandCards(props.bodies['data-builders']))
+const brandHeadings=computed(()=>builderBrandHeadings(props.bodies['view-pages-builders-index']?.copy))
+const brandFirst=computed(()=>builderBrandTitleParts(brandHeadings.value.brandEnglishTitleFirst))
+const brandSecond=computed(()=>builderBrandTitleParts(brandHeadings.value.brandEnglishTitleSecond,true))
 const brandFocus=(card:any,index:number)=>props.focusedField?.startsWith('builderBrandCards.'+index+'.')||!props.focusedField?.startsWith('copy.')&&props.selected?.path==='builderBrandCards'&&props.selected.value.id===card.id
 const strengthsHeading=computed(()=>builderStrengthsCopy(props.bodies[builderStrengthsDocument]?.copy))
 const strengthIndex=computed(()=>props.selected?.path==='strengths'?props.selected.index:0)
@@ -319,13 +321,13 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
    </section>
    <div v-else-if="scene.kind==='builders-brand-intro'&&buildersCopy" class="cms-scene-builders-brand">
     <header>
-     <InternalSectionPill>{{ builderBrandHeading.label }}</InternalSectionPill>
+     <InternalSectionPill data-brand-heading="brandEnglishLabel" :class="{'is-focused':highlighted('copy.brandEnglishLabel')}">{{ brandHeadings.brandEnglishLabel }}</InternalSectionPill>
      <h3>
-      <b :class="{'is-focused':highlighted('copy.text9')}"><InternalHeadingText :text="buildersCopy.text9" /></b>
-      <InternalHeadingText :text="builderBrandHeading.line1" /><span><InternalHeadingText :text="builderBrandHeading.line1Accent" /></span><br />
-      <span><InternalHeadingText :text="builderBrandHeading.line2Accent" /></span><InternalHeadingText :text="builderBrandHeading.line2" />
+      <b data-brand-heading="text9" :class="{'is-focused':highlighted('copy.text9')}"><InternalHeadingText :text="brandHeadings.text9" /></b>
+      <span data-brand-heading="brandEnglishTitleFirst" style="color:inherit" :class="{'is-focused':highlighted('copy.brandEnglishTitleFirst')}"><InternalHeadingText :text="brandFirst[0]" /><span><InternalHeadingText :text="brandFirst[1]" /></span></span><br />
+      <span data-brand-heading="brandEnglishTitleSecond" style="color:inherit" :class="{'is-focused':highlighted('copy.brandEnglishTitleSecond')}"><span><InternalHeadingText :text="brandSecond[0]" /></span><InternalHeadingText :text="brandSecond[1]" /></span>
      </h3>
-     <p :class="{'is-focused':highlighted('copy.text11')}">{{ buildersCopy.text11 }}</p>
+     <p data-brand-heading="text11" :class="{'is-focused':highlighted('copy.text11')}">{{ brandHeadings.text11 }}</p>
     </header>
     <div class="cms-builders-brand-cards">
      <div v-for="(card,index) in builderBrands" :key="card.id" :data-builder-brand="card.id" class="cms-builders-brand-card" :class="[card.type==='project'?'cms-builders-project-card':'cms-builders-coming-soon',{'is-focused':brandFocus(card,index)||card.type==='project'&&(highlighted('copy.field12')||highlighted('copy.field13'))||card.type!=='project'&&highlighted('copy.field14')}]">
