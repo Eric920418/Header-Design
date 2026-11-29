@@ -126,7 +126,7 @@ export function newsBreadcrumbPosition(block,bodies,presentation={}){
   title:copy.text1||'',
   trail:latest?latestNewsBreadcrumb(bodies['view-pages-news-latest-index']?.copy):null,
   categories:[{value:copy.text3,path:'copy.text3',destination:'copy.field2'},{value:copy.text5,path:'copy.text5',destination:'copy.field4'}],
-  sharedCategories:latest?[8,10,12].map(index=>({value:copy['text'+index],path:'copy.text'+index,destination:'copy.field'+(index-1)})):[],
+  sharedCategories:(latest?[8,10,12]:block?.kind==='news-shared'&&block?.id?.startsWith('news-activities:')?[7,9,11]:[]).map(index=>({value:copy['text'+index],path:'copy.text'+index,destination:'copy.field'+(index-1)})),
   image:presentation.detailHeroImage,
   article:presentation.detailSample,
  }

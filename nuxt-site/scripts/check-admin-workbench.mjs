@@ -628,6 +628,18 @@ for(const category of ['latest','activities','video']){
  assert.equal(scene.article,sample)
  assert.equal(scene.title,copy.text1)
  assert.deepEqual(scene.categories.map(c=>c.value),[copy.text3,copy.text5])
+ if(category==='activities'){
+  const shared=blocks.find(b=>b.id==='news-activities:頁面共用設定')
+  assert.equal(shared.kind,'news-shared')
+  assert(shared.aliases.includes('news-activities:文章旁的分類選單'))
+  assert.deepEqual(shared.fields.map(f=>f.path),['copy.text7','copy.field6','copy.text9','copy.field8','copy.text11','copy.field10'])
+  assert(shared.fields.every(f=>f.formGroup==='文章底部的分類選單'&&f.schema.sharedSetting.scope==='所有優惠活動文章內頁共用'))
+  const sharedScene=newsBreadcrumbPosition(shared,previewBodies,{detailSample:sample,detailHeroImage:background})
+  assert.deepEqual(sharedScene.sharedCategories.map(c=>[c.value,c.path,c.destination]),[7,9,11].map(i=>[copy['text'+i],'copy.text'+i,'copy.field'+(i-1)]))
+  assert.equal(sharedScene.article,sample)
+  assert.equal(sharedScene.image,background)
+  assert(!shared.fields.some(f=>/^copy\.(field2|text3|field4|text5)$/.test(f.path)),'Unused legacy header links must not appear as active common controls')
+ }
  if(category==='latest'){
   assert.deepEqual(blocks.filter(b=>!b.secondary).map(b=>b.name),['主視覺標題','麵包屑編輯設定','消息文章管理','頁面共用設定'])
   assert(blocks[2].aliases.includes(id+':消息管理')&&blocks[2].aliases.includes(id+':文章報名圖片提示'))

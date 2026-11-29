@@ -228,7 +228,7 @@ export function pageBlocks(p,documents){
    const formGroup=displaySettings?undefined:systemArticle?positionName
     :p.id===storeCasesPageId&&d.id===storeDetailsResource?Object.keys(storeCaseSharedSections).find(group=>storeCaseSharedSections[group].paths.includes(path))
     :p.id==='inspiration'&&Object.hasOwn(inspirationSharedGroups,previous)?previous
-    :p.id==='news-latest'&&positionName==='頁面共用設定'?(/^copy\.(field2|text3|field4|text5)$/.test(path)?'文章標題上方的分類連結':'文章底部的分類選單')
+    :['news-latest','news-activities'].includes(p.id)&&positionName==='頁面共用設定'?(p.id==='news-latest'&&/^copy\.(field2|text3|field4|text5)$/.test(path)?'文章標題上方的分類連結':'文章底部的分類選單')
     :p.id==='knowledge'&&d.id!==view('knowledge-index')&&d.id!=='knowledge-articles'?positionName:undefined
    const guideBreadcrumb=p.id==='knowledge'&&d.id===view('knowledge-index')&&path.startsWith('copy.breadcrumb')
    const name=displaySettings?'顯示與搜尋設定':systemArticle?'文章管理':guideBreadcrumb?'麵包屑編輯設定':formGroup?'頁面共用設定':positionName
