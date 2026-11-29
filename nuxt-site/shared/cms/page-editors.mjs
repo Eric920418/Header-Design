@@ -112,6 +112,14 @@ export function retiredBuilderPartnersRedirect(query={}){
  const {legacy,...params}=query
  return pageEditorLink('builders',params,'builders:主視覺標題')
 }
+export function builderCatalogueRedirect(query={}){
+ if(query.sitePage!=='builder-series'||typeof query.block!=='string')return
+ const section=pagePositions['builder-catalogues'].sections.find(section=>section.kind!=='hero'&&[...['builder-series:','builder-catalogues:'].map(prefix=>prefix+section.name),...(section.aliases||[])].includes(query.block))
+ if(!section)return
+ const link=pageEditorLink('builder-catalogues',query,'builder-catalogues:'+section.name)
+ for(const key of ['field','list','item','create'])if(typeof query[key]==='string')link.query[key]=query[key]
+ return link
+}
 export function searchResultLink(result,query={}){
  const term=typeof query.q==='string'?query.q.trim():''
  const articleSection=result.item?.articleSection||(result.page.id==='knowledge'&&result.block?.id==='knowledge:文章管理'&&!result.item&&legacyKnowledgeSection('knowledge:'+term))
