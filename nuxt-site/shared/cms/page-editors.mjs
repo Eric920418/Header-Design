@@ -1,3 +1,4 @@
+import {effectiveFranchiseMarketingBody} from './franchise-marketing.mjs'
 import {effectiveFranchiseInvitationBody} from './franchise-invitation.mjs'
 import {effectiveFranchiseAdvantagesBody} from './franchise-advantages.mjs'
 import {effectiveFranchisePartnersBody} from './franchise-partners.mjs'
@@ -137,7 +138,7 @@ export function pageFieldValue(bodies, field){
   const key=field.path.slice(5)
   return body?.copy?.[key]??builderStrengthsFields[key].fallback
  }
- return valueAt(effectiveFranchiseInvitationBody(field.documentId,effectiveFranchiseAdvantagesBody(field.documentId,effectiveFranchisePartnersBody(field.documentId,effectiveHomeHeadingBody(field.documentId,effectiveServiceHeadingBody(field.documentId,body))))),field.path)
+ return valueAt(effectiveFranchiseMarketingBody(field.documentId,effectiveFranchiseInvitationBody(field.documentId,effectiveFranchiseAdvantagesBody(field.documentId,effectiveFranchisePartnersBody(field.documentId,effectiveHomeHeadingBody(field.documentId,effectiveServiceHeadingBody(field.documentId,body)))))),field.path)
 }
 export function withValue(body,path,value){
  const keys=path.split('.');if(keys.some(k=>['__proto__','constructor','prototype'].includes(k)))throw Error('不支援的修改位置')

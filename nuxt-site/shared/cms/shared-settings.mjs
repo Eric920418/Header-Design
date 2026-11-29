@@ -1,3 +1,4 @@
+import {franchiseMarketingDocument,franchiseMarketingHeadingFields} from './franchise-marketing.mjs'
 import {franchiseAdvantagesDocument,franchiseAdvantageHeadingFields,isFranchiseAdvantageHeading} from './franchise-advantages.mjs'
 import {franchisePartnersDocument,franchisePartnerHeadingFields,isFranchisePartnerHeading} from './franchise-partners.mjs'
 // Presentation only: preserve original values, document paths, defaults and destinations.
@@ -18,6 +19,8 @@ const places={
  'builders:智能整合':'建商智能整合圖文上方','builders:HOME IN ONE':'建商三項服務區','builders:品牌館資訊與預約':'建商品牌館資訊與預約區','builder-series:品牌系列':'建商品牌系列圖片上方','builder-catalogues:型錄管理':'建商型錄卡片','menu:左側主導覽':'桌機展開選單','footer:網站地圖與隱私權入口':'官網頁尾','visuals:共用主視覺背景':'消息、案例、知識與型錄頁首',
 }
 const specific={
+ ...Object.fromEntries(Object.entries(franchiseMarketingHeadingFields).map(([key,f])=>[franchiseMarketingDocument+':copy.'+key,f.label])),
+ [franchiseMarketingDocument+':copy.text42']:'區塊介紹文字',
  ...Object.fromEntries(Object.entries(franchiseAdvantageHeadingFields).map(([key,f])=>[franchiseAdvantagesDocument+':copy.'+key,f.label])),
  [franchiseAdvantagesDocument+':copy.text30']:'區塊介紹文字',
  [franchiseAdvantagesDocument+':copy.text31']:'優勢卡片編號後的文字',

@@ -73,7 +73,7 @@ const copyGroups={
   ['加盟夥伴真實分享',{partnersEnglishLabel:'區塊英文標籤',partnersChineseTitle:'區塊中文主標題',partnersEnglishTitleFirst:'區塊英文主標題（第一段）',partnersEnglishTitleSecond:'區塊英文主標題（第二段）',field17:'影片播放名稱（輔助閱讀）'}],['加盟介紹輪播圖',{field18:franchiseMarqueeRows[0].label,field19:'上排圖片朗讀文字',field20:'上排接續圖片（桌機）',field22:franchiseMarqueeRows[1].label,field23:'下排圖片朗讀文字',field24:'下排接續圖片（桌機）'}],
   ['專業品牌實力',{text26:'區塊英文標籤',advantagesChineseTitle:'區塊中文主標題',advantagesEnglishTitleFirst:'區塊英文主標題（第一段）',advantagesEnglishTitleSecond:'區塊英文主標題（第二段）',text30:'區塊介紹文字',text31:'優勢卡片編號後的文字'}],
   ['加盟邀請',{text32:'區塊英文標籤',invitationEnglishTitle:'區塊英文主標題',text35:'介紹文字',text36:'按鈕文字'}],
-  ['品牌信賴',{text42:'介紹文字'}],['加盟流程與辦法',{text43:'區塊中文主標題',field44:'流程圖',field45:'流程圖圖片說明'}],
+  ['品牌信賴',{marketingEnglishLabel:'區塊英文標籤',marketingEnglishLead:'主標題前置英文',marketingChineseTitle:'區塊中文主標題',marketingEnglishTitleFirst:'區塊英文主標題（第一段）',marketingEnglishTitleSecond:'區塊英文主標題（第二段）',text42:'區塊介紹文字'}],['加盟流程與辦法',{text43:'區塊中文主標題',field44:'流程圖',field45:'流程圖圖片說明'}],
   ['加盟資格與條件',{text47:'區塊中文主標題'}],['總部支援',{text46:'按鈕文字',supportDestination:'前往頁面'}],
   ['加盟資料下載入口',{field52:'封面前往頁面',field53:'下載封面圖片',field54:'封面圖片說明',field55:'標題前往頁面',text56:'卡片標題',text57:'卡片介紹文字'}],
   ['最新加盟資訊',{text58:'區塊英文標籤',field62:'更多消息前往頁面',text63:'更多消息按鈕文字'}],
@@ -217,7 +217,7 @@ export const pagePositions={
   section('加盟夥伴真實分享','區塊標題、共用影片與人物分享','franchise-partners','franchise-story-title'),
   {...section('加盟介紹輪播圖','更換官網上下兩排的循環照片','franchise-marquee','franchise-intro-marquee'),aliases:['franchise:品牌成果圖片']},
   section('專業品牌實力','區塊標題、介紹與六項優勢卡片','franchise-advantages','franchise-advantage-title'),section('加盟邀請','橫幅標題、介紹與共用加盟按鈕','franchise-invitation','franchise-conversion-title',['site-visuals','images.asset_b3dcb152']),
-  {...section('品牌信賴','介紹文字與品牌案例','cards','franchise-marketing-title'),aliases:['franchise:品牌信賴與行銷']},
+  {...section('品牌信賴','區塊標題、介紹與文章清單','franchise-marketing','franchise-marketing-title'),aliases:['franchise:品牌信賴與行銷']},
   section('加盟流程與辦法','七步驟流程圖與圖片說明','steps','franchise-process-title'),section('加盟資格與條件','資格條件與申請準備','text'),section('總部支援','支援項目、背景圖片與申請按鈕','franchise-support','franchise-support',['site-visuals',franchiseSupportImagePath]),{...section('了解加盟資訊','加盟問答與旁邊的資料封面','franchise-faq','franchise-faq-title',[franchiseMarqueeDocument,'copy.field53']),aliases:['franchise:加盟常見問題']},{...section('加盟資料下載入口','加盟介紹問答旁的封面、標題與連結','catalogue','franchise-faq-title'),aliases:['franchise:加盟資料下載']},section('最新加盟資訊','編輯官網此區的文章、小標及查看更多按鈕','franchise-news','franchise-news-title')]},
  'franchise-form':{hero:['site-visuals','images.asset_82b9dd3e'],sections:[
   {...section('加盟申請表單','表單上方的標題、填寫說明與下載按鈕','franchise-application','franchise-application-title'),aliases:['franchise-form:申請表單上方']},

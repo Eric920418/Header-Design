@@ -1,3 +1,4 @@
+import {franchiseMarketingSchema,franchiseMarketingDocument,franchiseMarketingHeadingFields} from './franchise-marketing.mjs'
 import {franchiseInvitationSchema,franchiseInvitationDocument,franchiseInvitationTitleField} from './franchise-invitation.mjs'
 import {franchiseAdvantagesSchema,franchiseAdvantagesDocument,franchiseAdvantageHeadingFields} from './franchise-advantages.mjs'
 import {franchisePartnersSchema,franchisePartnersDocument,franchisePartnerHeadingFields} from './franchise-partners.mjs'
@@ -168,6 +169,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId==='view-pages-news-index'&&normalized==='newsCategories')return{label:'側欄分類按鈕',searchLabel:'搜尋分類按鈕名稱',newItemLabel:'分類按鈕'}
  if(resourceId==='data-catalogues'&&normalized==='KITCHEN_CATALOGUES')return{label:'型錄清單',searchLabel:'搜尋型錄名稱'}
  if(resourceId==='view-pages-gallery-slug-'&&normalized==='copy.heroTitle')return{label:'主視覺標題',singleLine:true}
+ if(resourceId===franchiseMarketingDocument&&normalized.startsWith('copy.')&&Object.hasOwn(franchiseMarketingHeadingFields,key))return{label:franchiseMarketingHeadingFields[key].label,singleLine:true}
  if(resourceId===franchiseInvitationDocument&&normalized==='copy.'+franchiseInvitationTitleField)return{label:'區塊英文主標題',singleLine:true}
  if(resourceId===franchiseAdvantagesDocument&&normalized.startsWith('copy.')&&Object.hasOwn(franchiseAdvantageHeadingFields,key))return{label:franchiseAdvantageHeadingFields[key].label,singleLine:true}
  if(resourceId===franchiseAdvantagesDocument&&normalized==='copy.text31')return{label:'優勢卡片編號後的文字',help:'顯示在六張優勢卡片的編號後方，例如「01 · SAKURA」，不是左側的大型組別數字。'}
@@ -188,6 +190,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId==='view-pages-about-introduce'&&normalized==='copy.field10')return{label:'圖片放大方式',hidden:true,readOnly:true}
  if(resourceId==='view-pages-franchising-intro'&&['copy.field21','copy.field25'].includes(normalized))return{label:'輪播重複圖片文字',hidden:true,readOnly:true}
  if(resourceId==='site-visuals'&&normalized==='images.asset_1795db00')return{label:'總部支援背景圖片'}
+ if(resourceId==='data-franchise'&&normalized==='franchiseMarketingStories.*.excerpt')return{label:'文章摘要（官網輪播未顯示）',help:'保留原內容；此欄位不會顯示在品牌信賴輪播。'}
  if(resourceId==='data-franchise'&&normalized==='franchiseMarketingStories')return{label:'文章清單',searchLabel:'搜尋文章標題',newItemLabel:'文章'}
  if(resourceId==='data-franchise'&&normalized==='franchiseFaqItems')return{label:'加盟問答',searchLabel:'搜尋加盟問題',newItemLabel:'問題'}
  if(resourceId==='view-pages-news-latest-slug-'&&normalized==='copy.text6')return{label:'報名 QR Code 下方文字',hidden:true,readOnly:true}
@@ -262,7 +265,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  return{label:'內容欄位',help:'此欄位尚未提供位置說明，請先確認對應範圍。',unmapped:true}
 }
 export function editingSchema(schema,resourceId,path=''){
- if(!path)schema=franchiseInvitationSchema(resourceId,franchiseAdvantagesSchema(resourceId,franchisePartnersSchema(resourceId,serviceHeadingSchema(resourceId,pageDestinationSchema(resourceId,homeHeadingSchema(resourceId,homeGallerySchema(resourceId,homeHeroSchema(resourceId,schema))))))))
+ if(!path)schema=franchiseMarketingSchema(resourceId,franchiseInvitationSchema(resourceId,franchiseAdvantagesSchema(resourceId,franchisePartnersSchema(resourceId,serviceHeadingSchema(resourceId,pageDestinationSchema(resourceId,homeHeadingSchema(resourceId,homeGallerySchema(resourceId,homeHeroSchema(resourceId,schema)))))))))
  const result={...schema},info=fieldPresentation(resourceId,path,schema)
  if(path)Object.assign(result,info)
  const caption=copyButtonText[resourceId.slice(5)]?.[path.match(/^copy\.field(\d+)$/)?.[1]]

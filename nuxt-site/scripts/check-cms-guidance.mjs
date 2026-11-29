@@ -1,3 +1,4 @@
+import {franchiseMarketingDocument,franchiseMarketingHeadingFields} from '../shared/cms/franchise-marketing.mjs'
 import {franchiseInvitationDocument,franchiseInvitationTitleField} from '../shared/cms/franchise-invitation.mjs'
 import {franchiseAdvantagesDocument,franchiseAdvantageHeadingFields,franchiseAdvantageAnchor} from '../shared/cms/franchise-advantages.mjs'
 import {franchisePartnersDocument,franchisePartnerHeadingFields} from '../shared/cms/franchise-partners.mjs'
@@ -149,6 +150,7 @@ for(const[id,file]of Object.entries(files)){
  const source=await readFile(new URL(file,root),'utf8'),schema=editingSchema(seed.find(d=>d.id===id).schema,id)
  const linkSource=id==='view-pages-knowledge-design-slug-'?await readFile(new URL('components/internal/KnowledgeRelatedCarousel.vue',root),'utf8'):source
  const used=new Set([...source.matchAll(/cmsCopy\.copy\.([a-zA-Z0-9_]+)/g)].map(m=>m[1]))
+ if(id===franchiseMarketingDocument&&source.includes('franchiseMarketingHeading(cmsCopy.copy)'))for(const key of Object.keys(franchiseMarketingHeadingFields))if(source.includes('.'+key))used.add(key)
  if(id===franchiseInvitationDocument&&source.includes('franchiseInvitationHeading(cmsCopy.copy)'))used.add(franchiseInvitationTitleField)
  if(id===franchiseAdvantagesDocument&&source.includes('franchiseAdvantagesHeading(cmsCopy.copy)'))for(const key of Object.keys(franchiseAdvantageHeadingFields))if(source.includes('.'+key))used.add(key)
  if(id===franchisePartnersDocument&&source.includes('franchisePartnersHeading(cmsCopy.copy)'))for(const key of Object.keys(franchisePartnerHeadingFields))if(source.includes('.'+key))used.add(key)

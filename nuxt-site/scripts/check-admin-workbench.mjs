@@ -1,3 +1,4 @@
+import {franchiseMarketingDocument,franchiseMarketingHeadingFields,franchiseMarketingHeading,franchiseMarketingParts,franchiseMarketingAnchor,effectiveFranchiseMarketingBody} from '../shared/cms/franchise-marketing.mjs'
 import {franchiseInvitationHeading,franchiseInvitationAnchor,effectiveFranchiseInvitationBody} from '../shared/cms/franchise-invitation.mjs'
 import {franchiseAdvantageHeadingFields,franchiseAdvantagesHeading,franchiseAdvantageAnchor,effectiveFranchiseAdvantagesBody} from '../shared/cms/franchise-advantages.mjs'
 import {franchisePartnersDocument,franchisePartnerHeadingFields,franchisePartnersHeading,franchisePartnerAnchor,effectiveFranchisePartnersBody} from '../shared/cms/franchise-partners.mjs'
@@ -1038,3 +1039,20 @@ const changedForm={...formDoc.body,FRANCHISE_FORM_URL:'/franchising/form?source=
 const sharedChanges=pageChanges(franchise,[formDoc],{[formDoc.id]:formDoc.body},{[formDoc.id]:changedForm});assert.equal(sharedChanges.length,1);assert.equal(sharedChanges[0].path,'FRANCHISE_FORM_URL')
 assert.equal(franchiseInvitationAnchor('FRANCHISE_FORM_URL'),'franchise-invitation-action');assert.equal(JSON.stringify(docs),invitationSnapshot)
 console.log('PASS single invitation title, untouched legacy segments/colors, original shared URL alias, one real change and no phantom defaults')
+
+{
+ const block=franchise.find(b=>b.id==='franchise:品牌信賴'),doc=docs.find(d=>d.id===franchiseMarketingDocument),page=pageEditors.find(p=>p.id==='franchise'),snapshot=JSON.stringify(docs)
+ assert.equal(block.kind,'franchise-marketing')
+ for(const[key,f]of Object.entries(franchiseMarketingHeadingFields)){
+  const field=block.fields.find(field=>field.path==='copy.'+key);assert.equal(field.label,f.label);assert.equal(pageFieldValue(previewBodies,field),doc.body.copy[key]??f.fallback)
+  const edited={...doc.body,copy:{...doc.body.copy,[key]:'自訂標題'}};validate(edited,doc.schema);checkPageBody(page,doc.id,doc.body,edited,doc.schema)
+  const changes=pageChanges(franchise,[doc],{[doc.id]:doc.body},{[doc.id]:edited});assert.equal(changes.length,1);assert.equal(changes[0].path,field.path);assert.equal(franchiseMarketingAnchor(field.path),f.anchor)
+  assert.equal(franchiseMarketingHeading({[key]:''})[key],'')
+ }
+ assert.equal(pageChanges(franchise,[doc],{[doc.id]:doc.body},{[doc.id]:effectiveFranchiseMarketingBody(doc.id,doc.body)}).length,0)
+ assert.deepEqual(franchiseMarketingParts('Celebrity Stories'),['Celebrity ','Stories']);assert.deepEqual(franchiseMarketingParts('Of Inspired Living',true),[' Of Inspired ','Living'])
+ for(let i=0;i<5;i++)for(const part of ['image','shortTitle','title'])assert.equal(franchiseMarketingAnchor('franchiseMarketingStories.'+i+'.'+part),'franchise-marketing-story-'+i+'-'+part)
+ for(const key of ['text37','text38','text39','text40','text41'])assert.equal(effectiveFranchiseMarketingBody(doc.id,doc.body).copy[key],doc.body.copy[key])
+ assert.equal(JSON.stringify(docs),snapshot)
+ console.log('PASS five canonical marketing headings, legal isolated edits, unchanged fallback/legacy content, no phantom changes and five article card locations')
+}
