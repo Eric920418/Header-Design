@@ -5543,3 +5543,5 @@ final result: passed
 ## 2026-11-29 主視覺圖片編輯入口與共用範圍說明
 
 - 回應10.40.46截圖：保留原主視覺標題欄位及區塊ID，後台顯示入口統一為「主視覺設定」，明確說明可換圖但不必換圖；本頁專用圖片仍在原處編輯，共用背景提供直達原圖片欄位的入口，並列出影響頁面。使用者確認維持原共用關係，未新增每頁圖片欄位、未更換圖片或修改資料庫。圖片欄位聚焦時右側對應目前圖片，搜尋結果亦顯示新入口名稱並保留舊名稱搜尋。既有工作台／共用設定／連結／內容引導檢查、16入口與12個共用換圖捷徑、4個專用圖片選擇視窗、右側圖片聚焦、六組桌機／手機排版通過；65文件／147版本及schema指紋不變，臨時測試帳號與自己的預覽資料已清除。pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）；雙正式域8種代表頁共16頁更新前基準已保存，證據hero-clarity-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/。部署後複驗待補。
+
+- 4490a5a686342240edf82289f82c0ff5ad384484已部署Production dpl_HKQYGnHzUkJ12rueDM66FYiF7zF6，READY且雙正式域均指向同版。雙域16頁更新前後的原文件、主內容、圖片來源與連結完全一致；新版後台名稱、圖片說明與共用換圖入口的資產hash一致。正式不建立測試帳號、不修改圖片或CMS內容；後台16入口的互動驗證在本機進行，正式複驗公開頁與部署資產，未做本輪實機Safari測試。證據hero-clarity-public-after.json、hero-clarity-production-assets.json及hero-clarity-local.json。完成紀錄僅提交README，不再次部署。
