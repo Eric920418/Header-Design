@@ -14,7 +14,7 @@ import {storeCaseContentPosition} from '~/shared/cms/store-case-content.mjs'
 import {caseManagementReturn} from '~/shared/cms/case-management.mjs'
 import {builderCatalogueNoticeAnchor,isBuilderCatalogueNotice} from '~/shared/cms/builder-catalogue.mjs'
 import {productCatalogueDocument,productCatalogueTitle} from '~/shared/cms/product-catalogue.mjs'
-import {focusedSharedSetting} from '~/shared/cms/shared-settings.mjs'
+import {focusedSharedSetting,newsSharedGroups,newsSharedGroup} from '~/shared/cms/shared-settings.mjs'
 import {focusedLinkSetting,linkSettingLocation} from '~/shared/cms/link-settings.mjs'
 const props=defineProps<{id:string}>()
 const route=useRoute(),router=useRouter(),{api,session,message}=useCmsAdmin()
@@ -63,7 +63,6 @@ const sharedInspiration=computed(()=>active.value?.id==='inspiration:頁面共�
 const sharedKnowledge=computed(()=>active.value?.id==='knowledge:頁面共用設定')
 const sharedNews=computed(()=>active.value?.kind==='news-shared')
 const sharedStoreCases=computed(()=>active.value?.kind==='store-shared')
-const newsTopLinks='文章標題上方的分類連結'
 const knowledgeArticles=computed(()=>active.value?.id==='knowledge:文章管理')
 const systemCabinetFields=computed(()=>knowledgeArticles.value?active.value.fields.filter((f:any)=>isSystemCabinetDocument(f.documentId)):[])
 const knowledgeSection=computed(()=>legacyKnowledgeSection(route.query.block))
@@ -81,8 +80,8 @@ const basePositionBlock=computed(()=>{
  }
  if(newsArticleList.value&&!workbench.editing.value)return {...block,previewPage:block.href}
  if(sharedNews.value){
-  const group=focusedGroup.value||(block.fields.find((f:any)=>focusedField.value===f.path)?.formGroup)||'文章底部的分類選單'
-  const anchor=group===newsTopLinks?'article-header-categories':'article-categories'
+  const group=newsSharedGroup(block,focusedGroup.value,focusedField.value)
+  const anchor=newsSharedGroups[group as keyof typeof newsSharedGroups]?.anchor||'article-categories'
   const path=pageData.value?.positionPresentation?.detailPath||block.href.split('#')[0]
   return {...block,sharedGroup:group,fields:block.fields.filter((f:any)=>f.formGroup===group),previewPage:path+'#'+anchor}
  }
@@ -214,7 +213,7 @@ const brochureSettings=computed(()=>franchiseDownloadCommon.value?commonFields.v
 const downloadSettings=computed(()=>franchiseDownloadCommon.value?franchiseDownloadSettings.map(group=>({...group,fields:commonFields.value.filter(f=>group.fields.includes(f.path))})):[])
 const mainFields=computed(()=>commonFields.value.filter(f=>!brochureSettings.value.includes(f)&&!downloadSettings.value.some(group=>group.fields.includes(f))))
 const sharedFormGroups=computed(()=>{
- const groups=sharedStoreCases.value?storeCaseSharedSections:sharedNews.value?{'文章底部的分類選單':{},[newsTopLinks]:{}}:sharedKnowledge.value?knowledgeSharedSections:inspirationSharedGroups
+ const groups=sharedStoreCases.value?storeCaseSharedSections:sharedNews.value?newsSharedGroups:sharedKnowledge.value?knowledgeSharedSections:inspirationSharedGroups
  return Object.entries(groups).map(([key,group])=>({
   key,title:'title' in group?group.title:key,help:'help' in group?group.help:'',fields:commonFields.value.filter((f:any)=>f.formGroup===key),
  })).filter(group=>group.fields.length)

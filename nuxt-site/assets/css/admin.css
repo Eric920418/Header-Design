@@ -839,6 +839,7 @@
 .cms .cms-scene-application-fields h4{margin:3px 0 12px;font-size:15px;}
 .cms .cms-scene-application-fields .cms-scene-form-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,85px),1fr));gap:8px;}
 @media(min-width:1024px){.cms .cms-common-settings>.cms-franchise-support-settings{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.cms .cms-news-link-settings>.cms-field-node{display:grid;align-content:start;min-width:0;gap:6px;}
 @media(min-width:768px){.cms .cms-news-link-settings{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;}}
 .cms .cms-knowledge-article-sections{display:grid;gap:8px;margin-top:14px;}
 .cms .cms-knowledge-article-sections h3{font-size:15px;font-weight:650;}

@@ -1,4 +1,13 @@
 // Presentation only: preserve original values, document paths, defaults and destinations.
+export const newsSharedGroups={
+ '文章標題上方的分類連結':{title:'文章分類標籤',anchor:'article-header-categories'},
+ '文章底部的分類選單':{title:'底部分類導覽',anchor:'article-categories'},
+}
+export function newsSharedGroup(block,group='',path=''){
+ const requested=group||block?.fields.find(f=>f.path===path)?.formGroup
+ return Object.keys(newsSharedGroups).find(key=>key===requested&&block?.fields.some(f=>f.formGroup===key))
+  ||Object.keys(newsSharedGroups).find(key=>block?.fields.some(f=>f.formGroup===key))
+}
 const places={
  'home:品牌系列':'首頁品牌系列卡片上方','home:廚房產品':'首頁廚電品牌卡片上方','home:設計案例':'首頁案例輪播旁','home:全台門市據點':'首頁門市地圖上方','home:主視覺輪播':'首頁主視覺輪播','news:最新文章':'文章右側的最新文章清單',
  'inspiration:頁面共用設定':'設計靈感列表與案例內頁','knowledge:頁面共用設定':'廚房知識文章內頁','series-catalogue:型錄管理':'品牌系列型錄卡片','product-catalogue:型錄管理':'廚房商品型錄卡片','product-catalogue:清潔與保養問答':'清潔與保養分類上方','service:服務流程':'服務步驟上方',
@@ -7,6 +16,7 @@ const places={
  'builders:智能整合':'建商智能整合圖文上方','builders:HOME IN ONE':'建商三項服務區','builders:品牌館資訊與預約':'建商品牌館資訊與預約區','builder-series:品牌系列':'建商品牌系列圖片上方','builder-catalogues:型錄管理':'建商型錄卡片','menu:左側主導覽':'桌機展開選單','footer:網站地圖與隱私權入口':'官網頁尾','visuals:共用主視覺背景':'消息、案例、知識與型錄頁首',
 }
 const specific={
+ ...Object.fromEntries([['latest',[8,10,12]],['activities',[7,9,11]]].flatMap(([category,indexes])=>indexes.map((index,i)=>['view-pages-news-'+category+'-slug-:copy.text'+index,['優惠活動','最新消息','媒體影音'][i]+'按鈕文字']))),
  'view-pages-news-index:copy.text4':'文章右側最新文章清單的標題',
  'view-pages-gallery-slug-:copy.text2':'兩處到店預約按鈕共用的文字','view-pages-gallery-slug-:copy.text3':'案例右側規格表的標題','view-pages-gallery-slug-:copy.text4':'案例下方門市聯絡資訊的標題','view-pages-gallery-slug-:copy.text5':'門市資訊的 LINE 按鈕文字','view-pages-gallery-slug-:copy.text6':'門市資訊的 Google Map 按鈕文字','view-pages-gallery-slug-:copy.text9':'案例下方顧客評論區標題',
  'view-pages-franchising-download:copy.text5':'型錄簡介標題（第一行）','view-pages-franchising-download:copy.text6':'型錄簡介標題（第二行）','view-pages-franchising-download:copy.text10':'檔案資訊的格式欄位名稱','view-pages-franchising-download:copy.text11':'檔案資訊的格式文字','view-pages-franchising-download:copy.text12':'檔案資訊的頁數欄位名稱','view-pages-franchising-download:copy.text13':'檔案資訊的頁數文字','view-pages-franchising-download:copy.text14':'檔案資訊的大小欄位名稱','view-pages-franchising-download:copy.text15':'檔案資訊的大小文字','view-pages-franchising-download:copy.text16':'型錄簡介旁的線上預覽按鈕文字','view-pages-franchising-download:copy.text17':'型錄簡介旁的下載 PDF 按鈕文字','view-pages-franchising-download:copy.text18':'PDF 確認中顯示的提示文字','view-pages-franchising-download:copy.text19':'PDF 載入失敗顯示的標題','view-pages-franchising-download:copy.text20':'PDF 載入失敗的重試按鈕文字','view-pages-franchising-download:copy.text21':'型錄預覽圖片下方的頁碼前綴',
@@ -41,7 +51,7 @@ export function clarifySharedBlock(page,block){
  const place=places[block.id]||block.name
  const fields=block.fields.map(field=>{
   if(!candidates.includes(field)||field.schema.sharedSetting)return field
-  const context=field.formGroup&&/^(?:inspiration|knowledge|store-cases|news-latest|news-activities)$/.test(page)?field.formGroup:place
+  const context=field.formGroup&&/^(?:inspiration|knowledge|store-cases|news-latest|news-activities)$/.test(page)?newsSharedGroups[field.formGroup]?.title||field.formGroup:place
   const system=field.documentId==='view-pages-knowledge-design-systemcabinet'||field.documentId==='data-kitchenSystemCabinet'
   const hardware=page==='product-catalogue'&&field.path==='copy.kitchenwareTitle'
   const scope=hardware?'僅廚房配備型錄卡片使用':page==='footer'?'全站頁尾共用':page==='menu'?'全站導覽列共用':page==='visuals'?'使用此背景的所有頁面共用':system?'系統櫃專題的這個段落使用':page==='store-cases'?'所有門市案例內頁共用':page==='knowledge'?'一般廚房知識文章共用':page==='news-latest'?'最新消息文章內頁共用':page==='news-activities'?'所有優惠活動文章內頁共用':'此區塊的所有項目共用'

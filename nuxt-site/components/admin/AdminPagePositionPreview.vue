@@ -33,7 +33,8 @@ const pageTrail=computed(()=>props.block?.id==='news:麵包屑編輯設定'?news
 const newsCategoryTitleActive=computed(()=>!props.focusedField||props.focusedField==='copy.text3')
 const newsCategoryEditing=computed(()=>newsCategoryTitleActive.value?'正在編輯：分類按鈕上方的標題':props.selected?.value?.label?'正在編輯：分類按鈕「'+props.selected.value.label+'」'+(props.focusedField?.endsWith('.to')?'的連結':props.focusedField?.endsWith('.label')?'的名稱':''):'正在編輯：側欄分類按鈕')
 const focusedDestination=computed(()=>{const field=props.block?.fields.find((f:any)=>f.path===props.focusedField);return field?linkSetting(field.documentId,field.path):undefined})
-const highlighted=(path:string)=>props.focusedField===path||focusedDestination.value?.caption===path
+const effectiveFocus=computed(()=>props.focusedField||(props.block?.kind==='news-shared'?props.block.fields[0]?.path:''))
+const highlighted=(path:string)=>effectiveFocus.value===path||focusedDestination.value?.caption===path
 const isLabel=(label:string)=>/標籤|小標|前置英文/.test(label)
 const headings=computed(()=>scene.value.heading.filter((f:any)=>(f.role?f.role==='heading':!isLabel(f.label))&&!/語音/.test(f.label)))
 const eyebrows=computed(()=>scene.value.heading.filter((f:any)=>isLabel(f.label)))
@@ -500,7 +501,7 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
     </div>
     <h3 v-if="breadcrumb.article?.title" class="cms-scene-news-title">{{ breadcrumb.article.title }}</h3>
     <AdminThumbnail v-if="breadcrumb.article?.image" :src="breadcrumb.article.image" :alt="breadcrumb.article.alt" class="cms-scene-wide-image" />
-    <div v-if="scene.kind==='news-shared'" class="cms-scene-buttons" aria-label="文章底部的分類選單">
+    <div v-if="scene.kind==='news-shared'&&block?.sharedGroup==='文章底部的分類選單'" class="cms-scene-buttons" aria-label="底部分類導覽">
      <span v-for="category in breadcrumb.sharedCategories" :key="category.path" :class="{'is-focused':highlighted(category.path)||highlighted(category.destination)}">{{ category.value }}</span>
     </div>
    </template>
