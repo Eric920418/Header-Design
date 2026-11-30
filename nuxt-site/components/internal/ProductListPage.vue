@@ -35,7 +35,7 @@ useSeoMeta({ title: () => `${heading.value}｜${info.name} 廚房產品`, descri
       <span class="near-suction-hero__overlay" aria-hidden="true" />
       <div v-reveal="{ anim: 'opalMoveUp' }" class="near-suction-hero__inner">
         <h1 id="near-suction-page-title">Kitchen Appliances</h1>
-        <nav aria-label="麵包屑" class="near-suction-hero__trail">
+        <nav id="product-brand-breadcrumb" aria-label="麵包屑" class="near-suction-hero__trail">
           <InternalSmartBreadcrumb :fallback="breadcrumbs" v-slot="{ items, follow }">
             <template v-for="(item, index) in items" :key="index">
               <span v-if="index" aria-hidden="true">/</span>

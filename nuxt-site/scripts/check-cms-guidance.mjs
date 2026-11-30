@@ -1,3 +1,4 @@
+import {fieldLocationPresentation,fieldLocationTarget,fieldLocationDefinitions} from '../shared/cms/field-locations.mjs'
 import {imageDescriptionTitle,imageDescriptionHelp,auxiliaryFieldLabel,auxiliarySettingsTitle,auxiliarySettingsHelp} from '../shared/cms/auxiliary-labels.mjs'
 import {builderSeriesDocument,builderSeriesHeadingFields} from '../shared/cms/builder-common.mjs'
 import {builderBrandHeadingDocument,builderBrandHeadingFields} from '../shared/cms/builder-brands.mjs'
@@ -212,3 +213,34 @@ for(const label of['圖片朗讀文字','型錄區塊名稱（僅供朗讀）','
 const inspirationAux=blocks.filter(b=>b.id.startsWith('inspiration:')).flatMap(b=>b.fields).filter(f=>f.schema.readingGroup)
 for(const path of['copy.text2','copy.text3','copy.text4','copy.text6','copy.text7'])assert(inspirationAux.some(f=>f.path===path&&f.schema.advanced),'Original auxiliary field remains editable: '+path)
 console.log('PASS explicit hidden-purpose and image-description labels, all original accessibility fields, immutable schemas and idempotent naming')
+
+// Location metadata must describe existing content without rewriting source bodies or schemas.
+for(const [key,[label]] of Object.entries(fieldLocationDefinitions)){
+ const separator=key.indexOf(':');const id=key.slice(0,separator),path=key.slice(separator+1).replaceAll('*','0')
+ assert.equal(fieldLocationPresentation(id,path).label,label)
+}
+for(const brand of ['sakura','svago','teka']){
+ const doc=seed.find(d=>d.id==='data-productBrands'),before=JSON.stringify(doc)
+ const schema=editingSchema(doc.schema,doc.id).fields.PRODUCT_BRANDS.fields[brand].fields
+ assert.equal(schema.label.label,brand.toUpperCase()+' 位置導覽文字')
+ assert(!schema.label.linkCaption&&!schema.label.destination)
+ assert.equal(schema.name.label,brand.toUpperCase()+' 品牌名稱')
+ assert.equal(schema.image.label,brand.toUpperCase()+' 品牌介紹圖片')
+ for(const name of ['label','image','name','description']){
+  const target=fieldLocationTarget(doc.id,'PRODUCT_BRANDS.'+brand+'.'+name)
+  assert(target.href.startsWith('/products/'+brand+'#'))
+  const source=await readFile(new URL('components/internal/ProductBrandPage.vue',root),'utf8')
+  assert(source.includes('id="'+target.href.split('#')[1]+'"'))
+ }
+ assert.equal(JSON.stringify(doc),before)
+}
+assert.equal(fieldLocationPresentation('data-kitchenSystemCabinet','systemCabinetMaterials.rows.4.label').label,'比較項目名稱（表格左欄）')
+assert.equal(fieldLocationPresentation('data-kitchenSystemCabinet','systemCabinetMaterials.columns.0').label,'板材名稱（表格上方）')
+assert.deepEqual(seed.find(d=>d.id==='data-kitchenSystemCabinet').data.systemCabinetMaterials.rows.map(row=>row.label),['基材','優點','缺點','用途'])
+assert.match(fieldLocationPresentation('view-pages-franchising-download','brochurePages.0.label').label,/後台清單用/)
+assert.match(fieldLocationTarget('view-pages-franchising-download','brochurePages.0.label').note,/官網只顯示圖片與頁碼/)
+for(const key of ['label','eyebrow'])assert(fieldLocationPresentation('view-pages-builders-index','services.0.'+key).readOnly)
+const locationPreview=await readFile(new URL('components/admin/AdminPagePositionPreview.vue',root),'utf8')
+assert(locationPreview.includes('data-material-row')&&locationPreview.includes('tableRowFocus'))
+assert(locationPreview.includes('Google 等搜尋引擎的結果示意')&&locationPreview.includes('data-search-title'))
+console.log('PASS all-page field locations, exact brand anchors, table rows beyond first three, backend-only labels, preserved legacy values and search-engine distinction')

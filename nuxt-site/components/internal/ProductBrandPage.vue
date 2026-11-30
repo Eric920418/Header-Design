@@ -19,7 +19,7 @@ useSeoMeta({ title: `${info.name} 廚房產品｜櫻花整體廚房`, descriptio
       <span class="sakura-product-hero__overlay" aria-hidden="true" />
       <div v-reveal="{ anim: 'opalMoveUp' }" class="sakura-product-hero__inner">
         <h1 id="sakura-product-title">Kitchen Appliances</h1>
-        <nav aria-label="麵包屑" class="sakura-product-hero__trail">
+        <nav id="product-brand-breadcrumb" aria-label="麵包屑" class="sakura-product-hero__trail">
           <InternalSmartBreadcrumb :fallback="[{ label: '首頁', to: '/' }, { label: info.label }]" v-slot="{ items, follow }">
             <template v-for="(item, index) in items" :key="index">
               <span v-if="index" aria-hidden="true">/</span>
@@ -38,9 +38,9 @@ useSeoMeta({ title: `${info.name} 廚房產品｜櫻花整體廚房`, descriptio
           <h2 id="sakura-product-story-title">
             <span class="sakura-product-story__chinese-title"><InternalHeadingText text="廚房產品" /></span><InternalHeadingText text=" Enjoy " /><span><InternalHeadingText text="Kitchen" /><br><InternalHeadingText text="Living" /></span><InternalHeadingText text=" With" /><br><InternalHeadingText :text="info.name" />
           </h2>
-          <p>{{ info.description }}</p>
+          <p id="product-brand-description">{{ info.description }}</p>
         </div>
-        <div v-reveal="{ anim: 'opalMoveUp', delay: 120 }" class="sakura-product-story__image">
+        <div id="product-brand-image" v-reveal="{ anim: 'opalMoveUp', delay: 120 }" class="sakura-product-story__image">
           <InternalProductCategoryImage :src="info.image" :alt="`${info.name} 廚房產品展示`" />
         </div>
       </div>

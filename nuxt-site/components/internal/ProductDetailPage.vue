@@ -79,7 +79,7 @@ useSeoMeta({
     <section data-hero-photo="songzhu" class="product-detail-hero hero-includes-header" aria-label="產品導覽">
       <span class="product-detail-hero__overlay" aria-hidden="true" />
       <div v-reveal="{ anim: 'opalMoveUp' }" class="product-detail-hero__inner">
-        <nav aria-label="麵包屑" class="product-detail-hero__trail">
+        <nav id="product-brand-breadcrumb" aria-label="麵包屑" class="product-detail-hero__trail">
           <InternalSmartBreadcrumb :fallback="breadcrumbs" v-slot="{ items, follow }">
             <template v-for="(item, index) in items" :key="index">
               <span v-if="index" aria-hidden="true">/</span>

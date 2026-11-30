@@ -10,6 +10,7 @@ import {franchiseAdvantageAnchor,isFranchiseAdvantageHeading} from '~/shared/cms
 import {franchisePartnerAnchor,isFranchisePartnerHeading} from '~/shared/cms/franchise-partners.mjs'
 import {valueAt,withValue,pageFieldValue,pageEditorLink,storeCasesPageId,desktopCatalogueFields,usesDesktopCatalogue,inspirationSharedGroups} from '~/shared/cms/page-editors.mjs'
 import {cmsDate,firstImage} from '~/shared/cms/workflow.mjs'
+import {fieldLocationTarget} from '~/shared/cms/field-locations.mjs'
 import {auxiliarySettingsTitle,auxiliarySettingsHelp} from '~/shared/cms/auxiliary-labels.mjs'
 import {imageReadingHelp,resourceGuide} from '~/shared/cms/presentation.mjs'
 import {pageChanges,changeImpacts,blockImpacts,pageMedia,hasPageChanges,itemPublication} from '~/shared/cms/changes.mjs'
@@ -80,6 +81,8 @@ const knowledgeSection=computed(()=>legacyKnowledgeSection(route.query.block))
 const basePositionBlock=computed(()=>{
  const original=storeCaseContentPosition(active.value,workbench.selection.value,focusedField.value,bodies.value['data-storeCases']?.storeCases)
  const block=original?.displayName?{...original,name:original.displayName}:original
+ const location=fieldLocationTarget(focusedDocument.value,focusedField.value,bodies.value)
+ if(location&&active.value?.id!=='knowledge:文章管理')return {...block,previewPage:location.href,fieldLocation:location}
  const builderTarget=builderCommonTarget(block,focusedField.value,workbench.selection.value,bodies.value,workbench.focused.value===workbench.selection.value?.scope)
  if(builderTarget)return {...block,previewPage:builderTarget}
  if(block?.kind==='builders-brand-intro'&&(isBuilderBrandHeading(focusedField.value)||['copy.text15','copy.text16'].includes(focusedField.value)))return {...block,previewPage:'/builders#'+builderBrandHeadingAnchor(focusedField.value,bodies.value['data-builders'])}

@@ -25,7 +25,7 @@ function set(key:string,value:any){
   <AdminStoreLocation v-if="schema.editor==='store-location'" :model-value="modelValue" @update:model-value="emit('update:modelValue',$event)" />
   <template v-for="[key,field] in contentFields" :key="key">
    <details v-if="key==='cmsSettings'||key==='seo'" class="cms-secondary">
-    <summary>顯示與搜尋結果設定</summary>
+    <summary>顯示與搜尋引擎設定</summary>
     <AdminFields :model-value="modelValue?.[key]" :schema="field" :document-id="documentId" :label="key" :path="`${path?path+'.':''}${key}`" @update:model-value="set(key,$event)" />
    </details>
    <AdminFields v-else :model-value="modelValue?.[key]" :schema="field" :document-id="documentId" :label="key" :path="`${path?path+'.':''}${key}`" @update:model-value="set(key,$event)" />

@@ -139,23 +139,27 @@ const appointmentPavilion=computed(()=>appointmentPavilions.value.find(p=>p.id==
 const links=computed(()=>scene.value.items.flatMap((i:any)=>i.value?.mega||i.value?.children||i.value?.links||[i.value]).map((i:any)=>Array.isArray(i)?{label:i[0]}:i).filter((i:any)=>i?.label||i?.title).slice(0,8))
 const previewStores=computed(()=>scene.value.items.map((i:any)=>({name:i.value?.storeName||i.value?.name||i.title,address:i.value?.address,hours:i.value?.hours,phone:i.value?.contact?.phone||i.value?.phone,image:i.image})).filter((i:any)=>i.address||i.image))
 const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='systemCabinetMaterials');return f?props.bodies[f.documentId]?.[f.path]:null})
+const tableRowFocus=computed(()=>/^systemCabinetMaterials\.rows\.(\d+)(?:\.|$)/.exec(props.focusedField||''))
+const tableRows=computed(()=>table.value?.rows.map((row:any,index:number)=>({...row,index})).filter((row:any)=>tableRowFocus.value?row.index===Number(tableRowFocus.value[1]):row.index<3)||[])
+const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMaterials.rows.'+row+'.values.'+index)
 </script>
 <template>
  <div class="cms-page-position-scene cms-website-scene" :data-position-kind="scene.kind">
-  <div class="cms-position-sitebar"><span>設計案例 · 廚房產品 · 門市與服務</span><img src="/home-2026/logos/sakura-kitchen-horizontal.svg" alt="SAKURA KITCHEN" /><span>品牌承諾 · 我要加盟</span></div>
+  <div v-if="!scene.displaySettings.length" class="cms-position-sitebar"><span>設計案例 · 廚房產品 · 門市與服務</span><img src="/home-2026/logos/sakura-kitchen-horizontal.svg" alt="SAKURA KITCHEN" /><span>品牌承諾 · 我要加盟</span></div>
   <div v-if="scene.contextImage&&!scene.displaySettings.length&&!['franchise-marketing','franchise-invitation','franchise-advantages','franchise-partners','home-promise','hero','builder-series-hero','breadcrumb','page-breadcrumb','case-header','case-breadcrumb','inactive','news-shared','franchise-application','franchise-download-breadcrumb'].includes(scene.kind)&&!scene.fixedAction" class="cms-scene-context-image" :class="{'cms-franchise-download-context':franchiseDownloadCopy}">
    <AdminThumbnail :src="scene.contextImage" :alt="pageTitle+'頁面位置參照'" /><span>{{ franchiseDownloadCopy?.text4 || cataloguePageCopy?.text1 || pageTitle }}</span>
   </div>
   <section class="cms-scene-target" :aria-label="block?.name+'的位置示意'">
-   <span class="cms-scene-tag">{{ block?.name }}<template v-if="selected"> · {{ isProductCatalogue&&scene.kind==='download-catalogue'?productCatalogueTitle(selected.value,productCatalogueCopy):selected.caption }}</template></span>
+   <span class="cms-scene-tag">{{ scene.displaySettings.length?'頁面顯示與搜尋引擎設定':block?.name }}<template v-if="selected"> · {{ isProductCatalogue&&scene.kind==='download-catalogue'?productCatalogueTitle(selected.value,productCatalogueCopy):selected.caption }}</template></span>
    <template v-if="scene.displaySettings.length">
+    <p class="cms-field-help">搜尋引擎結果示意；這些文字不會替換官網內文。顯示開關控制對應頁面或區塊。</p>
     <div v-for="setting in scene.displaySettings" :key="setting.label" class="cms-scene-search-result">
      <small>{{ setting.label }}</small>
-     <span v-if="'visible' in setting.value">{{ setting.value.visible?'允許顯示於官網':'本區塊已設定隱藏' }}</span>
+     <span v-if="'visible' in setting.value" :class="{'is-focused':highlighted(setting.path+'.visible')}" data-search-visibility>{{ setting.value.visible?'允許顯示於官網':'本區塊已設定隱藏' }}</span>
      <template v-if="'seoTitle' in setting.value||'seoDescription' in setting.value||'title' in setting.value||'description' in setting.value">
-      <b>{{ knowledgeSearchExample(setting.documentId,bodies,setting.value)?.title||setting.value.seoTitle||setting.value.title||pageTitle }}</b>
-      <p v-if="knowledgeSearchExample(setting.documentId,bodies,setting.value)?.description||setting.value.seoDescription||setting.value.description">{{ knowledgeSearchExample(setting.documentId,bodies,setting.value)?.description||setting.value.seoDescription||setting.value.description }}</p>
-      <small v-else>搜尋結果使用原有摘要</small><small v-if="knowledgeSearchExample(setting.documentId,bodies,setting.value)?.note">{{ knowledgeSearchExample(setting.documentId,bodies,setting.value)?.note }}</small>
+      <small>Google 等搜尋引擎的結果示意</small><b :class="{'is-focused':highlighted(setting.path+'.seoTitle')||highlighted(setting.path+'.title')}" data-search-title>{{ knowledgeSearchExample(setting.documentId,bodies,setting.value)?.title||setting.value.seoTitle||setting.value.title||'沿用官網原本的標題' }}</b>
+      <p v-if="knowledgeSearchExample(setting.documentId,bodies,setting.value)?.description||setting.value.seoDescription||setting.value.description" :class="{'is-focused':highlighted(setting.path+'.seoDescription')||highlighted(setting.path+'.description')}" data-search-description>{{ knowledgeSearchExample(setting.documentId,bodies,setting.value)?.description||setting.value.seoDescription||setting.value.description }}</p>
+      <small v-else>沿用官網原本的摘要</small><small v-if="knowledgeSearchExample(setting.documentId,bodies,setting.value)?.note">{{ knowledgeSearchExample(setting.documentId,bodies,setting.value)?.note }}</small>
      </template>
     </div>
    </template>
@@ -653,7 +657,7 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
     </article>
    </template>
    <template v-else-if="scene.kind==='video'"><div v-if="scene.image" class="cms-scene-video" :class="{'is-focused':highlighted('franchiseVideoId')}"><AdminThumbnail :src="scene.image" :alt="block?.name+'影片封面位置'" /><Play :size="32" aria-hidden="true" /></div><h3 v-if="selected" class="cms-scene-item-title">{{ selected.caption }}</h3><p v-if="scene.description">{{ scene.description }}</p></template>
-    <template v-else-if="scene.kind==='table'"><div v-if="table" class="cms-scene-table-wrap"><table><thead><tr><th :class="{'is-focused':highlighted('copy.text6')}">{{ bodies['view-pages-knowledge-design-systemcabinet']?.copy?.text6||'材質' }}</th><th v-for="(column,index) in table.columns" :key="index">{{ typeof column==='string'?column:column.label }}</th></tr></thead><tbody><tr v-for="(row,index) in table.rows.slice(0,3)" :key="index"><th scope="row">{{ row.label }}</th><td v-for="(cell,i) in row.values" :key="i">{{ cell }}</td></tr></tbody></table></div><p v-for="f in captions" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</p></template>
+    <template v-else-if="scene.kind==='table'"><div v-if="table" class="cms-scene-table-wrap"><table><thead><tr><th :class="{'is-focused':highlighted('copy.text6')}">{{ bodies['view-pages-knowledge-design-systemcabinet']?.copy?.text6||'材質' }}</th><th v-for="(column,index) in table.columns" :key="index" :class="{'is-focused':highlighted('systemCabinetMaterials.columns.'+index)}">{{ typeof column==='string'?column:column.label }}</th></tr></thead><tbody><tr v-for="row in tableRows" :key="row.index" :data-material-row="row.index"><th scope="row" :class="{'is-focused':highlighted('systemCabinetMaterials.rows.'+row.index+'.label')}">{{ row.label }}</th><td v-for="(cell,i) in row.values" :key="i" :class="{'is-focused':tableValueFocus(row.index,i)}">{{ cell }}</td></tr></tbody></table></div><p v-for="f in captions" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</p></template>
     <template v-else-if="scene.kind==='comments'"><p v-for="f in captions" :key="f.path" :class="{'is-focused':highlighted(f.path)}"><MessageSquare :size="18" aria-hidden="true" />{{ f.value }}</p><div class="cms-scene-form-fields"><span>留言內容<i class="is-long" /></span></div></template>
     <template v-else-if="scene.kind==='download'"><div class="cms-scene-download"><Download :size="28" /><p v-for="f in scene.text" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</p></div></template>
     <template v-else-if="scene.items.length">

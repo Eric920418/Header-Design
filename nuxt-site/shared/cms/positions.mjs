@@ -7,7 +7,7 @@ import {productCatalogueDocument,productCatalogueFields} from './product-catalog
 import {headingFieldLabel} from './heading-labels.mjs'
 
 const view=id=>'view-pages-'+id
-export const readingField=(readingGroup,label=readingGroup+'名稱')=>({readingGroup,label,advanced:true,help:''})
+export const readingField=(readingGroup,label=readingGroup+'名稱')=>({readingGroup,label:({區塊名稱:readingGroup+'區域辨識名稱',頁面名稱:'品牌頁首區域辨識名稱',清單名稱:readingGroup+'辨識名稱',篩選區塊名稱:readingGroup+'區域辨識名稱',表格說明:readingGroup+'輔助說明'})[label]||label,advanced:true,help:''})
 export const storeCaseSharedSections={
  '上方到店預約':{title:'上方到店預約',kind:'store-booking',anchor:'case-booking',paths:['copy.field1','copy.text2'],aliases:['預約按鈕','門市內頁預約按鈕'],help:'案例規格上方的到店預約按鈕。下方按鈕文字同時用於兩處，目的地各自設定。'},
  '門市資訊旁到店預約':{title:'門市資訊旁到店預約',kind:'store-contact-booking',anchor:'case-store-booking',paths:['copy.storeBookingDestination'],aliases:[],help:'門市資訊標題旁的到店預約按鈕；沿用既有連結時保留原免費丈量預約頁。'},
