@@ -173,6 +173,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId==='data-builders'&&normalized==='BUILDER_APPOINTMENT_HASH')return{label:'固定連結位置',readOnly:true,fixedDestination:'本頁品牌館資訊與預約',help:'此按鈕固定前往下方的品牌館資訊與預約，無需選擇連結位置。',enum:['#appointment','/builders#appointment'],optionLabels:['本頁品牌館資訊與預約','建商首頁的預約區']}
  if(resourceId==='view-pages-builders-sakura-kitchen'&&normalized==='copy.field9')return{label:'固定連結位置',readOnly:true,fixedDestination:'建商專區 → 品牌館資訊與預約',fixedDestinationValues:['/builders#appointment'],help:'品牌主視覺左下方的兩行預約按鈕；保留目前連結，無需選擇連結位置。'}
  if(resourceId==='view-pages-builders-sakura-kitchen'&&normalized==='copy.field24')return{label:'固定連結位置',readOnly:true,fixedDestination:'建商專區 → 品牌館資訊與預約',fixedDestinationValues:['/builders#appointment'],help:'品牌優勢全景圖片上的預約按鈕；保留目前連結，無需選擇連結位置。'}
+ if(resourceId==='view-pages-builders-sakura-kitchen'&&normalized==='copy.field30')return{label:'固定連結位置',readOnly:true,fixedDestination:'建商專區 → 品牌館資訊與預約',fixedDestinationValues:['/builders#appointment'],help:'品牌系列圖片清單下方的預約按鈕；保留目前連結，無需選擇連結位置。'}
  if(resourceId===builderAppointmentDocument&&isBuilderAppointmentHeading(normalized))return{label:schema.label}
  if(resourceId==='view-pages-news-index'&&normalized==='copy.text3')return{label:'分類按鈕上方的標題文字',singleLine:true,help:'顯示在官網文章右側，「優惠活動／最新消息／媒體影音」三個按鈕上方。'}
  if(resourceId==='view-pages-news-index'&&normalized==='newsCategories.*.label')return{label:'分類按鈕名稱',singleLine:true}
