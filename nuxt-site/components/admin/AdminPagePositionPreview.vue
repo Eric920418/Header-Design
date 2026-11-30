@@ -14,7 +14,7 @@ import {destinationGroups,destinationName} from '~/shared/cms/navigation.mjs'
 import {builderCatalogueBreadcrumb,franchiseDownloadBreadcrumb,knowledgeBreadcrumb,newsBreadcrumb,productCatalogueBreadcrumb,seriesCatalogueBreadcrumb,storeBreadcrumb,storeCaseBreadcrumb} from '~/shared/cms/page-breadcrumbs.mjs'
 import {fixedDestinationName} from '~/shared/cms/link-settings.mjs'
 import {builderSeriesHeading} from '~/shared/cms/builder-common.mjs'
-import {builderCatalogueDocument,builderCatalogueNoticeFields,builderCatalogueNotice} from '~/shared/cms/builder-catalogue.mjs'
+import {builderCatalogueDocument,builderCatalogueNoticeFields,builderCatalogueNotice,builderCataloguePreviewText} from '~/shared/cms/builder-catalogue.mjs'
 import {cataloguePreviewHref,productCatalogueDocument,productCatalogueText,productCatalogueTitle,seriesCatalogueDocument} from '~/shared/cms/product-catalogue.mjs'
 import {pagePositionContent,newsBreadcrumbPosition} from '~/shared/cms/workbench.mjs'
 import {linkSetting} from '~/shared/cms/link-settings.mjs'
@@ -122,6 +122,7 @@ const catalogueCards=computed(()=>{
  return items.map(item=>({...item,title:isProductCatalogue.value?productCatalogueTitle(item.value,productCatalogueCopy.value):item.title}))
 })
 const catalogueItemPath=(id:string)=>catalogueListPath.value+'.'+catalogueRows.value.findIndex(row=>row.id===id)
+const builderCatalogueItemPath=(id:string)=>'catalogues.'+(props.bodies[builderCatalogueDocument]?.catalogues||[]).findIndex((row:any)=>row.id===id)
 const builderBrands=computed(()=>builderBrandCards(props.bodies['data-builders']))
 const brandHeadings=computed(()=>builderBrandHeadings(props.bodies['view-pages-builders-index']?.copy))
 const brandFirst=computed(()=>builderBrandTitleParts(brandHeadings.value.brandEnglishTitleFirst))
@@ -450,7 +451,7 @@ const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='sy
     <article v-for="item in scene.items" :key="item.value.id">
      <div class="cms-builder-catalogue-cover">
       <AdminThumbnail :src="item.image" :alt="item.value.description+'封面'" />
-      <a v-if="item.value.pdfUrl" :href="item.value.pdfUrl" target="_blank" rel="noopener noreferrer" class="cms-button">{{ item.value.actionLabel }} <ArrowUpRight :size="14" aria-hidden="true" /></a>
+      <a v-if="item.value.pdfUrl" :href="item.value.pdfUrl" target="_blank" rel="noopener noreferrer" class="cms-button" data-builder-common="copy.previewButtonText" :class="{'is-focused':highlighted('copy.previewButtonText')||highlighted(builderCatalogueItemPath(item.value.id)+'.pdfUrl')}">{{ builderCataloguePreviewText(builderCatalogueCopy,item.value) }} <ArrowUpRight :size="14" aria-hidden="true" /></a>
      </div>
      <div class="cms-builder-catalogue-title">
       <h3>{{ item.title }}</h3>

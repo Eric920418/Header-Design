@@ -3,7 +3,7 @@ const cmsCopy = await useCmsResource('view-pages-builders-catalogues', {"catalog
 
 import { ArrowUpRight, Download } from 'lucide-vue-next'
 import { builderCatalogueBreadcrumb } from '~/shared/cms/page-breadcrumbs.mjs'
-import { builderCatalogueNotice, builderCatalogueNoticeAnchor } from '~/shared/cms/builder-catalogue.mjs'
+import { builderCatalogueNotice, builderCatalogueNoticeAnchor, builderCataloguePreviewText } from '~/shared/cms/builder-catalogue.mjs'
 
 interface BuilderCatalogueCard {
   id: string
@@ -71,7 +71,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
                   </span>
                   <span class="builder-catalogue-card__shade" aria-hidden="true" />
                   <span class="builder-catalogue-card__action" aria-hidden="true">
-                    <span>{{ catalogue.actionLabel }}</span>
+                    <span>{{ builderCataloguePreviewText(cmsCopy.copy, catalogue) }}</span>
                     <span class="builder-catalogue-card__arrow"><ArrowUpRight /></span>
                   </span>
                 </span>

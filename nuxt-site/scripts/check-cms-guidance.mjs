@@ -154,6 +154,7 @@ for(const[id,file]of Object.entries(files)){
  const source=await readFile(new URL(file,root),'utf8'),schema=editingSchema(seed.find(d=>d.id===id).schema,id)
  const linkSource=id==='view-pages-knowledge-design-slug-'?await readFile(new URL('components/internal/KnowledgeRelatedCarousel.vue',root),'utf8'):source
  const used=new Set([...source.matchAll(/cmsCopy\.copy\.([a-zA-Z0-9_]+)/g)].map(m=>m[1]))
+ if(id==='view-pages-builders-catalogues'&&source.includes('builderCataloguePreviewText(cmsCopy.copy, catalogue)'))used.add('previewButtonText')
  if(id===builderSeriesDocument&&source.includes('builderSeriesHeading(cmsCopy.copy)'))for(const key of Object.keys(builderSeriesHeadingFields))used.add(key)
  if(id===builderBrandHeadingDocument&&source.includes('builderBrandHeadings(cmsCopy.copy)'))for(const key of Object.keys(builderBrandHeadingFields))if(source.includes('.'+key))used.add(key)
  if(id===franchiseNewsDocument&&source.includes('franchiseNewsHeading(cmsCopy.copy)'))for(const key of Object.keys(franchiseNewsHeadingFields))if(source.includes('.'+key))used.add(key)

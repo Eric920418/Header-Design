@@ -16,7 +16,7 @@ export function builderCommonSchema(id,schema){
  for(const[key,f]of Object.entries(builderSeriesHeadingFields))fields[key]={type:'string',label:f.label,singleLine:true}
  return{...schema,fields:{...schema.fields,copy:{...copy,fields}}}
 }
-export const effectiveBuilderCommonBody=(id,body)=>id===builderSeriesDocument&&body?.copy?{...body,copy:{...body.copy,...builderSeriesHeading(body.copy)}}:body
+export const effectiveBuilderCommonBody=(id,body)=>id===builderCataloguesDocument&&body?.copy?{...body,copy:{...body.copy,previewButtonText:body.copy.previewButtonText??''}}:id===builderSeriesDocument&&body?.copy?{...body,copy:{...body.copy,...builderSeriesHeading(body.copy)}}:body
 export const builderCommonFields={[builderIndexDocument]:{},[builderSeriesDocument]:{},[builderCataloguesDocument]:{}}
 function add(documentId,block,rows){for(const[path,label,anchor,place]of rows)builderCommonFields[documentId][path]={label,anchor,block,location:block+' → '+place,scope:'僅'+block+'區塊使用'}}
 add(builderIndexDocument,'主視覺設定',[
@@ -46,7 +46,7 @@ add(builderSeriesDocument,'品牌系列',[
  ['copy.text26',headingLabels.englishLabel,'builder-series-label','標題上方的英文標籤'],...Object.entries(builderSeriesHeadingFields).map(([key,f])=>['copy.'+key,f.label,f.anchor,f.label]),['copy.text29','介紹文字','builder-series-introduction','標題下方的介紹'],['copy.text31','品牌系列區預約按鈕文字','builder-series-booking','系列圖片下方的預約按鈕'],
 ])
 add(builderCataloguesDocument,'型錄管理',[
- ['copy.text3','下載按鈕文字','builder-catalogue-list','各張型錄卡片的下載按鈕'],['copy.noticeFirst','型錄使用說明（第一段）','builder-catalogue-notice-first','型錄清單下方的第一段說明'],['copy.noticeSecond','型錄使用說明（第二段）','builder-catalogue-notice-second','型錄清單下方的第二段說明'],
+ ['copy.previewButtonText','預覽按鈕文字','builder-catalogue-list','各張型錄封面上的預覽按鈕'],['copy.text3','下載按鈕文字','builder-catalogue-list','各張型錄卡片的下載按鈕'],['copy.noticeFirst','型錄使用說明（第一段）','builder-catalogue-notice-first','型錄清單下方的第一段說明'],['copy.noticeSecond','型錄使用說明（第二段）','builder-catalogue-notice-second','型錄清單下方的第二段說明'],
 ])
 builderCommonFields[builderSeriesDocument]['copy.text17'].help='顯示在卡片文字區底部，與卡片標題分開設定；整張卡片共用下方的導覽連結位置。'
 for(const key of ['copy.field4','copy.field6'])builderCommonFields[builderSeriesDocument][key].previewTone='dark'
@@ -60,7 +60,7 @@ export function builderCommonTarget(block,path='',selected,bodies={},collectionF
  const row=collectionFocused?selected:undefined
  const field=builderCommonField(id,path)
  if(field&&!row){
-  if(id===builderCataloguesDocument&&path==='copy.text3'){const catalogue=bodies[id]?.catalogues?.[0];return'/builders/catalogues#'+(catalogue?'builder-catalogue-download-'+encodeURIComponent(catalogue.id):field.anchor)}
+  if(id===builderCataloguesDocument&&['copy.text3','copy.previewButtonText'].includes(path)){const catalogue=bodies[id]?.catalogues?.[0];return'/builders/catalogues#'+(catalogue?'builder-catalogue-'+(path==='copy.text3'?'download-':'preview-')+encodeURIComponent(catalogue.id):field.anchor)}
   return block.href.split('#')[0]+'#'+field.anchor
  }
  const match=path.match(/^(strengths|services|series|catalogues|brandPavilions)\.(\d+)(?:\.(.*))?$/),collection=match?.[1]||row?.path,index=match?Number(match[2]):row?.index,part=match?.[3]||''

@@ -214,7 +214,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId==='view-pages-builders-sakura-kitchen'&&['copy.field4','copy.field6'].includes(normalized))return{label:positionField(resourceId,normalized).label,previewTone:'dark'}
  if(resourceId===builderCatalogueDocument){
   if(isBuilderCatalogueNotice(normalized))return{label:schema.label}
-  if(normalized==='catalogues.*.actionLabel')return{label:'預覽按鈕文字',singleLine:true}
+  if(normalized==='catalogues.*.actionLabel')return{label:'原預覽文字（共用文字留空時使用）',singleLine:true,readOnly:true,help:'預覽按鈕文字統一在「本區塊共用設定」編輯；共用文字留空時沿用這份原文字。'}
   if(normalized==='catalogues.*.pdfUrl')return{label:'預覽與下載用的 PDF',help:'官網的預覽與下載使用這份檔案。'}
  }
  if((resourceId==='data-catalogues'&&normalized.startsWith('KITCHEN_CATALOGUES.*.'))||(resourceId==='data-productCatalogues'&&normalized.startsWith('PRODUCT_CATALOGUES.*.'))){

@@ -301,7 +301,7 @@ export function positionGroup(page,id,path){
  if(page==='privacy'&&['sections','numbers'].includes(path))return '隱私權條款'
  if(path==='sitemapGroups')return '網站地圖與隱私權入口'
  if(page==='builder-catalogues'&&id===builderCatalogueDocument){
-  if(path==='catalogues'||isBuilderCatalogueNotice(path))return '型錄管理'
+  if(path==='catalogues'||path==='copy.previewButtonText'||isBuilderCatalogueNotice(path))return '型錄管理'
   if(path.startsWith('copy.breadcrumb'))return '麵包屑編輯設定'
  }
  if(page==='franchise-download'){

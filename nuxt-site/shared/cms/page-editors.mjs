@@ -13,7 +13,7 @@ import {effectiveHomeHeadingBody} from './home-headings.mjs'
 import {builderStrengthsDocument,builderStrengthsFields,isBuilderStrengthsCopy} from './builder-strengths.mjs'
 import {builderHomeOneDocument,builderHomeOneField,builderHomeOneImage} from './builder-home-one.mjs'
 import {builderAppointmentDocument,builderAppointmentHeadingFields,isBuilderAppointmentHeading} from './builder-appointment.mjs'
-import {builderCatalogueDocument,builderCatalogueNoticeFields,isBuilderCatalogueNotice} from './builder-catalogue.mjs'
+import {builderCatalogueDocument,builderCatalogueNoticeFields,isBuilderCatalogueNotice,builderCataloguePreviewPlaceholder} from './builder-catalogue.mjs'
 import {productCatalogueDocument,productCatalogueFields} from './product-catalogue.mjs'
 import {workspaceFor,firstImage} from './workflow.mjs'
 import {editingSchema,resourceGuide,homeResources,placeDestinations} from './presentation.mjs'
@@ -130,6 +130,7 @@ export const valueAt=(body,path)=>path.split('.').reduce((v,key)=>v?.[key],body)
 export const inRowScope=(schema,row)=>(!schema.rowFilter||valueAt(row,schema.rowFilter.path)===schema.rowFilter.value)&&(!schema.rowIds||schema.rowIds.includes(row?.id))
 export function pageFieldValue(bodies, field){
  const body=bodies?.[field.documentId]
+ if(field.documentId===builderCatalogueDocument&&field.path==='copy.previewButtonText')return body?.copy?.previewButtonText??''
  if(field.documentId===builderSeriesDocument&&Object.hasOwn(builderSeriesHeadingFields,field.path.slice(5)))return builderSeriesHeading(body?.copy)[field.path.slice(5)]
  if(field.documentId===builderBrandHeadingDocument&&isBuilderBrandHeading(field.path))return builderBrandHeadings(body?.copy)[field.path.slice(5)]
  if(field.documentId==='data-builders'&&field.path==='builderBrandCards')return builderBrandCards(body)
@@ -261,7 +262,7 @@ export function pageBlocks(p,documents){
    const cleanLabel=(s.destination||s.imageReading||s.linkCaption||builderCommonField(d.id,path)?s.label:location?.label)||(displaySettings?(resourceGuide(d.id)?.tabTitle||resourceGuide(d.id)?.location[0]||p.name)+'的顯示與搜尋設定':(s.label||'內容').replace(/^.*?・/,''))
    const labels=s=>[s.label||'',s.positionLegacyLabel||'',s.readingGroup?'朗讀 輔助閱讀 螢幕閱讀器':'',s.imageReading?'圖片說明 圖片替代文字':'',...(s.destination?[s.help]:[]),...Object.values(s.fields||{}).flatMap(labels),...(s.item?labels(s.item):[])]
    const newsList=d.id==='news-articles'&&(p.id==='franchise'?{newsOverview:true,rowIds:franchiseNewsIds}:p.category?{rowFilter:{path:'summary.category',value:p.category},newCategory:p.category,...(p.id==='news-latest'?{newsOverview:true}:{})}:{newsOverview:true,newCategory:'latest'})
-   block.fields.push({documentId:d.id,path,label:cleanLabel,...(formGroup?{formGroup}:{}),searchTerms:labels(s).join(' '),schema:{...s,label:cleanLabel,...(d.id==='site-visuals'&&sharedHeroImageScopes[path]?{help:[s.help,'更換共用圖片會影響：'+sharedHeroImageScopes[path]+' 不需要更換時，保留原圖即可。'].filter(Boolean).join(' ')}:{}),...(location?{singleLine:location.singleLine}:{}),...(location?.readingGroup?{advanced:true,readingGroup:location.readingGroup,help:location.help}:{}),...newsList}})
+   block.fields.push({documentId:d.id,path,label:cleanLabel,...(formGroup?{formGroup}:{}),searchTerms:labels(s).join(' '),schema:{...s,label:cleanLabel,...(d.id===builderCatalogueDocument&&path==='copy.previewButtonText'?{placeholder:builderCataloguePreviewPlaceholder(d.body||d.data)}:{}),...(d.id==='site-visuals'&&sharedHeroImageScopes[path]?{help:[s.help,'更換共用圖片會影響：'+sharedHeroImageScopes[path]+' 不需要更換時，保留原圖即可。'].filter(Boolean).join(' ')}:{}),...(location?{singleLine:location.singleLine}:{}),...(location?.readingGroup?{advanced:true,readingGroup:location.readingGroup,help:location.help}:{}),...newsList}})
   }
   if(p.scopes?.[d.id]){for(const path of p.scopes[d.id]){const s=path.split('.').reduce((s,key)=>s?.fields?.[key],schema);if(s)add(path,s)}continue}
   for(const[key,s]of Object.entries(schema.fields||{})){
