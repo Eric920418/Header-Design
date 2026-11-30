@@ -6,6 +6,7 @@ import { PDFDocument } from 'pdf-lib'
 import { query,transaction,randomUUID,digest,fail,audit } from '../../cms/database.mjs'
 import { cmsHandler,cmsUser,cmsWrite } from '../../utils/cms'
 import { normalizeMedia,saveMedia } from '../../cms/media.mjs'
+import {mediaLibrary} from '../../../shared/cms/media-library.mjs'
 export default defineEventHandler(event=>cmsHandler(event,async()=>{
  if(event.method==='GET'){
   await cmsUser(event)
@@ -18,11 +19,9 @@ export default defineEventHandler(event=>cmsHandler(event,async()=>{
     JOIN cms.Documents d ON d.id=v.documentId WHERE r.mediaId=m.id
     GROUP BY d.id,d.title FOR JSON PATH
    ) AS uses FROM cms.Media m ORDER BY createdAt DESC`)).recordset
-  return rows.map((m:any)=>{
-   const uses=JSON.parse(m.uses)
-   const usage=uses.some((u:any)=>u.state==='published')?'published':uses.some((u:any)=>u.state==='draft')?'draft':uses.length?'history':'unverified'
-   return {...m,src:`/media/${m.id}`,uses,usage}
-  })
+  const versions=(await query(`SELECT d.id,d.title,d.schemaJson,d.publishedId,d.draftId,v.id AS versionId,v.body
+   FROM cms.Documents d JOIN cms.Versions v ON v.id=d.publishedId OR v.id=d.draftId`)).recordset
+  return mediaLibrary(rows,versions)
  }
  const user=await cmsWrite(event)
  if(event.method==='PATCH'){

@@ -1,12 +1,18 @@
 <script setup lang="ts">
+import {mediaUseLabels,mediaUnits,mediaInCollection,mediaLocationSummary} from '~/shared/cms/media-library.mjs'
 const props=defineProps<{selected?:string;picking?:boolean;kind?:'image'|'pdf'}>()
 const emit=defineEmits<{select:[media:any]}>()
 const context=inject<any>('cms-media-context',ref([])),scope=ref(props.picking?'page':'all')
 const uploadInput=ref<HTMLInputElement>(),{upload,uploading,progress,uploadError}=useCmsUpload()
 async function uploadFile(event:Event){const file=(event.target as HTMLInputElement).files?.[0];if(!file)return;const result=await upload(file);if(result&&props.picking)emit('select',result);(event.target as HTMLInputElement).value=''}
 const {api,message}=useCmsAdmin(),query=ref(''),category=ref('全部'),page=ref(1)
-const fileType=ref<'image'|'pdf'>('image'),usage=ref('all')
-const useLabels:Record<string,string>={published:'已發布內容有引用',draft:'草稿有引用',history:'過去版本有引用',unverified:'未確認官網引用'}
+const fileType=ref<'image'|'pdf'>('image'),usage=ref('current'),unit=ref('all')
+const useLabels:Record<string,string>=mediaUseLabels
+const collections=[{id:'current',label:'目前內容引用'},{id:'history',label:'歷史素材'},{id:'unverified',label:'待確認用途'},{id:'all',label:'全部素材'}]
+const unitLabels:Record<string,string>=Object.fromEntries(mediaUnits.map(u=>[u.key,u.label]))
+const unitCaption=(item:any)=>(item.units||[]).map((key:string)=>unitLabels[key]).filter(Boolean).join('／')||(item.usage==='history'?'歷史版本保留':'用途待確認')
+const collectionCount=(id:string)=>available.value.filter(i=>mediaInCollection(i,id)).length
+const unitOptions=computed(()=>mediaUnits.filter(u=>available.value.some(i=>i.units?.includes(u.key))))
 const {data:media,error,pending,refresh}=await useAsyncData<any[]>('cms-media',()=>api('media'))
 const kindFilter=computed(()=>props.kind||(props.picking?undefined:fileType.value))
 const matchesKind=(i:any)=>!kindFilter.value||(kindFilter.value==='pdf'?i.mime==='application/pdf':i.mime.startsWith('image/'))
@@ -20,9 +26,9 @@ const categories=computed(()=>['全部',...new Set(available.value.map(i=>i.cate
 function current(i:any){return !!props.selected&&(i.src===props.selected||i.originUrl===props.selected)}
 function pageUse(i:any){return local.value.find(l=>l.src===i.src||l.src===i.originUrl)}
 function description(i:any){return pageUse(i)?.label||i.alt||i.name||'素材'}
-const filtered=computed(()=>available.value.filter(i=>(scope.value==='all'||scope.value==='page'&&!!pageUse(i)||scope.value==='current'&&current(i)||scope.value==='recent'&&!i.originUrl)&&(category.value==='全部'||i.category===category.value)&&(usage.value==='all'||i.usage===usage.value)&&`${i.name} ${i.alt} ${pageUse(i)?.label||''} ${pageUse(i)?.location||''}`.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase())))
-watch([query,category,scope,fileType,usage],()=>page.value=1)
-watch(fileType,()=>{category.value='全部';usage.value='all'})
+const filtered=computed(()=>available.value.filter(i=>(scope.value==='all'||scope.value==='page'&&!!pageUse(i)||scope.value==='current'&&current(i)||scope.value==='recent'&&!i.originUrl)&&(category.value==='全部'||i.category===category.value)&&(props.picking||mediaInCollection(i,usage.value))&&(unit.value==='all'||i.units?.includes(unit.value))&&`${i.name} ${i.alt} ${pageUse(i)?.label||''} ${pageUse(i)?.location||''} ${mediaLocationSummary(i).join(' ')} ${(i.locations||[]).map((l:any)=>[l.item,l.field].join(' ')).join(' ')}`.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase())))
+watch([query,category,scope,fileType,usage,unit],()=>page.value=1)
+watch(fileType,()=>{category.value='全部';unit.value='all'})
 watch(()=>filtered.value.length,()=>page.value=Math.max(1,Math.min(page.value,Math.ceil(filtered.value.length/12))))
 if(props.picking&&!local.value.length)scope.value=props.selected?'current':'all'
 </script>
@@ -31,7 +37,12 @@ if(props.picking&&!local.value.length)scope.value=props.selected?'current':'all'
  <p v-if="uploadError" class="cms-error" role="alert">{{ uploadError }}</p>
  <div v-if="picking" class="cms-media-scopes" role="group" aria-label="找圖片或檔案的方式"><button v-for="s in [{id:'page',label:kind==='pdf'?'本頁檔案':'本頁圖片'},{id:'current',label:'目前使用'},{id:'recent',label:'最近上傳'},{id:'all',label:'全部素材'}]" :key="s.id" type="button" class="cms-button" :aria-pressed="scope===s.id" @click="scope=s.id;category='全部'">{{ s.label }}</button></div>
  <div v-else class="cms-media-scopes" role="group" aria-label="檔案類型"><button type="button" class="cms-button" :aria-pressed="fileType==='image'" @click="fileType='image'">圖片</button><button type="button" class="cms-button" :aria-pressed="fileType==='pdf'" @click="fileType='pdf'">PDF</button></div>
- <div class="cms-media-tools"><label class="cms-search"><input v-model="query" type="search" aria-label="搜尋圖片或檔案" placeholder="搜尋圖片說明、用途或檔案名稱" /></label><select v-if="!picking" v-model="usage" aria-label="官網引用狀態"><option value="all">全部引用狀態</option><option v-for="(label,state) in useLabels" :key="state" :value="state">{{ label }}</option></select><select v-model="category" aria-label="圖片或檔案分類"><option v-for="c in categories" :key="c">{{ c }}</option></select></div>
+ <template v-if="!picking">
+  <div class="cms-media-scopes" role="group" aria-label="素材使用範圍"><button v-for="c in collections" :key="c.id" type="button" class="cms-button" :aria-pressed="usage===c.id" @click="usage=c.id;category='全部';unit='all';query=''">{{ c.label }}（{{ collectionCount(c.id) }}）</button></div>
+  <p class="cms-field-help cms-media-scope-help">{{ usage==='history'?'這些檔案只在過去版本有引用，已移出日常清單；保留原檔供版本還原使用。':usage==='unverified'?'這些檔案尚無可對應的編輯位置，或沒有引用紀錄；需核對官網用途，不能直接判定為可刪除。':usage==='all'?'包含目前內容、歷史版本及待確認用途的檔案。':'預設列出可對應編輯位置的已發布內容或草稿引用。點選檔案可查看頁面、區塊與編輯入口。' }}</p>
+ </template>
+ <div class="cms-media-tools"><label class="cms-search"><input v-model="query" type="search" aria-label="搜尋圖片或檔案" placeholder="搜尋檔案名稱、頁面或區塊用途" /></label><select v-model="unit" aria-label="官網使用單元"><option value="all">全部官網單元</option><option v-for="u in unitOptions" :key="u.key" :value="u.key">{{ u.label }}</option></select><select v-if="categories.some(c=>!['全部','未分類','官網既有素材'].includes(c))" v-model="category" aria-label="圖片或檔案分類"><option v-for="c in categories" :key="c" :value="c">{{ c==='全部'?'全部自訂分類':c }}</option></select></div>
+ <p v-if="!pending&&!error" class="cms-muted" role="status">共 {{ filtered.length }} {{ fileType==='pdf'||kind==='pdf'?'份檔案':'張圖片' }}</p>
  <p v-if="error" class="cms-error" role="alert">{{ message(error) }} <button type="button" class="cms-button" @click="refresh()">重新載入素材</button></p><p v-if="pending" role="status">正在載入圖片與檔案…</p>
  <div class="cms-media-grid">
   <button v-for="item in filtered.slice((page-1)*12,page*12)" :key="item.id" type="button" class="cms-media-card" :class="{selected:current(item)}" :aria-pressed="picking?current(item):undefined" :aria-label="`${picking?'選擇':'檢視'} ${description(item)}${current(item)?'，目前使用':''}`" @click="emit('select',{...item,src:current(item)?selected:item.src})">
@@ -41,7 +52,9 @@ if(props.picking&&!local.value.length)scope.value=props.selected?'current':'all'
    </div>
    <div class="cms-media-caption">
     <strong :title="description(item)">{{ pageUse(item)?.caption||description(item) }}</strong>
-    <span>{{ pageUse(item)?'本頁・'+(pageUse(item).purpose||'圖片'):item.category }}</span>
+    <span>{{ pageUse(item)?'本頁・'+(pageUse(item).purpose||'圖片'):unitCaption(item) }}</span>
+    <span v-if="!picking&&mediaLocationSummary(item).length" class="cms-media-location-summary">{{ mediaLocationSummary(item).slice(0,2).join('／') }}{{ mediaLocationSummary(item).length>2?' 等 '+mediaLocationSummary(item).length+' 個位置':'' }}</span>
+    <span v-else-if="!picking" class="cms-media-location-summary">{{ item.usage==='history'?'目前內容沒有引用':item.uses?.length?'有內容引用，位置待確認':'用途待確認' }}</span>
     <span v-if="!picking" class="cms-media-usage" :class="{'is-published':item.usage==='published'}">{{ useLabels[item.usage]||useLabels.unverified }}</span>
     <small v-if="item.name&&item.name!==description(item)">{{ item.name }}</small>
    </div>
