@@ -5691,4 +5691,6 @@ final result: passed
 
 ## 2026-11-30 移除單筆型錄重複預覽欄位
 
-- 依17.03.06截圖，單筆建商型錄的原預覽文字欄位不再顯示，統一由「本區塊共用設定 → 預覽按鈕文字」編輯。僅移除重複的介面欄位，原actionLabel及其沿用邏輯保留，編輯型錄時仍保留原值；不刪除、搬移或覆寫資料。原封面、PDF、文字與連結保留。既有工作台／內容引導／共用欄位／59個建商欄位回歸、pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。本機單筆原欄位完全不在表單、共用兩欄維持可編輯、原內容／預覽單改／下載單改／兩欄同改／型錄名稱修改共五次隔離預覽，均確認原隱藏值、封面、PDF與下載文字保留；清空還原無虛假待儲存修改及1440／768／390版面通過。65文件／147版本含schema指紋未變，自己的測試帳號與相關資料已清除；兩正式域原型錄內容已與前輪正式複驗基準比對一致。證據builder-catalogue-preview-hide-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
+- 依17.03.06截圖，單筆建商型錄的原預覽文字欄位不再顯示，統一由「本區塊共用設定 → 預覽按鈕文字」編輯。僅移除重複的介面欄位，原actionLabel及其沿用邏輯保留，編輯型錄時仍保留原值；不刪除、搬移或覆寫資料。原封面、PDF、文字與連結保留。既有工作台／內容引導／共用欄位／59個建商欄位回歸、pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。本機單筆原欄位完全不在表單、共用兩欄維持可編輯、原內容／預覽單改／下載單改／兩欄同改／型錄名稱修改共五次隔離預覽，均確認原隱藏值、封面、PDF與下載文字保留；清空還原無虛假待儲存修改及1440／768／390版面通過。65文件／147版本含schema指紋未變，自己的測試帳號與相關資料已清除；兩正式域原型錄內容已與前輪正式複驗基準比對一致。證據builder-catalogue-preview-hide-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，正式複驗完成。
+
+- f73400318550a078f0b69457d526b05d01b73c6e已部署Production dpl_GhTZWFFHrZ3sp6ohxjzn93LvmLMW，READY且雙正式域指向同版。兩域新後台資產均含單筆原預覽欄位hidden設定，資產hash一致；原型錄文件、官網文字／圖片／連結完整一致，實際PDF預覽與下載、原檔名與SHA256驗證通過。正式未建立CMS帳號或修改內容。證據builder-catalogue-preview-hide-local.json、builder-catalogue-preview-hide-before.json、builder-catalogue-preview-hide-after.json與builder-catalogue-preview-hide-production-assets.json；本次完成紀錄僅提交README，不再次部署。
