@@ -5682,3 +5682,7 @@ final result: passed
 - 依08.16.09截圖，建商型錄的「本區塊共用設定」補上預覽按鈕文字，與原下載按鈕文字依序分開編輯並對應實際官網按鈕。預覽文字原本在每張型錄內，新增選填共用文字；未填寫時保留各張原值，填寫後才統一套用，清空可恢復原文字。舊卡片預覽文字改為具明確說明的唯讀原值，避免出現兩個同名編輯入口；不搬移或回填資料。原封面、PDF、網址與下載文字保留。既有工作台／59個建商欄位／內容引導／共用欄位／連結回歸、新增選填預覽文字單欄合法修改／多個不同舊文字／空值還原／不產生虛假修改／原資料不變檢查、pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。本機兩個獨立共用欄位、原內容／預覽單改／下載單改／雙欄同改共四次隔離預覽、精準來源錨點與右側高亮、還原後無待儲存修改、原文字唯讀查閱及1440／768／390版面均通過。65文件／147版本含schema指紋未變，自己的測試帳號與預覽已清除；兩正式域三頁原圖文／連結與實際PDF預覽／下載及檔案基準已保存。證據builder-catalogue-actions-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
 
 - 83ffd84d7d8d348daf1f5376d49d148344ddb49d已部署Production dpl_5BoBAPrCWvf45bTHhnPr9V6BGhJH，READY且雙正式域指向同版。兩域新增共用預覽文字與原值唯讀查閱後台資產hash一致；未設定共用值時，三頁原圖文／全部連結與五份內容資料逐項一致。原型錄PDF預覽、實際下載、檔名、檔案SHA256正常且一致，館別／系列圖庫、各預約按鈕及承諾卡片原操作均通過。正式未建立CMS帳號或修改內容，未做本輪實機Safari測試。證據builder-catalogue-actions-local.json、builder-catalogue-actions-public-before.json、builder-catalogue-actions-public-after.json及builder-catalogue-actions-production-assets.json；完成紀錄僅提交README，不再次部署。
+
+## 2026-11-30 建商型錄清單名稱
+
+- 依16.23.36截圖，建商型錄管理中的列表名稱由「型錄卡片」改為「型錄清單」，搜尋提示統一為「搜尋型錄名稱」。僅調整這一頁的編輯介面名稱，原清單資料、封面、PDF、共用按鈕文字、連結及官網版面保留。既有工作台／內容引導／共用欄位回歸、pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）；本機確認新名稱／搜尋提示、實際搜尋與原編輯入口、1440／390版面、沒有待儲存修改及原文件不變。65文件／147版本含schema指紋未變，自己的測試帳號與相關資料已清除。兩正式域目前型錄內容已與前輪正式複驗基準比對一致。證據builder-catalogue-list-name-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。

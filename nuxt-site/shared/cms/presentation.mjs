@@ -213,6 +213,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(['view-pages-design-inspiration-index','view-pages-knowledge-index','view-pages-gallery-index','view-pages-gallery-slug-','view-pages-catalogues-kitchenware-catalog','view-pages-news-index','view-pages-news-latest-index','view-pages-franchising-download','view-pages-builders-catalogues'].includes(resourceId)&&normalized.startsWith('copy.breadcrumb')&&schema.label)return{label:schema.label}
  if(resourceId==='view-pages-builders-sakura-kitchen'&&['copy.field4','copy.field6'].includes(normalized))return{label:positionField(resourceId,normalized).label,previewTone:'dark'}
  if(resourceId===builderCatalogueDocument){
+  if(normalized==='catalogues')return{label:'型錄清單',searchLabel:'搜尋型錄名稱'}
   if(isBuilderCatalogueNotice(normalized))return{label:schema.label}
   if(normalized==='catalogues.*.actionLabel')return{label:'原預覽文字（共用文字留空時使用）',singleLine:true,readOnly:true,help:'預覽按鈕文字統一在「本區塊共用設定」編輯；共用文字留空時沿用這份原文字。'}
   if(normalized==='catalogues.*.pdfUrl')return{label:'預覽與下載用的 PDF',help:'官網的預覽與下載使用這份檔案。'}
