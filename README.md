@@ -5688,3 +5688,7 @@ final result: passed
 - 依16.23.36截圖，建商型錄管理中的列表名稱由「型錄卡片」改為「型錄清單」，搜尋提示統一為「搜尋型錄名稱」。僅調整這一頁的編輯介面名稱，原清單資料、封面、PDF、共用按鈕文字、連結及官網版面保留。既有工作台／內容引導／共用欄位回歸、pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）；本機確認新名稱／搜尋提示、實際搜尋與原編輯入口、1440／390版面、沒有待儲存修改及原文件不變。65文件／147版本含schema指紋未變，自己的測試帳號與相關資料已清除。兩正式域目前型錄內容已與前輪正式複驗基準比對一致。證據builder-catalogue-list-name-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
 
 - c1e740ae288f81c371e50a108aa9db25376e07cb已部署Production dpl_2tLRJBd2LgEFFYxJktsGKP4g2a5z，READY且雙正式域指向同版。兩域建商型錄專用「型錄清單／搜尋型錄名稱」新判斷分支資產hash一致；原型錄內容、封面與官網文字／連結逐項一致，實際PDF預覽／下載、原檔名與檔案SHA256均正常且一致。正式未建立CMS帳號或修改內容。證據builder-catalogue-list-name-local.json、builder-catalogue-list-name-before.json、builder-catalogue-list-name-after.json及builder-catalogue-list-name-production-assets.json；完成紀錄僅提交README，不再次部署。
+
+## 2026-11-30 移除單筆型錄重複預覽欄位
+
+- 依17.03.06截圖，單筆建商型錄的原預覽文字欄位不再顯示，統一由「本區塊共用設定 → 預覽按鈕文字」編輯。僅移除重複的介面欄位，原actionLabel及其沿用邏輯保留，編輯型錄時仍保留原值；不刪除、搬移或覆寫資料。原封面、PDF、文字與連結保留。既有工作台／內容引導／共用欄位／59個建商欄位回歸、pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。本機單筆原欄位完全不在表單、共用兩欄維持可編輯、原內容／預覽單改／下載單改／兩欄同改／型錄名稱修改共五次隔離預覽，均確認原隱藏值、封面、PDF與下載文字保留；清空還原無虛假待儲存修改及1440／768／390版面通過。65文件／147版本含schema指紋未變，自己的測試帳號與相關資料已清除；兩正式域原型錄內容已與前輪正式複驗基準比對一致。證據builder-catalogue-preview-hide-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
