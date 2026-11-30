@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {mediaLibrary,mediaInCollection,mediaLocationSummary} from '../shared/cms/media-library.mjs'
+import {mediaLibrary,mediaInCollection,mediaLocationSummary,pdfUseCategories,pdfMediaCategories,pdfCategoryLabels} from '../shared/cms/media-library.mjs'
 import seed from '../shared/cms/seed.json' with {type:'json'}
 const source=seed.find(d=>d.id==='view-pages-builders-catalogues'),data=structuredClone(source.data),schema=source.schema
 const image='/media/11111111-1111-1111-1111-111111111111',pdf='/media/22222222-2222-2222-2222-222222222222'
@@ -29,3 +29,28 @@ assert(shared.locations.some(l=>l.pageId==='home')&&shared.locations.some(l=>l.p
 assert(shared.locations.every(l=>l.targets.some(t=>t.href==='/#brand-promise')),'Shared poster must point to its existing public section')
 const disabledRows=structuredClone(versions);disabledRows[0].body.catalogues[0].enabled=false;assert(mediaLibrary(rows,disabledRows)[0].locations.every(l=>!l.visible&&!l.targets.length))
 console.log('PASS read-only media locations, exact row editor links, unit grouping, original URLs, current/history/unmapped partitions, disabled pages, draft isolation and changed references')
+
+const pdfOnly={mime:'application/pdf',name:'developer-catalogue.pdf',category:'官網既有素材',uses:[],locations:[]}
+assert.equal(pdfUseCategories.length,4)
+assert.deepEqual(pdfUseCategories.map(c=>c.label),['品牌系列型錄','廚房產品型錄','建商專區型錄','加盟資料'])
+for(const c of pdfUseCategories){
+ assert.deepEqual(pdfMediaCategories({...pdfOnly,locations:[{pageId:c.pages[0]}]}),[c.key])
+ assert.deepEqual(pdfCategoryLabels({...pdfOnly,uses:[{documentId:c.documents[0],state:'history'}]}),[c.label])
+ assert.deepEqual(pdfMediaCategories({...pdfOnly,category:c.label}),[c.key])
+}
+assert.deepEqual(pdfMediaCategories(pdfOnly),[],'Never guess PDF category from a filename')
+assert.deepEqual(pdfMediaCategories({...pdfOnly,mime:'image/jpeg',category:'加盟資料'}),[])
+assert.deepEqual(pdfMediaCategories({...pdfOnly,locations:[{pageId:'builder-catalogues'},{pageId:'series-catalogue'}]}),['series','builders'],'Shared PDF retains multiple current uses')
+assert.deepEqual(pdfMediaCategories({...pdfOnly,locations:[{pageId:'builder-catalogues'}],uses:[{documentId:'data-franchise',state:'history'}]}),['builders'],'Current location supersedes old unrelated purpose')
+assert.deepEqual(pdfMediaCategories({...pdfOnly,uses:[{documentId:'view-pages-builders-catalogues',state:'published'},{documentId:'data-franchise',state:'history'}]}),['builders'],'Published document supersedes historical use when no current block exists')
+assert.deepEqual(pdfMediaCategories({...pdfOnly,category:'廚房商品型錄'}),['products'],'Legacy manual classification remains usable without rewriting metadata')
+console.log('PASS four PDF classifications, exact current/history references, shared use, manual unreferenced PDFs, legacy labels and no filename guessing')
+
+const linkedBody=structuredClone(data),linkedUrl='https://www.sakura-kitchenlife.com.tw/uploads/files/shares/Catalogue/existing.pdf';linkedBody.catalogues[0].pdfUrl=linkedUrl
+const linkedVersions=[{...versions[0],body:linkedBody}],linkedBefore=JSON.stringify(linkedVersions),linked=mediaLibrary([],linkedVersions)
+assert.equal(JSON.stringify(linkedVersions),linkedBefore,'Discovering linked PDFs must not mutate source data')
+assert.equal(linked.length,1);assert(linked[0].linkedOnly);assert.equal(linked[0].src,linkedUrl);assert.equal(linked[0].originUrl,linkedUrl);assert.equal(linked[0].previewCover,image);assert.equal(linked[0].usage,'published');assert.deepEqual(pdfMediaCategories(linked[0]),['builders'])
+assert.equal(mediaLibrary([{...rows[1],mime:'application/pdf',originUrl:linkedUrl}],linkedVersions).length,1,'Existing media record and linked URL must not duplicate a PDF')
+const duplicated={...linkedBody,catalogues:[linkedBody.catalogues[0],{...linkedBody.catalogues[0],id:'second',title:'Second reference'}]};assert.equal(mediaLibrary([],[{...versions[0],body:duplicated}]).length,1)
+const seriesSource=seed.find(d=>d.id==='data-catalogues'),series=mediaLibrary([],[{id:seriesSource.id,schema:seriesSource.schema,body:seriesSource.data,versionId:'series',publishedId:'series',draftId:'series'}]);assert.equal(series.length,8);assert(series.every(m=>m.linkedOnly&&pdfMediaCategories(m).includes('series')&&m.previewCover),'All eight existing series PDFs must be findable with original public covers')
+console.log('PASS read-only linked PDFs, original URLs and covers, all eight series catalogues, exact editor locations and no duplicates or source writes')

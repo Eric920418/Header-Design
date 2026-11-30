@@ -1,17 +1,37 @@
 import {pageEditors,pageBlocks,pageEditorLink,valueAt,inRowScope} from './page-editors.mjs'
 import {workbenchBlocks,itemCaption,itemKey,itemWebsitePath} from './workbench.mjs'
 import {fieldImpacts} from './impact-targets.mjs'
+import {firstImage} from './workflow.mjs'
 import {resourceGuide} from './presentation.mjs'
 import {siteSections} from './navigation.mjs'
 
 export const mediaUseLabels={published:'已發布內容引用',draft:'僅草稿引用',history:'僅歷史版本引用',unverified:'尚未確認用途'}
 export const mediaUnits=[{key:'home',label:'首頁'},...siteSections]
+export const pdfUseCategories=[
+ {key:'series',label:'品牌系列型錄',pages:['series-catalogue'],documents:['view-pages-catalogues-kitchenware-catalog','data-catalogues']},
+ {key:'products',label:'廚房產品型錄',pages:['product-catalogue'],documents:['view-pages-catalogues-catalog','data-productCatalogues']},
+ {key:'builders',label:'建商專區型錄',pages:['builder-catalogues'],documents:['view-pages-builders-catalogues']},
+ {key:'franchise',label:'加盟資料',pages:['franchise','franchise-download'],documents:['view-pages-franchising-intro','view-pages-franchising-download','data-franchise']},
+]
+export function pdfMediaCategories(media){
+ if(media.mime!=='application/pdf')return []
+ const current=pdfUseCategories.filter(c=>(media.locations||[]).some(l=>c.pages.includes(l.pageId)))
+ if(current.length)return current.map(c=>c.key)
+ const uses=media.uses||[],active=uses.filter(u=>u.state==='published'||u.state==='draft')
+ const recorded=pdfUseCategories.filter(c=>(active.length?active:uses).some(u=>c.documents.includes(u.documentId)))
+ if(recorded.length)return recorded.map(c=>c.key)
+ return pdfUseCategories.filter(c=>c.label===media.category||c.key==='products'&&media.category==='廚房商品型錄').map(c=>c.key)
+}
+export function pdfCategoryLabels(media){
+ const categories=pdfMediaCategories(media)
+ return pdfUseCategories.filter(c=>categories.includes(c.key)).map(c=>c.label)
+}
 const key=value=>typeof value==='string'?value.split(/[?#]/)[0]:''
 const linkString=link=>link.path+'?'+new URLSearchParams(link.query).toString()
 
 // Read-only projection. Never infer that a published data reference proves a rendered image.
 export function mediaLibrary(records,versions){
- const bySource=new Map(),locations=new Map(records.map(m=>[m.id,[]]))
+ const entries=[...records],bySource=new Map(),locations=new Map(records.map(m=>[m.id,[]]))
  for(const media of records)for(const src of ['/media/'+media.id,media.originUrl].filter(Boolean))bySource.set(key(src),media.id)
  const published=new Map(versions.filter(v=>v.versionId===v.publishedId).map(v=>[v.id,v]))
  for(const version of versions){
@@ -24,8 +44,18 @@ export function mediaLibrary(records,versions){
    for(const block of blocks)for(const field of block.fields.filter(f=>f.documentId===version.id)){
     function scan(value,s,path,labels=[],row,rootIndex){
      if(typeof value==='string'){
+      // Referenced PDFs may live on the original website without an uploaded Media row.
+      // Expose their existing URL read-only instead of importing or copying the file.
+      if(!bySource.has(key(value))&&/^(?:\/(?!\/)|https?:\/\/)/.test(value)&&/\.pdf(?:[?#]|$)/i.test(value)){
+       const id='linked-pdf:'+value,filename=value.split(/[?#]/)[0].split('/').at(-1)
+       let name=filename;try{name=decodeURIComponent(filename)}catch{}
+       entries.push({id,src:value,originUrl:value,name,alt:row?itemCaption(row,rootIndex,field.schema):labels.at(-1)||name,mime:'application/pdf',category:'',archived:false,linkedOnly:true,previewCover:firstImage(row),uses:[]})
+       bySource.set(key(value),id);locations.set(id,[])
+      }
       const ids=new Set([bySource.get(key(value)),...[...value.matchAll(/\/media\/([a-f0-9-]{36})/gi)].map(m=>bySource.get('/media/'+m[1].toLowerCase()))].filter(Boolean))
       for(const id of ids){
+       const linked=entries.find(m=>m.id===id&&m.linkedOnly)
+       if(linked){const prior=linked.uses.find(u=>u.documentId===version.id);if(!prior)linked.uses.push({documentId:version.id,title:version.title,state});else if(state==='published')prior.state=state}
        const visible=body?.cmsSettings?.visible!==false&&row?.enabled!==false
        const rowHref=itemWebsitePath(version.id,row)
        const impacts=fieldImpacts({documentId:version.id,path,category:row?.summary?.category,slug:row?.slug,rowId:row?.id,blockHref:block.href})
@@ -41,7 +71,7 @@ export function mediaLibrary(records,versions){
    }
   }
  }
- return records.map(media=>{
+ return entries.map(media=>{
   const found=[...new Map(locations.get(media.id).map(l=>[[l.documentId,l.state,l.pageId,l.path].join(':'),l])).values()]
   const uses=typeof media.uses==='string'?JSON.parse(media.uses||'[]'):media.uses||[]
   const units=[...new Set([...(found.length?[]:uses.flatMap(u=>pageEditors.filter(p=>p.ids.includes(u.documentId)).map(p=>p.section))),...found.flatMap(l=>[l.unit,...l.targets.flatMap(t=>{
@@ -49,7 +79,7 @@ export function mediaLibrary(records,versions){
    return pages.map(p=>p.section)
   })])])]
   const usage=uses.some(u=>u.state==='published')?'published':uses.some(u=>u.state==='draft')?'draft':uses.length?'history':'unverified'
-  return {...media,src:'/media/'+media.id,uses,usage,locations:found,units}
+  return {...media,src:media.linkedOnly?media.src:'/media/'+media.id,uses,usage,locations:found,units}
  })
 }
 export function mediaLocationSummary(media){
