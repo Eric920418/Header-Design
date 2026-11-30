@@ -5674,3 +5674,5 @@ final result: passed
 ## 2026-11-30 品牌系列預約固定連結
 
 - 依00.20.59截圖，品牌系列共用預約目的地改為「固定連結位置」唯讀說明，明列「建商專區 → 品牌館資訊與預約」，保留原網址與可編輯的按鈕文字。右側對應完整系列圖片清單下方的實際預約按鈕，沿用原精準錨點；原自訂網址仍原樣顯示，不覆寫資料。原系列圖文、順序、圖庫與前輪四個標準標題欄位保留。既有工作台／58個建商欄位／連結回歸、固定目的地與按鈕文字配對／自訂網址保留檢查、pnpm typecheck與pnpm build通過（既有Tailwind sourcemap／JSON import attributes警告）。本機無目的地下拉控制、原連結及按鈕文字兩次隔離預覽與實際跳轉、選取系列卡片後仍定位共用預約、完整九張系列下方按鈕與1440／768／390畫面、自訂網址唯讀顯示均通過；65文件／147版本含schema指紋不變，自己的測試帳號與預覽已清除。兩正式域原三頁圖文／連結、品牌系列／優勢／主視覺預約實際跳轉、承諾卡片、全部館別及系列圖庫、實際PDF預覽與下載基準已保存。證據builder-collection-fixed-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
+
+- 9d318842a3982d748e68b87f0e553b4d558ab6d7已部署Production dpl_ATt7P63vsBxjdB1kb5BxNRnvCdQJ，READY且雙正式域指向同版。兩域新固定位置說明與系列清單下方按鈕定位後台資產hash一致；品牌系列預約按鈕實際前往原預約區正常，三頁原圖片／標題／全部連結及五份內容資料逐項一致。品牌優勢與主視覺預約、承諾卡片、館別切換、全部系列圖庫與型錄PDF預覽／實際下載及檔案SHA256均正常。正式未建立CMS帳號或修改內容，未做本輪實機Safari測試。證據builder-collection-fixed-local.json、builder-collection-fixed-public-before.json、builder-collection-fixed-public-after.json及builder-collection-fixed-production-assets.json；完成紀錄僅提交README，不再次部署。
