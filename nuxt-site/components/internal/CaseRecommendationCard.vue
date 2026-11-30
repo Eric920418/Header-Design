@@ -82,6 +82,10 @@ const detailRoute = computed(() => props.source === 'inspiration'
 .case-recommendation-card--featured h3 { min-height: 0; }
 .case-recommendation-card--featured .case-recommendation-card__excerpt { display: none; }
 
+@media (min-width: 1025px) {
+  .case-recommendation-card--featured h3 :deep(.content-heading-text) { color: #fff !important; }
+}
+
 @media (max-width: 1366px) and (min-width: 1025px) {
   .case-recommendation-card { height: 517px; }
 }

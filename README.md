@@ -5708,3 +5708,7 @@ final result: passed
 - 套系附帶的外部 PDF 若沒有獨立封面，顯示明確的 PDF 連結提示，不借用系列主圖、不自動抓取外部 PDF 當縮圖；原網址與七處使用位置保留，分類未明時維持待確認。補上不借用系列主圖的回歸檢查；本機再次通過四類、原連結／選圖／編輯入口、唯讀與可編輯分流、三尺寸，以及無封面提示／不自動請求外部PDF的瀏覽器驗證；型別檢查與建置通過，臨時帳號已清除。
 
 - 最終1f208583bb012d77931d0791d3f26900e367587e已部署Production dpl_CszpkaHWkqMy2KpRxancApdiD2W9，READY且兩正式域指向同版。兩域PDF分類／官網連結唯讀入口／無獨立封面提示的新資產hash一致；各65份公開文件、四個型錄頁面的原圖片／標題／連結快照與部署前完全一致。四類代表PDF的原網址、回應狀態／Content-Type及前128位元組SHA256與PDF檔頭均相同。正式未建立CMS帳號或修改資料；證據pdf-categories-local.json、pdf-categories-db-unchanged.json、pdf-categories-public-{before,after,secondary}.json、pdf-categories-production-assets.json及pdf-categories-production-comparison.json。完成紀錄僅提交README，不再為文件部署。
+
+## 2026-11-30 推薦案例主打卡片標題白字
+
+- 門市案例內頁推薦輪播的中間主打卡片，在桌面深色遮罩上將標題的中英文文字分段統一為白色，修正外層白色被標題文字元件覆蓋的問題。修改限定推薦卡片桌面主打狀態；手機／平板改成一般淺底排列時沿用原字色。文字、圖片、原連結與尺寸不變。正式站已重現原標題分段黑字；本機1440／1025／1024／768／390瀏覽器檢查通過，含桌面白字、滑鼠停留／鍵盤聚焦、一般卡片原中英文字色、窄版深色標題、無水平溢位與無前端錯誤。pnpm build通過（既有sourcemap／JSON import attributes警告），僅修改該卡片桌面樣式與README，不涉及內容或資料庫寫入。證據case-featured-white-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
