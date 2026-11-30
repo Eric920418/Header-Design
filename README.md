@@ -5717,4 +5717,6 @@ final result: passed
 
 ## 2026-11-30 後台輔助說明改為清楚用途
 
-- 設計靈感等編輯頁不再以「朗讀文字」當作操作名稱，改為明確區域說明並標示「畫面不顯示」，預設收起；圖片設定統一為「圖片說明（替代文字）」，說明其用於圖片載入失敗／語音輔助，不會修改圖片上的字。右側預覽也標示這是輔助說明，避免誤認為官網可見文案。同類欄位名稱由共用規則處理，原欄位、文字值與無障礙功能保留，未改資料庫或官網內容。全站1130個可見欄位名稱、原輔助欄位保留、命名冪等與schema不變、工作台／225共用欄位／59建商欄位／PDF與素材回歸通過；pnpm typecheck與pnpm build通過（既有sourcemap／JSON import attributes警告）。本機兩個隱藏用途分組預設收起、用途提示、兩次單欄／筆數組隔離實際預覽、原sr-only／aria-live／選單accessible name功能、圖片說明與素材說明一致、還原後無虛假修改及1440／768／390版面通過。65文件／147版本含schema指紋未變，臨時帳號與自己的預覽資料已清除。正式65份內容與設計靈感原篩選／隱藏標籤／即時筆數／圖片／連結基準已唯讀保存。證據aux-labels-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
+- 設計靈感等編輯頁不再以「朗讀文字」當作操作名稱，改為明確區域說明並標示「畫面不顯示」，預設收起；圖片設定統一為「圖片說明（替代文字）」，說明其用於圖片載入失敗／語音輔助，不會修改圖片上的字。右側預覽也標示這是輔助說明，避免誤認為官網可見文案。同類欄位名稱由共用規則處理，原欄位、文字值與無障礙功能保留，未改資料庫或官網內容。全站1130個可見欄位名稱、原輔助欄位保留、命名冪等與schema不變、工作台／225共用欄位／59建商欄位／PDF與素材回歸通過；pnpm typecheck與pnpm build通過（既有sourcemap／JSON import attributes警告）。本機兩個隱藏用途分組預設收起、用途提示、兩次單欄／筆數組隔離實際預覽、原sr-only／aria-live／選單accessible name功能、圖片說明與素材說明一致、還原後無虛假修改及1440／768／390版面通過。65文件／147版本含schema指紋未變，臨時帳號與自己的預覽資料已清除。正式65份內容與設計靈感原篩選／隱藏標籤／即時筆數／圖片／連結基準已唯讀保存。證據aux-labels-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，正式複驗完成。
+
+- cf3b3ecfff95542df88e58a582ffa1f92d6a5793已部署Production dpl_CDiM99oUYtC3ZRwhxyeJAwk1JoAQ，READY且兩正式域指向同版。兩域新輔助欄位名稱／圖片說明／畫面不顯示預覽提示的資產hash一致；各65份公開內容值逐項未變，設計靈感原始／實際篩選後的隱藏標籤、aria-live筆數、圖片、連結及文字與部署前完全一致。正式未建立CMS帳號或修改資料。證據aux-labels-local.json、aux-labels-public-{before,after,secondary}.json、aux-labels-production-assets.json及aux-labels-production-comparison.json；完成紀錄僅提交README，不再次部署。
