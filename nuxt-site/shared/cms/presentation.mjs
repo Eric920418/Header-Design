@@ -1,3 +1,4 @@
+import {auxiliaryFieldLabel,imageDescriptionTitle,imageDescriptionHelp} from './auxiliary-labels.mjs'
 import {builderCommonSchema,builderCommonField} from './builder-common.mjs'
 import {builderBrandsSchema,builderBrandHeadingDocument,builderBrandHeadingFields,isBuilderBrandHeading} from './builder-brands.mjs'
 import {franchiseNewsSchema,franchiseNewsDocument,franchiseNewsHeadingFields} from './franchise-news-headings.mjs'
@@ -144,7 +145,7 @@ const copyButtonText={
 }
 const fileUrlFields=new Set(['site-visuals:brandVideoSrc','site-visuals:serviceVideoSrc','data-franchise:FRANCHISE_BROCHURE_URL'])
 const genericDestinationLabel=/^(?:前往頁面|按鈕連結|前往頁面連結|卡片連結|輪播連結|案例連結|連結網址)$/
-export const imageReadingHelp='供螢幕閱讀器朗讀，圖片無法顯示時也可用來辨識圖片。'
+export const imageReadingHelp=imageDescriptionHelp
 
 export function placeDestinations(fields, keyOf, afterOf) {
  const ordered=[...fields]
@@ -188,7 +189,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId===franchiseAdvantagesDocument&&normalized.startsWith('copy.')&&Object.hasOwn(franchiseAdvantageHeadingFields,key))return{label:franchiseAdvantageHeadingFields[key].label,singleLine:true}
  if(resourceId===franchiseAdvantagesDocument&&normalized==='copy.text31')return{label:'優勢卡片編號後的文字',help:'顯示在六張優勢卡片的編號後方，例如「01 · SAKURA」，不是左側的大型組別數字。'}
  if(resourceId===franchisePartnersDocument&&normalized.startsWith('copy.')&&Object.hasOwn(franchisePartnerHeadingFields,key))return{label:franchisePartnerHeadingFields[key].label,singleLine:true}
- if(resourceId===franchisePartnersDocument&&normalized==='copy.field17')return{label:'影片播放名稱（輔助閱讀）',singleLine:true,help:'用於播放按鈕、封面與播放器的朗讀名稱，不是官網區塊標題。'}
+ if(resourceId===franchisePartnersDocument&&normalized==='copy.field17')return{label:'影片辨識名稱（無障礙使用）',singleLine:true,help:'供語音輔助工具辨識播放按鈕、封面與播放器，不會修改畫面上的區塊標題。'}
  if(resourceId==='site-visuals'&&normalized==='franchiseVideoId')return{label:'YouTube 影片（網址或影片 ID）',help:'此區塊共用一支影片；下方人物分享不會改變這支影片。可輸入 YouTube 網址或影片 ID。'}
  if(resourceId===serviceHeadingDocument&&normalized.startsWith('copy.')&&Object.hasOwn(serviceHeadingFields,key))return{label:serviceHeadingFields[key].label,singleLine:true}
  if(resourceId===builderStrengthsDocument&&normalized==='strengths')return{label:'智能整合圖文',newItemLabel:'圖文項目'}
@@ -317,12 +318,13 @@ export function editingSchema(schema,resourceId,path=''){
  if(['id','articleId','slug','code'].includes(path.split('.').at(-1))&&schema.format!=='youtube')result.hidden=true
  const imageAlt=['alt','imageAlt'].includes(path.split('.').at(-1))&&!(resourceId===HOME_SERVICES_ID&&path==='services.*.alt')
  if(imageAlt||/替代文字/.test(copyFields[resourceId]?.[path]?.label||'')){
-  const label=imageAlt?'圖片朗讀文字':result.label.replace(/^.*?・/,'').replace(/替代文字|說明/,'朗讀文字')
+  const description=auxiliaryFieldLabel(result.label.replace(/^.*?・/,''))
+  const label=imageAlt?imageDescriptionTitle:/替代文字/.test(description)?description:description+'（替代文字）'
   result.positionLegacyLabel ||= result.label
   Object.assign(result,readingField('圖片',label),{imageReading:true})
  }
  if(schema.format==='youtube')result.label='YouTube 影片連結'
- if(result.label){const label=headingFieldLabel(result.label);if(label!==result.label){result.positionLegacyLabel ||= result.label;result.label=label}}
+ if(result.label){const label=auxiliaryFieldLabel(headingFieldLabel(result.label));if(label!==result.label){result.positionLegacyLabel ||= result.label;result.label=label}}
  if(resourceId==='site-visuals'&&path==='brandVideoId')Object.assign(result,{label:'YouTube 影片連結',advanced:true,disclosureTitle:'首頁舊版影片（保留資料）',help:'目前首頁使用影片檔案；此欄保留舊設定，不會取代目前播放的影片。'})
  if(result.type==='string'&&!result.format&&/名稱|標題|英文標籤|按鈕|日期/.test(result.label))result.singleLine=true
  if(path==='copy')result.hidden=Object.values(result.fields||{}).every(f=>f.hidden)

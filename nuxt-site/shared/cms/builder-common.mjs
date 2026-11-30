@@ -20,27 +20,27 @@ export const effectiveBuilderCommonBody=(id,body)=>id===builderCataloguesDocumen
 export const builderCommonFields={[builderIndexDocument]:{},[builderSeriesDocument]:{},[builderCataloguesDocument]:{}}
 function add(documentId,block,rows){for(const[path,label,anchor,place]of rows)builderCommonFields[documentId][path]={label,anchor,block,location:block+' → '+place,scope:'僅'+block+'區塊使用'}}
 add(builderIndexDocument,'主視覺設定',[
- ['copy.text1',headingLabels.englishLabel,'builders-hero-label','頁首英文標籤'],['copy.text2','區塊中文主標題（第一段）','builders-hero-chinese-first','頁首中文主標題第一行'],['copy.text3','區塊中文主標題（第二段）','builders-hero-chinese-second','頁首中文主標題第二行'],['copy.text5','建商主視覺預約按鈕文字','builders-hero-booking','頁首預約按鈕'],['copy.field6','主圖片','builders-hero-image','頁首廚房大圖'],['copy.field7','圖片說明','builders-hero-image','頁首廚房大圖的朗讀文字'],
+ ['copy.text1',headingLabels.englishLabel,'builders-hero-label','頁首英文標籤'],['copy.text2','區塊中文主標題（第一段）','builders-hero-chinese-first','頁首中文主標題第一行'],['copy.text3','區塊中文主標題（第二段）','builders-hero-chinese-second','頁首中文主標題第二行'],['copy.text5','建商主視覺預約按鈕文字','builders-hero-booking','頁首預約按鈕'],['copy.field6','主圖片','builders-hero-image','頁首廚房大圖'],['copy.field7','圖片說明','builders-hero-image','頁首廚房大圖的替代文字'],
 ])
 add(builderIndexDocument,'智能整合',Object.entries(builderStrengthsFields).map(([key,f],i)=>['copy.'+key,f.label,['builders-strengths-label','builders-strengths-chinese-title','builders-strengths-english-first','builders-strengths-english-second','builders-strengths-introduction'][i],['英文標籤','中文主標題','英文主標題第一行','英文主標題第二行','標題下方的介紹'][i]]))
 add(builderIndexDocument,'HOME IN ONE',[
- ['copy.homeOneBanner','HOME IN ONE 橫幅','builders-home-one','三項服務上方的橫幅'],['copy.homeOneBannerAlt','HOME IN ONE 橫幅朗讀文字','builders-home-one','橫幅的朗讀文字'],['copy.homeOneServicesImage','三項服務合圖','builder-dedicated-services-image','三項服務上方的合圖'],['copy.homeOneServicesAlt','三項服務合圖朗讀文字','builder-dedicated-services-image','合圖的朗讀文字'],
+ ['copy.homeOneBanner','HOME IN ONE 橫幅','builders-home-one','三項服務上方的橫幅'],['copy.homeOneBannerAlt','HOME IN ONE 橫幅說明（替代文字）','builders-home-one','橫幅的替代文字'],['copy.homeOneServicesImage','三項服務合圖','builder-dedicated-services-image','三項服務上方的合圖'],['copy.homeOneServicesAlt','三項服務合圖說明（替代文字）','builder-dedicated-services-image','合圖的替代文字'],
 ])
 add(builderIndexDocument,'SAKURA iCare',[
- ['copy.field28','iCare 服務說明圖片','builders-icare-image','完整服務說明圖片'],['copy.field29','iCare 圖片說明','builders-icare-image','服務說明圖片的朗讀文字'],['copy.text24','iCare 區塊朗讀名稱','builders-icare','螢幕閱讀器使用的區塊名稱，不是可見主標題'],
+ ['copy.field28','iCare 服務說明圖片','builders-icare-image','完整服務說明圖片'],['copy.field29','iCare 圖片說明','builders-icare-image','服務說明圖片的替代文字'],['copy.text24','iCare 區塊辨識名稱','builders-icare','螢幕閱讀器使用的區塊名稱，不是可見主標題'],
 ])
 add(builderIndexDocument,'品牌館資訊與預約',[
  ['copy.text33',headingLabels.englishLabel,'builders-appointment-label','標題左側的英文標籤'],...Object.entries(builderAppointmentHeadingFields).map(([key,f],i)=>['copy.'+key,f.label,['builders-appointment-lead','builders-appointment-chinese-title','builders-appointment-english-first','builders-appointment-english-second'][i],['中文主標題前的小字','中文主標題','英文主標題第一行','英文主標題第二行'][i]]),
  ['copy.text38','品牌館資訊標題','builders-appointment-venue-title','館別照片上方的品牌館資訊標題'],['copy.text39','預約方式說明','builders-appointment-method','品牌館資訊標題下方的預約方式'],['copy.text40','預約介紹文字','builders-appointment-introduction','館別照片上方的預約說明'],['copy.text41','地址欄位名稱','builders-appointment-address-label','地址左側的欄位名稱'],['copy.text42','營業時間欄位名稱','builders-appointment-hours-label','營業時間左側的欄位名稱'],
 ])
 add(builderSeriesDocument,'品牌主視覺',[
- ['copy.field1','主圖片','builder-sakura-hero-image','背景圖片'],['copy.field2','主圖片說明','builder-sakura-hero-image','背景圖片的朗讀文字'],['copy.field4','英文品牌標誌','builder-sakura-logo-en','英文品牌標誌'],['copy.field5','英文標誌說明','builder-sakura-logo-en','英文標誌的朗讀文字'],['copy.field6','中文品牌標誌','builder-sakura-logo-zh','中文品牌標誌'],['copy.field7','中文標誌說明','builder-sakura-logo-zh','中文標誌的朗讀文字'],['copy.text8','介紹文字','builder-sakura-introduction','標誌下方的介紹'],['copy.text10','品牌主視覺預約按鈕文字（第一行）','builder-sakura-booking','左下方的預約按鈕'],['copy.text11','品牌主視覺預約按鈕文字（第二行）','builder-sakura-booking','左下方的預約按鈕'],
+ ['copy.field1','主圖片','builder-sakura-hero-image','背景圖片'],['copy.field2','主圖片說明','builder-sakura-hero-image','背景圖片的替代文字'],['copy.field4','英文品牌標誌','builder-sakura-logo-en','英文品牌標誌'],['copy.field5','英文標誌說明','builder-sakura-logo-en','英文標誌的替代文字'],['copy.field6','中文品牌標誌','builder-sakura-logo-zh','中文品牌標誌'],['copy.field7','中文標誌說明','builder-sakura-logo-zh','中文標誌的替代文字'],['copy.text8','介紹文字','builder-sakura-introduction','標誌下方的介紹'],['copy.text10','品牌主視覺預約按鈕文字（第一行）','builder-sakura-booking','左下方的預約按鈕'],['copy.text11','品牌主視覺預約按鈕文字（第二行）','builder-sakura-booking','左下方的預約按鈕'],
 ])
 add(builderSeriesDocument,'品牌承諾導覽卡片',[
- ['copy.field13','卡片圖片','builder-sakura-commitment','主視覺右下方卡片的照片'],['copy.field14','卡片圖片說明','builder-sakura-commitment','卡片照片的朗讀文字'],['copy.text15','卡片標題','builder-sakura-commitment','卡片文字區上方的標題'],['copy.text16','卡片說明文字','builder-sakura-commitment','卡片文字區中間的說明'],['copy.text17','導覽連結文字','builder-sakura-commitment','卡片文字區底部帶箭頭的導覽文字'],
+ ['copy.field13','卡片圖片','builder-sakura-commitment','主視覺右下方卡片的照片'],['copy.field14','卡片圖片說明','builder-sakura-commitment','卡片照片的替代文字'],['copy.text15','卡片標題','builder-sakura-commitment','卡片文字區上方的標題'],['copy.text16','卡片說明文字','builder-sakura-commitment','卡片文字區中間的說明'],['copy.text17','導覽連結文字','builder-sakura-commitment','卡片文字區底部帶箭頭的導覽文字'],
 ])
 add(builderSeriesDocument,'品牌優勢',[
- ['copy.text18','區塊中文主標題（第一段）','builder-advantage-chinese-first','中文主標題第一行'],['copy.text19','區塊中文主標題（第二段）','builder-advantage-chinese-second','中文主標題第二行'],['copy.text20','介紹文字（第一段）','builder-advantage-intro-first','標題下方第一段介紹'],['copy.text21','介紹文字（第二段）','builder-advantage-intro-second','標題下方第二段介紹'],['copy.field22','區塊圖片','builder-advantage-image','介紹下方的廚房全景圖片'],['copy.field23','圖片說明','builder-advantage-image','全景圖片的朗讀文字'],['copy.text25','品牌優勢區預約按鈕文字','builder-advantage-booking','全景圖片下方的預約按鈕'],
+ ['copy.text18','區塊中文主標題（第一段）','builder-advantage-chinese-first','中文主標題第一行'],['copy.text19','區塊中文主標題（第二段）','builder-advantage-chinese-second','中文主標題第二行'],['copy.text20','介紹文字（第一段）','builder-advantage-intro-first','標題下方第一段介紹'],['copy.text21','介紹文字（第二段）','builder-advantage-intro-second','標題下方第二段介紹'],['copy.field22','區塊圖片','builder-advantage-image','介紹下方的廚房全景圖片'],['copy.field23','圖片說明','builder-advantage-image','全景圖片的替代文字'],['copy.text25','品牌優勢區預約按鈕文字','builder-advantage-booking','全景圖片下方的預約按鈕'],
 ])
 add(builderSeriesDocument,'品牌系列',[
  ['copy.text26',headingLabels.englishLabel,'builder-series-label','標題上方的英文標籤'],...Object.entries(builderSeriesHeadingFields).map(([key,f])=>['copy.'+key,f.label,f.anchor,f.label]),['copy.text29','介紹文字','builder-series-introduction','標題下方的介紹'],['copy.text31','品牌系列區預約按鈕文字','builder-series-booking','系列圖片下方的預約按鈕'],
@@ -50,7 +50,7 @@ add(builderCataloguesDocument,'型錄管理',[
 ])
 builderCommonFields[builderSeriesDocument]['copy.text17'].help='顯示在卡片文字區底部，與卡片標題分開設定；整張卡片共用下方的導覽連結位置。'
 for(const key of ['copy.field4','copy.field6'])builderCommonFields[builderSeriesDocument][key].previewTone='dark'
-builderCommonFields[builderIndexDocument]['copy.field28'].help='此區可見文字包含在圖片中；更換整張圖片才能修改，朗讀文字不會改變圖片上的字。'
+builderCommonFields[builderIndexDocument]['copy.field28'].help='此區可見文字包含在圖片中；更換整張圖片才能修改，替代文字不會改變圖片上的字。'
 builderCommonFields[builderIndexDocument]['copy.homeOneBanner'].help='橫幅標題與圖示包含在圖片中，請更換圖片修改。'
 builderCommonFields[builderIndexDocument]['copy.homeOneServicesImage'].help='合圖中的文字包含在圖片中；下方三項服務的文字由服務說明清單獨立編輯。'
 export const builderCommonField=(id,path)=>builderCommonFields[id]?.[path]

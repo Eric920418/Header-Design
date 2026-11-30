@@ -10,6 +10,7 @@ import {franchiseAdvantageAnchor,isFranchiseAdvantageHeading} from '~/shared/cms
 import {franchisePartnerAnchor,isFranchisePartnerHeading} from '~/shared/cms/franchise-partners.mjs'
 import {valueAt,withValue,pageFieldValue,pageEditorLink,storeCasesPageId,desktopCatalogueFields,usesDesktopCatalogue,inspirationSharedGroups} from '~/shared/cms/page-editors.mjs'
 import {cmsDate,firstImage} from '~/shared/cms/workflow.mjs'
+import {auxiliarySettingsTitle,auxiliarySettingsHelp} from '~/shared/cms/auxiliary-labels.mjs'
 import {imageReadingHelp,resourceGuide} from '~/shared/cms/presentation.mjs'
 import {pageChanges,changeImpacts,blockImpacts,pageMedia,hasPageChanges,itemPublication} from '~/shared/cms/changes.mjs'
 import {workbenchBlocks,pagePositionContent,itemWebsitePath,itemKey,recentArticleIndexes,updateFranchiseMarqueeImage,franchiseSupportImage,updateFranchiseFaqDestination} from '~/shared/cms/workbench.mjs'
@@ -265,7 +266,7 @@ const settingGroups=computed(()=>{
   if(!field.schema.advanced||systemCabinetFields.value.includes(field))continue
   const {readingGroup,imageReading}=field.schema
   const key=readingGroup||field.documentId+':'+field.path
-  if(!groups.has(key))groups.set(key,{title:imageReading?'圖片朗讀設定':readingGroup?readingGroup+'的朗讀文字':field.schema.disclosureTitle||field.label,readingGroup,imageReading,formGroup:field.formGroup,fields:[]})
+  if(!groups.has(key))groups.set(key,{title:readingGroup||imageReading?auxiliarySettingsTitle(readingGroup,!!imageReading):field.schema.disclosureTitle||field.label,readingGroup,imageReading,formGroup:field.formGroup,fields:[]})
   groups.get(key)!.fields.push(field)
  }
  return Array.from(groups.values())
@@ -554,10 +555,10 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     </details>
    </template>
    <p v-if="active?.help" class="cms-field-help cms-position-help">{{ active.help }}</p>
-   <details v-for="group in settingGroups" :key="active.id+group.title" :open="!group.imageReading&&!collections.length&&!commonFields.length" class="cms-secondary cms-purpose-settings" :data-position-group="group.formGroup">
+   <details v-for="group in settingGroups" :key="active.id+group.title" :open="!group.readingGroup&&!group.imageReading&&!collections.length&&!commonFields.length" class="cms-secondary cms-purpose-settings" :data-position-group="group.formGroup">
     <summary>{{ group.title }}</summary>
     <p v-if="group.imageReading" class="cms-field-help">{{ imageReadingHelp }}</p>
-    <p v-else-if="group.readingGroup" class="cms-field-help">訪客使用螢幕閱讀器瀏覽{{ group.readingGroup }}時，會聽到這裡設定的文字。平常可沿用原文。</p>
+    <p v-else-if="group.readingGroup" class="cms-field-help">{{ auxiliarySettingsHelp(group.readingGroup) }}</p>
     <fieldset :disabled="busy" class="cms-edit-form"><div v-for="f in group.fields" :key="f.documentId+':'+f.path"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div></fieldset>
    </details>
    <details class="cms-secondary"><summary>影響頁面（{{ impacts.length }}）</summary><ul v-if="impacts.length"><li v-for="i in impacts" :key="i.href+i.label"><a :href="i.href" target="_blank" rel="noopener noreferrer">{{ i.label }} ↗</a></li></ul><p v-else class="cms-field-help">這些設定目前沒有官網顯示位置。</p></details>

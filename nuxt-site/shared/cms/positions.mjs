@@ -53,7 +53,7 @@ const copyGroups={
  'builders-index':[
   ['主視覺標題',{text1:'區塊英文標籤',text2:'區塊中文主標題（第一段）',text3:'區塊中文主標題（第二段）',text5:'預約按鈕文字',field6:'主圖片',field7:'圖片說明'}],
   ['廚房品牌介紹',{brandEnglishLabel:'區塊英文標籤',brandEnglishTitleFirst:'區塊英文主標題（第一段）',brandEnglishTitleSecond:'區塊英文主標題（第二段）',text9:'區塊中文主標題',text11:'介紹文字',field12:'品牌空間圖片說明',field13:'品牌標誌說明',field14:'即將推出圖片說明',text15:'即將推出文字第一行',text16:'即將推出文字第二行'}],
-  ['SAKURA iCare',{text24:readingField('iCare 區塊','區塊朗讀名稱'),field28:'iCare 服務說明圖片',field29:'iCare 圖片說明'}],
+  ['SAKURA iCare',{text24:readingField('iCare 區塊','區塊辨識名稱'),field28:'iCare 服務說明圖片',field29:'iCare 圖片說明'}],
   ['品牌館資訊與預約',{text33:'區塊英文標籤',text38:'品牌館資訊標題',text39:'預約方式說明',text40:'表單介紹文字',text41:'地址欄位名稱',text42:'營業時間欄位名稱'}],
  ],
  'builders-sakura-kitchen':[
@@ -62,15 +62,15 @@ const copyGroups={
   ['品牌優勢',{text18:'區塊中文主標題（第一段）',text19:'區塊中文主標題（第二段）',text20:'介紹文字第一段',text21:'介紹文字第二段',field22:'區塊圖片',field23:'圖片說明',field24:'預約按鈕前往頁面',text25:'預約按鈕文字'}],
   ['品牌系列',{seriesChineseTitle:'區塊中文主標題',seriesEnglishTitleFirst:'區塊英文主標題（第一段）',seriesEnglishTitleSecond:'區塊英文主標題（第二段）',text26:'區塊英文標籤',text29:'介紹文字',field30:'預約按鈕前往頁面',text31:'預約按鈕文字'}],
  ],
- 'builders-catalogues':[['主視覺標題',{text1:'主視覺標題'}],['型錄管理',{text2:readingField('型錄區塊','型錄區塊名稱（僅供朗讀）'),text3:'下載按鈕文字'}]],
+ 'builders-catalogues':[['主視覺標題',{text1:'主視覺標題'}],['型錄管理',{text2:readingField('型錄區塊','型錄區塊名稱（畫面不顯示）'),text3:'下載按鈕文字'}]],
  'catalogues-catalog':[
-  ['主視覺標題',{text1:'主視覺標題'}],['型錄管理',{text2:readingField('型錄區塊','型錄區塊名稱（僅供朗讀）'),text3:'預覽按鈕文字',text4:'下載按鈕文字'}],
+  ['主視覺標題',{text1:'主視覺標題'}],['型錄管理',{text2:readingField('型錄區塊','型錄區塊名稱（畫面不顯示）'),text3:'預覽按鈕文字',text4:'下載按鈕文字'}],
   ['清潔與保養問答',{text9:'保養步驟編號前的文字',text10:'小提醒標題'}],
  ],
- 'catalogues-kitchenware-catalog':[['主視覺標題',{text1:'主視覺標題'}],['型錄管理',{text2:readingField('型錄區塊','型錄區塊名稱（僅供朗讀）'),text3:'預覽按鈕文字',text4:'下載按鈕文字'}]],
+ 'catalogues-kitchenware-catalog':[['主視覺標題',{text1:'主視覺標題'}],['型錄管理',{text2:readingField('型錄區塊','型錄區塊名稱（畫面不顯示）'),text3:'預覽按鈕文字',text4:'下載按鈕文字'}]],
  'franchising-intro':[
   ['主視覺標題',{field1:'背景圖片',field2:'背景圖片說明',text3:'區塊英文標籤',text4:'區塊中文主標題（第一段）',text5:'區塊中文主標題（第二段）',text7:'介紹文字第一段',text8:'介紹文字第二段',text9:'申請加盟按鈕文字',field10:'門市大圖',field11:'門市圖片說明',field12:'說明會前往頁面',text13:'說明會按鈕文字'}],
-  ['加盟夥伴真實分享',{partnersEnglishLabel:'區塊英文標籤',partnersChineseTitle:'區塊中文主標題',partnersEnglishTitleFirst:'區塊英文主標題（第一段）',partnersEnglishTitleSecond:'區塊英文主標題（第二段）',field17:'影片播放名稱（輔助閱讀）'}],['加盟介紹輪播圖',{field18:franchiseMarqueeRows[0].label,field19:'上排圖片朗讀文字',field20:'上排接續圖片（桌機）',field22:franchiseMarqueeRows[1].label,field23:'下排圖片朗讀文字',field24:'下排接續圖片（桌機）'}],
+  ['加盟夥伴真實分享',{partnersEnglishLabel:'區塊英文標籤',partnersChineseTitle:'區塊中文主標題',partnersEnglishTitleFirst:'區塊英文主標題（第一段）',partnersEnglishTitleSecond:'區塊英文主標題（第二段）',field17:'影片辨識名稱（無障礙使用）'}],['加盟介紹輪播圖',{field18:franchiseMarqueeRows[0].label,field19:'上排圖片說明（替代文字）',field20:'上排接續圖片（桌機）',field22:franchiseMarqueeRows[1].label,field23:'下排圖片說明（替代文字）',field24:'下排接續圖片（桌機）'}],
   ['專業品牌實力',{text26:'區塊英文標籤',advantagesChineseTitle:'區塊中文主標題',advantagesEnglishTitleFirst:'區塊英文主標題（第一段）',advantagesEnglishTitleSecond:'區塊英文主標題（第二段）',text30:'區塊介紹文字',text31:'優勢卡片編號後的文字'}],
   ['加盟邀請',{text32:'區塊英文標籤',invitationEnglishTitle:'區塊英文主標題',text35:'介紹文字',text36:'按鈕文字'}],
   ['了解加盟資訊',{faqEnglishLabel:'區塊英文標籤',faqChineseTitle:'區塊中文主標題',faqEnglishTitleFirst:'區塊英文主標題（第一段）',faqEnglishTitleSecond:'區塊英文主標題（第二段）'}],['品牌信賴',{marketingEnglishLabel:'區塊英文標籤',marketingEnglishLead:'主標題前置英文',marketingChineseTitle:'區塊中文主標題',marketingEnglishTitleFirst:'區塊英文主標題（第一段）',marketingEnglishTitleSecond:'區塊英文主標題（第二段）',text42:'區塊介紹文字'}],['加盟流程與辦法',{text43:'區塊中文主標題',field44:'流程圖',field45:'流程圖圖片說明'}],

@@ -1,3 +1,4 @@
+import {imageDescriptionTitle,imageDescriptionHelp,auxiliaryFieldLabel,auxiliarySettingsTitle,auxiliarySettingsHelp} from '../shared/cms/auxiliary-labels.mjs'
 import {builderSeriesDocument,builderSeriesHeadingFields} from '../shared/cms/builder-common.mjs'
 import {builderBrandHeadingDocument,builderBrandHeadingFields} from '../shared/cms/builder-brands.mjs'
 import {franchiseNewsDocument,franchiseNewsHeadingFields} from '../shared/cms/franchise-news-headings.mjs'
@@ -28,7 +29,7 @@ function verify(doc){
  assert(guide.impacts.length);for(const item of [{href:guide.href},...guide.impacts])assert(/^\/(?!\/)/.test(item.href),`Location must open this website: ${doc.id}`)
  for(const related of guide.related||[])assert(ids.has(related),`Broken editor link: ${doc.id} → ${related}`)
  const schema=editingSchema(doc.schema,doc.id)
- function walk(s,path='',hidden=false){hidden||=s.hidden||Object.hasOwn(s,'fixed');if(path&&!hidden){fields++;assert(!s.unmapped,`Missing label: ${doc.id}:${path}`);assert(/[\u4e00-\u9fff]/.test(s.label),`Not Chinese: ${doc.id}:${path}`);assert(s.label.length<=45,`Label contains prose: ${doc.id}:${path}`);assert(!/(?:^|\b)(?:text\d+|field\d+|asset_[a-f0-9]+)(?:$|\b)/.test(s.label))}for(const[k,v]of Object.entries(s.fields||{}))walk(v,path?path+'.'+k:k,hidden);if(s.item)walk(s.item,path+'.*',hidden)}
+ function walk(s,path='',hidden=false){hidden||=s.hidden||Object.hasOwn(s,'fixed');if(path&&!hidden){fields++;assert(!s.unmapped,`Missing label: ${doc.id}:${path}`);assert(/[\u4e00-\u9fff]/.test(s.label),`Not Chinese: ${doc.id}:${path}`);assert(!/朗讀|輔助閱讀/.test(s.label),'Ambiguous auxiliary label: '+s.label);assert(s.label.length<=45,`Label contains prose: ${doc.id}:${path}`);assert(!/(?:^|\b)(?:text\d+|field\d+|asset_[a-f0-9]+)(?:$|\b)/.test(s.label))}for(const[k,v]of Object.entries(s.fields||{}))walk(v,path?path+'.'+k:k,hidden);if(s.item)walk(s.item,path+'.*',hidden)}
  walk(schema);assert.equal(JSON.stringify(doc.schema),original,'Presentation must never mutate the persisted schema')
  if(doc.id.startsWith('view-')){
   const guideCopies=schema.fields?.copy?.fields||{}
@@ -45,12 +46,12 @@ const blocks=pageEditors.flatMap(page=>pageBlocks(page,seed))
 for(const field of blocks.flatMap(block=>block.fields)){
  if(!/替代文字/.test(copyFields[field.documentId]?.[field.path]?.label||''))continue
  assert(field.schema.imageReading&&field.schema.advanced,field.documentId+':'+field.path)
- assert.match(field.label,/朗讀文字/)
+ assert.match(field.label,/替代文字/)
  assert.match(field.searchTerms,/圖片說明/)
 }
 const pavilionFields=blocks.find(block=>block.id==='builders:品牌館資訊與預約').fields.find(f=>f.path==='brandPavilions').schema.item.fields
 assert(pavilionFields.alt.imageReading)
-assert.equal(pavilionFields.alt.label,'圖片朗讀文字')
+assert.equal(pavilionFields.alt.label,imageDescriptionTitle)
 assert(!pavilionFields.address.imageReading)
 assert(blocks.find(block=>block.id==='builders:品牌館資訊與預約').fields.some(f=>f.path==='copy.text39'&&!f.schema.advanced),'Visible booking copy stays in the main form')
 const heroFields=blocks.find(block=>block.id==='home:主視覺輪播').fields.filter(f=>f.path.startsWith('copy.')&&!f.schema.advanced)
@@ -201,3 +202,13 @@ console.log('PASS news overview breadcrumb order, editable optional labels, orig
 
 for(const[key,f]of Object.entries(franchiseAdvantageHeadingFields))assert.deepEqual(fieldImpacts({documentId:franchiseAdvantagesDocument,path:'copy.'+key}),[{label:'加盟介紹 → 專業品牌實力',href:'/franchising/intro#'+f.anchor}])
 assert.equal(fieldImpacts({documentId:'data-franchise',path:'franchiseAdvantages.3.image',rowId:'stable-card'})[0].href,'/franchising/intro#franchise-advantage-stable-card-image')
+
+assert.equal(auxiliarySettingsTitle('案例篩選列'),'案例篩選區說明（畫面不顯示）')
+assert.equal(auxiliarySettingsTitle('搜尋結果'),'搜尋結果筆數說明（畫面不顯示）')
+assert.equal(auxiliarySettingsTitle('圖片',true),'圖片說明（替代文字）')
+assert.match(auxiliarySettingsHelp('搜尋結果'),/語音輔助工具.*案例筆數/)
+assert.match(imageDescriptionHelp,/不會修改圖片上的文字/)
+for(const label of['圖片朗讀文字','型錄區塊名稱（僅供朗讀）','區塊朗讀名稱','影片播放名稱（輔助閱讀）'])assert.equal(auxiliaryFieldLabel(auxiliaryFieldLabel(label)),auxiliaryFieldLabel(label))
+const inspirationAux=blocks.filter(b=>b.id.startsWith('inspiration:')).flatMap(b=>b.fields).filter(f=>f.schema.readingGroup)
+for(const path of['copy.text2','copy.text3','copy.text4','copy.text6','copy.text7'])assert(inspirationAux.some(f=>f.path===path&&f.schema.advanced),'Original auxiliary field remains editable: '+path)
+console.log('PASS explicit hidden-purpose and image-description labels, all original accessibility fields, immutable schemas and idempotent naming')

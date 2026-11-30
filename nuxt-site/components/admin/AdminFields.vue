@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {fixedDestinationName} from '~/shared/cms/link-settings.mjs'
+import {imageDescriptionTitle} from '~/shared/cms/auxiliary-labels.mjs'
 import {imageReadingHelp} from '~/shared/cms/presentation.mjs'
 
 const props=defineProps<{modelValue:any;schema:any;label?:string;path?:string;documentId?:string}>()
@@ -31,7 +32,7 @@ function set(key:string,value:any){
   </template>
   <AdminHeroImages v-if="schema.editor==='hero-images'" :model-value="modelValue" :style="{'--hero-pan-x': Number(path?.split('.').at(-1)) % 2 === 1 ? '4%' : '-4%'}" @update:model-value="emit('update:modelValue',$event)" />
   <details v-if="imageReadingFields.length" class="cms-secondary cms-image-reading">
-   <summary>圖片朗讀設定</summary>
+   <summary>{{ imageDescriptionTitle }}</summary>
    <p class="cms-field-help">{{ imageReadingHelp }}</p>
    <AdminFields v-for="[key,field] in imageReadingFields" :key="key" :model-value="modelValue?.[key]" :schema="field" :document-id="documentId" :label="key" :path="`${path?path+'.':''}${key}`" @update:model-value="set(key,$event)" />
   </details>

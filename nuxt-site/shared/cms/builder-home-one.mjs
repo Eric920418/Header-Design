@@ -21,7 +21,7 @@ export const builderHomeOneImages = [
 
 const fields = Object.fromEntries(builderHomeOneImages.flatMap(image => [
   ['copy.' + image.imageKey, { label: image.label, format: 'media', image }],
-  ['copy.' + image.altKey, { label: image.label + '朗讀文字', image }],
+  ['copy.' + image.altKey, { label: image.label + '說明（替代文字）', image }],
 ]))
 
 export const builderHomeOneField = path => Object.hasOwn(fields, path) ? fields[path] : undefined

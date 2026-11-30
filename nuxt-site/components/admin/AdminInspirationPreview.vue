@@ -29,8 +29,8 @@ const filterReading=computed(()=>target('filters')&&['copy.text2','copy.text3','
      <span :class="{'is-focused':focusedField==='copy.text4'}" :aria-label="view.copy.text4">全部風格 <ChevronDown :size="11" /></span>
      <span class="cms-inspiration-filter-button" :class="{'is-focused':focusedField==='copy.text5'}">{{ view.copy.text5 }} <ArrowRight :size="15" /></span>
     </div>
-    <div v-if="filterReading!==null" class="cms-inspiration-reading is-target"><small>螢幕閱讀器會讀到</small><p>{{ filterReading }}</p></div>
-    <div v-if="target('results')" class="cms-inspiration-reading is-target"><small>螢幕閱讀器朗讀範例</small><p>{{ view.copy.text6 }}<b>筆數</b>{{ view.copy.text7 }}</p></div>
+    <div v-if="filterReading!==null" class="cms-inspiration-reading is-target"><small>輔助工具使用的說明（官網畫面不顯示）</small><p>{{ filterReading }}</p></div>
+    <div v-if="target('results')" class="cms-inspiration-reading is-target"><small>搜尋筆數說明範例（官網畫面不顯示）</small><p>{{ view.copy.text6 }}<b>筆數</b>{{ view.copy.text7 }}</p></div>
     <div v-if="target('empty')" class="cms-inspiration-empty is-target"><SlidersHorizontal :size="28" /><h4 :class="{'is-focused':focusedField==='copy.text9'}">{{ view.copy.text9 }}</h4><p :class="{'is-focused':focusedField==='copy.text10'}">{{ view.copy.text10 }}</p><span :class="{'is-focused':focusedField==='copy.text11'}">{{ view.copy.text11 }}</span></div>
     <template v-else>
      <div v-if="target('cases')" class="cms-case-preview-note">

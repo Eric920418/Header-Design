@@ -5714,3 +5714,7 @@ final result: passed
 - 門市案例內頁推薦輪播的中間主打卡片，在桌面深色遮罩上將標題的中英文文字分段統一為白色，修正外層白色被標題文字元件覆蓋的問題。修改限定推薦卡片桌面主打狀態；手機／平板改成一般淺底排列時沿用原字色。文字、圖片、原連結與尺寸不變。正式站已重現原標題分段黑字；本機1440／1025／1024／768／390瀏覽器檢查通過，含桌面白字、滑鼠停留／鍵盤聚焦、一般卡片原中英文字色、窄版深色標題、無水平溢位與無前端錯誤。pnpm build通過（既有sourcemap／JSON import attributes警告），僅修改該卡片桌面樣式與README，不涉及內容或資料庫寫入。證據case-featured-white-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，正式複驗完成。
 
 - 212cf9b6bd6623d9701b1281b89502a1d3358659已部署Production dpl_341Y75qNMFkbdFTwLM1zKeoSrYEz，READY且兩正式域指向同版。兩域1440／1025／1024／768／390實際字色、滑鼠停留及鍵盤聚焦均通過；與部署前快照比較，僅桌面主打卡片標題分段變白，三張卡片的圖片、連結、標題、尺寸及窄版字色完整一致。未建立測試帳號或寫入內容資料。證據case-featured-white-{before,local,after,secondary}.json與case-featured-white-production-comparison.json；完成紀錄僅提交README，不再次部署。
+
+## 2026-11-30 後台輔助說明改為清楚用途
+
+- 設計靈感等編輯頁不再以「朗讀文字」當作操作名稱，改為明確區域說明並標示「畫面不顯示」，預設收起；圖片設定統一為「圖片說明（替代文字）」，說明其用於圖片載入失敗／語音輔助，不會修改圖片上的字。右側預覽也標示這是輔助說明，避免誤認為官網可見文案。同類欄位名稱由共用規則處理，原欄位、文字值與無障礙功能保留，未改資料庫或官網內容。全站1130個可見欄位名稱、原輔助欄位保留、命名冪等與schema不變、工作台／225共用欄位／59建商欄位／PDF與素材回歸通過；pnpm typecheck與pnpm build通過（既有sourcemap／JSON import attributes警告）。本機兩個隱藏用途分組預設收起、用途提示、兩次單欄／筆數組隔離實際預覽、原sr-only／aria-live／選單accessible name功能、圖片說明與素材說明一致、還原後無虛假修改及1440／768／390版面通過。65文件／147版本含schema指紋未變，臨時帳號與自己的預覽資料已清除。正式65份內容與設計靈感原篩選／隱藏標籤／即時筆數／圖片／連結基準已唯讀保存。證據aux-labels-*位於.gstack/qa-reports/cms-destination-reading-release-20261122/，部署複驗待補。
