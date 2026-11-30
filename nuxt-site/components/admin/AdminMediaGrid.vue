@@ -48,7 +48,7 @@ if(props.picking&&!local.value.length)scope.value=props.selected?'current':'all'
  <div class="cms-media-grid">
   <button v-for="item in filtered.slice((page-1)*12,page*12)" :key="item.id" type="button" class="cms-media-card" :class="{selected:current(item)}" :aria-pressed="picking?current(item):undefined" :aria-label="`${picking?'選擇':'檢視'} ${description(item)}${current(item)?'，目前使用':''}`" @click="emit('select',{...item,src:current(item)?selected:item.src})">
    <div class="cms-media-photo">
-    <AdminMediaPreview :src="item.previewCover||item.src" :origin-url="item.previewCover?undefined:item.originUrl" :name="description(item)" :pdf="item.mime==='application/pdf'&&!item.previewCover" />
+    <div v-if="item.linkedOnly&&!item.previewCover&&/^https?:/.test(item.src)" class="cms-media-preview"><span class="cms-media-preview-state">PDF 連結<br />未提供獨立封面，開啟檔案查看</span></div><AdminMediaPreview v-else :src="item.previewCover||item.src" :origin-url="item.previewCover?undefined:item.originUrl" :name="description(item)" :pdf="item.mime==='application/pdf'&&!item.previewCover" />
     <span v-if="current(item)" class="cms-current-media">目前使用</span>
    </div>
    <div class="cms-media-caption">

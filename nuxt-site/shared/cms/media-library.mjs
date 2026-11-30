@@ -49,7 +49,7 @@ export function mediaLibrary(records,versions){
       if(!bySource.has(key(value))&&/^(?:\/(?!\/)|https?:\/\/)/.test(value)&&/\.pdf(?:[?#]|$)/i.test(value)){
        const id='linked-pdf:'+value,filename=value.split(/[?#]/)[0].split('/').at(-1)
        let name=filename;try{name=decodeURIComponent(filename)}catch{}
-       entries.push({id,src:value,originUrl:value,name,alt:row?itemCaption(row,rootIndex,field.schema):labels.at(-1)||name,mime:'application/pdf',category:'',archived:false,linkedOnly:true,previewCover:firstImage(row),uses:[]})
+       entries.push({id,src:value,originUrl:value,name,alt:row?itemCaption(row,rootIndex,field.schema):labels.at(-1)||name,mime:'application/pdf',category:'',archived:false,linkedOnly:true,previewCover:firstImage(row?.cover),uses:[]})
        bySource.set(key(value),id);locations.set(id,[])
       }
       const ids=new Set([bySource.get(key(value)),...[...value.matchAll(/\/media\/([a-f0-9-]{36})/gi)].map(m=>bySource.get('/media/'+m[1].toLowerCase()))].filter(Boolean))
