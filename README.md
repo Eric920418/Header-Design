@@ -5812,3 +5812,5 @@ final result: passed
 - 依21.52.04截圖，僅將品牌系列型錄這組標題改為「型錄卡片共用按鈕」，兩個欄名簡化為「預覽按鈕文字、下載按鈕文字」。保留先前定案的型錄清單／分頁下方位置與收合方式，不依參考截圖的舊版位置搬回上方。
 - 原按鈕值、圖片、PDF、連結、欄位來源與其他已定案設定保留；全站重複欄位說明繼續沿用先前移除的結果。
 - 共用225欄位與工作台回歸、pnpm typecheck及pnpm build通過。29頁146區塊metadata逐項比對僅此一組標題與兩個顯示label／schema.label改變，來源路徑、角色、順序、其他欄名與種子資料相同。本機1440／768／390確認精準三名稱、分頁下方位置、初始收合／展開、原按鈕值與右側連結、暫存文字修改／還原、無重複說明／水平溢位／前端例外，API文件及65文件／147版本含schema指紋不變；測試帳號已清除。證據.gstack/qa-reports/cms-catalogue-button-names-20261204/，正式65份公開內容基準已唯讀保存。
+
+- 91223192c35af6aa8989ec7cf88d12eefbead438已push至origin/main並部署Production dpl_HqJbZRz6kcs5HjNAwxRZVzRDW6KM，READY且兩正式域指向同版。兩域各36份後台資產確認精準三個新名稱及下方共用欄位，相關hash相同；各65份公開內容與部署前逐項一致。部署後錯誤級別日誌查詢無紀錄；正式未建立CMS帳號或改寫內容。證據cms-catalogue-button-names-20261204/catalogue-button-names-production-assets.json及production-comparison.json；完成紀錄僅提交README，不另觸發部署。
