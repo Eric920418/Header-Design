@@ -5,6 +5,8 @@ import {clarifySharedBlock,focusedSharedSetting,previewFieldRole,sharedFields,ne
 import {pageEditors,pageBlocks} from '../shared/cms/page-editors.mjs'
 import {workbenchBlocks,pagePositionContent} from '../shared/cms/workbench.mjs'
 import {editorSchema} from '../server/cms/page-editors.mjs'
+import {knowledgeSharedSections} from '../shared/cms/knowledge-editor.mjs'
+import {linkSetting,focusedLinkSetting} from '../shared/cms/link-settings.mjs'
 import {storeCaseSharedPosition} from '../shared/cms/positions.mjs'
 const seed=JSON.parse(await readFile(new URL('../shared/cms/seed.json',import.meta.url)))
 const docs=seed.map(d=>({...d,body:d.data,schema:editorSchema({...d,schemaJson:JSON.stringify(d.schema)})}))
@@ -102,3 +104,20 @@ assert(promise.fields.find(f=>f.path==='copy.text9').schema.linkCaption)
 assert(promise.fields.find(f=>f.path==='copy.field8').schema.destination)
 assert.equal(field('visuals','visuals:首頁品牌影片','brandVideoSrc').label,'首頁品牌承諾影片網址（MP4）')
 console.log('PASS three scoped brand-promise field labels; original button/link metadata and shared video editor label preserved')
+
+const knowledgeReturn=block('knowledge','knowledge:頁面共用設定')
+assert.equal(knowledgeSharedSections['文章底部返回按鈕'].title,'文章上方的返回連結')
+assert.equal(knowledgeSharedSections['文章底部返回按鈕'].anchor,'knowledge-return-link')
+for(const path of ['copy.text2','copy.field1']){
+ const f=knowledgeReturn.fields.find(f=>f.path===path)
+ assert.equal(f.label,'文章上方的返回連結')
+ assert.equal(f.schema.sharedSetting.location,'廚房知識文章 → 文章上方的返回連結')
+ assert.equal(f.formGroup,'文章底部返回按鈕','Legacy internal group stays stable')
+ assert.equal(focusedSharedSetting(knowledgeReturn,bodies,path,f.documentId).value,bodies[f.documentId].copy[path.slice(5)])
+ assert.equal(focusedLinkSetting(knowledgeReturn,bodies,undefined,path,f.documentId).anchor,'knowledge-return-link')
+}
+assert.equal(linkSetting('view-pages-knowledge-design-slug-','copy.field1').caption,'copy.text2')
+const articleTemplate=await readFile(new URL('../pages/knowledge/design/[slug].vue',import.meta.url),'utf8')
+assert.match(articleTemplate,/<header[^>]*class="knowledge-detail__header"[^>]*>[\s\S]*id="knowledge-return-link"[\s\S]*<h1/)
+assert.equal(JSON.stringify(docs),snapshot)
+console.log('PASS knowledge return names, actual article-header location, original caption/destination and legacy group keys')

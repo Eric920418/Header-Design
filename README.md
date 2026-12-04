@@ -5783,3 +5783,9 @@ final result: passed
 - pnpm typecheck、pnpm build、工作台／共用225欄位回歸通過。本機1440／768／390三尺寸、新名稱配原來源值、空清單與已選取案例預覽、來源篩選／搜尋、門市編輯連結、外部唯讀及未儲存新增／取消通過，無前端例外。65文件／147版本含schema指紋不變，自己的測試帳號已清除；正式內容基準已唯讀保存。證據.gstack/qa-reports/cms-case-source-wording-20261204/。
 
 - f7361ee06963bc9e966986f8a3afccd8fe987614已push至origin/main，Production dpl_3Tw5YkgauRPRVpynER94AjxtAArG為READY，兩正式域均指向本版。兩域各36份後台資產確認新來源名稱、空清單提示與官網全部案例預覽說明，相關資產hash一致；各65份公開內容與部署前逐項相同。部署後錯誤級別日誌查詢無紀錄；正式未新增CMS帳號或改寫內容。證據cms-case-source-wording-20261204/case-source-production-assets.json及production-comparison.json。驗證紀錄僅提交README，不另觸發部署。
+
+## 2026-12-04 廚房裝修指南文章上方返回連結
+
+- 依13.17.25截圖，僅將一般文章共用返回連結的分組、文字欄與連結欄顯示名稱統一為「文章上方的返回連結」，右側同步採用同名；修正原位置說明誤寫文章底部的問題。實際官網knowledge-return-link位於文章標題前的header，不移動官網版面。
+- 原按鈕文字、/knowledge連結、資料路徑、舊分組識別、延伸文章／系統櫃其他設定及先前定案內容保留。
+- 共用225欄位／工作台／連結回歸、pnpm typecheck與pnpm build通過。本機1440／768／390三尺寸分組、兩欄名稱、右側對照與精準錨點、舊入口、未儲存文字修改／還原及原官網上方返回連結實際跳轉通過，無前端例外。29頁146區塊metadata比對只有兩個返回欄位名稱／位置說明改變，所有其餘欄位、種子值、65文件／147版本含schema指紋相同；自己的臨時帳號已清除。證據.gstack/qa-reports/cms-knowledge-return-20261204/，正式65份公開內容基準已唯讀保存。

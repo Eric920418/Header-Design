@@ -13,7 +13,7 @@ export function isSystemCabinetDocument(id) {
 }
 
 export const knowledgeSharedSections = {
-  '文章底部返回按鈕': { title: '一般文章上方的返回連結', kind: 'article', anchor: 'knowledge-return-link' },
+  '文章底部返回按鈕': { title: '文章上方的返回連結', kind: 'article', anchor: 'knowledge-return-link' },
   '延伸文章按鈕': { title: '更多廚房知識按鈕', kind: 'article', anchor: 'knowledge-related-heading', fixedAction: '更多廚房知識' },
 }
 

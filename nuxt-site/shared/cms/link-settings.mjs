@@ -22,7 +22,7 @@ export const linkSettings={
  },
  'view-pages-knowledge-design-systemcabinet':{...copy({field1:link('系統櫃文章上方返回連結','system-cabinet-return','copy.text2'),field14:link('挑選步驟的門板系列推薦連結','system-cabinet-steps','',{button:'門板系列推薦'}),field18:link('文章結語的系列型錄連結','system-cabinet-closing','copy.text19')}),'designStyleLinks.*.to':link('挑選步驟的設計風格連結','system-cabinet-steps','designStyleLinks.*.label')},
  'data-kitchenSystemCabinet':{'systemCabinetCaseStudies.*.url':link('系統櫃文章推薦案例連結','system-cabinet-cases','systemCabinetCaseStudies.*.title')},
- 'view-pages-knowledge-design-slug-':copy({field1:link('一般文章上方返回連結','knowledge-return-link','copy.text2'),moreDestination:link('延伸文章「更多廚房知識」按鈕連結','knowledge-related-heading','',{button:'更多廚房知識',automatic:'knowledge-more'})}),
+ 'view-pages-knowledge-design-slug-':copy({field1:link('文章上方的返回連結','knowledge-return-link','copy.text2'),moreDestination:link('延伸文章「更多廚房知識」按鈕連結','knowledge-related-heading','',{button:'更多廚房知識',automatic:'knowledge-more'})}),
  'knowledge-articles':{
   'items.*.detail.sections.*.points.*.url':link('文章重點標題連結','','items.*.detail.sections.*.points.*.title',{articleSection:true}),
   'items.*.detail.links.*.url':link('文章結語文字連結','knowledge-closing-links','items.*.detail.links.*.label'),
@@ -83,6 +83,7 @@ export function linkFieldPresentation(id,path){
 }
 export function linkCaptionPresentation(id,path,label){
  const explicit={
+  'view-pages-knowledge-design-slug-:copy.text2':'文章上方的返回連結',
   'view-pages-builders-index:copy.text5':'建商主視覺預約按鈕文字',
   'view-pages-franchising-intro:copy.text9':'主視覺第一個按鈕文字',
   'view-pages-franchising-intro:copy.text13':'主視覺第二個按鈕文字',
