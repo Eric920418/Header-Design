@@ -86,7 +86,7 @@ export function clarifySharedBlock(page,block){
   const help=[field.schema.help,'官網位置：'+location+'。'+scope+'。'].filter(Boolean).join(' ')
   return {...field,label,searchTerms:(field.searchTerms||'')+' '+field.label,schema:{...field.schema,label,help,sharedSetting}}
  })
- return {...block,fields,sharedSettingsTitle:'本區塊共用設定'}
+ return {...block,fields,sharedSettingsTitle:block.id==='home:主視覺輪播'?'輪播共用文字與按鈕':'本區塊共用設定'}
 }
 export function focusedSharedSetting(block,bodies,path='',documentId=''){
  const fields=(block?.fields||[]).filter(f=>f.schema.sharedSetting)
