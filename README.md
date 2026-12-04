@@ -5806,3 +5806,9 @@ final result: passed
 - pnpm typecheck、pnpm build、工作台／共用225欄位／連結回歸通過。既有四入口／六個專題段落／舊入口／修改取消／三頁麵包屑及手機回歸通過；正式建置另逐一核對19個專題文字與連結、指定第六步／最後一張推薦案例、一般文章段落修改與還原／結語連結、三種搜尋預覽，以及型錄1440／768／390分頁後的共用欄位、原按鈕／PDF連結與無重複說明。無前端例外，原API文件不變。29頁146區塊metadata僅允許結語連結欄名與延伸按鈕位置／範圍說明兩項修正，其餘已定案欄位與種子資料相同；65文件／147版本含schema指紋未變，測試帳號已清除。證據.gstack/qa-reports/cms-knowledge-catalogue-audit-20261204/。
 
 - b8df220b92d836a34f9c0b08b18d0577a50541fd已push至origin/main，Production dpl_DCukL4tcF51nVf1MMpLjQotrbNs7為READY，兩正式域均指向本版。兩域各36份後台資產確認型錄清單下方共用設定、新結語欄名、一般文章內文預覽與正確延伸按鈕共用範圍，相關hash一致；各65份公開內容與部署前逐項相同。部署後錯誤級別日誌查詢無紀錄，正式未新增CMS帳號或改寫內容。證據cms-knowledge-catalogue-audit-20261204/knowledge-catalogue-production-assets.json與production-comparison.json；完成紀錄僅提交README，不另觸發部署。
+
+## 2026-12-04 品牌系列型錄卡片共用按鈕名稱
+
+- 依21.52.04截圖，僅將品牌系列型錄這組標題改為「型錄卡片共用按鈕」，兩個欄名簡化為「預覽按鈕文字、下載按鈕文字」。保留先前定案的型錄清單／分頁下方位置與收合方式，不依參考截圖的舊版位置搬回上方。
+- 原按鈕值、圖片、PDF、連結、欄位來源與其他已定案設定保留；全站重複欄位說明繼續沿用先前移除的結果。
+- 共用225欄位與工作台回歸、pnpm typecheck及pnpm build通過。29頁146區塊metadata逐項比對僅此一組標題與兩個顯示label／schema.label改變，來源路徑、角色、順序、其他欄名與種子資料相同。本機1440／768／390確認精準三名稱、分頁下方位置、初始收合／展開、原按鈕值與右側連結、暫存文字修改／還原、無重複說明／水平溢位／前端例外，API文件及65文件／147版本含schema指紋不變；測試帳號已清除。證據.gstack/qa-reports/cms-catalogue-button-names-20261204/，正式65份公開內容基準已唯讀保存。

@@ -7,7 +7,7 @@ import {franchiseMarketingDocument,franchiseMarketingHeadingFields} from './fran
 import {franchiseAdvantagesDocument,franchiseAdvantageHeadingFields,isFranchiseAdvantageHeading} from './franchise-advantages.mjs'
 import {franchisePartnersDocument,franchisePartnerHeadingFields,isFranchisePartnerHeading} from './franchise-partners.mjs'
 // Presentation only: preserve original values, document paths, defaults and destinations.
-const sharedSettingsTitles={'home:主視覺輪播':'輪播共用文字與按鈕','home:品牌系列':'共用文字與按鈕','home:廚房產品':'共用文字與按鈕','home:設計案例':'共用文字與按鈕','home:全台門市據點':'共用文字與按鈕'}
+const sharedSettingsTitles={'home:主視覺輪播':'輪播共用文字與按鈕','home:品牌系列':'共用文字與按鈕','home:廚房產品':'共用文字與按鈕','home:設計案例':'共用文字與按鈕','home:全台門市據點':'共用文字與按鈕','series-catalogue:型錄管理':'型錄卡片共用按鈕'}
 export const newsSharedGroups={
  '文章標題上方的分類連結':{title:'文章分類標籤',anchor:'article-header-categories'},
  '文章底部的分類選單':{title:'底部分類導覽',anchor:'article-categories'},
@@ -25,6 +25,8 @@ const places={
  'builders:智能整合':'建商智能整合圖文上方','builders:HOME IN ONE':'建商三項服務區','builders:品牌館資訊與預約':'建商品牌館資訊與預約區','builder-series:品牌系列':'建商品牌系列圖片上方','builder-catalogues:型錄管理':'建商型錄卡片','menu:左側主導覽':'桌機展開選單','footer:網站地圖與隱私權入口':'官網頁尾','visuals:共用主視覺背景':'消息、案例、知識與型錄頁首',
 }
 const specific={
+ 'view-pages-catalogues-kitchenware-catalog:copy.text3':'預覽按鈕文字',
+ 'view-pages-catalogues-kitchenware-catalog:copy.text4':'下載按鈕文字',
  ...Object.fromEntries(Object.entries(builderBrandHeadingFields).map(([key,f])=>[builderBrandHeadingDocument+':copy.'+key,f.label])),
  ...Object.fromEntries(Object.entries(franchiseNewsHeadingFields).map(([key,f])=>[franchiseNewsDocument+':copy.'+key,f.label])),
  ...Object.fromEntries(Object.entries(franchiseFaqHeadingFields).map(([key,f])=>[franchiseFaqDocument+':copy.'+key,f.label])),

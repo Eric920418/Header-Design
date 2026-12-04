@@ -15,7 +15,7 @@ let count=0
 for(const page of pageEditors)for(const block of workbenchBlocks(page.id,pageBlocks(page,docs))){
  const before=JSON.stringify(block),clarified=clarifySharedBlock(page.id,block)
  assert.deepEqual(clarified,block,'Presentation decoration must be idempotent: '+block.id)
- if(sharedFields(clarified).length)assert.equal(clarified.sharedSettingsTitle,block.id==='home:主視覺輪播'?'輪播共用文字與按鈕':['home:品牌系列','home:廚房產品','home:設計案例','home:全台門市據點'].includes(block.id)?'共用文字與按鈕':'本區塊共用設定')
+ if(sharedFields(clarified).length)assert.equal(clarified.sharedSettingsTitle,block.id==='series-catalogue:型錄管理'?'型錄卡片共用按鈕':block.id==='home:主視覺輪播'?'輪播共用文字與按鈕':['home:品牌系列','home:廚房產品','home:設計案例','home:全台門市據點'].includes(block.id)?'共用文字與按鈕':'本區塊共用設定')
  assert.equal(JSON.stringify(block),before)
  for(const f of sharedFields(clarified)){
   assert(f.schema.sharedSetting,block.id+':'+f.path)
@@ -53,6 +53,9 @@ const franchiseHero=structuredClone(block('franchise','franchise:主視覺標題
 franchiseHero.fields.find(f=>f.path==='copy.text13').label='文章標題旁的說明會按鈕文字'
 assert.deepEqual(pagePositionContent(franchiseHero,bodies).buttons.map(f=>f.path),['copy.text9','copy.text13'],'Both actual franchise hero buttons must appear even when a caption label contains 說明')
 const catalogue=block('series-catalogue','series-catalogue:型錄管理')
+assert.equal(catalogue.sharedSettingsTitle,'型錄卡片共用按鈕')
+assert.equal(catalogue.fields.find(f=>f.path==='copy.text3').label,'預覽按鈕文字')
+assert.equal(catalogue.fields.find(f=>f.path==='copy.text4').label,'下載按鈕文字')
 const sample=structuredClone(catalogue);sample.fields.find(f=>f.path==='copy.text3').label='標題旁的預覽按鈕文字'
 assert.equal(pagePositionContent(sample,bodies).buttons.find(f=>f.path==='copy.text3').role,'button','Location wording must not turn a button into a heading')
 const hardware=field('product-catalogue','product-catalogue:型錄管理','copy.kitchenwareTitle')
