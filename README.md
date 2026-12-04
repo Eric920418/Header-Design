@@ -5820,3 +5820,5 @@ final result: passed
 - 依21.52.15截圖與官網現行子選單，將後台「門市與服務」入口卡片順序調整為「服務流程 → 案例門市 → 門市案例」。僅交換前兩個入口的顯示順序，保留第三個案例內頁管理入口及原名稱、說明、圖片、編輯網址、資料範圍與其他已定案設定。
 - 官網子選單仍使用原資料（/service-process → /gallery），沒有改動官網導航或資料庫。回歸測試改以既有頁面ID取得案例門市／門市案例，保留跨頁資料範圍檢查，避免以顯示索引誤認頁面。
 - 工作台、共用225欄位、後台工作流程回歸與pnpm build通過。29頁146區塊metadata依頁面ID逐項比對完全相同，頁面順序只交換service／stores，種子資料不變。本機1440／768／390卡片名稱與順序、原入口ID／連結、三個入口實際開啟／返回、搜尋／清除後順序、無水平溢位或前端例外通過，三頁API文件與65文件／147版本含schema指紋相同；自己的測試帳號已清除。證據.gstack/qa-reports/cms-service-card-order-20261204/，正式65份公開內容基準已唯讀保存。
+
+- 4a0e2dec53dbfa88f4ffba147edb817191439435已push至origin/main並部署Production dpl_6HD3YnGg5xa5a66ukRzozhxMzpSB，READY且兩正式域指向本版。兩域後台資產確認服務流程／案例門市／門市案例的實際宣告順序，相關hash一致；已核對正式官網已發布子選單，且各65份公開內容與部署前逐項相同。部署後錯誤級別日誌查詢無紀錄，正式未建立CMS帳號或改寫資料。證據cms-service-card-order-20261204/service-card-order-production-assets.json及production-comparison.json；完成紀錄僅提交README，不另觸發部署。
