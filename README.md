@@ -5767,3 +5767,5 @@ final result: passed
 
 - 依12.32.57截圖，僅將首頁「全台門市據點」共用欄位分組標題改為「共用文字與按鈕」，保留目前位置、既定欄名與順序、英文第三段SAKURA KITCHEN、定位按鈕／空狀態文字、門市資料及右側地圖對照。較早截圖底部箭頭的移位未獲確認，依最新明確標示僅更名，不搬移欄位或改寫資料。其他定案名稱保留。
 - pnpm build、共用欄位檢查與三尺寸（1440／768／390）後台瀏覽驗證通過；右側地圖、原側欄名稱、草稿未變更狀態與既定其他分組名稱正常。靜態比對確認29頁146區塊僅此一分組標題改變，其餘欄位／順序／來源／種子資料相同；本機內容、版本與schema指紋未變，臨時帳號已清除。證據位於.gstack/qa-reports/cms-store-common-title-20261204/。
+
+- c53eb930d7f0ff2dea775a91c0de08a17e2516d4已push至origin/main並部署Production dpl_Cuh1nWBcDCVvCKg88JqaeqojMmMy，READY且sakura-demo-vanlantech.com與header-design-two.vercel.app均指向此版。兩域後台資產含新門市分組名稱及既定其他名稱，相關hash一致；各65份公開內容與部署前逐項相同。部署後錯誤級別執行日誌查詢無紀錄。正式未建立CMS帳號或改寫資料。證據store-common-title-production-assets.json與cms-store-common-title-20261204/production-comparison.json；完成紀錄僅提交README，不另觸發部署。
