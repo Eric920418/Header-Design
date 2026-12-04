@@ -5747,4 +5747,6 @@ final result: passed
 
 ## 2026-12-04 首頁廚房產品分組名稱調整
 
-- 依10.49.23截圖，僅將首頁「廚房產品」共用欄位的分組標題改為「共用文字與按鈕」，保留既定中英文欄名、欄位順序、右側位置、原圖文與連結；輪播及品牌系列剛定案的名稱不變。與前版29頁146區塊完整metadata逐項比對，僅此分組標題變更；共用225欄位回歸及pnpm build通過（既有sourcemap／JSON import attributes警告）。本機1440／768／390標題、既定欄名、左側名稱與右側位置、輪播與品牌系列名稱、其他分組、無舊版重複說明／虛假修改／水平溢位／前端例外通過；API文件及65文件／147版本含schema指紋未變，自己的臨時帳號已清除。正式65份公開內容基準已唯讀保存，正式部署複驗待補。證據cms-products-common-title-20261204/及cms-destination-reading-release-20261122/中的products-common-title-*。
+- 依10.49.23截圖，僅將首頁「廚房產品」共用欄位的分組標題改為「共用文字與按鈕」，保留既定中英文欄名、欄位順序、右側位置、原圖文與連結；輪播及品牌系列剛定案的名稱不變。與前版29頁146區塊完整metadata逐項比對，僅此分組標題變更；共用225欄位回歸及pnpm build通過（既有sourcemap／JSON import attributes警告）。本機1440／768／390標題、既定欄名、左側名稱與右側位置、輪播與品牌系列名稱、其他分組、無舊版重複說明／虛假修改／水平溢位／前端例外通過；API文件及65文件／147版本含schema指紋未變，自己的臨時帳號已清除。正式65份公開內容基準已唯讀保存，正式部署複驗完成。證據cms-products-common-title-20261204/及cms-destination-reading-release-20261122/中的products-common-title-*。
+
+- 004be707acc70515bdb9118a082b6d12009382a3已部署Production dpl_81YTkQ5iYi7x1FgnDH2xcBjyfW7r，READY且兩正式域指向同版。兩域新版資產確認首頁廚房產品精準分組「共用文字與按鈕」，原品牌系列與輪播分組皆保留，相關資產hash一致；各65份公開內容與媒體連結逐項未變。正式未建立CMS帳號或改寫資料。證據products-common-title-production-assets.json及cms-products-common-title-20261204/production-comparison.json；完成紀錄僅提交README，不再次部署。
