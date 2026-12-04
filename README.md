@@ -5762,3 +5762,8 @@ final result: passed
 - 依11.06.11截圖，僅首頁「品牌承諾」編輯畫面的三個欄名改為「按鈕文字、按鈕連結、影片網址」。相同影片在「共用背景與影片」仍保留原具體名稱；原欄位識別、按鈕／連結角色、文字值、目的地、MP4網址及封面保留，其他已定案欄名與位置不變。與前版29頁146區塊完整metadata逐項比對，僅此三個顯示label及schema.label改變，其餘資料、欄位順序、角色、位置與共用管理頁名稱完全相同。共用225欄位／工作台回歸與pnpm build通過（既有sourcemap／JSON import attributes警告）。本機1440／768／390三欄名稱、原文字／目的地／MP4網址、精準右側連結位置與影片高亮、無重複說明／虛假修改／前端例外及原API文件不變通過；本機舊schema缺少brandVideoSrc，影片欄使用隔離GET回應測試資料，帶入程式宣告schema與正式原MP4網址，不補寫資料庫；共用影片頁舊名稱由靜態schema測試確認。65文件／147版本含schema指紋未變，自己的臨時帳號已清除。正式65份公開內容基準已唯讀保存，正式部署複驗完成。證據cms-promise-field-names-20261204/及cms-destination-reading-release-20261122/中的promise-field-names-*。
 
 - d43cd5600a8dd52ecf3a149c06e0019af6111a33已push至origin/main並部署Production dpl_BkpQHGvnQ4yBFeNb7NyZd1nz7tqM，READY且兩正式域指向同版。兩域36份後台資產檢查確認品牌承諾三個精準欄名，相關資產hash一致；各65份公開內容、原影片網址／封面／按鈕連結與部署前逐項相同。正式未建立CMS帳號或改寫資料。證據promise-field-names-production-assets.json及cms-promise-field-names-20261204/production-comparison.json；完成紀錄僅提交README，不再次部署。
+
+## 2026-12-04 首頁全台門市據點分組更名
+
+- 依12.32.57截圖，僅將首頁「全台門市據點」共用欄位分組標題改為「共用文字與按鈕」，保留目前位置、既定欄名與順序、英文第三段SAKURA KITCHEN、定位按鈕／空狀態文字、門市資料及右側地圖對照。較早截圖底部箭頭的移位未獲確認，依最新明確標示僅更名，不搬移欄位或改寫資料。其他定案名稱保留。
+- pnpm build、共用欄位檢查與三尺寸（1440／768／390）後台瀏覽驗證通過；右側地圖、原側欄名稱、草稿未變更狀態與既定其他分組名稱正常。靜態比對確認29頁146區塊僅此一分組標題改變，其餘欄位／順序／來源／種子資料相同；本機內容、版本與schema指紋未變，臨時帳號已清除。證據位於.gstack/qa-reports/cms-store-common-title-20261204/。
