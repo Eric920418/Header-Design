@@ -5759,4 +5759,6 @@ final result: passed
 
 ## 2026-12-04 首頁品牌承諾三個欄名簡化
 
-- 依11.06.11截圖，僅首頁「品牌承諾」編輯畫面的三個欄名改為「按鈕文字、按鈕連結、影片網址」。相同影片在「共用背景與影片」仍保留原具體名稱；原欄位識別、按鈕／連結角色、文字值、目的地、MP4網址及封面保留，其他已定案欄名與位置不變。與前版29頁146區塊完整metadata逐項比對，僅此三個顯示label及schema.label改變，其餘資料、欄位順序、角色、位置與共用管理頁名稱完全相同。共用225欄位／工作台回歸與pnpm build通過（既有sourcemap／JSON import attributes警告）。本機1440／768／390三欄名稱、原文字／目的地／MP4網址、精準右側連結位置與影片高亮、無重複說明／虛假修改／前端例外及原API文件不變通過；本機舊schema缺少brandVideoSrc，影片欄使用隔離GET回應測試資料，帶入程式宣告schema與正式原MP4網址，不補寫資料庫；共用影片頁舊名稱由靜態schema測試確認。65文件／147版本含schema指紋未變，自己的臨時帳號已清除。正式65份公開內容基準已唯讀保存，正式部署複驗待補。證據cms-promise-field-names-20261204/及cms-destination-reading-release-20261122/中的promise-field-names-*。
+- 依11.06.11截圖，僅首頁「品牌承諾」編輯畫面的三個欄名改為「按鈕文字、按鈕連結、影片網址」。相同影片在「共用背景與影片」仍保留原具體名稱；原欄位識別、按鈕／連結角色、文字值、目的地、MP4網址及封面保留，其他已定案欄名與位置不變。與前版29頁146區塊完整metadata逐項比對，僅此三個顯示label及schema.label改變，其餘資料、欄位順序、角色、位置與共用管理頁名稱完全相同。共用225欄位／工作台回歸與pnpm build通過（既有sourcemap／JSON import attributes警告）。本機1440／768／390三欄名稱、原文字／目的地／MP4網址、精準右側連結位置與影片高亮、無重複說明／虛假修改／前端例外及原API文件不變通過；本機舊schema缺少brandVideoSrc，影片欄使用隔離GET回應測試資料，帶入程式宣告schema與正式原MP4網址，不補寫資料庫；共用影片頁舊名稱由靜態schema測試確認。65文件／147版本含schema指紋未變，自己的臨時帳號已清除。正式65份公開內容基準已唯讀保存，正式部署複驗完成。證據cms-promise-field-names-20261204/及cms-destination-reading-release-20261122/中的promise-field-names-*。
+
+- d43cd5600a8dd52ecf3a149c06e0019af6111a33已push至origin/main並部署Production dpl_BkpQHGvnQ4yBFeNb7NyZd1nz7tqM，READY且兩正式域指向同版。兩域36份後台資產檢查確認品牌承諾三個精準欄名，相關資產hash一致；各65份公開內容、原影片網址／封面／按鈕連結與部署前逐項相同。正式未建立CMS帳號或改寫資料。證據promise-field-names-production-assets.json及cms-promise-field-names-20261204/production-comparison.json；完成紀錄僅提交README，不再次部署。
