@@ -27,7 +27,7 @@ import {normalizeVideos,validate} from '../server/cms/content.mjs'
 import {readableError,workspaceSummariesFromRows} from '../server/cms/workspaces.mjs'
 import {editingSchema} from '../shared/cms/presentation.mjs'
 import {compareNewsDates,franchiseNewsIds,publicContent} from '../shared/cms/public-content.mjs'
-import {builderCatalogueBreadcrumb,franchiseDownloadBreadcrumb,storeBreadcrumb,storeCaseBreadcrumb} from '../shared/cms/page-breadcrumbs.mjs'
+import {builderCatalogueBreadcrumb,franchiseDownloadBreadcrumb,serviceBreadcrumb,storeBreadcrumb,storeCaseBreadcrumb} from '../shared/cms/page-breadcrumbs.mjs'
 import {builderCatalogueNoticeAnchor,builderCatalogueNoticeFields,builderCatalogueNotice,builderCataloguePreviewText,builderCataloguePreviewPlaceholder} from '../shared/cms/builder-catalogue.mjs'
 import {remainingHomeHeadings,homeRemainingHeading,effectiveHomeHeadingBody} from '../shared/cms/home-headings.mjs'
 import {caseSources,caseSourceDisplayLabel,caseManagementRows,filterCaseManagement,storeCaseManagementLink,caseManagementReturn} from '../shared/cms/case-management.mjs'
@@ -553,7 +553,29 @@ assert.equal(storeRegions.fields[0].path,'regionCities')
 assert.deepEqual(Object.keys(storeRegions.fields[0].schema.fields),['北部','中部','南部','東部','離島'])
 assert.equal(storeRegions.fields[0].schema.fields['中部'].item.label,'縣市名稱')
 const serviceEditor=pageEditors.find(p=>p.id==='service'),serviceBlocks=pageBlocks(serviceEditor,docs).filter(b=>!b.secondary)
-assert.deepEqual(serviceBlocks.map(b=>b.name),['主視覺標題','服務流程','品牌影片','服務指南'])
+assert.deepEqual(serviceBlocks.map(b=>b.name),['主視覺標題','麵包屑編輯設定','服務流程','品牌影片','服務指南'])
+{
+ const document=docs.find(d=>d.id==='view-pages-service-process'),trail=serviceBlocks.find(b=>b.name==='麵包屑編輯設定')
+ assert.deepEqual(trail.fields.map(f=>[f.path,f.label]),[['copy.breadcrumbHome','首頁連結文字'],['copy.breadcrumbList','服務流程目前位置文字']])
+ assert.equal(trail.kind,'page-breadcrumb');assert.equal(trail.href,'/service-process#service-breadcrumb')
+ assert.deepEqual(serviceBreadcrumb({}),{breadcrumbHome:'首頁',breadcrumbList:'服務流程'})
+ assert.deepEqual(serviceBreadcrumb({breadcrumbHome:' ',breadcrumbList:''}),serviceBreadcrumb({}))
+ const before=structuredClone(document.body),after=structuredClone(before)
+ for(const values of [{breadcrumbHome:'',breadcrumbList:' '},serviceBreadcrumb({})]){
+  const restored={...before,copy:{...before.copy,...values}}
+  assert(!hasPageChanges(serviceBlocks,{[document.id]:before},{[document.id]:restored}))
+  assert.deepEqual(pageChanges(serviceBlocks,[document],{[document.id]:before},{[document.id]:restored}),[])
+ }
+ Object.assign(after.copy,{breadcrumbHome:'網站首頁',breadcrumbList:'專業服務'})
+ checkPageBody(serviceEditor,document.id,before,after,document.schema);validate(after,document.schema)
+ const changes=pageChanges(serviceBlocks,[document],{[document.id]:before},{[document.id]:after})
+ assert.deepEqual(changes.map(c=>c.path),['copy.breadcrumbHome','copy.breadcrumbList'])
+ assert(changes.every(c=>c.blockId===trail.id&&c.impacts.length===1&&c.impacts[0].href===trail.href))
+ const scene=pagePositionContent(trail,previewBodies,presentation)
+ assert.equal(scene.contextImage,previewBodies['site-visuals'].images.asset_44761f00)
+ assert(!Object.hasOwn(before.copy,'breadcrumbHome'),'Existing content must not need a database migration or backfill')
+ assert.deepEqual(document.body,before)
+}
 for(const [name,oldName,anchor,field] of [
  ['服務流程','服務流程與介紹','service-intro-title','serviceSteps'],
  ['品牌影片','服務介紹影片','service-brand-video','serviceVideoSrc'],

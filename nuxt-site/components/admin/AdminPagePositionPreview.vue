@@ -11,7 +11,7 @@ import {ArrowRight,ArrowUpRight,Play,Plus,Search,MessageSquare,Download,MapPin,E
 import type {BrandPavilion} from '~/types/content'
 import type {ProductCatalogue} from '~/data/productCatalogues'
 import {destinationGroups,destinationName} from '~/shared/cms/navigation.mjs'
-import {builderCatalogueBreadcrumb,franchiseDownloadBreadcrumb,knowledgeBreadcrumb,newsBreadcrumb,productCatalogueBreadcrumb,seriesCatalogueBreadcrumb,storeBreadcrumb,storeCaseBreadcrumb} from '~/shared/cms/page-breadcrumbs.mjs'
+import {builderCatalogueBreadcrumb,franchiseDownloadBreadcrumb,knowledgeBreadcrumb,newsBreadcrumb,productCatalogueBreadcrumb,seriesCatalogueBreadcrumb,serviceBreadcrumb,storeBreadcrumb,storeCaseBreadcrumb} from '~/shared/cms/page-breadcrumbs.mjs'
 import {fixedDestinationName} from '~/shared/cms/link-settings.mjs'
 import {builderSeriesHeading} from '~/shared/cms/builder-common.mjs'
 import {builderCatalogueDocument,builderCatalogueNoticeFields,builderCatalogueNotice,builderCataloguePreviewText} from '~/shared/cms/builder-catalogue.mjs'
@@ -53,7 +53,7 @@ const isCatalogueTrail=computed(()=>props.block?.id.startsWith('series-catalogue
 const isBuilderCatalogue=computed(()=>props.block?.id.startsWith('builder-catalogues:'))
 const isProductCatalogue=computed(()=>props.block?.id.startsWith('product-catalogue:'))
 const trailCopy=computed(()=>props.bodies[props.block?.fields[0]?.documentId]?.copy)
-const pageTrail=computed(()=>props.block?.id==='news:麵包屑編輯設定'?newsBreadcrumb(trailCopy.value):props.block?.id==='stores:麵包屑編輯設定'?storeBreadcrumb(trailCopy.value):isCatalogueTrail.value?seriesCatalogueBreadcrumb(trailCopy.value):knowledgeBreadcrumb(trailCopy.value))
+const pageTrail=computed(()=>props.block?.id==='service:麵包屑編輯設定'?serviceBreadcrumb(trailCopy.value):props.block?.id==='news:麵包屑編輯設定'?newsBreadcrumb(trailCopy.value):props.block?.id==='stores:麵包屑編輯設定'?storeBreadcrumb(trailCopy.value):isCatalogueTrail.value?seriesCatalogueBreadcrumb(trailCopy.value):knowledgeBreadcrumb(trailCopy.value))
 const newsCategoryTitleActive=computed(()=>!props.focusedField||props.focusedField==='copy.text3')
 const newsCategoryEditing=computed(()=>newsCategoryTitleActive.value?'正在編輯：分類按鈕上方的標題':props.selected?.value?.label?'正在編輯：分類按鈕「'+props.selected.value.label+'」'+(props.focusedField?.endsWith('.to')?'的連結':props.focusedField?.endsWith('.label')?'的名稱':''):'正在編輯：側欄分類按鈕')
 const focusedDestination=computed(()=>{const field=props.block?.fields.find((f:any)=>f.path===props.focusedField);return field?linkSetting(field.documentId,field.path):undefined})
@@ -577,7 +577,7 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
       <p><span :class="{'is-focused':highlighted('copy.breadcrumbHome')}">{{ pageTrail.breadcrumbHome }}</span> / <span :class="{'is-focused':highlighted('copy.breadcrumbList')}">{{ pageTrail.breadcrumbList }}</span></p>
      </div>
     </header>
-    <p class="cms-field-help">{{ block?.id==='news:麵包屑編輯設定'?'編輯優惠消息總覽主視覺下方的導覽文字；首頁連結仍返回首頁，文章內頁維持原設定。':block?.id==='stores:麵包屑編輯設定'?'編輯案例門市列表上方的導覽文字；首頁連結仍返回首頁。':isCatalogueTrail?'從系列內頁進入型錄時，中間會顯示該系列的返回連結。':'列表與文章會使用同一組導覽文字。' }}</p>
+    <p class="cms-field-help">{{ block?.id==='service:麵包屑編輯設定'?'編輯服務流程主視覺標題下方的導覽文字；首頁連結仍返回首頁，服務流程為目前頁面。':block?.id==='news:麵包屑編輯設定'?'編輯優惠消息總覽主視覺下方的導覽文字；首頁連結仍返回首頁，文章內頁維持原設定。':block?.id==='stores:麵包屑編輯設定'?'編輯案例門市列表上方的導覽文字；首頁連結仍返回首頁。':isCatalogueTrail?'從系列內頁進入型錄時，中間會顯示該系列的返回連結。':'列表與文章會使用同一組導覽文字。' }}</p>
    </template>
    <template v-else-if="scene.kind==='breadcrumb'||scene.kind==='news-shared'">
     <header v-if="scene.kind==='breadcrumb'" class="cms-scene-news-hero">

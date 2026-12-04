@@ -162,6 +162,7 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
  if(documentId==='view-pages-gallery-slug-'&&(path==='copy.heroTitle'||path.startsWith('copy.breadcrumb')))return[target('所有門市案例內頁 → 頁首標題與位置導覽',(context.caseDetailRoute||'/gallery/case10')+(path==='copy.heroTitle'?'#store-case-hero':'#store-case-breadcrumb'))]
  if(documentId==='view-pages-news-index'&&path.startsWith('copy.breadcrumb'))return[target('優惠消息總覽 → 位置導覽','/news#news-breadcrumb')]
  if(documentId==='view-pages-gallery-index'&&path.startsWith('copy.breadcrumb'))return[target('案例門市列表 → 位置導覽','/gallery#gallery-breadcrumb')]
+ if(documentId==='view-pages-service-process'&&path.startsWith('copy.breadcrumb'))return[target('服務流程 → 主視覺標題下方的位置導覽','/service-process#service-breadcrumb')]
  if (documentId === seriesCatalogueDocument && path.startsWith('copy.breadcrumb'))
   return [target('品牌系列型錄 → 位置導覽','/catalogues/kitchenware-catalog#series-catalogue-breadcrumb')]
  if (documentId === 'data-catalogues' && key === 'KITCHEN_CATALOGUES' || documentId === seriesCatalogueDocument && /^copy\.text[2-4]$/.test(path))

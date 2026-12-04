@@ -124,7 +124,7 @@ const copyGroups={
  ],
  privacy:[['頁面標題與修訂日期',{field1:'頁面英文標題',text2:'條款介紹文字',text3:'最後修訂日期',text4:'公司名稱'}]],
  'service-process':[
-  ['主視覺標題',{text1:'主視覺標題'}],['服務流程',{englishLabel:'區塊英文標籤',text2:'區塊中文主標題',englishTitle:'區塊英文主標題',text6:'介紹文字'}],['品牌影片',{field7:'影片圖片說明'}],
+  ['主視覺標題',{text1:'主視覺標題'}],['麵包屑編輯設定',{breadcrumbHome:'首頁連結文字',breadcrumbList:'服務流程目前位置文字'}],['服務流程',{englishLabel:'區塊英文標籤',text2:'區塊中文主標題',englishTitle:'區塊英文主標題',text6:'介紹文字'}],['品牌影片',{field7:'影片圖片說明'}],
  ],
 }
 const componentCopyGroups={
@@ -191,6 +191,7 @@ export const pagePositions={
  ]},
  service:{hero:taichungHero,sections:[
   section('主視覺標題','頁面最上方的大標題','hero','service-page-title'),
+  section('麵包屑編輯設定','主視覺標題下方的位置導覽文字','page-breadcrumb','service-breadcrumb'),
   {...section('服務流程','流程介紹與每一步的內容','steps','service-intro-title'),aliases:['service:服務流程與介紹']},
   {...section('品牌影片','影片、封面與圖片說明','video','service-brand-video',['site-visuals','serviceVideoCover']),aliases:['service:服務介紹影片']},
   {...section('服務指南','頁面下方的常見問題','faq','service-guide'),aliases:['service:服務指南問答']},
