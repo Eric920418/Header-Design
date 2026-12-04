@@ -5804,3 +5804,5 @@ final result: passed
 - 最後視覺複核移除系統櫃聚焦項目下方混入的共用句子片段；未聚焦時優先顯示該段落的主要內容陣列，避免以設計風格／系列連結冒充步驟。聚焦段落介紹文字時仍保留該原文對照，並優先顯示該段實際內容，不以父層文章卡片取代。其他頁面維持原本預覽邏輯。
 
 - pnpm typecheck、pnpm build、工作台／共用225欄位／連結回歸通過。既有四入口／六個專題段落／舊入口／修改取消／三頁麵包屑及手機回歸通過；正式建置另逐一核對19個專題文字與連結、指定第六步／最後一張推薦案例、一般文章段落修改與還原／結語連結、三種搜尋預覽，以及型錄1440／768／390分頁後的共用欄位、原按鈕／PDF連結與無重複說明。無前端例外，原API文件不變。29頁146區塊metadata僅允許結語連結欄名與延伸按鈕位置／範圍說明兩項修正，其餘已定案欄位與種子資料相同；65文件／147版本含schema指紋未變，測試帳號已清除。證據.gstack/qa-reports/cms-knowledge-catalogue-audit-20261204/。
+
+- b8df220b92d836a34f9c0b08b18d0577a50541fd已push至origin/main，Production dpl_DCukL4tcF51nVf1MMpLjQotrbNs7為READY，兩正式域均指向本版。兩域各36份後台資產確認型錄清單下方共用設定、新結語欄名、一般文章內文預覽與正確延伸按鈕共用範圍，相關hash一致；各65份公開內容與部署前逐項相同。部署後錯誤級別日誌查詢無紀錄，正式未新增CMS帳號或改寫內容。證據cms-knowledge-catalogue-audit-20261204/knowledge-catalogue-production-assets.json與production-comparison.json；完成紀錄僅提交README，不另觸發部署。
