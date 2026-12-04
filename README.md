@@ -5753,4 +5753,6 @@ final result: passed
 
 ## 2026-12-04 首頁設計案例分組名稱調整
 
-- 依11.06.03截圖，僅將首頁「設計案例」的共用欄位分組標題改為「共用文字與按鈕」。既定四個標題欄名、欄位順序、案例輪播、查看更多按鈕／連結、右側位置及其餘已定案分組名稱保留。與前版29頁146區塊完整metadata逐項比對，僅此分組標題變更；共用225欄位回歸與pnpm build通過（既有sourcemap／JSON import attributes警告）。本機1440／768／390名稱、四個既定欄名、左側名稱與右側案例圖、其他分組與輪播／品牌系列／廚房產品名稱、無舊版重複說明／虛假修改／水平溢位／前端例外通過；API文件及65文件／147版本含schema指紋未變，自己的臨時帳號已清除。正式65份公開內容基準已唯讀保存，正式部署複驗待補。證據cms-gallery-common-title-20261204/及cms-destination-reading-release-20261122/中的gallery-common-title-*。
+- 依11.06.03截圖，僅將首頁「設計案例」的共用欄位分組標題改為「共用文字與按鈕」。既定四個標題欄名、欄位順序、案例輪播、查看更多按鈕／連結、右側位置及其餘已定案分組名稱保留。與前版29頁146區塊完整metadata逐項比對，僅此分組標題變更；共用225欄位回歸與pnpm build通過（既有sourcemap／JSON import attributes警告）。本機1440／768／390名稱、四個既定欄名、左側名稱與右側案例圖、其他分組與輪播／品牌系列／廚房產品名稱、無舊版重複說明／虛假修改／水平溢位／前端例外通過；API文件及65文件／147版本含schema指紋未變，自己的臨時帳號已清除。正式65份公開內容基準已唯讀保存，正式部署複驗完成。證據cms-gallery-common-title-20261204/及cms-destination-reading-release-20261122/中的gallery-common-title-*。
+
+- 59be13d9d474aea805bfd25d7b99bd5c6c7c5b0d已push至origin/main並部署Production dpl_VppLnh4P5Ezy4EfpraDGeDudkUkh，READY且兩正式域指向同版。兩域資產確認首頁設計案例分組「共用文字與按鈕」及先前輪播／品牌系列／廚房產品名稱仍保留，相關資產hash一致；各65份公開內容及媒體連結與部署前逐項相同。正式未建立CMS帳號或改寫資料。證據gallery-common-title-production-assets.json及cms-gallery-common-title-20261204/production-comparison.json；完成紀錄僅提交README，不再次部署。
