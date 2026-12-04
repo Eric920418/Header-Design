@@ -42,6 +42,7 @@ export function fieldLocationPresentation(id,path){
 export function fieldLocationTarget(id,path,bodies={}){
  const brand=/^PRODUCT_BRANDS\.(sakura|svago|teka)\.(label|image|name|description)$/.exec(path)
  if(id==='data-productBrands'&&brand)return{href:'/products/'+brand[1]+'#'+({label:'product-brand-breadcrumb',image:'product-brand-image',name:'sakura-product-story-title',description:'product-brand-description'}[brand[2]]),label:fieldLocationPresentation(id,path)?.label||'品牌介紹',note:brand[2]==='label'?'同一名稱也用於商品列表與商品內頁的位置導覽。':''}
+ if(id==='data-kitchenSystemCabinet'&&/^systemCabinetSelectionSteps\.\d+\.bullets(?:\.|$)/.test(path)){const index=Number(path.split('.')[1]);if(bodies[id]?.systemCabinetSelectionSteps?.[index]?.title?.startsWith('STEP6'))return{href:'/knowledge/design/systemcabinet#system-cabinet-steps',label:'第六步的條列說明',note:'這份舊版條列內容目前未顯示於官網；第六步使用「挑選步驟與推薦連結」中的文字、設計風格與廚房系列設定。'}}
  if(id==='data-kitchenSystemCabinet'&&path.startsWith('systemCabinetMaterials'))return{href:'/knowledge/design/systemcabinet#system-cabinet-materials',label:'板材比較表'}
  if(id==='view-pages-franchising-download'&&/^brochurePages\.\d+\.(label|image)$/.test(path))return{href:'/franchising/download#franchise-catalogue-preview',label:fieldLocationPresentation(id,path)?.label,note:path.endsWith('.label')?'這是後台清單的辨識名稱；官網只顯示圖片與頁碼。':''}
  if(id==='view-pages-builders-index'&&/^services\.\d+\.(label|eyebrow)$/.test(path))return{href:'/builders#builder-dedicated-services',label:fieldLocationPresentation(id,path)?.label,note:'此舊欄位目前未顯示於官網；右側僅標示服務標題與說明所在區域。'}

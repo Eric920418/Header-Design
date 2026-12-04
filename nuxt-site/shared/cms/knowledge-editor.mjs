@@ -25,3 +25,26 @@ export function legacyKnowledgeSection(block) {
   if (name === '文章結語') return '系統櫃文章結語'
   return Object.hasOwn(knowledgeArticleSections, name) ? name : ''
 }
+
+// Mirror the existing system-cabinet article; preview only, never rewrite old rows.
+export function knowledgeItemContent(value,bodies={}) {
+ const item=value&&typeof value==='object'?value:{}
+ const copy=bodies['view-pages-knowledge-design-systemcabinet']?.copy||{}
+ const stepSix=typeof item.title==='string'&&item.title.startsWith('STEP6')&&Array.isArray(item.bullets)
+ const bullets=stepSix?[
+  (copy.text10||'')+(bodies['view-pages-knowledge-design-systemcabinet']?.designStyleLinks||[]).map(s=>s.label).join('、')+(copy.text11||''),
+  copy.text12||'',
+  (copy.text13||'')+(bodies['view-pages-knowledge-design-systemcabinet']?.kitchenSeriesLinks||[]).join('、')+'。',
+ ]:item.bullets||item.highlights||[]
+ return {paragraphs:item.paragraphs||(typeof item.introduction==='string'?[item.introduction]:[]),bullets,conclusion:item.conclusion||''}
+}
+
+export function knowledgeArticleFocus(selected,path='') {
+ if(selected?.documentId!=='knowledge-articles'||!selected.value?.slug||selected.value.slug==='systemcabinet')return
+ const prefix='items.'+selected.index+'.'
+ if(!path.startsWith(prefix+'detail'))return
+ const relative=path.slice(prefix.length)
+ const match=/^detail\.sections\.(\d+)(?:\.|$)/.exec(relative)
+ const anchor=match?'cms-article-section-'+(Number(match[1])+1):relative.startsWith('detail.video')?'knowledge-detail-video-title':/^detail\.(?:closing|links)/.test(relative)?'knowledge-closing-links':'knowledge-detail-title-'+selected.value.id
+ return {relative,sectionIndex:match?Number(match[1]):undefined,href:'/knowledge/design/'+encodeURIComponent(selected.value.slug)+'#'+anchor}
+}

@@ -1,3 +1,5 @@
+import {knowledgeItemContent,knowledgeArticleFocus} from '../shared/cms/knowledge-editor.mjs'
+import {fieldLocationTarget} from '../shared/cms/field-locations.mjs'
 import {builderBrandCards,builderBrandAnchor,effectiveBuilderBrandsBody,updateBuilderBrandCards,builderBrandHeadingFields,builderBrandHeadings,builderBrandTitleParts,builderBrandHeadingAnchor} from '../shared/cms/builder-brands.mjs'
 import {franchiseNewsDocument,franchiseNewsHeadingFields,franchiseNewsHeading,franchiseNewsSecondParts,effectiveFranchiseNewsBody,franchiseNewsAnchor} from '../shared/cms/franchise-news-headings.mjs'
 import {franchiseFaqDocument,franchiseFaqHeadingFields,franchiseFaqHeading,franchiseFaqParts,effectiveFranchiseFaqBody,franchiseFaqAnchor} from '../shared/cms/franchise-faq.mjs'
@@ -1138,3 +1140,34 @@ for(const query of [{sitePage:'builder-series',block:'builder-series:主視覺�
 const builderCommitment=builderSeriesBlocks.find(b=>b.id==='builder-series:品牌承諾導覽卡片');assert(builderCommitment.aliases.includes('builder-series:品牌承諾入口'));assert.deepEqual(builderCommitment.fields.filter(f=>!f.schema.advanced).map(f=>f.path),['copy.field13','copy.text15','copy.text16','copy.text17','copy.field12']);assert.deepEqual(builderCommitment.fields.filter(f=>!f.schema.advanced).map(f=>f.label),['卡片圖片','卡片標題','卡片說明文字','導覽連結文字','導覽連結位置']);console.log('PASS clear brand commitment navigation card name, original alias, explicit field labels and caption before destination');
 
 const previewField=builderCatalogueCards.fields.find(f=>f.path==='copy.previewButtonText'),downloadField=builderCatalogueCards.fields.find(f=>f.path==='copy.text3');assert.equal(previewField.label,'預覽按鈕文字');assert.equal(downloadField.label,'下載按鈕文字');assert(builderCatalogueCards.fields.indexOf(previewField)<builderCatalogueCards.fields.indexOf(downloadField));assert.equal(pageFieldValue({[builderCatalogueDoc.id]:builderCatalogueDoc.body},previewField),'');assert.equal(previewField.schema.placeholder,builderCataloguePreviewPlaceholder(builderCatalogueDoc.body));const catalogueSnapshot=JSON.stringify(builderCatalogueDoc.body),previewEdit=structuredClone(builderCatalogueDoc.body);previewEdit.copy.previewButtonText='線上閱讀';validate(previewEdit,builderCatalogueDoc.schema);checkPageBody(builderCataloguePage,builderCatalogueDoc.id,builderCatalogueDoc.body,previewEdit,builderCatalogueDoc.schema);const previewChanges=pageChanges([builderCatalogueCards],[builderCatalogueDoc],{[builderCatalogueDoc.id]:builderCatalogueDoc.body},{[builderCatalogueDoc.id]:previewEdit});assert.equal(previewChanges.length,1);assert.equal(previewChanges[0].path,'copy.previewButtonText');assert.equal(pageChanges([builderCatalogueCards],[builderCatalogueDoc],{[builderCatalogueDoc.id]:builderCatalogueDoc.body},{[builderCatalogueDoc.id]:{...builderCatalogueDoc.body,copy:{...builderCatalogueDoc.body.copy,previewButtonText:''}}}).length,0);for(const actionLabel of ['預覽','原來的自訂文字','']){const row={actionLabel,pdfUrl:'/original.pdf'};assert.equal(builderCataloguePreviewText({},row),actionLabel);assert.equal(builderCataloguePreviewText({previewButtonText:''},row),actionLabel);assert.equal(builderCataloguePreviewText({previewButtonText:'線上閱讀'},row),'線上閱讀')}assert.equal(builderCataloguePreviewPlaceholder({catalogues:[{actionLabel:'A'},{actionLabel:'B'}]}),'留空沿用各張型錄的原文字');assert.equal(JSON.stringify(builderCatalogueDoc.body),catalogueSnapshot);assert.deepEqual(previewEdit.catalogues,builderCatalogueDoc.body.catalogues);assert.equal(previewEdit.copy.text3,builderCatalogueDoc.body.copy.text3);console.log('PASS independent shared preview/download controls, isolated optional preview edit, no phantom blank default, legacy/mixed captions and immutable PDF/cover/download data');
+
+{
+ const bodies=Object.fromEntries(docs.map(d=>[d.id,d.body])),original=JSON.stringify(bodies)
+ const knowledge=workbenchBlocks('knowledge',pageBlocks(pageEditors.find(p=>p.id==='knowledge'),docs)).find(b=>b.id==='knowledge:文章管理')
+ const steps={...knowledge,kind:'steps',fields:knowledge.fields.filter(f=>f.formGroup==='系統櫃挑選步驟')}
+ const values=bodies['data-kitchenSystemCabinet'].systemCabinetSelectionSteps
+ for(let i=0;i<values.length;i++)assert.deepEqual(pagePositionContent(steps,bodies,{},undefined,'systemCabinetSelectionSteps.'+i+'.title').items.map(item=>item.title),[values[i].title])
+ assert(pagePositionContent(steps,bodies,{},undefined,'copy.text9').bodyText.some(field=>field.path==='copy.text9'),'Focusing the real section introduction must still display its original text')
+ assert.deepEqual(pagePositionContent(steps,bodies,{}, {documentId:'knowledge-articles',caption:'父層文章卡片',value:{}},'copy.text9').items.map(item=>item.title),values.slice(0,3).map(item=>item.title),'System content must not be replaced by its parent article card')
+ assert.equal(pagePositionContent(steps,bodies,{},undefined,'systemCabinetSelectionSteps.5.title').bodyText.length,0,'Focused steps must not repeat shared sentence fragments below the actual content')
+ assert.deepEqual(pagePositionContent(steps,bodies).items.map(item=>item.title),values.slice(0,3).map(item=>item.title),'The default step preview must show steps rather than unrelated link arrays')
+ const sixth=knowledgeItemContent(values[5],bodies),changed=structuredClone(bodies)
+ changed['view-pages-knowledge-design-systemcabinet'].designStyleLinks[0].label='修改風格'
+ assert(knowledgeItemContent(values[5],changed).bullets[0].includes('修改風格'))
+ assert(!sixth.bullets[0].includes('修改風格'))
+ assert.match(fieldLocationTarget('data-kitchenSystemCabinet','systemCabinetSelectionSteps.5.bullets.0',bodies).note,/舊版/)
+ const cases={...knowledge,fields:knowledge.fields.filter(f=>f.formGroup==='系統櫃推薦案例')},caseRows=bodies['data-kitchenSystemCabinet'].systemCabinetCaseStudies
+ const last=caseRows.length-1,card=pagePositionContent(cases,bodies,{},undefined,'systemCabinetCaseStudies.'+last+'.introduction').items
+ assert.equal(card.length,1);assert.equal(card[0].value,caseRows[last])
+ assert.deepEqual(knowledgeItemContent(card[0].value,bodies),{paragraphs:[caseRows[last].introduction],bullets:caseRows[last].highlights,conclusion:caseRows[last].conclusion})
+ const article=bodies['knowledge-articles'].items.find(v=>v.slug!=='systemcabinet'),selection={documentId:'knowledge-articles',index:1,value:article}
+ assert.equal(knowledgeArticleFocus(selection,'items.1.detail.sections.2.paragraphs.0').href,'/knowledge/design/'+article.slug+'#cms-article-section-3')
+ assert.equal(knowledgeArticleFocus(selection,'items.1.detail.links.0.label').href,'/knowledge/design/'+article.slug+'#knowledge-closing-links')
+ assert.equal(knowledgeArticleFocus(selection,'items.0.detail.sections.0'),undefined)
+ assert.equal(knowledgeArticleFocus({...selection,value:{...article,slug:'systemcabinet'}},'items.1.detail.sections.0'),undefined)
+ assert.equal(knowledgeArticleFocus(selection,'items.1.summary.title'),undefined)
+ assert.equal(JSON.stringify(bodies),original)
+ const ordinary=structuredClone(steps);ordinary.id='service:服務流程'
+ assert(pagePositionContent(ordinary,bodies,{},undefined,'systemCabinetSelectionSteps.5.title').items.length>1,'Other pages keep their existing array overview')
+ console.log('PASS knowledge focused later rows, current sixth-step sources, recommended case body, exact ordinary article anchors and unchanged content/other page previews')
+}

@@ -18,7 +18,7 @@ import {pageChanges,changeImpacts,blockImpacts,pageMedia,hasPageChanges,itemPubl
 import {workbenchBlocks,pagePositionContent,itemWebsitePath,itemKey,recentArticleIndexes,updateFranchiseMarqueeImage,franchiseSupportImage,updateFranchiseFaqDestination} from '~/shared/cms/workbench.mjs'
 import {franchiseDownloadActions,franchiseDownloadSettings,franchiseMarqueeDocument,franchiseMarqueeRows,storeCaseSharedSections,storeCaseSharedPosition} from '~/shared/cms/positions.mjs'
 import {FRANCHISE_FAQ_DISPLAY_LIMIT} from '~/data/franchise'
-import {knowledgeArticlePath,knowledgeArticleSections,knowledgeSharedSections,isSystemCabinetDocument,legacyKnowledgeSection} from '~/shared/cms/knowledge-editor.mjs'
+import {knowledgeArticleFocus,knowledgeArticlePath,knowledgeArticleSections,knowledgeSharedSections,isSystemCabinetDocument,legacyKnowledgeSection} from '~/shared/cms/knowledge-editor.mjs'
 import {seriesEditorSections,seriesEditorSection,sectionForSeriesField} from '~/shared/cms/series-editor.mjs'
 import {HOME_STORES_ID,homeStoreListSchema,storeRegionCities} from '~/shared/cms/store-location.mjs'
 import {builderHomeOneDocument,builderHomeOneImage,builderHomeOneImages} from '~/shared/cms/builder-home-one.mjs'
@@ -116,6 +116,8 @@ const basePositionBlock=computed(()=>{
  if(regionField.value)return {...block,storeRegion:storeRegion.value,previewPage:`/gallery?region=${encodeURIComponent(storeRegion.value)}#gallery-filter-title`}
  if(seriesPart.value&&block)return {...block,name:seriesPart.value.name,seriesPart:seriesPart.value.id}
  if(knowledgeArticles.value){
+  const articleFocus=knowledgeArticleFocus(workbench.selection.value,focusedField.value)
+  if(articleFocus)return {...block,fields:block.fields.filter((f:any)=>!isSystemCabinetDocument(f.documentId)),previewPage:articleFocus.href}
   const group=focusedGroup.value||knowledgeSection.value
   const section=knowledgeArticleSections[group as keyof typeof knowledgeArticleSections]
   if(section&&workbench.selection.value?.value?.slug==='systemcabinet'){
@@ -157,7 +159,7 @@ const positionSelection=computed(()=>{
  if(newsOverviewSettings.value&&(!focusedField.value||focusedField.value==='copy.text3'))return undefined
  if(sharedFocus.value)return sharedFocus.value.retainSelection?workbench.selection.value:undefined
  if(focusedLink.value)return focusedLink.value.item&&focusedLink.value.documentId===workbench.selection.value?.documentId?workbench.selection.value:undefined
- return knowledgeArticles.value&&positionBlock.value?.previewPage?undefined:workbench.selection.value
+ return knowledgeArticles.value&&positionBlock.value?.previewPage&&!knowledgeArticleFocus(workbench.selection.value,focusedField.value)?undefined:workbench.selection.value
 })
 watch(()=>route.query.block,()=>{focusedGroup.value='';focusedField.value='';focusedDocument.value='';if(pageData.value&&knowledgeSection.value)void openSystemCabinet()})
 
@@ -176,6 +178,7 @@ function seriesLocation(path:string){
 }
 
 provide('cms-media-context',computed(()=>pageMedia(docs.value,bodies.value,blocks.value)))
+const seriesCatalogueCommon=computed(()=>active.value?.id==='series-catalogue:型錄管理')
 const collections=computed(()=>active.value?.fields.filter((f:any)=>f.schema.type==='array'&&!systemCabinetFields.value.includes(f))||[])
 const franchiseFaq=computed(()=>active.value?.kind==='franchise-faq')
 const faqCover=computed(()=>bodies.value[franchiseMarqueeDocument]?.copy?.field53)
@@ -456,7 +459,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
    <fieldset v-if="active?.kind==='builders-brand-intro'" :disabled="busy" class="cms-edit-form cms-collection-fields">
     <AdminItems v-for="f in collections" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </fieldset>
-   <section v-if="collections.length&&commonFields.length&&!franchiseCatalogue&&!newsOverviewSettings" class="cms-common-settings cms-shared-settings">
+   <section v-if="collections.length&&commonFields.length&&!franchiseCatalogue&&!newsOverviewSettings&&!seriesCatalogueCommon" class="cms-common-settings cms-shared-settings">
     <h3>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</h3>
     <fieldset v-for="group in partnerSettings" :key="group.title" :disabled="busy" class="cms-edit-form">
      <legend>{{ group.title }}</legend>
@@ -520,6 +523,12 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <div class="cms-field cms-region-picker"><label :for="regionLabelId">區域</label><select :id="regionLabelId" :value="storeRegion" @change="changeStoreRegion"><option v-for="region in regionNames" :key="region" :value="region">{{ region }}</option></select></div>
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="homeStoreSchema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </div><div v-else class="cms-block-field"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div></template></fieldset>
+   <details v-if="seriesCatalogueCommon&&commonFields.length" class="cms-secondary cms-catalogue-common-settings" data-position-group="catalogue-common-settings">
+    <summary>本區塊共用設定</summary>
+    <fieldset :disabled="busy" class="cms-edit-form">
+     <AdminFields v-for="f in commonFields" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
+    </fieldset>
+   </details>
    <fieldset v-if="builderNoticeFields.length" :disabled="busy" class="cms-edit-form cms-builder-notice-settings" :data-position-group="builderCatalogueNoticeAnchor">
     <legend>型錄下方說明</legend>
     <p class="cms-field-help">這兩段文字會顯示在官網型錄卡片下方。</p>

@@ -83,6 +83,7 @@ export function linkFieldPresentation(id,path){
 }
 export function linkCaptionPresentation(id,path,label){
  const explicit={
+  'knowledge-articles:items.*.detail.links.*.label':'文章結語連結文字',
   'view-pages-knowledge-design-slug-:copy.text2':'文章上方的返回連結',
   'view-pages-builders-index:copy.text5':'建商主視覺預約按鈕文字',
   'view-pages-franchising-intro:copy.text9':'主視覺第一個按鈕文字',

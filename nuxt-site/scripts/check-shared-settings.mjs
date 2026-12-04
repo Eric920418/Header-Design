@@ -121,3 +121,10 @@ const articleTemplate=await readFile(new URL('../pages/knowledge/design/[slug].v
 assert.match(articleTemplate,/<header[^>]*class="knowledge-detail__header"[^>]*>[\s\S]*id="knowledge-return-link"[\s\S]*<h1/)
 assert.equal(JSON.stringify(docs),snapshot)
 console.log('PASS knowledge return names, actual article-header location, original caption/destination and legacy group keys')
+
+const knowledgeItems=block('knowledge','knowledge:文章管理').fields.find(f=>f.documentId==='knowledge-articles').schema.item
+assert.equal(knowledgeItems.fields.detail.fields.links.item.fields.label.label,'文章結語連結文字')
+const knowledgeMore=knowledgeReturn.fields.find(f=>f.path==='copy.moreDestination')
+assert.equal(knowledgeMore.schema.sharedSetting.location,'廚房知識文章 → 更多廚房知識按鈕')
+assert.equal(knowledgeMore.schema.sharedSetting.scope,'系統櫃專題及使用延伸文章圖文區的知識文章共用')
+console.log('PASS clear knowledge closing-link label and precise shared related-article action scope')

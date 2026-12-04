@@ -25,6 +25,7 @@ import {builderHomeOneDocument,builderHomeOneImage,builderHomeOneImages} from '~
 import {builderAppointmentHeading} from '~/shared/cms/builder-appointment.mjs'
 import {FRANCHISE_FAQ_DISPLAY_LIMIT} from '~/data/franchise'
 import {serviceHeading,serviceHeadingDocument} from '~/shared/cms/service-headings.mjs'
+import {knowledgeArticleFocus,knowledgeItemContent} from '~/shared/cms/knowledge-editor.mjs'
 import {knowledgeSearchExample} from '~/shared/cms/search-settings.mjs'
 import {HOME_PROMISE_ID,homeChineseTitle} from '~/shared/cms/home-headings.mjs'
 const props=defineProps<{block:any;bodies:Record<string,any>;selected?:any;pageTitle:string;presentation?:any;focusedField?:string}>()
@@ -83,7 +84,12 @@ const storeNeighbors=computed(()=>{
 const storeSpecs=computed(()=>Object.entries(storeDetails.value?.metaLabels||{}).flatMap(([key,label])=>storeExample.value?.meta?.[key]?[{key,label,value:storeExample.value.meta[key]}]:[]))
 const captions=computed(()=>scene.value.bodyText.filter((f:any)=>(!serviceIntro.value||f.path!=='copy.text6')&&(scene.value.kind!=='table'||f.path!=='copy.text6')&&!/供語音|載入|失敗|格式欄位|頁數欄位|大小欄位/.test(f.label)))
 const media=computed(()=>scene.value.media.filter((f:any,index:number)=>index<3||highlighted(f.path)))
-const itemText=(item:any)=>{const text=item.value?.summary?.excerpt||item.value?.intro?.paragraphs||item.value?.description||item.value?.paragraphs||item.value?.detail||item.value?.copy||item.value?.quote||item.value?.excerpt||item.value?.summary||'';return Array.isArray(text)?text.join('\n'):typeof text==='string'?text:''}
+const knowledgeItem=(item:any)=>props.block?.id==='knowledge:文章管理'?knowledgeItemContent(item.value,props.bodies):undefined
+const knowledgeDetail=computed(()=>props.block?.id==='knowledge:文章管理'?knowledgeArticleFocus(props.selected,props.focusedField):undefined)
+const knowledgeArticle=computed(()=>props.selected?.value)
+const knowledgeSection=computed(()=>knowledgeDetail.value?.sectionIndex===undefined?undefined:knowledgeArticle.value?.detail?.sections?.[knowledgeDetail.value.sectionIndex])
+const knowledgeFocus=(path:string)=>knowledgeDetail.value?.relative===path||knowledgeDetail.value?.relative.startsWith(path+'.')
+const itemText=(item:any)=>{const knowledge=knowledgeItem(item);if(knowledge?.paragraphs.length)return knowledge.paragraphs.join('\n');const text=item.value?.summary?.excerpt||item.value?.intro?.paragraphs||item.value?.description||item.value?.paragraphs||item.value?.detail||item.value?.copy||item.value?.quote||item.value?.excerpt||item.value?.summary||'';return Array.isArray(text)?text.join('\n'):typeof text==='string'?text:''}
 const marqueeRows=computed(()=>{
  const body=props.bodies[franchiseMarqueeDocument]
  return franchiseMarqueeRows.map(row=>({...row,src:valueAt(body,row.image),loopSrc:valueAt(body,row.loop),description:valueAt(body,row.alt)}))
@@ -163,6 +169,28 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
      </template>
     </div>
    </template>
+   <div v-else-if="knowledgeDetail" class="cms-knowledge-detail-preview">
+    <small>{{ knowledgeArticle.summary?.title }}</small>
+    <template v-if="knowledgeSection">
+     <h3 v-if="knowledgeSection.heading" :class="{'is-focused':knowledgeFocus('detail.sections.'+knowledgeDetail.sectionIndex+'.heading')}">{{ knowledgeSection.heading }}</h3>
+     <p v-for="(paragraph,index) in knowledgeSection.paragraphs" :key="index" :class="{'is-focused':knowledgeFocus('detail.sections.'+knowledgeDetail.sectionIndex+'.paragraphs.'+index)}">{{ paragraph }}</p>
+     <AdminThumbnail v-if="knowledgeSection.image" :src="knowledgeSection.image.src" :alt="knowledgeSection.image.alt" class="cms-scene-wide-image" />
+     <section v-for="(point,index) in knowledgeSection.points" :key="index" :class="{'is-focused':knowledgeFocus('detail.sections.'+knowledgeDetail.sectionIndex+'.points.'+index)}">
+      <h4>{{ point.title }}</h4><small v-if="point.url">{{ point.url }}</small>
+      <AdminThumbnail v-if="point.image" :src="point.image.src" :alt="point.image.alt" class="cms-scene-wide-image" />
+      <p v-for="(paragraph,paragraphIndex) in point.paragraphs" :key="paragraphIndex">{{ paragraph }}</p>
+     </section>
+    </template>
+    <template v-else-if="knowledgeDetail.relative.startsWith('detail.video')">
+     <h3>{{ knowledgeArticle.detail.video?.title }}</h3><AdminThumbnail v-if="knowledgeArticle.detail.video?.cover" :src="knowledgeArticle.detail.video.cover" :alt="knowledgeArticle.detail.video.title" class="cms-scene-wide-image" />
+     <p>影片位置：文章內文之後、結語之前</p>
+    </template>
+    <template v-else-if="/^detail\.(?:closing|links)/.test(knowledgeDetail.relative)">
+     <p :class="{'is-focused':knowledgeFocus('detail.closing')}">{{ knowledgeArticle.detail.closing }}</p>
+     <p v-for="(link,index) in knowledgeArticle.detail.links" :key="index" :class="{'is-focused':knowledgeFocus('detail.links.'+index)}"><strong>{{ link.label }}</strong><small> {{ link.url }}</small></p>
+    </template>
+    <template v-else><h3>{{ knowledgeArticle.summary?.title }}</h3><AdminThumbnail :src="knowledgeArticle.detail.cover?.src||knowledgeArticle.summary?.cover" :alt="knowledgeArticle.detail.cover?.alt||knowledgeArticle.summary?.title" class="cms-scene-wide-image" /></template>
+   </div>
    <p v-else-if="scene.kind==='inactive'" class="cms-scene-a11y">官網目前沒有顯示區塊，這些設定不會出現在頁面上。</p>
    <div v-else-if="scene.kind==='franchise-invitation'" class="cms-invitation-preview" :style="{backgroundImage:'linear-gradient(180deg,rgba(15,14,13,.35),rgba(15,14,13,.88)),url('+JSON.stringify(scene.mappedImage||bodies['site-visuals']?.images?.asset_b3dcb152||'/section-6/builders/builder-hero.jpg')+')'}">
     <p data-invitation-label :class="{'is-focused':highlighted('copy.text32')}">{{ bodies['view-pages-franchising-intro']?.copy?.text32 }}</p>
@@ -662,7 +690,7 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
     <template v-else-if="scene.kind==='download'"><div class="cms-scene-download"><Download :size="28" /><p v-for="f in scene.text" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</p></div></template>
     <template v-else-if="scene.items.length">
      <AdminThumbnail v-if="scene.mappedImage&&!scene.items.some((item:any)=>item.image)" :src="scene.mappedImage" :alt="block?.name+'官網圖片'" class="cms-scene-wide-image" />
-     <div class="cms-scene-cards" :class="{'is-single':scene.items.length===1,'is-logo':scene.kind==='logos','is-catalogue':scene.kind==='catalogue','is-timeline':scene.kind==='timeline','is-step':scene.kind==='steps'}"><article v-for="(item,index) in scene.items" :key="index"><AdminThumbnail v-if="item.image" :src="item.image" :alt="item.title+'對應圖片'" :contain="['logos','products','steps'].includes(scene.kind)" /><small v-if="item.value?.number||item.value?.englishTitle||item.value?.eyebrow">{{ item.value.number||item.value.englishTitle||item.value.eyebrow }}</small><h3>{{ item.title }}</h3><p v-if="itemText(item)">{{ itemText(item) }}</p><p v-if="item.value?.enabled===false" class="cms-scene-paused">此內容目前暫停顯示</p></article></div></template>
+     <div class="cms-scene-cards" :class="{'is-single':scene.items.length===1,'is-logo':scene.kind==='logos','is-catalogue':scene.kind==='catalogue','is-timeline':scene.kind==='timeline','is-step':scene.kind==='steps'}"><article v-for="(item,index) in scene.items" :key="index"><AdminThumbnail v-if="item.image" :src="item.image" :alt="item.title+'對應圖片'" :contain="['logos','products','steps'].includes(scene.kind)" /><small v-if="item.value?.number||item.value?.englishTitle||item.value?.eyebrow">{{ item.value.number||item.value.englishTitle||item.value.eyebrow }}</small><h3>{{ item.title }}</h3><p v-if="itemText(item)">{{ itemText(item) }}</p><ul v-if="knowledgeItem(item)?.bullets.length" class="cms-knowledge-item-bullets" style="list-style:disc;padding-left:20px"><li v-for="(bullet,bulletIndex) in knowledgeItem(item)?.bullets" :key="bulletIndex">{{ bullet }}</li></ul><p v-if="knowledgeItem(item)?.conclusion">{{ knowledgeItem(item)?.conclusion }}</p><p v-if="item.value?.enabled===false" class="cms-scene-paused">此內容目前暫停顯示</p></article></div></template>
     <template v-else><div v-if="media.length>1" class="cms-scene-media-grid"><figure v-for="f in media" :key="f.path" :class="{'is-focused':highlighted(f.path)}"><AdminThumbnail :src="f.image" :alt="f.label+'對應圖片'" /><figcaption>{{ f.label }}</figcaption></figure></div><AdminThumbnail v-else-if="scene.image" :src="scene.image" :alt="block?.name+(scene.image?'對應圖片':'位置示意圖')" class="cms-scene-wide-image" :contain="!scene.image||scene.kind==='logos'" /><dl v-if="scene.details.length" class="cms-scene-details"><template v-for="f in scene.details" :key="f.label"><dt>{{ f.label }}</dt><dd>{{ f.value }}</dd></template></dl></template>
     <div v-if="focusedDestination?.button&&block?.id?.startsWith('knowledge:')&&!scene.fixedAction" class="cms-scene-buttons"><span class="is-focused">{{ focusedDestination.button }}<ArrowRight :size="13" /></span></div>
     <div v-if="!['franchise-marketing','franchise-invitation','franchise-advantages','franchise-partners','filter','results','empty','navigation','footer','form','table','comments','download'].includes(scene.kind)" class="cms-scene-reading"><p v-for="f in captions" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</p></div>
