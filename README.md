@@ -5744,3 +5744,7 @@ final result: passed
 - 依10.38.00截圖，僅將首頁「品牌系列」的共用欄位分組標題改為「共用文字與按鈕」。保留其編輯主標題／左側名稱、既定中英文欄名、欄位順序、右側位置及原圖文與連結；首頁輪播仍為「輪播圖片／輪播共用文字與按鈕」，其他區塊仍沿用定案名稱。與前版29頁146區塊完整metadata逐項比對，僅此分組標題改變；共用225欄位與工作台回歸、pnpm build通過（既有sourcemap／JSON import attributes警告）。本機1440／768／390名稱、左側原名稱／既定欄名、右側位置圖、其他分組與輪播兩處名稱、無舊版重複說明、無虛假修改／水平溢位／前端例外通過；各頁API及65文件／147版本含schema指紋未變，自己的臨時帳號已清除。正式65份公開內容基準已唯讀保存，正式部署複驗完成。證據cms-brand-common-title-20261204/及cms-destination-reading-release-20261122/中的brand-common-title-*。
 
 - a556279a46a2f0448c7d3c34b929286d280c3f38已部署Production dpl_GYPjUEHzRp2HMhpRGkpJbbRXujfQ，READY且兩正式域指向同版。兩域資產確認首頁品牌系列精準分組「共用文字與按鈕」及原輪播分組仍保留，相關資產hash相同；各65份公開內容及原媒體連結與部署前逐項相同。正式未建立CMS帳號或改寫資料。證據brand-common-title-production-assets.json及cms-brand-common-title-20261204/production-comparison.json；完成紀錄僅提交README，不再次部署。
+
+## 2026-12-04 首頁廚房產品分組名稱調整
+
+- 依10.49.23截圖，僅將首頁「廚房產品」共用欄位的分組標題改為「共用文字與按鈕」，保留既定中英文欄名、欄位順序、右側位置、原圖文與連結；輪播及品牌系列剛定案的名稱不變。與前版29頁146區塊完整metadata逐項比對，僅此分組標題變更；共用225欄位回歸及pnpm build通過（既有sourcemap／JSON import attributes警告）。本機1440／768／390標題、既定欄名、左側名稱與右側位置、輪播與品牌系列名稱、其他分組、無舊版重複說明／虛假修改／水平溢位／前端例外通過；API文件及65文件／147版本含schema指紋未變，自己的臨時帳號已清除。正式65份公開內容基準已唯讀保存，正式部署複驗待補。證據cms-products-common-title-20261204/及cms-destination-reading-release-20261122/中的products-common-title-*。
