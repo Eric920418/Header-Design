@@ -13,7 +13,7 @@ let count=0
 for(const page of pageEditors)for(const block of workbenchBlocks(page.id,pageBlocks(page,docs))){
  const before=JSON.stringify(block),clarified=clarifySharedBlock(page.id,block)
  assert.deepEqual(clarified,block,'Presentation decoration must be idempotent: '+block.id)
- if(sharedFields(clarified).length)assert.equal(clarified.sharedSettingsTitle,block.id==='home:主視覺輪播'?'輪播共用文字與按鈕':['home:品牌系列','home:廚房產品'].includes(block.id)?'共用文字與按鈕':'本區塊共用設定')
+ if(sharedFields(clarified).length)assert.equal(clarified.sharedSettingsTitle,block.id==='home:主視覺輪播'?'輪播共用文字與按鈕':['home:品牌系列','home:廚房產品','home:設計案例'].includes(block.id)?'共用文字與按鈕':'本區塊共用設定')
  assert.equal(JSON.stringify(block),before)
  for(const f of sharedFields(clarified)){
   assert(f.schema.sharedSetting,block.id+':'+f.path)
@@ -90,6 +90,7 @@ assert.equal(homeCarousel.name,'首頁輪播圖片','Approved sidebar title stay
 assert.equal(homeCarousel.sharedSettingsTitle,'輪播共用文字與按鈕')
 assert.equal(block('home','home:品牌系列').sharedSettingsTitle,'共用文字與按鈕')
 assert.equal(block('home','home:廚房產品').sharedSettingsTitle,'共用文字與按鈕')
-assert.equal(block('home','home:設計案例').sharedSettingsTitle,'本區塊共用設定')
+assert.equal(block('home','home:設計案例').sharedSettingsTitle,'共用文字與按鈕')
+assert.equal(block('home','home:全台門市據點').sharedSettingsTitle,'本區塊共用設定')
 assert(pageRenderer.includes('active?.editorTitle||active?.displayName'))
-console.log('PASS approved carousel, brand-series and kitchen-product titles; original sidebar names, stable block IDs and other common-settings names preserved')
+console.log('PASS approved carousel, brand-series, kitchen-product and gallery titles; original sidebar names, stable block IDs and other common-settings names preserved')
