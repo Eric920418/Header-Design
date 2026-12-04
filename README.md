@@ -5735,4 +5735,6 @@ final result: passed
 
 ## 2026-12-04 首頁輪播兩處標題調整
 
-- 依10.31.33截圖，僅首頁輪播編輯主標題改為「輪播圖片」，共用欄位分組改為「輪播共用文字與按鈕」。左側既定「首頁輪播圖片」、原區塊識別碼、欄位順序、右側位置、其他區塊共用設定名稱及已移除的重複說明維持原狀；原文字、圖片與連結不變。與前版29頁146區塊完整metadata逐項比對，僅兩處首頁編輯標題變更，其他名稱／欄位／順序／位置／作用範圍完整相同。共用225欄位與工作台回歸、pnpm typecheck及pnpm build通過（既有sourcemap／JSON import attributes警告）；本機1440／768／390兩處標題、左側原名稱、其他區塊原共用標題、無舊版重複說明、輪播位置圖不塌陷、無水平溢位／前端例外及無虛假修改通過。65文件／147版本含schema指紋未變，自己的臨時帳號與預覽已清除。正式公開內容基準已唯讀保存，正式部署複驗待補。證據cms-carousel-titles-20261204/及cms-destination-reading-release-20261122/中的carousel-titles-*。
+- 依10.31.33截圖，僅首頁輪播編輯主標題改為「輪播圖片」，共用欄位分組改為「輪播共用文字與按鈕」。左側既定「首頁輪播圖片」、原區塊識別碼、欄位順序、右側位置、其他區塊共用設定名稱及已移除的重複說明維持原狀；原文字、圖片與連結不變。與前版29頁146區塊完整metadata逐項比對，僅兩處首頁編輯標題變更，其他名稱／欄位／順序／位置／作用範圍完整相同。共用225欄位與工作台回歸、pnpm typecheck及pnpm build通過（既有sourcemap／JSON import attributes警告）；本機1440／768／390兩處標題、左側原名稱、其他區塊原共用標題、無舊版重複說明、輪播位置圖不塌陷、無水平溢位／前端例外及無虛假修改通過。65文件／147版本含schema指紋未變，自己的臨時帳號與預覽已清除。正式公開內容基準已唯讀保存，正式部署複驗完成。證據cms-carousel-titles-20261204/及cms-destination-reading-release-20261122/中的carousel-titles-*。
+
+- 59b6d42921a47d57b30ceae65f098ae66d29d79c已部署Production dpl_WU2FdJoGykfKNSyhbcEkzwC9bMx6，兩正式域分別inspect均為同一READY版本。兩域36份後台資產檢查確認「輪播圖片」主標題與「輪播共用文字與按鈕」分組，相關資產hash一致；各65份公開內容及媒體連結與部署前逐項相同。正式未建立CMS帳號或改寫資料。證據carousel-titles-production-assets.json與cms-carousel-titles-20261204/production-comparison.json；完成紀錄僅提交README，不再次部署。
