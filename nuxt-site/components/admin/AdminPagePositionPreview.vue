@@ -73,6 +73,7 @@ const filterImage=computed(()=>props.block?.storeRegion
  : props.presentation?.specialImage)
 const storeExampleKind=computed(()=>scene.value.kind.startsWith('store-'))
 const storeContactFocus=computed(()=>scene.value.kind==='store-info'&&['copy.text4','copy.text5','copy.text6'].includes(props.focusedField||''))
+const storeSpecFocusKey=computed(()=>scene.value.kind==='store-info'?/^metaLabels\.([^.]+)$/.exec(props.focusedField||'')?.[1]||'':'')
 const caseHeader=computed(()=>['case-header','case-breadcrumb'].includes(scene.value.kind))
 const caseHeaderTrail=computed(()=>storeCaseBreadcrumb(storeDetails.value?.copy))
 const storeDetails=computed(()=>props.bodies['view-pages-gallery-slug-'])
@@ -83,6 +84,7 @@ const storeNeighbors=computed(()=>{
  return index<0?[]:[rows[(index-1+rows.length)%rows.length],rows[(index+1)%rows.length]]
 })
 const storeSpecs=computed(()=>Object.entries(storeDetails.value?.metaLabels||{}).flatMap(([key,label])=>storeExample.value?.meta?.[key]?[{key,label,value:storeExample.value.meta[key]}]:[]))
+const displayedStoreSpecs=computed(()=>storeSpecFocusKey.value&&storeSpecs.value.some(spec=>spec.key===storeSpecFocusKey.value)?storeSpecs.value.filter(spec=>spec.key===storeSpecFocusKey.value):storeSpecs.value)
 const captions=computed(()=>scene.value.bodyText.filter((f:any)=>(!serviceIntro.value||f.path!=='copy.text6')&&(scene.value.kind!=='table'||f.path!=='copy.text6')&&!/供語音|載入|失敗|格式欄位|頁數欄位|大小欄位/.test(f.label)))
 const media=computed(()=>scene.value.media.filter((f:any,index:number)=>index<3||highlighted(f.path)))
 const knowledgeItem=(item:any)=>props.block?.id==='knowledge:文章管理'?knowledgeItemContent(item.value,props.bodies):undefined
@@ -303,8 +305,8 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
    </template>
    <template v-else-if="storeExampleKind">
     <template v-if="storeExample&&storeDetails">
-     <AdminThumbnail v-if="!storeContactFocus" :src="storeExample.images?.[0]||storeExample.cover" :alt="storeExample.storeName+'案例照片'" class="cms-scene-wide-image" />
-     <h3 v-if="!storeContactFocus">{{ storeExample.title }}</h3>
+     <AdminThumbnail v-if="!storeContactFocus&&!storeSpecFocusKey" :src="storeExample.images?.[0]||storeExample.cover" :alt="storeExample.storeName+'案例照片'" class="cms-scene-wide-image" />
+     <h3 v-if="!storeContactFocus&&!storeSpecFocusKey">{{ storeExample.title }}</h3>
      <div v-if="scene.kind==='store-booking'" class="cms-scene-buttons">
       <span :class="{'is-focused':highlighted('copy.text2')||highlighted('copy.field1')}">{{ storeDetails.copy.text2 }}<ArrowRight :size="13" /></span>
      </div>
@@ -318,9 +320,9 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
      <template v-else-if="scene.kind==='store-info'">
       <h3 v-if="!storeContactFocus&&storeSpecs.length" :class="{'is-focused':highlighted('copy.text3')}">{{ storeDetails.copy.text3 }}</h3>
       <dl v-if="!storeContactFocus&&storeSpecs.length" class="cms-scene-details">
-       <template v-for="spec in storeSpecs" :key="spec.key"><dt :class="{'is-focused':highlighted('metaLabels.'+spec.key)}">{{ spec.label }}</dt><dd>{{ spec.value }}</dd></template>
+       <template v-for="spec in displayedStoreSpecs" :key="spec.key"><dt :class="{'is-focused':highlighted('metaLabels.'+spec.key)}">{{ spec.label }}</dt><dd>{{ spec.value }}</dd></template>
       </dl>
-      <template v-if="storeExample.contact">
+      <template v-if="storeExample.contact&&!storeSpecFocusKey">
        <h3 :class="{'is-focused':highlighted('copy.text4')}">{{ storeDetails.copy.text4 }}</h3>
        <p>{{ storeExample.contact.address }}</p>
        <div class="cms-scene-buttons">
