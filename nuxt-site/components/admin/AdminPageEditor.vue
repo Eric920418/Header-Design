@@ -179,6 +179,7 @@ function seriesLocation(path:string){
 
 provide('cms-media-context',computed(()=>pageMedia(docs.value,bodies.value,blocks.value)))
 const seriesCatalogueCommon=computed(()=>active.value?.id==='series-catalogue:型錄管理')
+const serviceFlowCommon=computed(()=>active.value?.id==='service:服務流程')
 const collections=computed(()=>active.value?.fields.filter((f:any)=>f.schema.type==='array'&&!systemCabinetFields.value.includes(f))||[])
 const franchiseFaq=computed(()=>active.value?.kind==='franchise-faq')
 const faqCover=computed(()=>bodies.value[franchiseMarqueeDocument]?.copy?.field53)
@@ -459,7 +460,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
    <fieldset v-if="active?.kind==='builders-brand-intro'" :disabled="busy" class="cms-edit-form cms-collection-fields">
     <AdminItems v-for="f in collections" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </fieldset>
-   <section v-if="collections.length&&commonFields.length&&!franchiseCatalogue&&!newsOverviewSettings&&!seriesCatalogueCommon" class="cms-common-settings cms-shared-settings">
+   <section v-if="collections.length&&commonFields.length&&!franchiseCatalogue&&!newsOverviewSettings&&!seriesCatalogueCommon&&!serviceFlowCommon" class="cms-common-settings cms-shared-settings">
     <h3>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</h3>
     <fieldset v-for="group in partnerSettings" :key="group.title" :disabled="busy" class="cms-edit-form">
      <legend>{{ group.title }}</legend>
@@ -524,6 +525,12 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="homeStoreSchema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </div><div v-else class="cms-block-field"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div></template></fieldset>
    <details v-if="seriesCatalogueCommon&&commonFields.length" class="cms-secondary cms-catalogue-common-settings" data-position-group="catalogue-common-settings">
+    <summary>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</summary>
+    <fieldset :disabled="busy" class="cms-edit-form">
+     <AdminFields v-for="f in commonFields" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
+    </fieldset>
+   </details>
+   <details v-if="serviceFlowCommon&&commonFields.length" class="cms-secondary cms-service-common-settings" data-position-group="service-common-settings">
     <summary>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</summary>
     <fieldset :disabled="busy" class="cms-edit-form">
      <AdminFields v-for="f in commonFields" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
