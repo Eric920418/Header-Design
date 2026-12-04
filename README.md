@@ -5756,3 +5756,7 @@ final result: passed
 - 依11.06.03截圖，僅將首頁「設計案例」的共用欄位分組標題改為「共用文字與按鈕」。既定四個標題欄名、欄位順序、案例輪播、查看更多按鈕／連結、右側位置及其餘已定案分組名稱保留。與前版29頁146區塊完整metadata逐項比對，僅此分組標題變更；共用225欄位回歸與pnpm build通過（既有sourcemap／JSON import attributes警告）。本機1440／768／390名稱、四個既定欄名、左側名稱與右側案例圖、其他分組與輪播／品牌系列／廚房產品名稱、無舊版重複說明／虛假修改／水平溢位／前端例外通過；API文件及65文件／147版本含schema指紋未變，自己的臨時帳號已清除。正式65份公開內容基準已唯讀保存，正式部署複驗完成。證據cms-gallery-common-title-20261204/及cms-destination-reading-release-20261122/中的gallery-common-title-*。
 
 - 59be13d9d474aea805bfd25d7b99bd5c6c7c5b0d已push至origin/main並部署Production dpl_VppLnh4P5Ezy4EfpraDGeDudkUkh，READY且兩正式域指向同版。兩域資產確認首頁設計案例分組「共用文字與按鈕」及先前輪播／品牌系列／廚房產品名稱仍保留，相關資產hash一致；各65份公開內容及媒體連結與部署前逐項相同。正式未建立CMS帳號或改寫資料。證據gallery-common-title-production-assets.json及cms-gallery-common-title-20261204/production-comparison.json；完成紀錄僅提交README，不再次部署。
+
+## 2026-12-04 首頁品牌承諾三個欄名簡化
+
+- 依11.06.11截圖，僅首頁「品牌承諾」編輯畫面的三個欄名改為「按鈕文字、按鈕連結、影片網址」。相同影片在「共用背景與影片」仍保留原具體名稱；原欄位識別、按鈕／連結角色、文字值、目的地、MP4網址及封面保留，其他已定案欄名與位置不變。與前版29頁146區塊完整metadata逐項比對，僅此三個顯示label及schema.label改變，其餘資料、欄位順序、角色、位置與共用管理頁名稱完全相同。共用225欄位／工作台回歸與pnpm build通過（既有sourcemap／JSON import attributes警告）。本機1440／768／390三欄名稱、原文字／目的地／MP4網址、精準右側連結位置與影片高亮、無重複說明／虛假修改／前端例外及原API文件不變通過；本機舊schema缺少brandVideoSrc，影片欄使用隔離GET回應測試資料，帶入程式宣告schema與正式原MP4網址，不補寫資料庫；共用影片頁舊名稱由靜態schema測試確認。65文件／147版本含schema指紋未變，自己的臨時帳號已清除。正式65份公開內容基準已唯讀保存，正式部署複驗待補。證據cms-promise-field-names-20261204/及cms-destination-reading-release-20261122/中的promise-field-names-*。

@@ -94,3 +94,10 @@ assert.equal(block('home','home:設計案例').sharedSettingsTitle,'共用文字
 assert.equal(block('home','home:全台門市據點').sharedSettingsTitle,'本區塊共用設定')
 assert(pageRenderer.includes('active?.editorTitle||active?.displayName'))
 console.log('PASS approved carousel, brand-series, kitchen-product and gallery titles; original sidebar names, stable block IDs and other common-settings names preserved')
+
+const promise=block('home','home:品牌承諾')
+for(const [documentId,path,label]of [['view-components-home-HomeWhatWeDo','copy.text9','按鈕文字'],['view-components-home-HomeWhatWeDo','copy.field8','按鈕連結'],['site-visuals','brandVideoSrc','影片網址']]){const f=promise.fields.find(f=>f.documentId===documentId&&f.path===path);assert.equal(f.label,label);assert.equal(f.schema.label,label)}
+assert(promise.fields.find(f=>f.path==='copy.text9').schema.linkCaption)
+assert(promise.fields.find(f=>f.path==='copy.field8').schema.destination)
+assert.equal(field('visuals','visuals:首頁品牌影片','brandVideoSrc').label,'首頁品牌承諾影片網址（MP4）')
+console.log('PASS three scoped brand-promise field labels; original button/link metadata and shared video editor label preserved')

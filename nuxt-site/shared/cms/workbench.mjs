@@ -15,13 +15,14 @@ const home=[
  ['品牌承諾','品牌承諾','品牌介紹與影片','video'],
  ['全台門市據點','全台門市據點','門市查詢入口','stores'],
 ]
+const homePromiseLabels={'view-components-home-HomeWhatWeDo:copy.text9':'按鈕文字','view-components-home-HomeWhatWeDo:copy.field8':'按鈕連結','site-visuals:brandVideoSrc':'影片網址'}
 // Display groups only; original document paths and server write scopes stay intact.
 export function workbenchBlocks(page,blocks,recentArticles){
  const result=[]
  for(const b of blocks){
   const h=page==='home'&&home.find(i=>b.id==='home:'+i[0])
   const old=page==='knowledge'&&b.name==='文章管理'?'文章列表':page.startsWith('news-')&&/管理$/.test(b.name)?'消息列表':''
-  const fields=b.fields.map(f=>f.documentId==='news-articles'?{...f,schema:{...f.schema,label:({'news':'文章清單','news-latest':'文章清單','news-activities':'文章清單','news-video':'影音清單','franchise':'文章清單'})[page]||f.label,newItemLabel:({'news':'消息','news-latest':'消息','news-activities':'活動','news-video':'影片'})[page]||'文章',...(f.schema.newsOverview||page==='news-activities'?{searchLabel:'搜尋文章標題'}:page==='news-video'?{searchLabel:'搜尋影音標題'}:{})}}:f)
+  const fields=b.fields.map(f=>f.documentId==='news-articles'?{...f,schema:{...f.schema,label:({'news':'文章清單','news-latest':'文章清單','news-activities':'文章清單','news-video':'影音清單','franchise':'文章清單'})[page]||f.label,newItemLabel:({'news':'消息','news-latest':'消息','news-activities':'活動','news-video':'影片'})[page]||'文章',...(f.schema.newsOverview||page==='news-activities'?{searchLabel:'搜尋文章標題'}:page==='news-video'?{searchLabel:'搜尋影音標題'}:{})}}:f).map(f=>{const label=b.id==='home:品牌承諾'?homePromiseLabels[f.documentId+':'+f.path]:undefined;return label?{...f,label,schema:{...f.schema,label}}:f})
   result.push(decoratePosition(page,{...b,...(b.id==='home:主視覺輪播'?{editorTitle:'輪播圖片'}:{}),name:h?.[1]||b.name,hint:b.hint||h?.[2]||(b.secondary&&b.name==='顯示與搜尋設定'?'官網顯示開關與搜尋結果文字':undefined)||(b.fields.some(f=>f.schema.type==='array')?'圖片、文字與順序':'標題、介紹與按鈕'),kind:b.kind||h?.[3]||(/門市|品牌館/.test(b.name)?'stores':/型錄/.test(b.name)?'catalogue':'content'),fields,aliases:[...new Set([b.id,...b.aliases||[],...(old?[page+':'+old]:[])])]}))
  }
  if(page==='franchise'){
