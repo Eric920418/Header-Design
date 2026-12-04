@@ -72,6 +72,7 @@ const filterImage=computed(()=>props.block?.storeRegion
  ? props.bodies['data-storeCases']?.storeCases?.find((store:any)=>store.region===props.block.storeRegion&&store.cover)?.cover
  : props.presentation?.specialImage)
 const storeExampleKind=computed(()=>scene.value.kind.startsWith('store-'))
+const storeContactFocus=computed(()=>scene.value.kind==='store-info'&&['copy.text4','copy.text5','copy.text6'].includes(props.focusedField||''))
 const caseHeader=computed(()=>['case-header','case-breadcrumb'].includes(scene.value.kind))
 const caseHeaderTrail=computed(()=>storeCaseBreadcrumb(storeDetails.value?.copy))
 const storeDetails=computed(()=>props.bodies['view-pages-gallery-slug-'])
@@ -302,8 +303,8 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
    </template>
    <template v-else-if="storeExampleKind">
     <template v-if="storeExample&&storeDetails">
-     <AdminThumbnail :src="storeExample.images?.[0]||storeExample.cover" :alt="storeExample.storeName+'案例照片'" class="cms-scene-wide-image" />
-     <h3>{{ storeExample.title }}</h3>
+     <AdminThumbnail v-if="!storeContactFocus" :src="storeExample.images?.[0]||storeExample.cover" :alt="storeExample.storeName+'案例照片'" class="cms-scene-wide-image" />
+     <h3 v-if="!storeContactFocus">{{ storeExample.title }}</h3>
      <div v-if="scene.kind==='store-booking'" class="cms-scene-buttons">
       <span :class="{'is-focused':highlighted('copy.text2')||highlighted('copy.field1')}">{{ storeDetails.copy.text2 }}<ArrowRight :size="13" /></span>
      </div>
@@ -315,8 +316,8 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
       <small>此按鈕位於門市資訊標題旁。</small>
      </section>
      <template v-else-if="scene.kind==='store-info'">
-      <h3 v-if="storeSpecs.length" :class="{'is-focused':highlighted('copy.text3')}">{{ storeDetails.copy.text3 }}</h3>
-      <dl v-if="storeSpecs.length" class="cms-scene-details">
+      <h3 v-if="!storeContactFocus&&storeSpecs.length" :class="{'is-focused':highlighted('copy.text3')}">{{ storeDetails.copy.text3 }}</h3>
+      <dl v-if="!storeContactFocus&&storeSpecs.length" class="cms-scene-details">
        <template v-for="spec in storeSpecs" :key="spec.key"><dt :class="{'is-focused':highlighted('metaLabels.'+spec.key)}">{{ spec.label }}</dt><dd>{{ spec.value }}</dd></template>
       </dl>
       <template v-if="storeExample.contact">

@@ -89,7 +89,7 @@ const copyGroups={
  ],
  'gallery-slug-':[
   ['主視覺標題',{heroTitle:'主視覺標題'}],['麵包屑編輯設定',{breadcrumbHome:'首頁連結文字',breadcrumbParent:'案例門市連結文字',breadcrumbDetail:'門市內頁目前位置文字'}],
-  ['上方到店預約',{field1:'前往頁面',text2:'按鈕文字（兩處共用）'}],['門市資訊旁到店預約',{storeBookingDestination:'前往頁面'}],['案例規格',{text3:'案例規格標題',text4:'門市資訊標題',text5:'LINE 按鈕文字',text6:'地圖按鈕文字'}],
+  ['上方到店預約',{field1:'前往頁面',text2:'按鈕文字（兩處共用）'}],['門市資訊旁到店預約',{storeBookingDestination:'前往頁面'}],['案例規格',{text3:'案例規格標題',text4:'門市聯絡資訊標題',text5:'LINE 按鈕文字',text6:'Google Map 按鈕文字'}],
   ['上一篇與下一篇',{text7:'上一篇按鈕文字',text8:'下一篇按鈕文字'}],['顧客評論',{text9:'留言區標題'}],
  ],
  'knowledge-index':[['主視覺標題',{text1:'主視覺標題'}]],
