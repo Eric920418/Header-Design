@@ -5789,3 +5789,5 @@ final result: passed
 - 依13.17.25截圖，僅將一般文章共用返回連結的分組、文字欄與連結欄顯示名稱統一為「文章上方的返回連結」，右側同步採用同名；修正原位置說明誤寫文章底部的問題。實際官網knowledge-return-link位於文章標題前的header，不移動官網版面。
 - 原按鈕文字、/knowledge連結、資料路徑、舊分組識別、延伸文章／系統櫃其他設定及先前定案內容保留。
 - 共用225欄位／工作台／連結回歸、pnpm typecheck與pnpm build通過。本機1440／768／390三尺寸分組、兩欄名稱、右側對照與精準錨點、舊入口、未儲存文字修改／還原及原官網上方返回連結實際跳轉通過，無前端例外。29頁146區塊metadata比對只有兩個返回欄位名稱／位置說明改變，所有其餘欄位、種子值、65文件／147版本含schema指紋相同；自己的臨時帳號已清除。證據.gstack/qa-reports/cms-knowledge-return-20261204/，正式65份公開內容基準已唯讀保存。
+
+- a16139430cc4b22a766312e2ab9c79b35f5a47f3已push至origin/main並部署Production dpl_4ArSkvwZHvwwn1vopKRHM1ce4LzF，READY且兩正式域指向此版。兩域後台資產含精準返回欄名與knowledge-return-link錨點，相關hash一致；各65份公開內容與部署前逐項相同。部署後錯誤級別日誌查詢無紀錄，正式未建立CMS帳號或改寫內容。證據cms-knowledge-return-20261204/knowledge-return-production-assets.json及production-comparison.json；完成紀錄僅提交README，不另觸發部署。
