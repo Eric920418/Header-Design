@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {sectionHeadingLabel} from '~/shared/cms/heading-labels.mjs'
 import {builderCommonTarget,builderCommonGroups} from '~/shared/cms/builder-common.mjs'
 import {updateBuilderBrandCards,isBuilderBrandHeading,builderBrandHeadingAnchor} from '~/shared/cms/builder-brands.mjs'
 import {franchiseNewsAnchor,isFranchiseNewsHeading} from '~/shared/cms/franchise-news-headings.mjs'
@@ -218,6 +219,7 @@ const partnerSettings=computed(()=>builderCommonGroups(active.value,commonFields
 const brochureSettings=computed(()=>franchiseDownloadCommon.value?commonFields.value.filter(f=>franchiseDownloadActions.includes(f.path)):[])
 const downloadSettings=computed(()=>franchiseDownloadCommon.value?franchiseDownloadSettings.map(group=>({...group,fields:commonFields.value.filter(f=>group.fields.includes(f.path))})):[])
 const mainFields=computed(()=>commonFields.value.filter(f=>!brochureSettings.value.includes(f)&&!downloadSettings.value.some(group=>group.fields.includes(f))))
+const mainSectionSettings=computed(()=>!active.value?.secondary&&mainFields.value.some(f=>sectionHeadingLabel(f.schema.sharedSetting?.sourceLabel||f.label)))
 const sharedFormGroups=computed(()=>{
  const groups=sharedStoreCases.value?storeCaseSharedSections:sharedNews.value?newsSharedGroups:sharedKnowledge.value?knowledgeSharedSections:inspirationSharedGroups
  return Object.entries(groups).map(([key,group])=>({
@@ -425,7 +427,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
  <div class="cms-page-edit-layout">
   <nav class="cms-block-nav cms-panel" aria-label="官網區塊"><h2>選擇{{ title==='首頁'?'首頁':'官網' }}區塊</h2><button v-for="b in navigationBlocks.filter(b=>!('secondary' in b&&b.secondary))" :key="b.id" type="button" :aria-current="currentLocation===b.id?'location':undefined" @click="chooseLocation(b.id)"><AdminThumbnail :src="blockPicture(b)" :alt="b.name+'區塊縮圖'" /><span><strong>{{ b.displayName||b.name }}</strong><small>{{ b.hint }}</small></span><i v-if="modified.some(m=>m.id===b.id)" aria-label="尚未儲存">●</i></button><details v-if="blocks.some(b=>b.secondary)"><summary>其他設定</summary><button v-for="b in blocks.filter(b=>b.secondary)" :key="b.id" type="button" @click="selectBlock(b.id)"><AdminThumbnail :src="blockPicture(b)" :alt="b.name+'區塊縮圖'" /><span>{{ b.displayName||b.name }}</span></button></details></nav>
   <div class="cms-page-form cms-panel">
-   <div class="cms-block-heading"><div><h2 class="cms-block-title" tabindex="-1">{{ seriesPart?.name||active?.displayName||active?.name }}</h2><p v-if="!caseManagement" class="cms-field-help">{{ seriesPart?.hint||active?.hint }}<template v-if="collections.length&&!newsArticleList">；選內容看位置，按「編輯」修改。</template></p></div><button type="button" class="cms-button cms-position-toggle" data-cms-keep-field @click="positionOpen=true">看位置</button></div>
+   <div class="cms-block-heading"><div><h2 class="cms-block-title" tabindex="-1">{{ seriesPart?.name||active?.displayName||active?.name }}</h2></div><button type="button" class="cms-button cms-position-toggle" data-cms-keep-field @click="positionOpen=true">看位置</button></div>
    <section v-if="active?.heroEditing" class="cms-hero-guidance cms-case-scope" aria-label="主視覺圖片編輯說明">
     <p>{{ active.heroEditing.description }}</p>
     <p><strong>{{ active.heroEditing.mode==='shared'?'更換共用圖片會影響：':'圖片使用範圍：' }}</strong>{{ active.heroEditing.scope }}</p>
@@ -455,12 +457,9 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <AdminItems v-for="f in collections" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </fieldset>
    <section v-if="collections.length&&commonFields.length&&!franchiseCatalogue&&!newsOverviewSettings" class="cms-common-settings cms-shared-settings">
-    <h3>{{ franchiseFaq||franchiseNews?'本區塊共用設定':active?.sharedSettingsTitle|| (newsRecent?'側欄標題設定':active?.kind==='product-care'?'選購指南標題與共用文字':active?.id==='home:主視覺輪播'?'輪播區塊共用設定':'本區塊共用設定') }}</h3>
-    <p v-if="active?.kind==='builders-strengths'" class="cms-field-help">這些文字顯示在官網圖文旁，留空時沿用官網原文。</p>
-    <p v-if="active?.kind==='builders-appointment'" class="cms-field-help">中英文主標題及前置英文留空時沿用官網原文。</p>
+    <h3>本區塊共用設定</h3>
     <fieldset v-for="group in partnerSettings" :key="group.title" :disabled="busy" class="cms-edit-form">
      <legend>{{ group.title }}</legend>
-     <p class="cms-field-help">{{ group.help }}</p>
      <AdminFields v-for="f in group.fields" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
     </fieldset>
     <fieldset v-if="!partnerSettings.length" :disabled="busy" class="cms-edit-form" :class="{'cms-franchise-support-settings':active?.kind==='franchise-support'}">
@@ -529,7 +528,6 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
    <fieldset v-if="sharedInspiration||sharedKnowledge||sharedNews||sharedStoreCases" :disabled="busy" class="cms-edit-form">
     <fieldset v-for="group in sharedFormGroups" :key="group.key" :data-position-group="group.key" class="cms-inspiration-form-group" :class="{'cms-news-link-settings':sharedNews}">
      <legend>{{ group.title }}</legend>
-     <p v-if="group.help" class="cms-field-help">{{ group.help }}</p>
      <AdminFields v-for="field in group.fields" :key="field.documentId+':'+field.path" :model-value="pageFieldValue(bodies,field)" :schema="field.schema" :document-id="field.documentId" :path="field.path" @update:model-value="update(field,$event)" />
     </fieldset>
    </fieldset>
@@ -541,7 +539,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <AdminFields :key="cityListPath" :model-value="pageFieldValue(bodies,regionField)?.[storeRegion]" :schema="regionField.schema.fields[storeRegion]" :document-id="regionField.documentId" :path="cityListPath" @update:model-value="update(regionField,{...pageFieldValue(bodies,regionField),[storeRegion]:$event})" />
    </fieldset>
    <template v-else-if="!collections.length">
-    <fieldset :disabled="busy" class="cms-edit-form" :class="{'cms-franchise-download-fields':brochureSettings.length}"><div v-for="f in mainFields" :key="f.documentId+':'+f.path" class="cms-block-field" :class="{'cms-block-field-long':brochureSettings.length&&(f.schema.format==='media'||f.path==='copy.text9')}"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div></fieldset>
+    <fieldset :disabled="busy" class="cms-edit-form" :class="{'cms-franchise-download-fields':brochureSettings.length}"><legend v-if="mainSectionSettings">本區塊共用設定</legend><div v-for="f in mainFields" :key="f.documentId+':'+f.path" class="cms-block-field" :class="{'cms-block-field-long':brochureSettings.length&&(f.schema.format==='media'||f.path==='copy.text9')}"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div></fieldset>
     <section v-if="brochureSettings.length" class="cms-download-actions-settings">
      <h3>預覽與下載按鈕</h3>
      <p class="cms-field-help">更換 PDF 請到「型錄管理」。</p>
@@ -551,7 +549,6 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     </section>
     <details v-for="group in downloadSettings" :key="active.id+group.name" class="cms-secondary" :open="legacyDownloadGroup?.name===group.name" :data-position-group="group.name">
      <summary>{{ group.name }}</summary>
-     <p class="cms-field-help">{{ group.help }}</p>
      <fieldset :disabled="busy" class="cms-edit-form">
       <AdminFields v-for="f in group.fields" :key="f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
      </fieldset>

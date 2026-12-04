@@ -1,3 +1,4 @@
+import {sectionHeadingLabel} from './heading-labels.mjs'
 import {builderCommonField} from './builder-common.mjs'
 import {builderBrandHeadingDocument,builderBrandHeadingFields} from './builder-brands.mjs'
 import {franchiseNewsDocument,franchiseNewsHeadingFields} from './franchise-news-headings.mjs'
@@ -60,6 +61,7 @@ function clarifiedLabel(field,place){
  const old=field.label||''
  if(builderCommonField(field.documentId,field.path))return builderCommonField(field.documentId,field.path).label
  if(specific[field.documentId+':'+field.path])return specific[field.documentId+':'+field.path]
+ if(sectionHeadingLabel(old))return sectionHeadingLabel(old)
  if(field.schema.destination||field.schema.linkCaption)return old
  if(/^區塊/.test(old))return place+'的'+old.replace(/^區塊/,'')
  if(/^主標題前置/.test(old))return place+'的'+old
@@ -84,7 +86,7 @@ export function clarifySharedBlock(page,block){
   const help=[field.schema.help,'官網位置：'+location+'。'+scope+'。'].filter(Boolean).join(' ')
   return {...field,label,searchTerms:(field.searchTerms||'')+' '+field.label,schema:{...field.schema,label,help,sharedSetting}}
  })
- return {...block,fields,sharedSettingsTitle:/^(builders|builder-series|builder-catalogues):/.test(block.id)?'本區塊共用設定':block.id==='builders:廚房品牌介紹'?'本區塊共用設定':block.id==='franchise:專業品牌實力'?'區塊標題、介紹與卡片編號':block.id==='franchise:加盟夥伴真實分享'?'區塊標題與共用影片':place+'的共用文字與按鈕'}
+ return {...block,fields,sharedSettingsTitle:'本區塊共用設定'}
 }
 export function focusedSharedSetting(block,bodies,path='',documentId=''){
  const fields=(block?.fields||[]).filter(f=>f.schema.sharedSetting)

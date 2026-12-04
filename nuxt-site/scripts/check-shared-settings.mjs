@@ -1,3 +1,4 @@
+import {sectionHeadingLabel,headingLabels} from '../shared/cms/heading-labels.mjs'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {clarifySharedBlock,focusedSharedSetting,previewFieldRole,sharedFields,newsSharedGroups,newsSharedGroup} from '../shared/cms/shared-settings.mjs'
@@ -12,6 +13,7 @@ let count=0
 for(const page of pageEditors)for(const block of workbenchBlocks(page.id,pageBlocks(page,docs))){
  const before=JSON.stringify(block),clarified=clarifySharedBlock(page.id,block)
  assert.deepEqual(clarified,block,'Presentation decoration must be idempotent: '+block.id)
+ if(sharedFields(clarified).length)assert.equal(clarified.sharedSettingsTitle,'本區塊共用設定')
  assert.equal(JSON.stringify(block),before)
  for(const f of sharedFields(clarified)){
   assert(f.schema.sharedSetting,block.id+':'+f.path)
@@ -67,3 +69,17 @@ const header=block('menu','menu:左側主導覽'),row=bodies['view-components-Si
 assert(pagePositionContent(header,bodies,{}, {value:row}).buttons.some(f=>f.path==='copy.text2'))
 assert.equal(JSON.stringify(docs),snapshot)
 console.log(`PASS ${count} common field roots: immutable/idempotent labels, explicit locations and scope, stable source roles, conditional absent specs, per-card selection, original values and live-page anchors`)
+
+for(const label of [...Object.values(headingLabels),'區塊中文主標題（第一段）','區塊英文主標題'])assert.equal(sectionHeadingLabel(label),label)
+for(const label of ['主視覺第一個按鈕文字','文章標題','卡片標題','圖片說明（替代文字）','固定連結位置','底部分類導覽'])assert.equal(sectionHeadingLabel(label),undefined)
+for(const [page,id,path,label]of [
+ ['home','home:品牌系列','copy.englishLabel','區塊英文標籤'],['home','home:品牌系列','copy.englishLead','主標題前置英文'],['home','home:品牌系列','copy.chineseTitle','區塊中文主標題'],['home','home:設計案例','copy.englishTitleFirst','區塊英文主標題（第一段）'],['service','service:服務流程','copy.englishTitle','區塊英文主標題'],['franchise-download','franchise-download:區塊共用設定','copy.text5','型錄簡介標題（第一行）'],['franchise','franchise:加盟資格與條件','copy.text47','加盟流程下方的資格條件標題']
+])assert.equal(field(page,id,path).label,label)
+const fieldRenderer=await readFile(new URL('../components/admin/AdminFields.vue',import.meta.url),'utf8'),pageRenderer=await readFile(new URL('../components/admin/AdminPageEditor.vue',import.meta.url),'utf8')
+assert(!fieldRenderer.includes('fieldError||schema.help'))
+assert(fieldRenderer.includes('v-if="fieldError" :id="hintId" class="cms-inline-error" role="alert"'))
+assert(!pageRenderer.includes('seriesPart?.hint||active?.hint'))
+assert(!pageRenderer.includes('這些文字顯示在官網圖文旁，留空時沿用官網原文。'))
+assert(!pageRenderer.includes('中英文主標題及前置英文留空時沿用官網原文。'))
+assert(pageRenderer.includes('<legend v-if="mainSectionSettings">本區塊共用設定</legend>'))
+console.log('PASS canonical section headings, unified common-settings titles, approved special labels, field errors with descriptions and no repeated field-help rendering')

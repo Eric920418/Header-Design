@@ -19,3 +19,9 @@ const aliases = {
 }
 
 export const headingFieldLabel = label => aliases[label] || label
+
+// Exact section-heading labels only; article, button and card names keep their approved wording.
+export function sectionHeadingLabel(label='') {
+ const canonical=headingFieldLabel(label)
+ return /^(?:區塊(?:英文標籤|中文主標題|英文主標題)(?:（第[一二三四]段）)?|主標題前置英文)$/.test(canonical)?canonical:undefined
+}
