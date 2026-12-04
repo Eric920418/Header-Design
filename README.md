@@ -5814,3 +5814,9 @@ final result: passed
 - 共用225欄位與工作台回歸、pnpm typecheck及pnpm build通過。29頁146區塊metadata逐項比對僅此一組標題與兩個顯示label／schema.label改變，來源路徑、角色、順序、其他欄名與種子資料相同。本機1440／768／390確認精準三名稱、分頁下方位置、初始收合／展開、原按鈕值與右側連結、暫存文字修改／還原、無重複說明／水平溢位／前端例外，API文件及65文件／147版本含schema指紋不變；測試帳號已清除。證據.gstack/qa-reports/cms-catalogue-button-names-20261204/，正式65份公開內容基準已唯讀保存。
 
 - 91223192c35af6aa8989ec7cf88d12eefbead438已push至origin/main並部署Production dpl_HqJbZRz6kcs5HjNAwxRZVzRDW6KM，READY且兩正式域指向同版。兩域各36份後台資產確認精準三個新名稱及下方共用欄位，相關hash相同；各65份公開內容與部署前逐項一致。部署後錯誤級別日誌查詢無紀錄；正式未建立CMS帳號或改寫內容。證據cms-catalogue-button-names-20261204/catalogue-button-names-production-assets.json及production-comparison.json；完成紀錄僅提交README，不另觸發部署。
+
+## 2026-12-04 門市與服務入口依官網子選單排序
+
+- 依21.52.15截圖與官網現行子選單，將後台「門市與服務」入口卡片順序調整為「服務流程 → 案例門市 → 門市案例」。僅交換前兩個入口的顯示順序，保留第三個案例內頁管理入口及原名稱、說明、圖片、編輯網址、資料範圍與其他已定案設定。
+- 官網子選單仍使用原資料（/service-process → /gallery），沒有改動官網導航或資料庫。回歸測試改以既有頁面ID取得案例門市／門市案例，保留跨頁資料範圍檢查，避免以顯示索引誤認頁面。
+- 工作台、共用225欄位、後台工作流程回歸與pnpm build通過。29頁146區塊metadata依頁面ID逐項比對完全相同，頁面順序只交換service／stores，種子資料不變。本機1440／768／390卡片名稱與順序、原入口ID／連結、三個入口實際開啟／返回、搜尋／清除後順序、無水平溢位或前端例外通過，三頁API文件與65文件／147版本含schema指紋相同；自己的測試帳號已清除。證據.gstack/qa-reports/cms-service-card-order-20261204/，正式65份公開內容基準已唯讀保存。
