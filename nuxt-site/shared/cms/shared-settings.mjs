@@ -7,6 +7,7 @@ import {franchiseMarketingDocument,franchiseMarketingHeadingFields} from './fran
 import {franchiseAdvantagesDocument,franchiseAdvantageHeadingFields,isFranchiseAdvantageHeading} from './franchise-advantages.mjs'
 import {franchisePartnersDocument,franchisePartnerHeadingFields,isFranchisePartnerHeading} from './franchise-partners.mjs'
 // Presentation only: preserve original values, document paths, defaults and destinations.
+const sharedSettingsTitles={'home:主視覺輪播':'輪播共用文字與按鈕','home:品牌系列':'共用文字與按鈕'}
 export const newsSharedGroups={
  '文章標題上方的分類連結':{title:'文章分類標籤',anchor:'article-header-categories'},
  '文章底部的分類選單':{title:'底部分類導覽',anchor:'article-categories'},
@@ -86,7 +87,7 @@ export function clarifySharedBlock(page,block){
   const help=[field.schema.help,'官網位置：'+location+'。'+scope+'。'].filter(Boolean).join(' ')
   return {...field,label,searchTerms:(field.searchTerms||'')+' '+field.label,schema:{...field.schema,label,help,sharedSetting}}
  })
- return {...block,fields,sharedSettingsTitle:block.id==='home:主視覺輪播'?'輪播共用文字與按鈕':'本區塊共用設定'}
+ return {...block,fields,sharedSettingsTitle:sharedSettingsTitles[block.id]||'本區塊共用設定'}
 }
 export function focusedSharedSetting(block,bodies,path='',documentId=''){
  const fields=(block?.fields||[]).filter(f=>f.schema.sharedSetting)

@@ -5738,3 +5738,7 @@ final result: passed
 - 依10.31.33截圖，僅首頁輪播編輯主標題改為「輪播圖片」，共用欄位分組改為「輪播共用文字與按鈕」。左側既定「首頁輪播圖片」、原區塊識別碼、欄位順序、右側位置、其他區塊共用設定名稱及已移除的重複說明維持原狀；原文字、圖片與連結不變。與前版29頁146區塊完整metadata逐項比對，僅兩處首頁編輯標題變更，其他名稱／欄位／順序／位置／作用範圍完整相同。共用225欄位與工作台回歸、pnpm typecheck及pnpm build通過（既有sourcemap／JSON import attributes警告）；本機1440／768／390兩處標題、左側原名稱、其他區塊原共用標題、無舊版重複說明、輪播位置圖不塌陷、無水平溢位／前端例外及無虛假修改通過。65文件／147版本含schema指紋未變，自己的臨時帳號與預覽已清除。正式公開內容基準已唯讀保存，正式部署複驗完成。證據cms-carousel-titles-20261204/及cms-destination-reading-release-20261122/中的carousel-titles-*。
 
 - 59b6d42921a47d57b30ceae65f098ae66d29d79c已部署Production dpl_WU2FdJoGykfKNSyhbcEkzwC9bMx6，兩正式域分別inspect均為同一READY版本。兩域36份後台資產檢查確認「輪播圖片」主標題與「輪播共用文字與按鈕」分組，相關資產hash一致；各65份公開內容及媒體連結與部署前逐項相同。正式未建立CMS帳號或改寫資料。證據carousel-titles-production-assets.json與cms-carousel-titles-20261204/production-comparison.json；完成紀錄僅提交README，不再次部署。
+
+## 2026-12-04 首頁品牌系列分組名稱調整
+
+- 依10.38.00截圖，僅將首頁「品牌系列」的共用欄位分組標題改為「共用文字與按鈕」。保留其編輯主標題／左側名稱、既定中英文欄名、欄位順序、右側位置及原圖文與連結；首頁輪播仍為「輪播圖片／輪播共用文字與按鈕」，其他區塊仍沿用定案名稱。與前版29頁146區塊完整metadata逐項比對，僅此分組標題改變；共用225欄位與工作台回歸、pnpm build通過（既有sourcemap／JSON import attributes警告）。本機1440／768／390名稱、左側原名稱／既定欄名、右側位置圖、其他分組與輪播兩處名稱、無舊版重複說明、無虛假修改／水平溢位／前端例外通過；各頁API及65文件／147版本含schema指紋未變，自己的臨時帳號已清除。正式65份公開內容基準已唯讀保存，正式部署複驗待補。證據cms-brand-common-title-20261204/及cms-destination-reading-release-20261122/中的brand-common-title-*。
