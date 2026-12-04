@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {GripVertical,Plus} from 'lucide-vue-next'
-import {caseSources,caseManagementRows,filterCaseManagement,storeCaseManagementLink} from '~/shared/cms/case-management.mjs'
+import {caseSources,caseSourceDisplayLabel,caseManagementRows,filterCaseManagement,storeCaseManagementLink} from '~/shared/cms/case-management.mjs'
 const props=defineProps<{library:any[];customRows:any[];publishedCustom:any[];choose:(row:any,edit?:boolean,openPosition?:boolean)=>void;add:()=>void;reorder:(from:number,to:number)=>void;publication:(row:any)=>any}>()
 const route=useRoute(),workbench=inject<any>('cms-workbench'),sourceId=useId(),searchId=useId()
 const source=ref(caseSources.includes(String(route.query.caseSource))?String(route.query.caseSource):'')
@@ -50,13 +50,13 @@ watch([visible,()=>workbench?.focused.value,()=>workbench?.editing.value],()=>{i
 <template>
  <section class="cms-case-manager-list" aria-label="全部案例管理">
   <div class="cms-items-tools"><strong>全部案例 <span class="cms-count">{{ all.length }}</span></strong><button type="button" class="cms-button cms-button-gold" @click="addCase"><Plus :size="16" />新增案例</button></div>
-  <div class="cms-field"><label :for="sourceId">案例來源</label><select :id="sourceId" v-model="source"><option value="">全部來源</option><option v-for="name in caseSources" :key="name" :value="name">{{ name }}（{{ all.filter(row=>row.source===name).length }}）</option></select></div>
+  <div class="cms-field"><label :for="sourceId">案例來源</label><select :id="sourceId" v-model="source"><option value="">全部來源</option><option v-for="name in caseSources" :key="name" :value="name">{{ caseSourceDisplayLabel(name) }}（{{ all.filter(row=>row.source===name).length }}）</option></select></div>
   <div class="cms-field"><label :for="searchId">搜尋案例</label><input :id="searchId" v-model="search" type="search" aria-label="搜尋案例標題或門市" placeholder="輸入案例標題或門市名稱" /></div>
-  <p class="cms-field-help">{{ source||'全部來源' }} · 共 {{ filtered.length }} 筆</p>
+  <p class="cms-field-help">{{ caseSourceDisplayLabel(source)||'全部來源' }} · 共 {{ filtered.length }} 筆</p>
   <div class="cms-case-manager-rows">
    <article v-for="row in visible" :key="row.key" :data-row-key="row.customRow?.key" class="cms-case-manager-row" :class="{'is-selected':selected(row)}" @dragover.prevent @drop.prevent="drop($event,row)">
     <button type="button" class="cms-item-open" :aria-pressed="selected(row)" @click="choose(row)"><AdminThumbnail :src="row.image" :alt="row.title+'封面'" /><span><strong>{{ row.title||'尚未命名的案例' }}</strong><small v-if="row.store">{{ row.store }}</small></span></button>
-    <div class="cms-case-manager-meta"><span class="cms-case-source">{{ row.source }}</span><span class="cms-publication-status">{{ row.customRow?publication(row.customRow).label:row.draftRemoved?'草稿已移除，官網仍顯示':'官網已刊登' }}</span></div>
+    <div class="cms-case-manager-meta"><span class="cms-case-source">{{ caseSourceDisplayLabel(row.source) }}</span><span class="cms-publication-status">{{ row.customRow?publication(row.customRow).label:row.draftRemoved?'草稿已移除，官網仍顯示':'官網已刊登' }}</span></div>
     <div class="cms-case-manager-actions">
      <NuxtLink v-if="row.source==='門市案例'" :to="storeCaseManagementLink(row,route.query,state)" class="cms-button">前往編輯</NuxtLink>
      <button v-else-if="row.customRow" type="button" class="cms-button cms-item-edit" @click="props.choose(row.customRow,true)">編輯案例</button>
@@ -66,9 +66,9 @@ watch([visible,()=>workbench?.focused.value,()=>workbench?.editing.value],()=>{i
      </template>
     </div>
    </article>
-   <p v-if="!filtered.length" class="cms-empty">{{ search?'找不到符合的案例。':source==='自建案例'?'目前沒有自建案例，可從上方新增。':'目前沒有這個來源的案例。' }}</p>
+   <p v-if="!filtered.length" class="cms-empty">{{ search?'找不到符合的案例。':source==='自建案例'?'尚未從本後台新增案例，請點選「新增案例」。':'目前沒有這個來源的案例。' }}</p>
   </div>
   <div class="cms-list-footer"><span>共 {{ filtered.length }} 筆<template v-if="filtered.length"> · 顯示 {{ (page-1)*pageSize+1 }}–{{ Math.min(page*pageSize,filtered.length) }} 筆</template></span><div v-if="pages>1" class="cms-actions"><button type="button" class="cms-button" :disabled="page===1" @click="page--">上一頁</button><button type="button" class="cms-button" :disabled="page===pages" @click="page++">下一頁 ›</button></div></div>
-  <p v-if="source==='自建案例'" class="cms-field-help">拖曳序號或按上下方向鍵調整自建案例順序。搜尋時請先清除關鍵字。</p>
+  <p v-if="source==='自建案例'" class="cms-field-help">拖曳序號或按上下方向鍵調整本後台新增案例的順序。搜尋時請先清除關鍵字。</p>
  </section>
 </template>

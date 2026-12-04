@@ -5769,3 +5769,15 @@ final result: passed
 - pnpm build、共用欄位檢查與三尺寸（1440／768／390）後台瀏覽驗證通過；右側地圖、原側欄名稱、草稿未變更狀態與既定其他分組名稱正常。靜態比對確認29頁146區塊僅此一分組標題改變，其餘欄位／順序／來源／種子資料相同；本機內容、版本與schema指紋未變，臨時帳號已清除。證據位於.gstack/qa-reports/cms-store-common-title-20261204/。
 
 - c53eb930d7f0ff2dea775a91c0de08a17e2516d4已push至origin/main並部署Production dpl_Cuh1nWBcDCVvCKg88JqaeqojMmMy，READY且sakura-demo-vanlantech.com與header-design-two.vercel.app均指向此版。兩域後台資產含新門市分組名稱及既定其他名稱，相關hash一致；各65份公開內容與部署前逐項相同。部署後錯誤級別執行日誌查詢無紀錄。正式未建立CMS帳號或改寫資料。證據store-common-title-production-assets.json與cms-store-common-title-20261204/production-comparison.json；完成紀錄僅提交README，不另觸發部署。
+
+## 2026-12-04 首頁品牌系列定案內容來源查核
+
+- 使用者指出目前整組欄位及值不符先前定案，本輪只查核，未修改程式、內容或部署。不能把最近一次部署前後資料相同，解讀為符合更早的定案。
+- 唯讀查詢正式SakuraWebsiteTest的view-components-home-HomeProject：revision為1，草稿與發布指向同一版本，僅有2026-09-28兩份歷史版本。原資料含copy.text1／text2與介紹copy.text3，未存englishLabel、englishLead、englishTitleFirst、englishTitleSecond。現有英文值由shared/cms/home-headings.mjs的homeProjectHeading預設補上；可追溯至1738ae43（2026-11-22），目前未發現較新的已儲存定案內容。顯式已存欄位透過??優先取值，不會被預設覆蓋；此規則不能代替缺失的定案基準。
+- 恢復前需取得先前確認的版本、網址或原文字。依各頁自身定案逐項比對欄位名稱、順序、實際值與官網位置，不把其他頁面或近期截圖當作該頁定案，也不以程式預設值回填資料庫。上一則「自建案例」改名屬建議，未執行改碼或部署。
+
+## 2026-12-04 案例來源用語與空清單預覽說明
+
+- 使用者已確認先前品牌系列內容是誤會，保留既有頁面定案。本輪僅處理另行授權的案例來源用語：畫面顯示「門市案例、本後台新增、外部系統同步」，保留原來源識別、計數、搜尋、排序、編輯入口、舊網址參數與資料。
+- 本後台新增來源無資料時提示「尚未從本後台新增案例，請點選『新增案例』」。未選取案例的右側標示「官網全部案例預覽」，說明節錄全部來源、不隨左側篩選，選取後仍顯示「所選案例的卡片示意」。同步來源標籤與管理說明一併使用新顯示名稱。
+- pnpm typecheck、pnpm build、工作台／共用225欄位回歸通過。本機1440／768／390三尺寸、新名稱配原來源值、空清單與已選取案例預覽、來源篩選／搜尋、門市編輯連結、外部唯讀及未儲存新增／取消通過，無前端例外。65文件／147版本含schema指紋不變，自己的測試帳號已清除；正式內容基準已唯讀保存。證據.gstack/qa-reports/cms-case-source-wording-20261204/。

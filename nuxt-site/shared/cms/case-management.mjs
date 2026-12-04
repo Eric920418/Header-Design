@@ -2,6 +2,8 @@ import {pageEditorLink,storeCasesPageId} from './page-editors.mjs'
 export const caseSources=['門市案例','自建案例','系統同步']
 export const caseManagementBlock='inspiration:案例管理'
 export const caseSourceLabel=source=>source==='來源案例'?'系統同步':source
+// Display names only: keep source keys, saved data and old return links stable.
+export const caseSourceDisplayLabel=source=>({'自建案例':'本後台新增','系統同步':'外部系統同步','來源案例':'外部系統同步'}[source]||source)
 
 // Published external cases stay read-only; draft custom cases keep their original edit indexes.
 export function caseManagementRows(library=[],customRows=[],publishedCustom){

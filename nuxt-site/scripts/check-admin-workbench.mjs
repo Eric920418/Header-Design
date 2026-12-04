@@ -28,7 +28,7 @@ import {compareNewsDates,franchiseNewsIds,publicContent} from '../shared/cms/pub
 import {builderCatalogueBreadcrumb,franchiseDownloadBreadcrumb,storeBreadcrumb,storeCaseBreadcrumb} from '../shared/cms/page-breadcrumbs.mjs'
 import {builderCatalogueNoticeAnchor,builderCatalogueNoticeFields,builderCatalogueNotice,builderCataloguePreviewText,builderCataloguePreviewPlaceholder} from '../shared/cms/builder-catalogue.mjs'
 import {remainingHomeHeadings,homeRemainingHeading,effectiveHomeHeadingBody} from '../shared/cms/home-headings.mjs'
-import {caseManagementRows,filterCaseManagement,storeCaseManagementLink,caseManagementReturn} from '../shared/cms/case-management.mjs'
+import {caseSources,caseSourceDisplayLabel,caseManagementRows,filterCaseManagement,storeCaseManagementLink,caseManagementReturn} from '../shared/cms/case-management.mjs'
 import {HOME_STORES_ID,homeStoreListSchema} from '../shared/cms/store-location.mjs'
 import {knowledgeSearchExample,knowledgeListSearchDefaults} from '../shared/cms/search-settings.mjs'
 import {serviceHeading,serviceHeadingDocument} from '../shared/cms/service-headings.mjs'
@@ -288,6 +288,9 @@ const heroCommon=home.find(b=>b.id==='home:主視覺輪播').fields
 assert.equal(heroCommon.find(f=>f.path==='copy.text8').label,'滑過時按鈕文字（第一行）');assert(heroCommon.filter(f=>/^copy.field[1-4]$/.test(f.path)).every(f=>f.schema.advanced))
 previewBodies['view-pages-design-inspiration-index'].copy.text5='套用篩選';previewBodies['view-pages-design-inspiration-index'].copy.text9='沒有符合的案例'
 {
+ assert.deepEqual(caseSources,['門市案例','自建案例','系統同步'])
+ assert.deepEqual(caseSources.map(caseSourceDisplayLabel),['門市案例','本後台新增','外部系統同步'])
+ assert.equal(caseSourceDisplayLabel('來源案例'),'外部系統同步')
  const library=[{slug:'store-x',store:'門市甲',title:'門市作品',image:'/store.jpg',route:'/gallery/store-x',source:'門市案例'},{slug:'cloud-x',title:'同步作品',image:'/cloud.jpg',route:'/design-inspiration/cloud-x',source:'來源案例'},{slug:'removed',title:'待刪除案例',route:'/design-inspiration/removed',source:'自建案例'}]
  const custom=[{key:'draft',index:4,value:{id:'draft',title:'草稿作品',cover:'/draft.jpg',enabled:false}}],original=JSON.stringify({library,custom})
  const rows=caseManagementRows(library,custom)
