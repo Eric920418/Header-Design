@@ -183,7 +183,7 @@ function seriesLocation(path:string){
 }
 
 provide('cms-media-context',computed(()=>pageMedia(docs.value,bodies.value,blocks.value)))
-const seriesCatalogueCommon=computed(()=>active.value?.id==='series-catalogue:型錄管理')
+const seriesCatalogueCommon=computed(()=>['series-catalogue:型錄管理','builder-catalogues:型錄管理'].includes(active.value?.id))
 const serviceFlowCommon=computed(()=>active.value?.id==='service:服務流程')
 const collections=computed(()=>active.value?.fields.filter((f:any)=>f.schema.type==='array'&&!systemCabinetFields.value.includes(f))||[])
 const franchiseFaq=computed(()=>active.value?.kind==='franchise-faq')
