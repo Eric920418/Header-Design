@@ -39,7 +39,7 @@ export const linkSettings={
   FRANCHISE_OFFICIAL_FORM_URL:link('舊版加盟申請網址（官網未使用）','','',{unused:true}),
   FRANCHISE_BROCHURE_URL:link('加盟型錄預覽與下載 PDF 檔案','franchise-pdf-actions','',{file:true,sourcePage:'/franchising/download'}),
  },
- 'view-pages-franchising-intro':copy({field12:link('主視覺第二個按鈕連結','franchise-hero-seminar','copy.text13',{note:'加盟介紹頁首、主視覺右側的第二個按鈕；右側預覽顯示目前實際按鈕文字。'}),supportDestination:link('總部支援申請按鈕連結','franchise-support','copy.text46',{automatic:'franchise-apply'}),field52:link('加盟資料卡片封面連結','franchise-faq-download-cover','copy.text56',{note:'原本封面與標題使用同一個網址時，編輯封面連結會維持兩處同步。'}),field55:link('加盟資料卡片標題連結','franchise-faq-download-title','copy.text56'),field62:link('最新加盟資訊查看更多按鈕連結','franchise-news-more','copy.text63')}),
+ 'view-pages-franchising-intro':copy({field12:link('主視覺第二個按鈕連結','franchise-hero-seminar','copy.text13',{note:'加盟介紹頁首、主視覺右側的第二個按鈕；右側預覽顯示目前實際按鈕文字。'}),supportDestination:link('按鈕連結','franchise-support-action','copy.text46',{automatic:'franchise-apply'}),field52:link('加盟資料卡片封面連結','franchise-faq-download-cover','copy.text56',{note:'原本封面與標題使用同一個網址時，編輯封面連結會維持兩處同步。'}),field55:link('加盟資料卡片標題連結','franchise-faq-download-title','copy.text56'),field62:link('最新加盟資訊查看更多按鈕連結','franchise-news-more','copy.text63')}),
  'view-pages-franchising-form':copy({field4:link('加盟申請表單的資料下載按鈕連結','franchise-application-title','copy.text5')}),
  'view-pages-franchising-download':copy({field22:link('加盟資料頁底部返回按鈕連結','franchise-download-back','copy.text23')}),
  'data-builders':{'builderBrandCards.*.href':link('品牌卡片連結位置','','builderBrandCards.*.title',{conditional:'builder-brand'}),BUILDER_APPOINTMENT_HASH:link('固定連結位置','builders-hero-booking','copy.text5',{captionDocument:'view-pages-builders-index',note:'建商專區頁首主視覺的預約按鈕；原連結前往本頁下方的品牌館資訊與預約。'})},

@@ -98,6 +98,7 @@ const marqueeRows=computed(()=>{
  return franchiseMarqueeRows.map(row=>({...row,src:valueAt(body,row.image),loopSrc:valueAt(body,row.loop),description:valueAt(body,row.alt)}))
 })
 const supportItems=computed(()=>props.bodies['data-franchise']?.franchiseSupportHighlights?.map(franchiseSupportParts)||[])
+const supportButtonFocused=computed(()=>['copy.text46','copy.supportDestination'].includes(props.focusedField||''))
 const supportFocus=(index:number,key:string)=>props.focusedField==='franchiseSupportHighlights.'+index+'.'+key
 const franchiseQuestions=computed<{question:string;answer:string}[]>(()=>props.bodies['data-franchise']?.franchiseFaqItems?.slice(0,FRANCHISE_FAQ_DISPLAY_LIMIT)||[])
 const franchiseDownloadCard=computed(()=>props.bodies[franchiseMarqueeDocument]?.copy)
@@ -226,7 +227,7 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
    </div>
    <article v-else-if="scene.kind==='franchise-support'" class="cms-scene-franchise-support" :class="{'is-focused':highlighted(franchiseSupportImagePath)}">
     <AdminThumbnail :src="scene.mappedImage" alt="官網總部支援區的背景圖片" />
-    <div v-for="(item,index) in supportItems" :key="index" :data-support-item="index" :class="{'is-focused':selected?.index===index&&!/\.(heading|emphasis|description)$/.test(focusedField||'')}">
+    <div v-for="(item,index) in supportButtonFocused?[]:supportItems" :key="index" :data-support-item="index" :class="{'is-focused':selected?.index===index&&!/\.(heading|emphasis|description)$/.test(focusedField||'')}">
      <h3><span :data-support-heading="index" :class="{'is-focused':supportFocus(index,'heading')}">{{ item.heading }}</span><template v-if="item.emphasis">{{ ' ' }}<span :data-support-emphasis="index" class="cms-support-gold" :class="{'is-focused':supportFocus(index,'emphasis')}">{{ item.emphasis }}</span></template><small v-else-if="supportFocus(index,'emphasis')" class="is-focused" :data-support-emphasis="index">金色文字目前留空，官網不顯示。</small></h3>
      <p :data-support-description="index" :class="{'is-focused':supportFocus(index,'description')}">{{ item.description }}</p>
     </div>

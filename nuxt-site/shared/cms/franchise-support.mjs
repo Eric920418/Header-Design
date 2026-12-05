@@ -16,6 +16,7 @@ export function franchiseSupportSchema(id,schema){
 }
 export function effectiveFranchiseSupportBody(id,body){return id===franchiseSupportDocument&&Array.isArray(body?.[franchiseSupportField])?{...body,[franchiseSupportField]:body[franchiseSupportField].map((item,index)=>({...item,...franchiseSupportParts(item,index)}))}:body}
 export function franchiseSupportAnchor(path='',selected){
+ if(['copy.text46','copy.supportDestination'].includes(path))return'franchise-support-action'
  const match=path.match(/^franchiseSupportHighlights\.(\d+)(?:\.(.*))?$/),index=match?.[1]??selected?.index
  if(index===undefined)return'franchise-support'
  const field=match?.[2],root='franchise-support-item-'+index

@@ -41,6 +41,7 @@ const franchiseNews=computed(()=>active.value?.kind==='franchise-news')
 const franchisePartnersCommon=computed(()=>active.value?.kind==='franchise-partners')
 const franchiseAdvantagesCommon=computed(()=>active.value?.kind==='franchise-advantages')
 const franchiseMarketingCommon=computed(()=>active.value?.kind==='franchise-marketing')
+const franchiseSupportCommon=computed(()=>active.value?.kind==='franchise-support')
 const newsArticleList=computed(()=>newsRecent.value||franchiseNews.value||active.value?.kind==='news-overview')
 const regionField=computed(()=>active.value?.fields.find((field:any)=>field.documentId==='data-storeCases'&&field.path==='regionCities'))
 const regionNames=Object.keys(storeRegionCities),storeRegion=ref(regionNames[0]!),regionLabelId=useId()
@@ -463,7 +464,16 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
    <fieldset v-if="active?.kind==='builders-brand-intro'" :disabled="busy" class="cms-edit-form cms-collection-fields">
     <AdminItems v-for="f in collections" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </fieldset>
-   <section v-if="collections.length&&commonFields.length&&!franchiseCatalogue&&!newsOverviewSettings&&!seriesCatalogueCommon&&!serviceFlowCommon&&!franchisePartnersCommon&&!franchiseAdvantagesCommon&&!franchiseMarketingCommon" class="cms-common-settings cms-shared-settings">
+   <section v-if="franchiseSupportCommon" class="cms-common-settings cms-support-button-settings" data-position-group="franchise-support-action">
+    <h3>加盟申請按鈕</h3>
+    <fieldset :disabled="busy" class="cms-edit-form cms-franchise-support-settings">
+     <AdminFields v-for="f in commonFields.filter(f=>['copy.text46','copy.supportDestination'].includes(f.path))" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
+    </fieldset>
+   </section>
+   <fieldset v-if="franchiseSupportCommon" :disabled="busy" class="cms-edit-form cms-support-background-settings">
+    <AdminFields v-for="f in commonFields.filter(f=>!['copy.text46','copy.supportDestination'].includes(f.path))" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
+   </fieldset>
+   <section v-if="collections.length&&commonFields.length&&!franchiseCatalogue&&!newsOverviewSettings&&!seriesCatalogueCommon&&!serviceFlowCommon&&!franchisePartnersCommon&&!franchiseAdvantagesCommon&&!franchiseMarketingCommon&&!franchiseSupportCommon" class="cms-common-settings cms-shared-settings">
     <h3>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</h3>
     <fieldset v-for="group in partnerSettings" :key="group.title" :disabled="busy" class="cms-edit-form">
      <legend>{{ group.title }}</legend>

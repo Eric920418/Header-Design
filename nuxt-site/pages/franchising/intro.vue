@@ -299,7 +299,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
                 <h3><span :id="'franchise-support-item-'+index+'-heading'" style="color:inherit">{{ item.heading }}</span><template v-if="item.emphasis">{{ ' ' }}<span :id="'franchise-support-item-'+index+'-emphasis'">{{ item.emphasis }}</span></template><span v-else :id="'franchise-support-item-'+index+'-emphasis'" /></h3>
                 <p :id="'franchise-support-item-'+index+'-description'">{{ item.description }}</p>
               </div>
-              <NuxtLink v-reveal="{ anim: 'opalScaleUp', delay: 260 }" :to="cmsCopy.copy.supportDestination || FRANCHISE_FORM_URL" target="_blank" rel="noopener" class="franchise-support-panel__cta site-content-cta"><span>{{ cmsCopy.copy.text46 }}</span><span class="site-cta-icon"><ArrowRight aria-hidden="true" /></span></NuxtLink>
+              <NuxtLink id="franchise-support-action" v-reveal="{ anim: 'opalScaleUp', delay: 260 }" :to="cmsCopy.copy.supportDestination || FRANCHISE_FORM_URL" target="_blank" rel="noopener" class="franchise-support-panel__cta site-content-cta"><span>{{ cmsCopy.copy.text46 }}</span><span class="site-cta-icon"><ArrowRight aria-hidden="true" /></span></NuxtLink>
             </div>
           </article>
 

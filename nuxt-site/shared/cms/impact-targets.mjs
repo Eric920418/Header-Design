@@ -118,7 +118,7 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
  if(documentId===franchisePartnersDocument&&(isFranchisePartnerHeading(path)||path==='copy.field17'))return[target('加盟介紹 → 加盟夥伴真實分享','/franchising/intro#'+franchisePartnerAnchor(path))]
  if(documentId==='site-visuals'&&path==='franchiseVideoId')return[target('加盟介紹 → 加盟夥伴共用影片','/franchising/intro#franchise-partners-video')]
  if (documentId === 'view-pages-franchising-intro' && ['copy.text46','copy.supportDestination'].includes(path))
-  return [target('加盟介紹 → 總部支援按鈕','/franchising/intro#franchise-support')]
+  return [target('加盟介紹 → 總部支援的加盟申請按鈕','/franchising/intro#franchise-support-action')]
  if (documentId === 'view-pages-franchising-intro' && /^copy\.(field5[2-5]|text5[67])$/.test(path))
   return [target('加盟介紹 → 加盟資料下載卡片','/franchising/intro#franchise-faq-title')]
  if (documentId === 'view-pages-franchising-intro' && /^copy\.field(?:18|19|20|21|22|23|24|25)$/.test(path))
