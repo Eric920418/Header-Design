@@ -536,7 +536,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
    <details v-if="builderSeriesCommon&&commonFields.length" class="cms-secondary cms-builder-series-common-settings" data-position-group="builder-series-common-settings">
     <summary>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</summary>
     <fieldset v-for="group in partnerSettings" :key="group.title" :disabled="busy" class="cms-edit-form">
-     <legend>{{ group.title }}</legend>
+     <legend v-if="group.title!=='區塊介紹'">{{ group.title }}</legend>
      <AdminFields v-for="f in group.fields" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
     </fieldset>
    </details>

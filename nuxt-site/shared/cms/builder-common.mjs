@@ -43,7 +43,7 @@ add(builderSeriesDocument,'品牌優勢',[
  ['copy.text18','區塊中文主標題（第一段）','builder-advantage-chinese-first','中文主標題第一行'],['copy.text19','區塊中文主標題（第二段）','builder-advantage-chinese-second','中文主標題第二行'],['copy.text20','介紹文字（第一段）','builder-advantage-intro-first','標題下方第一段介紹'],['copy.text21','介紹文字（第二段）','builder-advantage-intro-second','標題下方第二段介紹'],['copy.field22','區塊圖片','builder-advantage-image','介紹下方的廚房全景圖片'],['copy.field23','圖片說明','builder-advantage-image','全景圖片的替代文字'],['copy.text25','品牌優勢區預約按鈕文字','builder-advantage-booking','全景圖片下方的預約按鈕'],
 ])
 add(builderSeriesDocument,'品牌系列',[
- ['copy.text26',headingLabels.englishLabel,'builder-series-label','標題上方的英文標籤'],...Object.entries(builderSeriesHeadingFields).map(([key,f])=>['copy.'+key,f.label,f.anchor,f.label]),['copy.text29','介紹文字','builder-series-introduction','標題下方的介紹'],['copy.text31','品牌系列區預約按鈕文字','builder-series-booking','系列圖片下方的預約按鈕'],
+ ['copy.text26',headingLabels.englishLabel,'builder-series-label','標題上方的英文標籤'],...Object.entries(builderSeriesHeadingFields).map(([key,f])=>['copy.'+key,f.label,f.anchor,f.label]),['copy.text29','介紹文字','builder-series-introduction','標題下方的介紹'],['copy.text31','預約按鈕文字','builder-series-booking','系列圖片下方的預約按鈕'],
 ])
 add(builderCataloguesDocument,'型錄管理',[
  ['copy.previewButtonText','預覽按鈕文字','builder-catalogue-list','各張型錄封面上的預覽按鈕'],['copy.text3','下載按鈕文字','builder-catalogue-list','各張型錄卡片的下載按鈕'],['copy.noticeFirst','型錄使用說明（第一段）','builder-catalogue-notice-first','型錄清單下方的第一段說明'],['copy.noticeSecond','型錄使用說明（第二段）','builder-catalogue-notice-second','型錄清單下方的第二段說明'],
