@@ -90,7 +90,8 @@ export function linkCaptionPresentation(id,path,label){
   'view-pages-franchising-intro:copy.text9':'主視覺第一個按鈕文字',
   'view-pages-franchising-intro:copy.text13':'主視覺第二個按鈕文字',
   'view-pages-franchising-intro:copy.text36':'加盟邀請申請按鈕文字',
-  'view-pages-builders-sakura-kitchen:copy.text10':'品牌主視覺預約按鈕文字（第一行）',
+  'view-pages-builders-sakura-kitchen:copy.text10':'按鈕文字（第一行）',
+  'view-pages-builders-sakura-kitchen:copy.text11':'按鈕文字（第二行）',
  }
  if(explicit[id+':'+path])return{label:explicit[id+':'+path],linkCaption:true}
  const setting=Object.values(linkSettings[id]||{}).find(s=>s.caption===path)
