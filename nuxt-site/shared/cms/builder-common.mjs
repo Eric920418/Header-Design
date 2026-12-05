@@ -20,7 +20,7 @@ export const effectiveBuilderCommonBody=(id,body)=>id===builderCataloguesDocumen
 export const builderCommonFields={[builderIndexDocument]:{},[builderSeriesDocument]:{},[builderCataloguesDocument]:{}}
 function add(documentId,block,rows){for(const[path,label,anchor,place]of rows)builderCommonFields[documentId][path]={label,anchor,block,location:block+' → '+place,scope:'僅'+block+'區塊使用'}}
 add(builderIndexDocument,'主視覺設定',[
- ['copy.text1',headingLabels.englishLabel,'builders-hero-label','頁首英文標籤'],['copy.text2','區塊中文主標題（第一段）','builders-hero-chinese-first','頁首中文主標題第一行'],['copy.text3','區塊中文主標題（第二段）','builders-hero-chinese-second','頁首中文主標題第二行'],['copy.text5','建商主視覺預約按鈕文字','builders-hero-booking','頁首預約按鈕'],['copy.field6','主圖片','builders-hero-image','頁首廚房大圖'],['copy.field7','圖片說明','builders-hero-image','頁首廚房大圖的替代文字'],
+ ['copy.text1',headingLabels.englishLabel,'builders-hero-label','頁首英文標籤'],['copy.text2','區塊中文主標題（第一段）','builders-hero-chinese-first','頁首中文主標題第一行'],['copy.text3','區塊中文主標題（第二段）','builders-hero-chinese-second','頁首中文主標題第二行'],['copy.text5','預約按鈕文字','builders-hero-booking','頁首預約按鈕'],['copy.field6','主圖片','builders-hero-image','頁首廚房大圖'],['copy.field7','圖片說明','builders-hero-image','頁首廚房大圖的替代文字'],
 ])
 add(builderIndexDocument,'智能整合',Object.entries(builderStrengthsFields).map(([key,f],i)=>['copy.'+key,f.label,['builders-strengths-label','builders-strengths-chinese-title','builders-strengths-english-first','builders-strengths-english-second','builders-strengths-introduction'][i],['英文標籤','中文主標題','英文主標題第一行','英文主標題第二行','標題下方的介紹'][i]]))
 add(builderIndexDocument,'HOME IN ONE',[
