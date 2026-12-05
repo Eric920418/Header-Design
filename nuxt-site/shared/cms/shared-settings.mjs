@@ -36,6 +36,7 @@ const specific={
  [franchiseAdvantagesDocument+':copy.text30']:'區塊介紹文字',
  [franchiseAdvantagesDocument+':copy.text31']:'優勢卡片編號後的文字',
  ...Object.fromEntries(Object.entries(franchisePartnerHeadingFields).map(([key,field])=>[franchisePartnersDocument+':copy.'+key,field.label])),
+ [franchisePartnersDocument+':copy.field17']:'影片名稱',
  ...Object.fromEntries([['latest',[8,10,12]],['activities',[7,9,11]],['video',[7,9,11]]].flatMap(([category,indexes])=>indexes.map((index,i)=>['view-pages-news-'+category+'-slug-:copy.text'+index,['優惠活動','最新消息','媒體影音'][i]+'按鈕文字']))),
  ...Object.fromEntries(['activities','video'].flatMap(category=>[[`view-pages-news-${category}-slug-:copy.text3`,'優惠消息按鈕文字'],[`view-pages-news-${category}-slug-:copy.text5`,(category==='activities'?'優惠活動':'媒體影音')+'按鈕文字']])),
  'view-pages-news-latest-slug-:copy.text3':'優惠消息按鈕文字',

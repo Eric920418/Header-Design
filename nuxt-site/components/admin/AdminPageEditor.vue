@@ -38,6 +38,7 @@ const active=computed(()=>blocks.value.find(b=>b.aliases.includes(route.query.bl
 const newsOverviewSettings=computed(()=>active.value?.id==='news:頁面共用設定')
 const newsRecent=computed(()=>active.value?.kind==='news-recent')
 const franchiseNews=computed(()=>active.value?.kind==='franchise-news')
+const franchisePartnersCommon=computed(()=>active.value?.kind==='franchise-partners')
 const newsArticleList=computed(()=>newsRecent.value||franchiseNews.value||active.value?.kind==='news-overview')
 const regionField=computed(()=>active.value?.fields.find((field:any)=>field.documentId==='data-storeCases'&&field.path==='regionCities'))
 const regionNames=Object.keys(storeRegionCities),storeRegion=ref(regionNames[0]!),regionLabelId=useId()
@@ -460,7 +461,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
    <fieldset v-if="active?.kind==='builders-brand-intro'" :disabled="busy" class="cms-edit-form cms-collection-fields">
     <AdminItems v-for="f in collections" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </fieldset>
-   <section v-if="collections.length&&commonFields.length&&!franchiseCatalogue&&!newsOverviewSettings&&!seriesCatalogueCommon&&!serviceFlowCommon" class="cms-common-settings cms-shared-settings">
+   <section v-if="collections.length&&commonFields.length&&!franchiseCatalogue&&!newsOverviewSettings&&!seriesCatalogueCommon&&!serviceFlowCommon&&!franchisePartnersCommon" class="cms-common-settings cms-shared-settings">
     <h3>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</h3>
     <fieldset v-for="group in partnerSettings" :key="group.title" :disabled="busy" class="cms-edit-form">
      <legend>{{ group.title }}</legend>
@@ -524,6 +525,13 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <div class="cms-field cms-region-picker"><label :for="regionLabelId">區域</label><select :id="regionLabelId" :value="storeRegion" @change="changeStoreRegion"><option v-for="region in regionNames" :key="region" :value="region">{{ region }}</option></select></div>
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="homeStoreSchema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </div><div v-else class="cms-block-field"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div></template></fieldset>
+   <details v-if="franchisePartnersCommon&&commonFields.length" class="cms-secondary cms-partner-common-settings" data-position-group="partner-common-settings">
+    <summary>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</summary>
+    <fieldset v-for="group in partnerSettings" :key="group.title" :disabled="busy" class="cms-edit-form">
+     <legend>{{ group.title }}</legend>
+     <AdminFields v-for="f in group.fields" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
+    </fieldset>
+   </details>
    <details v-if="seriesCatalogueCommon&&commonFields.length" class="cms-secondary cms-catalogue-common-settings" data-position-group="catalogue-common-settings">
     <summary>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</summary>
     <fieldset :disabled="busy" class="cms-edit-form">
