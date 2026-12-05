@@ -141,7 +141,7 @@ const pageSections={
 }
 
 /** @returns {{key:string,label:string,links:{href:string,title:string}[]}[]} */
-export function destinationGroups(pages=[],workspaces=[]){
+export function destinationGroups(pages=[],workspaces=[],scope=''){
  const seen=new Set(['/'])
  const unique=links=>links.filter(({href})=>{
   if(!href||seen.has(href))return false
@@ -158,7 +158,8 @@ export function destinationGroups(pages=[],workspaces=[]){
  const seriesLinks=unique([...(series?.pageLinks||[]),...pages.filter(page=>page.id==='series')])
  sections.splice(sections.findIndex(section=>section.key==='design'),0,{key:'series',label:series?.pageTitle||'品牌系列',links:seriesLinks})
  if(pages.some(page=>page.href==='/'))sections.unshift({key:'home',label:'首頁',links:unique(sectionLinks('/'))})
- return sections.filter(group=>group.links.length)
+ const scoped=scope==='news-categories'?sections.map(group=>({...group,links:group.links.filter(link=>['/news','/news/activities','/news/latest','/news/video'].includes(link.href))})):sections
+ return scoped.filter(group=>group.links.length)
 }
 
 function sectionLinks(href){

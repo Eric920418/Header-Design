@@ -3,16 +3,16 @@ import {destinationGroups,destinationName} from '~/shared/cms/navigation.mjs'
 
 const {data:workspaces}=useNuxtData<any[]>('cms-workspaces')
 const {data:sitePages}=useNuxtData<any[]>('cms-pages')
-const props=defineProps<{modelValue:string;label:string;invalid?:boolean;describedby?:string;autoDestination?:boolean;readonly?:boolean}>()
+const props=defineProps<{modelValue:string;label:string;invalid?:boolean;describedby?:string;autoDestination?:boolean;readonly?:boolean;destinationScope?:'news-categories'}>()
 const emit=defineEmits<{'update:modelValue':[value:string|undefined]}>()
-const groups=computed(()=>destinationGroups(sitePages.value||[],workspaces.value||[]))
+const groups=computed(()=>destinationGroups(sitePages.value||[],workspaces.value||[],props.destinationScope))
 const custom=ref(false)
 const selected=computed(()=>{
  if(props.autoDestination&&!props.modelValue)return 'default'
  if(!props.modelValue)return ''
- return props.modelValue==='/'||groups.value.some(group=>group.links.some(page=>page.href===props.modelValue))?props.modelValue:'current'
+ return (!props.destinationScope&&props.modelValue==='/')||groups.value.some(group=>group.links.some(page=>page.href===props.modelValue))?props.modelValue:'current'
 })
-const currentName=computed(()=>destinationName(props.modelValue,groups.value))
+const currentName=computed(()=>destinationName(props.modelValue,destinationGroups(sitePages.value||[],workspaces.value||[])))
 function choose(event:Event){
  const value=(event.target as HTMLSelectElement).value
  custom.value=value==='custom'
@@ -29,9 +29,9 @@ function updateUrl(event:Event){
   <label v-if="props.readonly">{{ label }}<input :value="modelValue" readonly :aria-describedby="describedby" /></label>
   <label v-else>{{ label }}
    <select :aria-invalid="invalid" :aria-describedby="describedby" :value="custom?'custom':selected" @change="choose">
-    <option value="" disabled>選擇官網頁面</option>
+    <option value="" disabled>{{ destinationScope==='news-categories'?'選擇消息分類頁':'選擇官網頁面' }}</option>
     <option v-if="autoDestination" value="default">沿用既有連結</option>
-    <option value="/">首頁</option>
+    <option v-if="!destinationScope" value="/">首頁</option>
     <option v-if="selected==='current'" value="current">{{ currentName }}</option>
     <optgroup v-for="group in groups" :key="group.key" :label="group.label">
      <option v-for="page in group.links" :key="page.href" :value="page.href">{{ page.title }}</option>

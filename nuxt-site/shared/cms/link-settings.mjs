@@ -2,6 +2,7 @@ import {effectiveBuilderBrandsBody} from './builder-brands.mjs'
 // Presentation only: never write a destination or its fallback into stored content.
 import {galleryCaseRoute} from './gallery-cases.mjs'
 const link=(label,anchor='',caption='',extra={})=>({label,anchor,caption,...extra})
+const categoryLink=(label,anchor,caption)=>link(label,anchor,caption,{destinationScope:'news-categories'})
 const copy=(fields)=>Object.fromEntries(Object.entries(fields).map(([key,setting])=>['copy.'+key,setting]))
 export const linkSettings={
  'view-components-home-HomeHero':{...copy({field5:link('主視覺圓形探索按鈕連結','hero-title','copy.text9')}),'slides.*.route':link('首頁輪播圖片連結','hero-title','slides.*.title')},
@@ -31,7 +32,7 @@ export const linkSettings={
   'items.*.detail.sections.*.links.*.url':link('消息文章段落文字連結','','items.*.detail.sections.*.links.*.label',{articleSection:true}),
   'items.*.detail.caseLink.url':link('影音文章下方案例連結','video-case-link','items.*.detail.caseLink.label',{conditional:'video-article'}),
  },
- 'view-pages-news-index':{'newsCategories.*.to':link('側欄分類按鈕連結','news-tags-title','newsCategories.*.label')},
+ 'view-pages-news-index':{'newsCategories.*.to':categoryLink('側欄分類按鈕連結','news-tags-title','newsCategories.*.label')},
  'view-pages-about-exhibition':copy({bookingDestination:link('品牌館資訊「立即預約」按鈕連結','pavilion-booking-notice','',{button:'立即預約',fallback:'/builders#appointment'})}),
  'data-franchise':{
   FRANCHISE_FORM_URL:link('申請加盟按鈕共用連結（主視覺第一個按鈕）','franchise-hero-apply','copy.text9',{captionDocument:'view-pages-franchising-intro',shared:true,note:'同時用於主視覺、加盟邀請；總部支援未另設連結時也沿用此網址。'}),
@@ -60,8 +61,8 @@ export const linkSettings={
 }
 for(const category of ['latest','activities','video']){
  const latest=category==='latest',name={latest:'最新消息',activities:'優惠活動',video:'媒體影音'}[category]
- const fields={field2:link('文章上方「優惠消息」連結','article-header-categories','copy.text3'),field4:link('文章上方「'+name+'」連結','article-header-categories','copy.text5')}
- for(const [index,label]of (latest?[[7,'優惠活動'],[9,'最新消息'],[11,'媒體影音']]:[[6,'優惠活動'],[8,'最新消息'],[10,'媒體影音']]))fields['field'+index]=link('文章分類選單「'+label+'」連結','article-categories','copy.text'+(index+1))
+ const fields={field2:categoryLink('文章上方「優惠消息」連結','article-header-categories','copy.text3'),field4:categoryLink('文章上方「'+name+'」連結','article-header-categories','copy.text5')}
+ for(const [index,label]of (latest?[[7,'優惠活動'],[9,'最新消息'],[11,'媒體影音']]:[[6,'優惠活動'],[8,'最新消息'],[10,'媒體影音']]))fields['field'+index]=categoryLink('文章分類選單「'+label+'」連結','article-categories','copy.text'+(index+1))
  linkSettings['view-pages-news-'+category+'-slug-']=copy(fields)
 }
 const normalized=path=>String(path||'').replace(/\.\d+(?=\.|$)/g,'.*')
@@ -79,7 +80,7 @@ export function fixedDestinationName(schema,value){
 }
 export function linkFieldPresentation(id,path){
  const setting=linkSetting(id,path)
- return setting?{label:setting.label,...(setting.unused?{advanced:true,readOnly:true,disclosureTitle:setting.label,help:'此舊欄位目前未被官網按鈕使用，原值保留供查閱。'}:{})}:undefined
+ return setting?{label:setting.label,...(setting.destinationScope?{destinationScope:setting.destinationScope}:{}),...(setting.unused?{advanced:true,readOnly:true,disclosureTitle:setting.label,help:'此舊欄位目前未被官網按鈕使用，原值保留供查閱。'}:{})}:undefined
 }
 export function linkCaptionPresentation(id,path,label){
  const explicit={
