@@ -473,7 +473,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
    <fieldset v-if="franchiseSupportCommon" :disabled="busy" class="cms-edit-form cms-support-background-settings">
     <AdminFields v-for="f in commonFields.filter(f=>!['copy.text46','copy.supportDestination'].includes(f.path))" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </fieldset>
-   <section v-if="collections.length&&commonFields.length&&!franchiseCatalogue&&!newsOverviewSettings&&!seriesCatalogueCommon&&!serviceFlowCommon&&!franchisePartnersCommon&&!franchiseAdvantagesCommon&&!franchiseMarketingCommon&&!franchiseSupportCommon" class="cms-common-settings cms-shared-settings">
+   <section v-if="collections.length&&commonFields.length&&!franchiseCatalogue&&!newsOverviewSettings&&!seriesCatalogueCommon&&!serviceFlowCommon&&!franchisePartnersCommon&&!franchiseAdvantagesCommon&&!franchiseMarketingCommon&&!franchiseSupportCommon&&!franchiseFaq" class="cms-common-settings cms-shared-settings">
     <h3>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</h3>
     <fieldset v-for="group in partnerSettings" :key="group.title" :disabled="busy" class="cms-edit-form">
      <legend>{{ group.title }}</legend>
@@ -485,10 +485,6 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
      </div>
     </fieldset>
    </section>
-   <aside v-if="franchiseFaq" class="cms-download-editor-link" data-faq-download-shortcut>
-    <p class="cms-field-help">右側下載卡片的封面、標題、介紹、連結與 PDF，統一在「加盟資料下載入口」編輯。</p>
-    <button type="button" class="cms-button" :disabled="busy" data-cms-keep-field @click="selectBlock('franchise:加盟資料下載入口')">編輯加盟資料下載入口 →</button>
-   </aside>
    <fieldset v-if="active?.kind!=='builders-brand-intro'" :disabled="busy" class="cms-edit-form cms-collection-fields"><template v-for="f in collections" :key="f.documentId+':'+f.path+(newsRecent?':recent':'')"><div v-if="f.documentId===headerId&&f.path==='leftNav'" class="cms-block-field">
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" :has-related-changes="catalogueChanged" @update:model-value="update(f,$event)" @cancel-related="restoreCatalogue">
      <template #item-settings="{row}"><fieldset v-if="usesDesktopCatalogue(row.value)&&catalogueFields.length" class="cms-fields">
@@ -524,7 +520,6 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
      <template #list="{rows,choose,add,reorder,publication}"><AdminCaseManager :library="pageData.positionPresentation?.caseLibrary||[]" :custom-rows="rows" :published-custom="publishedCustomCases" :choose="choose" :add="add" :reorder="reorder" :publication="publication" /></template>
     </AdminItems>
    </div><div v-else-if="active?.kind==='franchise-support'||franchiseFaq" class="cms-block-field" :data-cms-document="f.documentId" :data-cms-path="f.path">
-    <p v-if="franchiseFaq" class="cms-field-help">官網顯示排序前 {{ FRANCHISE_FAQ_DISPLAY_LIMIT }} 題。</p>
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" :fallback-image="franchiseFaq?faqCover:franchiseSupportImage(bodies)" :display-limit="franchiseFaq?FRANCHISE_FAQ_DISPLAY_LIMIT:undefined" @update:model-value="update(f,$event)" />
    </div><div v-else-if="active?.kind==='builders-home-one'" class="cms-block-field">
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" :fallback-image="homeOneThumbnail" @update:model-value="update(f,$event)">
@@ -537,6 +532,16 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <div class="cms-field cms-region-picker"><label :for="regionLabelId">區域</label><select :id="regionLabelId" :value="storeRegion" @change="changeStoreRegion"><option v-for="region in regionNames" :key="region" :value="region">{{ region }}</option></select></div>
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="homeStoreSchema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </div><div v-else class="cms-block-field"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div></template></fieldset>
+   <details v-if="franchiseFaq&&commonFields.length" class="cms-secondary cms-faq-common-settings" data-position-group="faq-common-settings">
+    <summary>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</summary>
+    <fieldset v-for="group in partnerSettings" :key="group.title" :disabled="busy" class="cms-edit-form">
+     <legend>{{ group.title }}</legend>
+     <AdminFields v-for="f in group.fields" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
+    </fieldset>
+    <aside class="cms-download-editor-link" data-faq-download-shortcut>
+     <button type="button" class="cms-button" :disabled="busy" data-cms-keep-field @click="selectBlock('franchise:加盟資料下載入口')">編輯加盟資料下載入口 →</button>
+    </aside>
+   </details>
    <details v-if="franchiseMarketingCommon&&commonFields.length" class="cms-secondary cms-marketing-common-settings" data-position-group="marketing-common-settings">
     <summary>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</summary>
     <fieldset v-for="group in partnerSettings" :key="group.title" :disabled="busy" class="cms-edit-form">
