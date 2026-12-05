@@ -50,9 +50,9 @@ export const linkSettings={
  'view-components-SiteFooter':{...copy({field2:link('頁尾隱私權政策連結','footer-navigation','copy.text3'),field4:link('頁尾數位展板連結','footer-navigation','',{button:'數位展板'}),field7:link('頁尾 YouTube 社群連結','footer-navigation','',{button:'YouTube'})}),'sitemapGroups.*.links.*.1':link('頁尾網站地圖項目連結','footer-sitemap','sitemapGroups.*.links.*.0',{note:'點開頁尾「網站地圖」後顯示。'})},
  'view-pages-gallery-slug-':copy({field1:link('案例上方「到店預約」按鈕連結','case-booking','copy.text2'),storeBookingDestination:link('門市資訊旁「到店預約」按鈕連結','case-store-booking','copy.text2',{fallback:'https://www.sakura-kitchenlife.com.tw/measuring'})}),
  'data-storeCases':{
-  'storeCases.*.reservationUrl':link('推薦案例「預約門市」備用網址','related-cases-title','',{button:'預約門市',conditional:'store-backup'}),
-  'storeCases.*.contact.lineUrl':link('LINE 諮詢／推薦案例「預約門市」網址','case-line-link','',{button:'LINE 諮詢'}),
-  'storeCases.*.contact.mapUrl':link('Google Map 按鈕網址','case-map-link','',{button:'Google Map'}),
+  'storeCases.*.reservationUrl':link('推薦案例預約連結','related-cases-title','',{button:'預約門市',conditional:'store-backup'}),
+  'storeCases.*.contact.lineUrl':link('LINE 諮詢連結','case-line-link','',{button:'LINE 諮詢'}),
+  'storeCases.*.contact.mapUrl':link('Google Map 連結','case-map-link','',{button:'Google Map'}),
   'storeCases.*.contact.reservationUrl':link('舊版門市預約網址（官網未使用）','','',{unused:true}),
   'storeCases.*.article.*.links.*.url':link('案例文章段落文字連結','','storeCases.*.article.*.links.*.label',{storeSection:true}),
  },

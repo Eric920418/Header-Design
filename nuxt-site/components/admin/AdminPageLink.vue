@@ -20,6 +20,7 @@ function choose(event:Event){
 }
 function updateUrl(event:Event){
  const value=(event.target as HTMLInputElement).value
+ custom.value=true
  emit('update:modelValue',props.autoDestination&&!value?undefined:value)
 }
 </script>
@@ -38,10 +39,9 @@ function updateUrl(event:Event){
     <option value="custom">自行輸入連結</option>
    </select>
   </label>
-  <label v-if="custom&&!props.readonly">連結網址
+  <label v-if="(custom||selected==='current')&&!props.readonly">連結網址
    <input :aria-invalid="invalid" :aria-describedby="describedby" :value="modelValue" placeholder="https://…、tel:… 或 mailto:…" @input="updateUrl" />
   </label>
-  <p v-if="modelValue" class="cms-link-current">目前輸入的連結<code>{{ modelValue }}</code></p>
-  <p v-else-if="autoDestination" class="cms-field-help">沿用官網原本連結，尚未另外設定。</p>
+  <p v-if="!modelValue&&autoDestination" class="cms-field-help">沿用官網原本連結，尚未另外設定。</p>
  </div>
 </template>
