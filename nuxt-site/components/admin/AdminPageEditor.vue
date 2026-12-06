@@ -231,6 +231,7 @@ const brochureSettings=computed(()=>franchiseDownloadCommon.value?commonFields.v
 const downloadSettings=computed(()=>franchiseDownloadCommon.value?franchiseDownloadSettings.map(group=>({...group,fields:commonFields.value.filter(f=>group.fields.includes(f.path))})):[])
 const mainFields=computed(()=>commonFields.value.filter(f=>!brochureSettings.value.includes(f)&&!downloadSettings.value.some(group=>group.fields.includes(f))))
 const mainSectionSettings=computed(()=>!active.value?.secondary&&mainFields.value.some(f=>sectionHeadingLabel(f.schema.sharedSetting?.sourceLabel||f.label)))
+const homeSingleCommon=computed(()=>props.id==='home'&&!collections.value.length&&mainSectionSettings.value)
 const sharedFormGroups=computed(()=>{
  const groups=sharedStoreCases.value?storeCaseSharedSections:sharedNews.value?newsSharedGroups:sharedKnowledge.value?knowledgeSharedSections:inspirationSharedGroups
  return Object.entries(groups).map(([key,group])=>({
@@ -535,10 +536,10 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <div class="cms-field cms-region-picker"><label :for="regionLabelId">區域</label><select :id="regionLabelId" :value="storeRegion" @change="changeStoreRegion"><option v-for="region in regionNames" :key="region" :value="region">{{ region }}</option></select></div>
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="homeStoreSchema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </div><div v-else class="cms-block-field"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div></template></fieldset>
-   <details v-if="homeListCommon" :key="active?.id" class="cms-secondary cms-home-list-common-settings" :class="{'cms-home-series-common-settings':active?.id==='home:品牌系列','cms-home-products-common-settings':active?.id==='home:廚房產品','cms-home-gallery-common-settings':active?.id==='home:設計案例','cms-home-stores-common-settings':active?.id==='home:全台門市據點'}">
+   <details v-if="homeListCommon||homeSingleCommon" :key="active?.id" class="cms-secondary" :class="{'cms-home-list-common-settings':homeListCommon,'cms-home-single-common-settings':homeSingleCommon,'cms-home-promise-common-settings':active?.id==='home:品牌承諾','cms-home-series-common-settings':active?.id==='home:品牌系列','cms-home-products-common-settings':active?.id==='home:廚房產品','cms-home-gallery-common-settings':active?.id==='home:設計案例','cms-home-stores-common-settings':active?.id==='home:全台門市據點'}">
     <summary>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</summary>
     <fieldset :disabled="busy" class="cms-edit-form">
-     <div v-for="f in commonFields" :key="f.documentId+':'+f.path" class="cms-block-field">
+     <div v-for="f in homeSingleCommon?mainFields:commonFields" :key="f.documentId+':'+f.path" class="cms-block-field">
       <AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
      </div>
     </fieldset>
@@ -618,7 +619,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     </div>
     <AdminFields :key="cityListPath" :model-value="pageFieldValue(bodies,regionField)?.[storeRegion]" :schema="regionField.schema.fields[storeRegion]" :document-id="regionField.documentId" :path="cityListPath" @update:model-value="update(regionField,{...pageFieldValue(bodies,regionField),[storeRegion]:$event})" />
    </fieldset>
-   <template v-else-if="!collections.length">
+   <template v-else-if="!collections.length&&!homeSingleCommon">
     <fieldset :disabled="busy" class="cms-edit-form" :class="{'cms-franchise-download-fields':brochureSettings.length}"><legend v-if="mainSectionSettings">本區塊共用設定</legend><div v-for="f in mainFields" :key="f.documentId+':'+f.path" class="cms-block-field" :class="{'cms-block-field-long':brochureSettings.length&&(f.schema.format==='media'||f.path==='copy.text9')}"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div></fieldset>
     <section v-if="brochureSettings.length" class="cms-download-actions-settings">
      <h3>預覽與下載按鈕</h3>
