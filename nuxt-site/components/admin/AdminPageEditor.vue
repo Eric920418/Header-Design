@@ -232,6 +232,11 @@ const downloadSettings=computed(()=>franchiseDownloadCommon.value?franchiseDownl
 const mainFields=computed(()=>commonFields.value.filter(f=>!brochureSettings.value.includes(f)&&!downloadSettings.value.some(group=>group.fields.includes(f))))
 const mainSectionSettings=computed(()=>!active.value?.secondary&&mainFields.value.some(f=>sectionHeadingLabel(f.schema.sharedSetting?.sourceLabel||f.label)))
 const homeSingleCommon=computed(()=>props.id==='home'&&!collections.value.length&&mainSectionSettings.value)
+const homeStoreEnglishFirstParts=computed<any[]>(()=>homeStoreField.value?commonFields.value.filter(f=>f.documentId===HOME_STORES_ID&&['copy.englishTitleFirst','copy.englishTitleSecond'].includes(f.path)):[])
+const homeCommonFields=computed(()=>{
+ const fields=homeSingleCommon.value?mainFields.value:commonFields.value
+ return homeStoreEnglishFirstParts.value.length===2?fields.filter(f=>f.documentId!==HOME_STORES_ID||f.path!=='copy.englishTitleSecond'):fields
+})
 const sharedFormGroups=computed(()=>{
  const groups=sharedStoreCases.value?storeCaseSharedSections:sharedNews.value?newsSharedGroups:sharedKnowledge.value?knowledgeSharedSections:inspirationSharedGroups
  return Object.entries(groups).map(([key,group])=>({
@@ -539,8 +544,12 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
    <details v-if="homeListCommon||homeSingleCommon" :key="active?.id" class="cms-secondary" :class="{'cms-home-list-common-settings':homeListCommon,'cms-home-single-common-settings':homeSingleCommon,'cms-home-promise-common-settings':active?.id==='home:品牌承諾','cms-home-series-common-settings':active?.id==='home:品牌系列','cms-home-products-common-settings':active?.id==='home:廚房產品','cms-home-gallery-common-settings':active?.id==='home:設計案例','cms-home-stores-common-settings':active?.id==='home:全台門市據點'}">
     <summary>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</summary>
     <fieldset :disabled="busy" class="cms-edit-form">
-     <div v-for="f in homeSingleCommon?mainFields:commonFields" :key="f.documentId+':'+f.path" class="cms-block-field">
-      <AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
+     <div v-for="f in homeCommonFields" :key="f.documentId+':'+f.path" class="cms-block-field">
+      <fieldset v-if="homeStoreEnglishFirstParts.length===2&&f.documentId===HOME_STORES_ID&&f.path==='copy.englishTitleFirst'" class="cms-fields cms-store-first-english-title">
+       <legend>{{ f.schema.label }}</legend>
+       <AdminFields v-for="part in homeStoreEnglishFirstParts" :key="part.path" :model-value="pageFieldValue(bodies,part)" :schema="{...part.schema,label:part.path==='copy.englishTitleFirst'?'一般文字':'金色文字'}" :document-id="part.documentId" :path="part.path" @update:model-value="update(part,$event)" />
+      </fieldset>
+      <AdminFields v-else :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
      </div>
     </fieldset>
    </details>

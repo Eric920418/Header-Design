@@ -55,7 +55,8 @@ export const remainingHomeHeadings = {
   [HOME_STORES_ID]: {
     englishLead: {label:headingLabels.englishLead, value:'Explore Our'},
     englishTitleFirst: {label:headingLabels.englishTitleFirst, value:'Find Us '},
-    englishTitleSecond: {label:headingLabels.englishTitleSecond, value:'Stores At'},
+    // The gold span is part of the first English title line; retain its original key and value.
+    englishTitleSecond: {label:headingLabels.englishTitleFirst, value:'Stores At'},
     englishTitleThird: {label:'區塊英文主標題（第三段）', value:'SAKURA KITCHEN'},
   },
 }
