@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { galleryCaseRoute, galleryCaseLabel, galleryCaseEntry } from '~/shared/cms/gallery-cases.mjs'
+import { caseSourceDisplayLabel } from '~/shared/cms/case-management.mjs'
 const props=defineProps<{modelValue:any[];label:string;schema?:any;documentId?:string;path?:string}>()
 const selections=inject<any>('cms-item-selections',ref({})),workbench=inject<any>('cms-workbench',null)
 const listSchema=computed(()=>({...props.schema,label:props.label,min:1,rowLabel:'store',rowImage:'image',item:props.schema?.item||{type:'object',fields:{}}}))
@@ -7,7 +8,7 @@ const emit=defineEmits<{'update:modelValue':[value:any[]]}>()
 const {api,message}=useCmsAdmin()
 const hintId=useId()
 const picking=ref<number|null>(null),library=ref<any[]>([]),loading=ref(false),error=ref(''),query=ref(''),page=ref(1),openSlug=ref('')
-const filtered=computed(()=>library.value.filter(i=>`${i.store} ${i.title} ${i.slug} ${i.source}`.toLowerCase().includes(query.value.trim().toLowerCase())))
+const filtered=computed(()=>library.value.filter(i=>`${i.store} ${i.title} ${i.slug} ${i.source} ${caseSourceDisplayLabel(i.source)}`.toLowerCase().includes(query.value.trim().toLowerCase())))
 const selected=computed(()=>new Set(props.modelValue.filter((_,index)=>index!==picking.value).map(i=>i.slug)))
 watch(query,()=>page.value=1)
 async function load(){loading.value=true;error.value='';try{library.value=await api('case-library')}catch(e){error.value=message(e)}finally{loading.value=false}}
@@ -37,12 +38,12 @@ function remove(index:number){if(props.modelValue.length>1&&window.confirm('移�
       <p v-if="error" class="cms-error" role="alert">{{ error }}</p>
       <p v-if="loading" role="status">正在載入已發布案例…</p>
       <template v-else-if="!error">
-        <p class="cms-field-help">僅列出已發布案例。已選案例不能重複加入；原始資料未提供門市時，選取後可補填。</p>
+        <p class="cms-field-help">在此挑選首頁要顯示的已發布案例。已選案例不能重複加入；原始資料未提供門市時，選取後可補填。</p>
         <div class="cms-media-grid cms-case-library">
           <article v-for="option in filtered.slice((page-1)*12,page*12)" :key="option.slug" class="cms-case-option">
             <button type="button" class="cms-media-card" :class="{selected:selected.has(option.slug)}" :disabled="selected.has(option.slug)||!option.image" :aria-label="`選取${galleryCaseLabel(option)}`" @click="choose(option)">
               <div class="cms-media-photo"><AdminImage v-if="option.image" :src="option.image" :alt="option.title||option.store" /><span v-else class="cms-pdf-tile">尚未設定圖片</span></div>
-              <div class="cms-media-caption"><strong>{{ option.title||option.store }}</strong><span>{{ option.store||'未提供門市名稱' }}</span><span>{{ option.source }}{{ selected.has(option.slug)?' · 已選取':'' }}</span></div>
+              <div class="cms-media-caption"><strong>{{ option.title||option.store }}</strong><span>{{ option.store||'未提供門市名稱' }}</span><span>{{ caseSourceDisplayLabel(option.source) }}{{ selected.has(option.slug)?' · 已選取':'' }}</span></div>
             </button>
             <a :href="option.route" target="_blank" rel="noopener noreferrer" class="cms-case-option-link">查看案例 ↗</a>
           </article>
