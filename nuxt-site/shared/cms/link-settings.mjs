@@ -10,7 +10,7 @@ export const linkSettings={
  'view-components-home-HomeServices':{'services.*.route':link('廚電品牌卡片連結','services-heading','services.*.alt',{automatic:'brand'})},
  'view-components-home-HomeStyleMarquee':{'styles.*.route':link('設計風格選項連結','home-styles','styles.*.zh',{automatic:'style'})},
  'view-components-home-LogoMarquee':{'logos.*.to':link('集團品牌標誌連結','brand-logos','logos.*.name')},
- 'view-components-home-HomeGallery':{...copy({field4:link('設計案例區查看更多按鈕連結','gallery-heading','copy.text5')}),'cases.*.route':link('首頁案例卡片連結','gallery-heading','cases.*.title',{automatic:'home-case'})},
+ 'view-components-home-HomeGallery':{...copy({field4:link('按鈕連結','gallery-heading','copy.text5')}),'cases.*.route':link('首頁案例卡片連結','gallery-heading','cases.*.title',{automatic:'home-case'})},
  'view-components-home-HomeWhatWeDo':copy({field8:link('品牌承諾介紹按鈕連結','brand-promise','copy.text9')}),
  'data-kitchenSeries':{
   'KITCHEN_SERIES_PAGES.*.suites.*.links.*.url':link('套系特色文字連結','series-suites','KITCHEN_SERIES_PAGES.*.suites.*.links.*.label'),

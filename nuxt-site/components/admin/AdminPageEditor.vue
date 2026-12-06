@@ -41,6 +41,7 @@ const franchiseNews=computed(()=>active.value?.kind==='franchise-news')
 const builderSeriesCommon=computed(()=>active.value?.id==='builder-series:品牌系列')
 const homeSeriesCommon=computed(()=>active.value?.id==='home:品牌系列')
 const homeProductsCommon=computed(()=>active.value?.id==='home:廚房產品')
+const homeGalleryCommon=computed(()=>active.value?.id==='home:設計案例')
 const franchisePartnersCommon=computed(()=>active.value?.kind==='franchise-partners')
 const franchiseAdvantagesCommon=computed(()=>active.value?.kind==='franchise-advantages')
 const franchiseMarketingCommon=computed(()=>active.value?.kind==='franchise-marketing')
@@ -477,7 +478,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
    <fieldset v-if="franchiseSupportCommon" :disabled="busy" class="cms-edit-form cms-support-background-settings">
     <AdminFields v-for="f in commonFields.filter(f=>!['copy.text46','copy.supportDestination'].includes(f.path))" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </fieldset>
-   <section v-if="collections.length&&commonFields.length&&!franchiseCatalogue&&!newsOverviewSettings&&!seriesCatalogueCommon&&!serviceFlowCommon&&!franchisePartnersCommon&&!franchiseAdvantagesCommon&&!franchiseMarketingCommon&&!franchiseSupportCommon&&!franchiseFaq&&!franchiseNews&&!builderSeriesCommon&&!homeSeriesCommon&&!homeProductsCommon" class="cms-common-settings cms-shared-settings">
+   <section v-if="collections.length&&commonFields.length&&!franchiseCatalogue&&!newsOverviewSettings&&!seriesCatalogueCommon&&!serviceFlowCommon&&!franchisePartnersCommon&&!franchiseAdvantagesCommon&&!franchiseMarketingCommon&&!franchiseSupportCommon&&!franchiseFaq&&!franchiseNews&&!builderSeriesCommon&&!homeSeriesCommon&&!homeProductsCommon&&!homeGalleryCommon" class="cms-common-settings cms-shared-settings">
     <h3>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</h3>
     <fieldset v-for="group in partnerSettings" :key="group.title" :disabled="busy" class="cms-edit-form">
      <legend>{{ group.title }}</legend>
@@ -536,7 +537,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <div class="cms-field cms-region-picker"><label :for="regionLabelId">區域</label><select :id="regionLabelId" :value="storeRegion" @change="changeStoreRegion"><option v-for="region in regionNames" :key="region" :value="region">{{ region }}</option></select></div>
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="homeStoreSchema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </div><div v-else class="cms-block-field"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div></template></fieldset>
-   <details v-if="(homeSeriesCommon||homeProductsCommon)&&commonFields.length" :key="active?.id" class="cms-secondary" :class="{'cms-home-series-common-settings':homeSeriesCommon,'cms-home-products-common-settings':homeProductsCommon}">
+   <details v-if="(homeSeriesCommon||homeProductsCommon||homeGalleryCommon)&&commonFields.length" :key="active?.id" class="cms-secondary" :class="{'cms-home-series-common-settings':homeSeriesCommon,'cms-home-products-common-settings':homeProductsCommon,'cms-home-gallery-common-settings':homeGalleryCommon}">
     <summary>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</summary>
     <fieldset :disabled="busy" class="cms-edit-form">
      <div v-for="f in commonFields" :key="f.documentId+':'+f.path" class="cms-block-field">

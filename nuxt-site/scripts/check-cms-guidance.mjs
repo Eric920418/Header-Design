@@ -41,7 +41,7 @@ for(const doc of docs)verify(doc)
 assert.equal(homeResources.length,8)
 const galleryCopy=editingSchema(seed.find(d=>d.id==='view-components-home-HomeGallery').schema,'view-components-home-HomeGallery').fields.copy
 assert.equal(galleryCopy.label,'標題與按鈕設定')
-assert.deepEqual(['text2','text3','field4','text5'].map(key=>galleryCopy.fields[key].label),['區塊英文標籤','區塊中文主標題','設計案例區查看更多按鈕連結','設計案例區查看更多按鈕文字'])
+assert.deepEqual(['text2','text3','field4','text5'].map(key=>galleryCopy.fields[key].label),['區塊英文標籤','區塊中文主標題','按鈕連結','按鈕文字'])
 assert.equal(Object.keys(galleryCopy.fields)[Object.keys(galleryCopy.fields).indexOf('text5')+1],'field4')
 const blocks=pageEditors.flatMap(page=>pageBlocks(page,seed))
 for(const field of blocks.flatMap(block=>block.fields)){
