@@ -25,6 +25,7 @@ const places={
  'builders:智能整合':'建商智能整合圖文上方','builders:HOME IN ONE':'建商三項服務區','builders:品牌館資訊與預約':'建商品牌館資訊與預約區','builder-series:品牌系列':'建商品牌系列圖片上方','builder-catalogues:型錄管理':'建商型錄卡片','menu:左側主導覽':'桌機展開選單','footer:網站地圖與隱私權入口':'官網頁尾','visuals:共用主視覺背景':'消息、案例、知識與型錄頁首',
 }
 const specific={
+ 'view-components-home-HomeProject:copy.text3':'介紹文字',
  'view-pages-catalogues-kitchenware-catalog:copy.text3':'預覽按鈕文字',
  'view-pages-catalogues-kitchenware-catalog:copy.text4':'下載按鈕文字',
  ...Object.fromEntries(Object.entries(builderBrandHeadingFields).map(([key,f])=>[builderBrandHeadingDocument+':copy.'+key,f.label])),
