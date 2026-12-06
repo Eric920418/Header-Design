@@ -186,6 +186,7 @@ provide('cms-media-context',computed(()=>pageMedia(docs.value,bodies.value,block
 const seriesCatalogueCommon=computed(()=>['series-catalogue:型錄管理','builder-catalogues:型錄管理'].includes(active.value?.id))
 const serviceFlowCommon=computed(()=>active.value?.id==='service:服務流程')
 const collections=computed(()=>active.value?.fields.filter((f:any)=>f.schema.type==='array'&&!systemCabinetFields.value.includes(f))||[])
+const longArticleEditing=computed(()=>['news-articles:items','knowledge-articles:items','data-storeCases:storeCases','custom-cases:items'].includes(workbench.editing.value))
 const franchiseFaq=computed(()=>active.value?.kind==='franchise-faq')
 const faqCover=computed(()=>bodies.value[franchiseMarqueeDocument]?.copy?.field53)
 const editableBlockFields=(block:any)=>block?.fields||[]
@@ -428,7 +429,7 @@ onBeforeUnmount(()=>{sequence++;controller?.abort();observer?.disconnect();clear
 onBeforeRouteLeave(()=>!dirty.value||window.confirm('本頁還有尚未儲存的修改，確定離開？'))
 onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.value||window.confirm('本頁還有尚未儲存的修改，確定離開？'))
 </script>
-<template><section ref="formRoot" class="cms-page-editor cms-work-editor cms-workbench cms-position-workbench" :class="{'cms-is-editing':!!workbench.editing.value,'cms-text-editing':!collections.length,'cms-inspiration-workbench':id==='inspiration','cms-home-workbench':id==='home'}" :aria-busy="busy" @focusin="trackField">
+<template><section ref="formRoot" class="cms-page-editor cms-work-editor cms-workbench cms-position-workbench" :class="{'cms-is-editing':!!workbench.editing.value,'cms-article-editing':longArticleEditing,'cms-inspiration-workbench':id==='inspiration','cms-home-workbench':id==='home'}" :aria-busy="busy" @focusin="trackField">
  <header class="cms-page-editor-heading"><div class="cms-title-group"><NuxtLink :to="returnLink" class="cms-editor-breadcrumb">{{ id===storeCasesPageId&&route.query.returnToCases==='1'?'← 返回案例管理':'← 返回' }}</NuxtLink><h1>{{ title }}<span>｜{{ id==='inspiration'?(active?.displayName||active?.name):'內容管理' }}</span></h1></div><AdminContentSearch /><a v-if="publicLocation" :href="publicLocation" target="_blank" rel="noopener noreferrer" class="cms-button">查看官網 ↗</a><button v-else type="button" class="cms-button" @click="preparePreview">預覽草稿</button></header>
  <p v-if="error" class="cms-error" role="alert">{{ error }} <button type="button" class="cms-button" @click="reload">查看最新內容</button></p><p v-if="notice" class="cms-notice" role="status">{{ notice }}</p><p v-if="!pageData&&!error" class="cms-empty" role="status">正在載入頁面內容…</p>
  <template v-if="pageData">
