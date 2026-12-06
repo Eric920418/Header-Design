@@ -536,7 +536,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <div class="cms-field cms-region-picker"><label :for="regionLabelId">區域</label><select :id="regionLabelId" :value="storeRegion" @change="changeStoreRegion"><option v-for="region in regionNames" :key="region" :value="region">{{ region }}</option></select></div>
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="homeStoreSchema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </div><div v-else class="cms-block-field"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div></template></fieldset>
-   <details v-if="(homeSeriesCommon||homeProductsCommon)&&commonFields.length" class="cms-secondary" :class="{'cms-home-series-common-settings':homeSeriesCommon,'cms-home-products-common-settings':homeProductsCommon}">
+   <details v-if="(homeSeriesCommon||homeProductsCommon)&&commonFields.length" :key="active?.id" class="cms-secondary" :class="{'cms-home-series-common-settings':homeSeriesCommon,'cms-home-products-common-settings':homeProductsCommon}">
     <summary>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</summary>
     <fieldset :disabled="busy" class="cms-edit-form">
      <div v-for="f in commonFields" :key="f.documentId+':'+f.path" class="cms-block-field">
