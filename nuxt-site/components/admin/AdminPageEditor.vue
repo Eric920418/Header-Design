@@ -39,9 +39,6 @@ const newsOverviewSettings=computed(()=>active.value?.id==='news:頁面共用設
 const newsRecent=computed(()=>active.value?.kind==='news-recent')
 const franchiseNews=computed(()=>active.value?.kind==='franchise-news')
 const builderSeriesCommon=computed(()=>active.value?.id==='builder-series:品牌系列')
-const homeSeriesCommon=computed(()=>active.value?.id==='home:品牌系列')
-const homeProductsCommon=computed(()=>active.value?.id==='home:廚房產品')
-const homeGalleryCommon=computed(()=>active.value?.id==='home:設計案例')
 const franchisePartnersCommon=computed(()=>active.value?.kind==='franchise-partners')
 const franchiseAdvantagesCommon=computed(()=>active.value?.kind==='franchise-advantages')
 const franchiseMarketingCommon=computed(()=>active.value?.kind==='franchise-marketing')
@@ -228,6 +225,7 @@ const commonFields=computed<any[]>(()=>{
  const repeated=active.value?.kind==='franchise-marquee'?franchiseMarqueeRows.filter(row=>valueAt(body,row.image)===valueAt(body,row.loop)).map(row=>row.loop):[]
  return visibleFields.value.filter((f:any)=>f.schema.type!=='array'&&!f.schema.advanced&&f!==hardwareTitleField.value&&!catalogueFields.value.includes(f)&&!systemCabinetFields.value.includes(f)&&!homeOneSettings.value.includes(f)&&!builderNoticeFields.value.includes(f)&&!repeated.includes(f.path))
 })
+const homeListCommon=computed(()=>props.id==='home'&&active.value?.id!=='home:主視覺輪播'&&collections.value.length>0&&commonFields.value.length>0)
 const partnerSettings=computed(()=>builderCommonGroups(active.value,commonFields.value).length?builderCommonGroups(active.value,commonFields.value):active.value?.kind==='builders-brand-intro'?[{title:'區塊標題',help:'品牌清單上方的共用中英文標題，不會更改各品牌卡片名稱。',fields:['copy.brandEnglishLabel','copy.text9','copy.brandEnglishTitleFirst','copy.brandEnglishTitleSecond'].flatMap(path=>commonFields.value.filter(f=>f.path===path))},{title:'區塊介紹',help:'顯示在區塊標題下方、品牌卡片上方。',fields:commonFields.value.filter(f=>f.path==='copy.text11')},{title:'即將推出卡片文字',help:'所有即將推出卡片共用的兩行文字，與上方區塊標題分開設定。',fields:commonFields.value.filter(f=>['copy.text15','copy.text16'].includes(f.path))}]:franchiseNews.value?[{title:'區塊標題',help:'文章清單上方的共用標題，不會更改各篇文章標題。',fields:commonFields.value.filter(f=>isFranchiseNewsHeading(f.path))},{title:'查看更多按鈕',help:'文章清單下方的按鈕文字與前往頁面。',fields:commonFields.value.filter(f=>['copy.text63','copy.field62'].includes(f.path))}]:franchiseFaq.value?[{title:'區塊標題',help:'顯示在問答與下載卡片上方，所有問題共用。',fields:commonFields.value.filter(f=>isFranchiseFaqHeading(f.path))}]:active.value?.kind==='franchise-marketing'?[{title:'區塊標題',help:'顯示在文章輪播上方與左側；不會更改文章卡片標題。',fields:commonFields.value.filter(f=>isFranchiseMarketingHeading(f.path))},{title:'區塊介紹',help:'顯示在區塊標題下方、文章輪播上方。',fields:commonFields.value.filter(f=>f.path==='copy.text42')}]:active.value?.kind==='franchise-partners'?[{title:'區塊標題',help:'顯示在影片上方與左側的區塊標題。',fields:commonFields.value.filter(f=>isFranchisePartnerHeading(f.path))},{title:'共用影片',help:'此區塊共用一支影片；下方人物分享是獨立的文字與照片。',fields:commonFields.value.filter(f=>!isFranchisePartnerHeading(f.path))}]:active.value?.kind==='franchise-advantages'?[{title:'區塊標題',help:'官網優勢卡片左側的中英文標題。',fields:commonFields.value.filter(f=>isFranchiseAdvantageHeading(f.path))},{title:'區塊介紹',help:'顯示在左側標題下方。',fields:commonFields.value.filter(f=>f.path==='copy.text30')},{title:'卡片編號文字',help:'六張優勢卡片編號後方共用的文字；不是左側大型組別數字。',fields:commonFields.value.filter(f=>f.path==='copy.text31')}]:[])
 const brochureSettings=computed(()=>franchiseDownloadCommon.value?commonFields.value.filter(f=>franchiseDownloadActions.includes(f.path)):[])
 const downloadSettings=computed(()=>franchiseDownloadCommon.value?franchiseDownloadSettings.map(group=>({...group,fields:commonFields.value.filter(f=>group.fields.includes(f.path))})):[])
@@ -478,7 +476,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
    <fieldset v-if="franchiseSupportCommon" :disabled="busy" class="cms-edit-form cms-support-background-settings">
     <AdminFields v-for="f in commonFields.filter(f=>!['copy.text46','copy.supportDestination'].includes(f.path))" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </fieldset>
-   <section v-if="collections.length&&commonFields.length&&!franchiseCatalogue&&!newsOverviewSettings&&!seriesCatalogueCommon&&!serviceFlowCommon&&!franchisePartnersCommon&&!franchiseAdvantagesCommon&&!franchiseMarketingCommon&&!franchiseSupportCommon&&!franchiseFaq&&!franchiseNews&&!builderSeriesCommon&&!homeSeriesCommon&&!homeProductsCommon&&!homeGalleryCommon" class="cms-common-settings cms-shared-settings">
+   <section v-if="collections.length&&commonFields.length&&!franchiseCatalogue&&!newsOverviewSettings&&!seriesCatalogueCommon&&!serviceFlowCommon&&!franchisePartnersCommon&&!franchiseAdvantagesCommon&&!franchiseMarketingCommon&&!franchiseSupportCommon&&!franchiseFaq&&!franchiseNews&&!builderSeriesCommon&&!homeListCommon" class="cms-common-settings cms-shared-settings">
     <h3>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</h3>
     <fieldset v-for="group in partnerSettings" :key="group.title" :disabled="busy" class="cms-edit-form">
      <legend>{{ group.title }}</legend>
@@ -537,7 +535,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <div class="cms-field cms-region-picker"><label :for="regionLabelId">區域</label><select :id="regionLabelId" :value="storeRegion" @change="changeStoreRegion"><option v-for="region in regionNames" :key="region" :value="region">{{ region }}</option></select></div>
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="homeStoreSchema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </div><div v-else class="cms-block-field"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div></template></fieldset>
-   <details v-if="(homeSeriesCommon||homeProductsCommon||homeGalleryCommon)&&commonFields.length" :key="active?.id" class="cms-secondary" :class="{'cms-home-series-common-settings':homeSeriesCommon,'cms-home-products-common-settings':homeProductsCommon,'cms-home-gallery-common-settings':homeGalleryCommon}">
+   <details v-if="homeListCommon" :key="active?.id" class="cms-secondary cms-home-list-common-settings" :class="{'cms-home-series-common-settings':active?.id==='home:品牌系列','cms-home-products-common-settings':active?.id==='home:廚房產品','cms-home-gallery-common-settings':active?.id==='home:設計案例','cms-home-stores-common-settings':active?.id==='home:全台門市據點'}">
     <summary>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</summary>
     <fieldset :disabled="busy" class="cms-edit-form">
      <div v-for="f in commonFields" :key="f.documentId+':'+f.path" class="cms-block-field">
