@@ -183,9 +183,9 @@ export const pagePositions={
   section('主視覺標題','門市列表最上方的大標題','hero','gallery-page-title'),
   section('麵包屑編輯設定','門市列表主視覺下方的位置導覽文字','page-breadcrumb','gallery-breadcrumb'),
   section('地區篩選列','區域與縣市的篩選名稱','filter','gallery-filter-title'),
+  section('區域與縣市','調整官網地區篩選的縣市選項與順序','filter','gallery-filter-title'),
   section('搜尋結果提示','篩選後的門市筆數說明','results','gallery-filter-title'),
   section('無符合門市提示','沒有符合條件門市時的訊息','empty','gallery-filter-title'),
-  section('區域與縣市','調整官網地區篩選的縣市選項與順序','filter','gallery-filter-title'),
  ]},
  'store-cases':{hero:commonHero,sections:[
   section('主視覺標題','所有門市案例內頁共用的頁首標題','case-header','store-case-hero'),
