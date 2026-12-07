@@ -40,7 +40,7 @@ export function workbenchBlocks(page,blocks,recentArticles){
  if(page==='news'&&recentArticles){
   const recent=result.find(block=>block.kind==='news-recent')
   const articles=result.find(block=>block.kind==='news-overview')?.fields.find(field=>field.documentId==='news-articles')
-  if(recent&&articles)recent.fields.unshift({...articles,label:'側欄文章',schema:{...articles.schema,label:'側欄文章',recentArticleIds:recentArticles.map(article=>article.id)}})
+  if(recent&&articles)recent.fields.unshift({...articles,label:'側欄文章清單',schema:{...articles.schema,label:'側欄文章清單',recentArticleIds:recentArticles.map(article=>article.id)}})
  }
  return result.map(block=>clarifySharedBlock(page,block))
 }
