@@ -6154,3 +6154,4 @@ final result: passed
 - 依截圖將門市案例共用設定的 `view-pages-gallery-slug-.copy.text9` 欄位名稱由「案例下方顧客評論區標題」簡化為「顧客評論標題」，右側正在編輯的欄位名稱沿用同一對應。
 - 僅調整後台顯示名稱，原標題文字、評論內容、共用設定位置／範圍與預覽定位保留，不改寫資料庫。
 - 驗證：四項既有工作台／共用設定／CMS guidance／連結檢查與 `pnpm build` 通過；比對 29 個編輯頁，僅此欄的 label／schema.label 變更，原值「顧客評論」、其他欄位、共用範圍與預覽 metadata 相同。新名稱已出現在建置後程式，原欄寬／預覽 CSS 與 seed 雜湊不變，65 份正式公開內容已唯讀保存；證據位於既有 `.gstack/qa-reports/cms-store-review-label-20261207/`。
+- 正式部署：`8524bcd7060d86670516306f09b0faeffe9bc403` 已 push `origin/main`，Production `dpl_5QwxjgMFL1nK6HF3WedkycnvS5g6` 為 READY，兩正式網域均已指向本版並載入「顧客評論標題」精確對應。各核對 36 份後台資產，前次導覽順序、所有既定名稱／位置與欄寬／預覽 CSS 保留；兩站各 65 份已發布資料與部署前相同，error log 0 筆。正式未登入 CMS 或改寫資料庫；完成紀錄僅提交 README，不另觸發部署。
