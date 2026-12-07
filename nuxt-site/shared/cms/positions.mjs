@@ -231,7 +231,7 @@ export const pagePositions={
   {...section('主視覺標題','下載頁最上方的大圖、英文標籤與英文主標題','hero','franchise-download-title'),aliases:['franchise-download:頁面最上方']},
   section('麵包屑編輯設定','主視覺下方的頁面導覽文字','franchise-download-breadcrumb','franchise-download-breadcrumb'),
   {...section('型錄管理','管理型錄封面、預覽與下載檔案','franchise-download-catalogue','franchise-catalogue-preview',[franchiseDownloadDocument,'brochurePages.0.image']),displayName:'加盟資料管理',aliases:['franchise-download:型錄預覽圖片','franchise-download:加盟型錄預覽頁']},
-  {...section('區塊共用設定','加盟簡介、按鈕、頁碼與載入提示文字','franchise-download-document','franchise-document-title'),aliases:['加盟簡介與檔案','加盟簡介與下載按鈕',...franchiseDownloadSettings.map(group=>group.name)].map(name=>'franchise-download:'+name)},
+  {...section('區塊共用設定','加盟簡介、按鈕、頁碼與載入提示文字','franchise-download-document','franchise-document-title'),displayName:'頁面共用設定',aliases:['加盟簡介與檔案','加盟簡介與下載按鈕',...franchiseDownloadSettings.map(group=>group.name)].map(name=>'franchise-download:'+name)},
  ]},
  builders:{hero:[view('builders-index'),'copy.field6'],sections:[
   {...section('主視覺標題','主標題、預約按鈕與廚房大圖','hero','builders-title'),aliases:['builders:頁面最上方']},

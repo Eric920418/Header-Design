@@ -84,7 +84,7 @@ assert(fieldRenderer.includes('v-if="fieldError" :id="hintId" class="cms-inline-
 assert(!pageRenderer.includes('seriesPart?.hint||active?.hint'))
 assert(!pageRenderer.includes('這些文字顯示在官網圖文旁，留空時沿用官網原文。'))
 assert(!pageRenderer.includes('中英文主標題及前置英文留空時沿用官網原文。'))
-assert(pageRenderer.includes('<legend v-if="mainSectionSettings">本區塊共用設定</legend>'))
+assert(pageRenderer.includes('<legend v-if="mainSectionSettings&&!franchiseDownloadCommon">本區塊共用設定</legend>'))
 console.log('PASS canonical section headings, unified common-settings titles, approved special labels, field errors with descriptions and no repeated field-help rendering')
 
 const homeCarousel=block('home','home:主視覺輪播')
