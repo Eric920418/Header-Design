@@ -1315,6 +1315,7 @@
 
 .cms .cms-store-case-link-group{margin:18px 0;padding:14px;border:1px solid var(--cms-line);border-radius:6px;min-width:0;}
 .cms .cms-store-case-contact{margin-top:24px;}
+.cms .cms-store-case-contact-links{display:grid;gap:24px;margin-top:24px;}
 .cms .cms-store-case-content-preview code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;}
 
 .cms .cms-store-booking-context{display:grid;gap:10px;border:1px solid var(--cms-line);padding:14px;border-radius:6px;}

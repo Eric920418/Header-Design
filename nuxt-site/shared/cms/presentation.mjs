@@ -279,6 +279,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(key==='id'&&schema.format==='youtube')return{label:'YouTube 影片連結或識別碼'}
  if(resourceId==='view-components-home-HomeServices'&&normalized==='services.*.alt')return{label:'品牌名稱',singleLine:true}
  if(resourceId==='data-storeCases'&&normalized==='storeCases')return{label:labels.storeCases,searchLabel:'搜尋案例名稱',rowImage:'images'}
+ if(resourceId==='data-storeCases'&&normalized.startsWith('storeCases.*.meta.')){const label={series:'設計系列',form:'設計形式',budget:'廚具預算'}[key];if(label)return{label}}
  if(resourceId==='data-storeCases'&&normalized==='storeCases.*.cover')return{label:'案例門市列表封面',help:'用於案例門市列表；設計靈感列表使用下方圖片集中的第一張圖片。'}
  if(resourceId==='data-storeCases'&&normalized==='storeCases.*.images')return{label:'頁首輪播圖片',help:'案例內頁最上方的輪播；第一張也用於設計靈感案例卡片。文章段落圖片需另外編輯。'}
  if(resourceId==='data-storeCases'&&normalized==='storeCases.*.article')return{label:'文章段落',newItemLabel:'段落'}
