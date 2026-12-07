@@ -5,6 +5,7 @@ import {builderAppointmentDocument,isBuilderAppointmentHeading} from './builder-
 import {builderCatalogueDocument,isBuilderCatalogueNotice} from './builder-catalogue.mjs'
 import {productCatalogueDocument,productCatalogueFields} from './product-catalogue.mjs'
 import {headingFieldLabel} from './heading-labels.mjs'
+import {knowledgeListFields} from './knowledge-list-heading.mjs'
 
 const view=id=>'view-pages-'+id
 export const readingField=(readingGroup,label=readingGroup+'名稱')=>({readingGroup,label:({區塊名稱:readingGroup+'區域辨識名稱',頁面名稱:'品牌頁首區域辨識名稱',清單名稱:readingGroup+'辨識名稱',篩選區塊名稱:readingGroup+'區域辨識名稱',表格說明:readingGroup+'輔助說明'})[label]||label,advanced:true,help:''})
@@ -92,7 +93,7 @@ const copyGroups={
   ['上方到店預約',{field1:'前往頁面',text2:'按鈕文字（兩處共用）'}],['門市資訊旁到店預約',{storeBookingDestination:'前往頁面'}],['案例規格',{text3:'案例規格標題',text4:'門市聯絡資訊標題',text5:'LINE 按鈕文字',text6:'Google Map 按鈕文字'}],
   ['上一篇與下一篇',{text7:'上一篇按鈕文字',text8:'下一篇按鈕文字'}],['顧客評論',{text9:'留言區標題'}],
  ],
- 'knowledge-index':[['主視覺標題',{text1:'主視覺標題'}]],
+ 'knowledge-index':[['主視覺標題',{text1:'主視覺標題'}],['廚房裝修指南列表頁',Object.fromEntries(Object.entries(knowledgeListFields).map(([key,field])=>[key,field.label]))]],
  'knowledge-design-slug-':[['文章底部返回按鈕',{field1:'前往頁面',text2:'按鈕文字'}],['延伸文章按鈕',{moreDestination:'前往頁面'}]],
  'knowledge-design-systemcabinet':[
   ['系統櫃文章返回按鈕',{field1:'前往頁面',text2:'按鈕文字'}],['系統櫃材質重點',{text3:'段落標題'}],
@@ -160,6 +161,7 @@ export const pagePositions={
  knowledge:{hero:commonHero,sections:[
   section('主視覺標題','列表最上方的大標題','hero','kitchen-guide-page-title'),
   section('麵包屑編輯設定','列表與內頁上方的位置導覽文字','page-breadcrumb','knowledge-breadcrumb'),
+  section('廚房裝修指南列表頁','文章清單上方的中英文標題','knowledge-list','kitchen-guide-heading'),
   section('文章管理','文章封面、摘要與內文，含系統櫃專題','cards','kitchen-guide-heading'),
   section('頁面共用設定','文章返回、延伸閱讀及顯示設定','article'),
  ]},

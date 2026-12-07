@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import {knowledgeListSearchDefaults} from '~/shared/cms/search-settings.mjs'
+import {knowledgeListHeading} from '~/shared/cms/knowledge-list-heading.mjs'
 const cmsCopy = await useCmsResource('view-pages-knowledge-index', {"copy":{"text1":"Kitchen Knowledge","text2":" Take A Look At ","text3":"Our Latest Blog","text4":" & Articles. "},"cmsSettings":{"visible":true,"seoTitle":"","seoDescription":""}})
 import { knowledgeBreadcrumb } from '~/shared/cms/page-breadcrumbs.mjs'
 const breadcrumbs = knowledgeBreadcrumb(cmsCopy.copy)
+const listHeading = computed(() => knowledgeListHeading(cmsCopy.copy))
 
 import { KITCHEN_GUIDE_ARTICLES as cmsSeed_KITCHEN_GUIDE_ARTICLES } from '~/data/kitchenGuides'
 const { KITCHEN_GUIDE_ARTICLES } = await useCmsResource('data-kitchenGuides', { KITCHEN_GUIDE_ARTICLES: cmsSeed_KITCHEN_GUIDE_ARTICLES })
@@ -42,11 +44,11 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
     <section class="kitchen-guide-newsroom" aria-labelledby="kitchen-guide-heading">
       <div class="kitchen-guide-newsroom__rail">
         <header class="kitchen-guide-heading">
-          <InternalTemplateHeadingRail v-reveal="{ anim: 'opalMoveRight' }" label="Straight From The Newsroom" class="kitchen-guide-heading__label" />
+          <InternalTemplateHeadingRail v-reveal="{ anim: 'opalMoveRight' }" :label="listHeading.listEnglishLabel" class="kitchen-guide-heading__label" />
           <h2 id="kitchen-guide-heading" v-reveal="{ anim: 'opalMoveLeft', delay: 100 }">
-            <span class="bilingual-heading-lead"><span class="kitchen-guide-heading__eyebrow">Explore Our</span>
-            <span class="kitchen-guide-heading__chinese"><InternalHeadingText text="廚房裝修指南" /></span></span><br class="kitchen-guide-heading__mobile-break">
-            {{ ' ' }}<span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText text="Take A " /><span class="kitchen-guide-heading__accent"><InternalHeadingText text="Look At Our" /></span><InternalHeadingText text=" Latest Articles" /></span>
+            <span class="bilingual-heading-lead"><span class="kitchen-guide-heading__eyebrow">{{ listHeading.listEnglishLead }}</span>
+            <span class="kitchen-guide-heading__chinese"><InternalHeadingText :text="listHeading.listChineseTitle" /></span></span><br class="kitchen-guide-heading__mobile-break">
+            {{ ' ' }}<span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText :text="listHeading.listEnglishTitle.before" /><span class="kitchen-guide-heading__accent"><InternalHeadingText :text="listHeading.listEnglishTitle.accent" /></span><InternalHeadingText :text="listHeading.listEnglishTitle.after" /></span>
           </h2>
         </header>
 

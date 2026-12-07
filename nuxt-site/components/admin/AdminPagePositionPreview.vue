@@ -156,7 +156,7 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
 <template>
  <div class="cms-page-position-scene cms-website-scene" :data-position-kind="scene.kind">
   <div v-if="!scene.displaySettings.length" class="cms-position-sitebar"><span>設計案例 · 廚房產品 · 門市與服務</span><img src="/home-2026/logos/sakura-kitchen-horizontal.svg" alt="SAKURA KITCHEN" /><span>品牌承諾 · 我要加盟</span></div>
-  <div v-if="scene.contextImage&&!scene.displaySettings.length&&!['franchise-marketing','franchise-invitation','franchise-advantages','franchise-partners','home-promise','hero','builder-series-hero','breadcrumb','page-breadcrumb','case-header','case-breadcrumb','inactive','news-shared','franchise-application','franchise-download-breadcrumb'].includes(scene.kind)&&!scene.fixedAction" class="cms-scene-context-image" :class="{'cms-franchise-download-context':franchiseDownloadCopy}">
+  <div v-if="scene.contextImage&&!scene.displaySettings.length&&!['franchise-marketing','franchise-invitation','franchise-advantages','franchise-partners','home-promise','hero','builder-series-hero','breadcrumb','page-breadcrumb','case-header','case-breadcrumb','inactive','news-shared','franchise-application','franchise-download-breadcrumb','knowledge-list'].includes(scene.kind)&&!scene.fixedAction" class="cms-scene-context-image" :class="{'cms-franchise-download-context':franchiseDownloadCopy}">
    <AdminThumbnail :src="scene.contextImage" :alt="pageTitle+'頁面位置參照'" /><span>{{ franchiseDownloadCopy?.text4 || cataloguePageCopy?.text1 || pageTitle }}</span>
   </div>
   <section class="cms-scene-target" :aria-label="block?.name+'的位置示意'">
@@ -196,6 +196,7 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
     <template v-else><h3>{{ knowledgeArticle.summary?.title }}</h3><AdminThumbnail :src="knowledgeArticle.detail.cover?.src||knowledgeArticle.summary?.cover" :alt="knowledgeArticle.detail.cover?.alt||knowledgeArticle.summary?.title" class="cms-scene-wide-image" /></template>
    </div>
    <p v-else-if="scene.kind==='inactive'" class="cms-scene-a11y">官網目前沒有顯示區塊，這些設定不會出現在頁面上。</p>
+   <AdminKnowledgeListPreview v-else-if="scene.kind==='knowledge-list'" :copy="bodies['view-pages-knowledge-index']?.copy" :articles="presentation?.knowledgeListArticles||[]" :focused-field="focusedField" />
    <div v-else-if="scene.kind==='franchise-invitation'" class="cms-invitation-preview" :style="{backgroundImage:'linear-gradient(180deg,rgba(15,14,13,.35),rgba(15,14,13,.88)),url('+JSON.stringify(scene.mappedImage||bodies['site-visuals']?.images?.asset_b3dcb152||'/section-6/builders/builder-hero.jpg')+')'}">
     <p data-invitation-label :class="{'is-focused':highlighted('copy.text32')}">{{ bodies['view-pages-franchising-intro']?.copy?.text32 }}</p>
     <h3 data-invitation-title :class="{'is-focused':highlighted('copy.invitationEnglishTitle')}">{{ invitationHeading.lead }}<span>{{ invitationHeading.accent }}</span></h3>

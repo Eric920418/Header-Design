@@ -12,6 +12,7 @@ import {effectiveServiceHeadingBody} from './service-headings.mjs'
 import {serviceBreadcrumb} from './page-breadcrumbs.mjs'
 import {isSystemCabinetDocument,legacyKnowledgeSection} from './knowledge-editor.mjs'
 import {effectiveHomeHeadingBody} from './home-headings.mjs'
+import {effectiveKnowledgeListBody} from './knowledge-list-heading.mjs'
 import {builderStrengthsDocument,builderStrengthsFields,isBuilderStrengthsCopy} from './builder-strengths.mjs'
 import {builderHomeOneDocument,builderHomeOneField,builderHomeOneImage} from './builder-home-one.mjs'
 import {builderAppointmentDocument,builderAppointmentHeadingFields,isBuilderAppointmentHeading} from './builder-appointment.mjs'
@@ -131,7 +132,7 @@ export function searchResultLink(result,query={}){
 export const valueAt=(body,path)=>path.split('.').reduce((v,key)=>v?.[key],body)
 export const inRowScope=(schema,row)=>(!schema.rowFilter||valueAt(row,schema.rowFilter.path)===schema.rowFilter.value)&&(!schema.rowIds||schema.rowIds.includes(row?.id))
 export function pageFieldValue(bodies, field){
- const body=bodies?.[field.documentId]
+ const body=effectiveKnowledgeListBody(field.documentId,bodies?.[field.documentId])
  if(field.documentId==='view-pages-service-process'&&['copy.breadcrumbHome','copy.breadcrumbList'].includes(field.path))return serviceBreadcrumb(body?.copy)[field.path.slice(5)]
  if(field.documentId===builderCatalogueDocument&&field.path==='copy.previewButtonText')return body?.copy?.previewButtonText??''
  if(field.documentId===builderSeriesDocument&&Object.hasOwn(builderSeriesHeadingFields,field.path.slice(5)))return builderSeriesHeading(body?.copy)[field.path.slice(5)]

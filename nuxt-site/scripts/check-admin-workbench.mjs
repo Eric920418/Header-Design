@@ -1,3 +1,4 @@
+import {knowledgeListDocument,knowledgeListBlock,knowledgeListFields,knowledgeListHeading,knowledgeListSchema} from '../shared/cms/knowledge-list-heading.mjs'
 import {knowledgeItemContent,knowledgeArticleFocus} from '../shared/cms/knowledge-editor.mjs'
 import {fieldLocationTarget} from '../shared/cms/field-locations.mjs'
 import {builderBrandCards,builderBrandAnchor,effectiveBuilderBrandsBody,updateBuilderBrandCards,builderBrandHeadingFields,builderBrandHeadings,builderBrandTitleParts,builderBrandHeadingAnchor} from '../shared/cms/builder-brands.mjs'
@@ -21,7 +22,7 @@ import {seriesEditorSections,seriesEditorSchema,sectionForSeriesField} from '../
 import {pagePositions,storeCaseSharedSections,storeCaseSharedGroup,storeCaseSharedPosition} from '../shared/cms/positions.mjs'
 import {firstImage} from '../shared/cms/workflow.mjs'
 import {blockThumbnail} from '../shared/cms/page-editors.mjs'
-import {valueAt,searchPages,pageTaskLink,pageSummary,storeCasesPageId,storeCaseRedirect,retiredBuilderPartnersRedirect,builderCatalogueRedirect} from '../shared/cms/page-editors.mjs'
+import {valueAt,withValue,searchPages,pageTaskLink,pageSummary,storeCasesPageId,storeCaseRedirect,retiredBuilderPartnersRedirect,builderCatalogueRedirect} from '../shared/cms/page-editors.mjs'
 import {sameContent,pageChanges,changeImpacts,blockImpacts,publishReview,pageSearchItems,pageMedia,hasPageChanges,itemPublication} from '../shared/cms/changes.mjs'
 import {normalizeVideos,validate} from '../server/cms/content.mjs'
 import {readableError,workspaceSummariesFromRows} from '../server/cms/workspaces.mjs'
@@ -119,7 +120,7 @@ const oldCards=seriesCardRedirect({sitePage:'series',block:'series:首頁與選�
 assert.deepEqual(oldCards,{path:'/admin/home',query:{section:'design',q:'AI',page:'2',returnPath:'/admin/content',sitePage:'home',block:'home:品牌系列',list:'data-kitchenStyles:KITCHEN_STYLES',item:'aikitchen'}})
 assert.equal(seriesCardRedirect({sitePage:'series',block:'series:系列內頁'}),undefined)
 const guidePage=pageEditors.find(p=>p.id==='knowledge'),guideBlocks=pageBlocks(guidePage,docs)
-assert.deepEqual(guideBlocks.filter(b=>!b.secondary).map(b=>b.name),['主視覺標題','麵包屑編輯設定','文章管理','頁面共用設定'])
+assert.deepEqual(guideBlocks.filter(b=>!b.secondary).map(b=>b.name),['主視覺標題','麵包屑編輯設定','廚房裝修指南列表頁','文章管理','頁面共用設定'])
 const guideArticles=guideBlocks.find(b=>b.name==='文章管理'),guideShared=guideBlocks.find(b=>b.name==='頁面共用設定')
 assert(guideArticles.aliases.includes('knowledge:系統櫃板材比較'))
 assert(guideShared.aliases.includes('knowledge:延伸文章按鈕'))
@@ -147,6 +148,31 @@ for(const [id,system] of [['view-pages-knowledge-design-systemcabinet',true],['v
 assert.equal(JSON.stringify(seoBodies),seoBefore,'Automatic SEO examples must not write duplicate data')
 const sourceFieldLabel=f=>f.schema.sharedSetting?.sourceLabel||f.label
 const knowledgeListing=docs.find(d=>d.id==='view-pages-knowledge-index')
+{
+ const list=guideBlocks.find(b=>b.id===knowledgeListBlock),before=structuredClone(knowledgeListing.body),snapshot=JSON.stringify(before),id=knowledgeListDocument
+ assert.equal(list.kind,'knowledge-list');assert.equal(list.href,'/knowledge#kitchen-guide-heading')
+ assert.deepEqual(list.fields.map(f=>f.path),Object.keys(knowledgeListFields).map(key=>'copy.'+key))
+ assert.deepEqual(Object.values(list.fields.find(f=>f.path==='copy.listEnglishTitle').schema.fields).map(f=>f.label),['前段文字','金色文字','後段文字'])
+ const expected={listEnglishLabel:'Straight From The Newsroom',listEnglishLead:'Explore Our',listChineseTitle:'廚房裝修指南',listEnglishTitle:{before:'Take A ',accent:'Look At Our',after:' Latest Articles'}}
+ assert.deepEqual(knowledgeListHeading(before.copy),expected)
+ assert.deepEqual(knowledgeListSchema(id,knowledgeListing.schema),knowledgeListing.schema)
+ const withDefaults={...before,copy:{...before.copy,...knowledgeListHeading(before.copy)}}
+ assert(!hasPageChanges([list],{[id]:before},{[id]:withDefaults}))
+ assert.deepEqual(pageChanges([list],[knowledgeListing],{[id]:before},{[id]:withDefaults}),[])
+ for(const path of ['copy.listEnglishLabel','copy.listEnglishLead','copy.listChineseTitle','copy.listEnglishTitle.before','copy.listEnglishTitle.accent','copy.listEnglishTitle.after']){
+  const next=withValue(withDefaults,path,'列表編輯驗收')
+  checkPageBody(guidePage,id,before,next,knowledgeListing.schema);validate(next,knowledgeListing.schema)
+  const changes=pageChanges([list],[knowledgeListing],{[id]:before},{[id]:next})
+  assert.equal(changes.length,1);assert.equal(changes[0].path,path);assert.equal(changes[0].before,valueAt(withDefaults,path));assert.equal(changes[0].after,'列表編輯驗收')
+  assert.deepEqual(changeImpacts(changes).map(target=>target.href),['/knowledge#kitchen-guide-heading'])
+  assert(hasPageChanges([list],{[id]:before},{[id]:next}))
+ }
+ assert.equal(knowledgeListHeading({listEnglishLead:''}).listEnglishLead,'')
+ assert.deepEqual(knowledgeListHeading({listEnglishTitle:{accent:''}}).listEnglishTitle,{before:'Take A ',accent:'',after:' Latest Articles'})
+ assert.equal(JSON.stringify(before),snapshot,'List heading fallbacks cannot overwrite original page data')
+ console.log('PASS knowledge listing: dedicated ordered entry, original whitespace/colors, editable heading segments, no phantom defaults, isolated valid changes and exact list-only impacts')
+}
+
 const relabelledGuide=structuredClone(knowledgeListing.body)
 relabelledGuide.copy.breadcrumbList='裝修指南測試'
 checkPageBody(guidePage,knowledgeListing.id,knowledgeListing.body,relabelledGuide,knowledgeListing.schema)
