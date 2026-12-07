@@ -605,9 +605,10 @@ assert.equal(itemWebsitePath('data-storeCases','臺北市'),'','County selection
 assert.equal(itemWebsitePath('data-storeCases',{slug:'songzhu'}),'/gallery/songzhu')
 const storeRegions=pageBlocks(pageEditors.find(p=>p.id==='stores'),docs).find(b=>b.name==='區域與縣市')
 assert.equal(storeRegions.kind,'filter')
-assert.equal(storeRegions.fields[0].path,'regionCities')
-assert.deepEqual(Object.keys(storeRegions.fields[0].schema.fields),['北部','中部','南部','東部','離島'])
-assert.equal(storeRegions.fields[0].schema.fields['中部'].item.label,'縣市名稱')
+const storeRegionField=storeRegions.fields.find(field=>field.documentId==='data-storeCases'&&field.path==='regionCities')
+assert(storeRegionField)
+assert.deepEqual(Object.keys(storeRegionField.schema.fields),['北部','中部','南部','東部','離島'])
+assert.equal(storeRegionField.schema.fields['中部'].item.label,'縣市名稱')
 const serviceEditor=pageEditors.find(p=>p.id==='service'),serviceBlocks=pageBlocks(serviceEditor,docs).filter(b=>!b.secondary)
 assert.deepEqual(serviceBlocks.map(b=>b.name),['主視覺標題','麵包屑編輯設定','服務流程','品牌影片','服務指南'])
 {

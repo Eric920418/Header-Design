@@ -631,6 +631,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     </section>
    </fieldset>
    <fieldset v-else-if="regionField" :disabled="busy" class="cms-fields">
+    <AdminFields v-for="f in commonFields.filter(field=>field!==regionField)" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
     <div class="cms-field">
      <label :for="regionLabelId">區域</label>
      <select :id="regionLabelId" :value="storeRegion" @change="changeStoreRegion"><option v-for="region in regionNames" :key="region" :value="region">{{ region }}</option></select>
