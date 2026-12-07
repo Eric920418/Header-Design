@@ -6126,4 +6126,4 @@ final result: passed
 - 「服務流程 → 服務流程 → 本區塊共用設定」的 `copy.text6` 欄位名稱依截圖簡化為「介紹文字」，右側目前編輯欄位名稱同步使用此名稱。
 - 只調整這一個欄位的後台顯示名稱；原介紹內容、清單／分頁下方的共用設定位置、共用範圍、預覽錨點與官網排版全部保留，不更新資料庫。
 - 驗證：既有共用設定／工作台／CMS guidance 檢查與 `pnpm build` 通過。比對全部 29 個編輯頁定義，僅這一欄的 label／schema.label 改動；原值、共用範圍、位置、預覽 href、seed 及後台欄寬／預覽 CSS 均不變。
-- 正式部署資訊於完成後補記。
+- 正式部署：程式碼 `e2dedbad2dcf36387b769fadbe30339b91561170` 已 push `origin/main`，Vercel `dpl_Er5ZkkZBDWHQsETxSpspfYTRnH96` 為 READY；兩個正式網域均已載入精確的 `view-pages-service-process:copy.text6 → 介紹文字` 後台顯示對應。65 份已發布資料與部署前完全一致，欄寬／預覽 CSS 均與本機驗收一致，部署 error log 0 筆；未登入正式 CMS 或改寫任何資料。
