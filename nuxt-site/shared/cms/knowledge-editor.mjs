@@ -13,8 +13,17 @@ export function isSystemCabinetDocument(id) {
 }
 
 export const knowledgeSharedSections = {
-  '文章底部返回按鈕': { title: '文章上方的返回連結', kind: 'article', anchor: 'knowledge-return-link' },
+  '文章底部返回按鈕': { title: '文章上方標籤', kind: 'knowledge-article-label', anchor: 'knowledge-return-link' },
   '延伸文章按鈕': { title: '更多廚房知識按鈕', kind: 'article', anchor: 'knowledge-related-heading', fixedAction: '更多廚房知識' },
+}
+
+// Use the same enabled article and original metadata as the public article header.
+export function knowledgeLabelSample(articles=[],previewPage='') {
+ const available=articles.filter(article=>article.enabled&&article.slug!=='systemcabinet')
+ const path=previewPage.split(/[?#]/)[0]
+ const article=available.find(article=>'/knowledge/design/'+encodeURIComponent(article.slug)===path)||available[0]
+ if(!article)return
+ return {title:article.summary.title,date:article.summary.displayDate,image:article.detail?.cover?.src||article.summary.cover,alt:article.detail?.cover?.alt||article.summary.title}
 }
 
 export function legacyKnowledgeSection(block) {

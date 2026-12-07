@@ -25,7 +25,7 @@ import {builderHomeOneDocument,builderHomeOneImage,builderHomeOneImages} from '~
 import {builderAppointmentHeading} from '~/shared/cms/builder-appointment.mjs'
 import {FRANCHISE_FAQ_DISPLAY_LIMIT} from '~/data/franchise'
 import {serviceHeading,serviceHeadingDocument} from '~/shared/cms/service-headings.mjs'
-import {knowledgeArticleFocus,knowledgeItemContent} from '~/shared/cms/knowledge-editor.mjs'
+import {knowledgeArticleFocus,knowledgeItemContent,knowledgeLabelSample} from '~/shared/cms/knowledge-editor.mjs'
 import {knowledgeSearchExample} from '~/shared/cms/search-settings.mjs'
 import {HOME_PROMISE_ID,homeChineseTitle} from '~/shared/cms/home-headings.mjs'
 const props=defineProps<{block:any;bodies:Record<string,any>;selected?:any;pageTitle:string;presentation?:any;focusedField?:string}>()
@@ -90,6 +90,7 @@ const media=computed(()=>scene.value.media.filter((f:any,index:number)=>index<3|
 const knowledgeItem=(item:any)=>props.block?.id==='knowledge:文章管理'?knowledgeItemContent(item.value,props.bodies):undefined
 const knowledgeDetail=computed(()=>props.block?.id==='knowledge:文章管理'?knowledgeArticleFocus(props.selected,props.focusedField):undefined)
 const knowledgeArticle=computed(()=>props.selected?.value)
+const articleLabelSample=computed(()=>knowledgeLabelSample(props.bodies['knowledge-articles']?.items||[],props.block?.previewPage||''))
 const knowledgeSection=computed(()=>knowledgeDetail.value?.sectionIndex===undefined?undefined:knowledgeArticle.value?.detail?.sections?.[knowledgeDetail.value.sectionIndex])
 const knowledgeFocus=(path:string)=>knowledgeDetail.value?.relative===path||knowledgeDetail.value?.relative.startsWith(path+'.')
 const itemText=(item:any)=>{const knowledge=knowledgeItem(item);if(knowledge?.paragraphs.length)return knowledge.paragraphs.join('\n');const text=item.value?.summary?.excerpt||item.value?.intro?.paragraphs||item.value?.description||item.value?.paragraphs||item.value?.detail||item.value?.copy||item.value?.quote||item.value?.excerpt||item.value?.summary||'';return Array.isArray(text)?text.join('\n'):typeof text==='string'?text:''}
@@ -156,7 +157,7 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
 <template>
  <div class="cms-page-position-scene cms-website-scene" :data-position-kind="scene.kind">
   <div v-if="!scene.displaySettings.length" class="cms-position-sitebar"><span>設計案例 · 廚房產品 · 門市與服務</span><img src="/home-2026/logos/sakura-kitchen-horizontal.svg" alt="SAKURA KITCHEN" /><span>品牌承諾 · 我要加盟</span></div>
-  <div v-if="scene.contextImage&&!scene.displaySettings.length&&!['franchise-marketing','franchise-invitation','franchise-advantages','franchise-partners','home-promise','hero','builder-series-hero','breadcrumb','page-breadcrumb','case-header','case-breadcrumb','inactive','news-shared','franchise-application','franchise-download-breadcrumb','knowledge-list','knowledge-related'].includes(scene.kind)&&!scene.fixedAction" class="cms-scene-context-image" :class="{'cms-franchise-download-context':franchiseDownloadCopy}">
+  <div v-if="scene.contextImage&&!scene.displaySettings.length&&!['franchise-marketing','franchise-invitation','franchise-advantages','franchise-partners','home-promise','hero','builder-series-hero','breadcrumb','page-breadcrumb','case-header','case-breadcrumb','inactive','news-shared','franchise-application','franchise-download-breadcrumb','knowledge-list','knowledge-related','knowledge-article-label'].includes(scene.kind)&&!scene.fixedAction" class="cms-scene-context-image" :class="{'cms-franchise-download-context':franchiseDownloadCopy}">
    <AdminThumbnail :src="scene.contextImage" :alt="pageTitle+'頁面位置參照'" /><span>{{ franchiseDownloadCopy?.text4 || cataloguePageCopy?.text1 || pageTitle }}</span>
   </div>
   <section class="cms-scene-target" :aria-label="block?.name+'的位置示意'">
@@ -196,6 +197,15 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
     <template v-else><h3>{{ knowledgeArticle.summary?.title }}</h3><AdminThumbnail :src="knowledgeArticle.detail.cover?.src||knowledgeArticle.summary?.cover" :alt="knowledgeArticle.detail.cover?.alt||knowledgeArticle.summary?.title" class="cms-scene-wide-image" /></template>
    </div>
    <p v-else-if="scene.kind==='inactive'" class="cms-scene-a11y">官網目前沒有顯示區塊，這些設定不會出現在頁面上。</p>
+
+   <div v-else-if="scene.kind==='knowledge-article-label'" class="cms-knowledge-article-label-preview">
+    <div class="cms-knowledge-article-meta">
+     <span data-knowledge-article-label :class="{'is-focused':highlighted('copy.text2')||highlighted('copy.field1')}">{{ bodies['view-pages-knowledge-design-slug-']?.copy?.text2 }}</span>
+     <time v-if="articleLabelSample?.date">{{ articleLabelSample.date }}</time>
+    </div>
+    <h3 v-if="articleLabelSample?.title">{{ articleLabelSample.title }}</h3>
+    <AdminThumbnail v-if="articleLabelSample?.image" :src="articleLabelSample.image" :alt="articleLabelSample.alt" class="cms-scene-wide-image" />
+   </div>
    <AdminKnowledgeListPreview v-else-if="scene.kind==='knowledge-list'" :copy="bodies['view-pages-knowledge-index']?.copy" :articles="presentation?.knowledgeListArticles||[]" :focused-field="focusedField" />
    <AdminKnowledgeRelatedPreview v-else-if="scene.kind==='knowledge-related'" :copy="bodies['view-pages-knowledge-design-slug-']?.copy" :articles="presentation?.knowledgeListArticles||[]" :focused-field="focusedField" />
    <div v-else-if="scene.kind==='franchise-invitation'" class="cms-invitation-preview" :style="{backgroundImage:'linear-gradient(180deg,rgba(15,14,13,.35),rgba(15,14,13,.88)),url('+JSON.stringify(scene.mappedImage||bodies['site-visuals']?.images?.asset_b3dcb152||'/section-6/builders/builder-hero.jpg')+')'}">
@@ -701,7 +711,7 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
     <div v-if="focusedDestination?.button&&block?.id?.startsWith('knowledge:')&&!scene.fixedAction" class="cms-scene-buttons"><span class="is-focused">{{ focusedDestination.button }}<ArrowRight :size="13" /></span></div>
     <div v-if="!['franchise-marketing','franchise-invitation','franchise-advantages','franchise-partners','filter','results','empty','navigation','footer','form','table','comments','download'].includes(scene.kind)" class="cms-scene-reading"><p v-for="f in captions" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</p></div>
    </template>
-   <div v-if="block?.id!=='news:頁面共用設定'&&!['builder-series:品牌系列','builder-series:品牌優勢','builder-series:品牌承諾導覽卡片'].includes(block?.id)&&!storeExampleKind&&!['franchise-marketing','franchise-invitation','franchise-news','home-promise','builder-series-hero','builder-catalogue-cards','download-catalogue','product-care','breadcrumb','page-breadcrumb','case-header','case-breadcrumb','news-shared','franchise-support','franchise-download-document','franchise-download-catalogue','franchise-download-breadcrumb','franchise-application','knowledge-related'].includes(scene.kind)&&scene.buttons.length" class="cms-scene-buttons">
+   <div v-if="block?.id!=='news:頁面共用設定'&&!['builder-series:品牌系列','builder-series:品牌優勢','builder-series:品牌承諾導覽卡片'].includes(block?.id)&&!storeExampleKind&&!['franchise-marketing','franchise-invitation','franchise-news','home-promise','builder-series-hero','builder-catalogue-cards','download-catalogue','product-care','breadcrumb','page-breadcrumb','case-header','case-breadcrumb','news-shared','franchise-support','franchise-download-document','franchise-download-catalogue','franchise-download-breadcrumb','franchise-application','knowledge-related','knowledge-article-label'].includes(scene.kind)&&scene.buttons.length" class="cms-scene-buttons">
     <span v-for="field in scene.buttons" :data-builder-common="field.path" :key="field.path" :class="{'is-focused':highlighted(field.path)}">{{ field.value }}<ArrowRight :size="13" /></span>
    </div>
    <p v-if="!['franchise-marketing','franchise-invitation','franchise-support','franchise-application','franchise-download-document'].includes(scene.kind)&&scene.destination&&(scene.fixedAction||highlighted(scene.destination.path))" class="cms-scene-a11y">前往頁面 <span>{{ destinationTitle }}</span></p>
@@ -710,3 +720,11 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
   </section>
  </div>
 </template>
+
+<style scoped>
+.cms-knowledge-article-meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0;}
+.cms-knowledge-article-meta>span{max-width:100%;padding:7px 12px;border-radius:24px;background:#caa05c;color:#fff;font-size:12px;line-height:1.5;overflow-wrap:anywhere;}
+.cms-knowledge-article-meta>span.is-focused{color:#1c1c1d;}
+.cms-knowledge-article-meta time{color:var(--cms-muted);font-size:11px;}
+.cms-knowledge-article-label-preview h3{margin:14px 0 24px;font-size:23px;line-height:1.5;overflow-wrap:anywhere;}
+</style>

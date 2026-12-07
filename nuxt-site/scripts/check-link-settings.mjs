@@ -97,3 +97,7 @@ for(const caption of [undefined,'更多指南','']){
 }
 assert.equal(JSON.stringify(seed),original)
 console.log('PASS related footer caption: original fallback, custom/intentional blank text, unchanged URL and precise article-footer button location')
+
+const articleLabel=block('knowledge:頁面共用設定'),labelId='view-pages-knowledge-design-slug-';assert.equal(linkSetting(labelId,'copy.field1').label,'標籤連結');
+for(const path of ['copy.field1','copy.text2']){const custom=structuredClone(bodies);custom[labelId].copy.text2='指南分類';custom[labelId].copy.field1='/knowledge';const target=focusedLinkSetting(articleLabel,custom,null,path,labelId);assert.equal(target.caption,'指南分類');assert.equal(target.raw,'/knowledge');assert.equal(linkSettingLocation(target,articleLabel,custom,'/knowledge/design/kitchen-outlet-planning'),'/knowledge/design/kitchen-outlet-planning#knowledge-return-link');}
+assert.equal(JSON.stringify(seed),original);console.log('PASS article label caption and link pairing, unchanged source values and exact article-header anchor');
