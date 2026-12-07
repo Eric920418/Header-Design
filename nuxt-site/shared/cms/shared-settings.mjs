@@ -34,7 +34,7 @@ const specific={
  ...Object.fromEntries(Object.entries(franchiseNewsHeadingFields).map(([key,f])=>[franchiseNewsDocument+':copy.'+key,f.label])),
  ...Object.fromEntries(Object.entries(franchiseFaqHeadingFields).map(([key,f])=>[franchiseFaqDocument+':copy.'+key,f.label])),
  ...Object.fromEntries(Object.entries(franchiseMarketingHeadingFields).map(([key,f])=>[franchiseMarketingDocument+':copy.'+key,f.label])),
- [franchiseMarketingDocument+':copy.text42']:'區塊介紹文字',
+ [franchiseMarketingDocument+':copy.text42']:'介紹文字',
  ...Object.fromEntries(Object.entries(franchiseAdvantageHeadingFields).map(([key,f])=>[franchiseAdvantagesDocument+':copy.'+key,f.label])),
  [franchiseAdvantagesDocument+':copy.text30']:'介紹文字',
  [franchiseAdvantagesDocument+':copy.text31']:'優勢卡片編號後的文字',
