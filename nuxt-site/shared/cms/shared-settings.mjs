@@ -28,6 +28,7 @@ const places={
 }
 const specific={
  'view-components-home-HomeProject:copy.text3':'介紹文字',
+ 'view-pages-service-process:copy.text6':'介紹文字',
  'view-pages-catalogues-kitchenware-catalog:copy.text3':'預覽按鈕文字',
  'view-pages-catalogues-kitchenware-catalog:copy.text4':'下載按鈕文字',
  ...Object.fromEntries(Object.entries(builderBrandHeadingFields).map(([key,f])=>[builderBrandHeadingDocument+':copy.'+key,f.label])),
