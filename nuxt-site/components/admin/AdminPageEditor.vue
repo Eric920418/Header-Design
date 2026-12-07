@@ -656,7 +656,13 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <AdminFields :key="cityListPath" :model-value="pageFieldValue(bodies,regionField)?.[storeRegion]" :schema="regionField.schema.fields[storeRegion]" :document-id="regionField.documentId" :path="cityListPath" @update:model-value="update(regionField,{...pageFieldValue(bodies,regionField),[storeRegion]:$event})" />
    </fieldset>
    <template v-else-if="!collections.length&&!homeSingleCommon">
-    <fieldset :disabled="busy" class="cms-edit-form" :class="{'cms-franchise-download-fields':brochureSettings.length}"><legend v-if="mainSectionSettings&&!franchiseDownloadCommon">本區塊共用設定</legend><div v-for="f in mainFields" :key="f.documentId+':'+f.path" class="cms-block-field" :class="{'cms-block-field-long':brochureSettings.length&&(f.schema.format==='media'||f.path==='copy.text9')}"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div></fieldset>
+    <fieldset :disabled="busy" class="cms-edit-form" :class="{'cms-franchise-download-fields':brochureSettings.length}">
+     <legend v-if="mainSectionSettings&&!franchiseDownloadCommon">本區塊共用設定</legend>
+     <template v-for="f in mainFields" :key="f.documentId+':'+f.path">
+      <h3 v-if="franchiseDownloadCommon&&f.path==='copy.text10'" class="cms-franchise-file-info-title cms-block-field-long">檔案資訊</h3>
+      <div class="cms-block-field" :class="{'cms-block-field-long':brochureSettings.length&&(f.schema.format==='media'||f.path==='copy.text9')}"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div>
+     </template>
+    </fieldset>
     <section v-if="knowledgeRelated" class="cms-knowledge-related-articles">
      <h3>推薦文章</h3>
      <p class="cms-field-help">沿用「文章管理」的文章，依原有順序排除正在閱讀的文章後，顯示前兩篇。右側以「系統櫃專題」文章底部為例。</p>

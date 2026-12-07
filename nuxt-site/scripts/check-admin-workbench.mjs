@@ -494,7 +494,7 @@ assert.equal(pagePositionContent(downloadHero,previewBodies).image,previewBodies
 assert(downloadDocument.aliases.includes('franchise-download:加盟簡介與檔案'))
 assert(['加盟簡介與下載按鈕','型錄載入提示','頁面底部返回按鈕'].every(name=>downloadDocument.aliases.includes('franchise-download:'+name)))
 assert.equal(downloadDocument.href,'/franchising/download#franchise-document-title')
-assert.deepEqual(downloadDocument.fields.slice(0,2).map(f=>[f.path,sourceFieldLabel(f)]),[['copy.text5','區塊中文主標題（第一段）'],['copy.text6','區塊中文主標題（第二段）']])
+assert.deepEqual(downloadDocument.fields.slice(0,2).map(f=>[f.path,sourceFieldLabel(f)]),[['copy.text5','中文主標題（第一行）'],['copy.text6','中文主標題（第二行）']])
 assert.deepEqual(downloadCatalogue.fields.map(f=>f.path),['brochurePages','FRANCHISE_BROCHURE_URL'])
 assert(downloadCatalogue.aliases.includes('franchise-download:型錄預覽圖片'))
 assert.equal(downloadCatalogue.href,'/franchising/download#franchise-catalogue-preview')
