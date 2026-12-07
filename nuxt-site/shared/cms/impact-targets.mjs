@@ -61,6 +61,14 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
  if(builderField)return[target('建商專區 → '+builderField.block,(documentId==='view-pages-builders-index'?'/builders':documentId==='view-pages-builders-sakura-kitchen'?'/builders/sakura-kitchen':'/builders/catalogues')+'#'+builderField.anchor)]
  const targets = resourceGuide(documentId)?.impacts || []
  const [key, index, property] = path.split('.')
+ if(documentId==='view-pages-news-index'&&key==='newsCategories')return[
+  target('優惠消息總覽 → 消息分類標籤','/news#news-tags-title'),
+  ...['activities','latest','video'].flatMap((category,i)=>{
+   const name=['優惠活動','最新消息','媒體影音'][i],detail=resourceGuide('view-pages-news-'+category+'-slug-').href
+   return[target(name+'列表 → 消息分類標籤','/news/'+category+'#news-category-nav'),target(name+'文章 → 上方對應分類',detail+'#article-header-categories'),target(name+'文章 → 底部分類導覽',detail+'#article-categories')]
+  }),
+ ]
+ if(documentId==='view-pages-news-index'&&path==='copy.text3')return[target('優惠消息總覽 → 總覽側欄標題','/news#news-tags-title')]
  if(documentId===franchiseNewsDocument&&(isFranchiseNewsHeading(path)||['copy.field62','copy.text63'].includes(path)))return[target('加盟介紹 → 最新加盟資訊','/franchising/intro#'+franchiseNewsAnchor(path))]
  if(documentId===franchiseFaqDocument&&['copy.field52','copy.field53','copy.field54','copy.field55','copy.text56','copy.text57'].includes(path))return[target('加盟介紹 → 加盟資料卡片','/franchising/intro#'+franchiseFaqAnchor(path))]
  if(documentId===franchiseFaqDocument&&isFranchiseFaqHeading(path))return[target('加盟介紹 → 了解加盟資訊','/franchising/intro#'+franchiseFaqAnchor(path))]

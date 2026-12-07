@@ -55,7 +55,7 @@ const isProductCatalogue=computed(()=>props.block?.id.startsWith('product-catalo
 const trailCopy=computed(()=>props.bodies[props.block?.fields[0]?.documentId]?.copy)
 const pageTrail=computed(()=>props.block?.id==='service:麵包屑編輯設定'?serviceBreadcrumb(trailCopy.value):props.block?.id==='news:麵包屑編輯設定'?newsBreadcrumb(trailCopy.value):props.block?.id==='stores:麵包屑編輯設定'?storeBreadcrumb(trailCopy.value):isCatalogueTrail.value?seriesCatalogueBreadcrumb(trailCopy.value):knowledgeBreadcrumb(trailCopy.value))
 const newsCategoryTitleActive=computed(()=>!props.focusedField||props.focusedField==='copy.text3')
-const newsCategoryEditing=computed(()=>newsCategoryTitleActive.value?'正在編輯：分類按鈕上方的標題':props.selected?.value?.label?'正在編輯：分類按鈕「'+props.selected.value.label+'」'+(props.focusedField?.endsWith('.to')?'的連結':props.focusedField?.endsWith('.label')?'的名稱':''):'正在編輯：側欄分類按鈕')
+const newsCategoryEditing=computed(()=>newsCategoryTitleActive.value?'正在編輯：總覽側欄標題':props.selected?.value?.label?'正在編輯：消息分類標籤「'+props.selected.value.label+'」'+(props.focusedField?.endsWith('.to')?'的連結':props.focusedField?.endsWith('.label')?'的名稱':''):'正在編輯：消息分類標籤')
 const focusedDestination=computed(()=>{const field=props.block?.fields.find((f:any)=>f.path===props.focusedField);return field?linkSetting(field.documentId,field.path):undefined})
 const effectiveFocus=computed(()=>props.focusedField||(props.block?.kind==='news-shared'?props.block.fields[0]?.path:''))
 const highlighted=(path:string)=>effectiveFocus.value===path||focusedDestination.value?.caption===path
@@ -610,9 +610,7 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
     </div>
     <h3 v-if="breadcrumb.article?.title" class="cms-scene-news-title">{{ breadcrumb.article.title }}</h3>
     <AdminThumbnail v-if="breadcrumb.article?.image" :src="breadcrumb.article.image" :alt="breadcrumb.article.alt" class="cms-scene-wide-image" />
-    <div v-if="scene.kind==='news-shared'&&block?.sharedGroup==='文章底部的分類選單'" class="cms-scene-buttons" aria-label="底部分類導覽">
-     <span v-for="category in breadcrumb.sharedCategories" :key="category.path" :class="{'is-focused':highlighted(category.path)||highlighted(category.destination)}">{{ category.value }}</span>
-    </div>
+
    </template>
    <template v-else-if="scene.kind==='hero'">
     <div class="cms-scene-hero"><AdminThumbnail v-if="scene.image||scene.contextImage" :src="scene.image||scene.contextImage" :alt="block?.name+'主圖片位置'" :class="{'is-focused':highlighted('images.asset_7692def0')||scene.media.some((f:any)=>highlighted(f.path)&&f.image===scene.image)}" /><div class="cms-scene-hero-copy"><span v-for="f in eyebrows" :data-builder-common="f.path" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</span><h3 v-for="f in headings" :data-builder-common="f.path" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</h3><h3 v-if="!headings.length">{{ scene.title }}</h3><p v-for="f in captions.slice(0,2)" :data-builder-common="f.path" :key="f.path" :class="{'is-focused':highlighted(f.path)}">{{ f.value }}</p></div></div>

@@ -33,18 +33,16 @@ for(const page of pageEditors)for(const block of workbenchBlocks(page.id,pageBlo
 assert.equal(JSON.stringify(docs),snapshot,'No stored schema, value or destination may change')
 const block=(page,id)=>workbenchBlocks(page,pageBlocks(pageEditors.find(p=>p.id===page),docs)).find(b=>b.id===id)
 const field=(page,id,path)=>block(page,id).fields.find(f=>f.path===path)
-assert.deepEqual(Object.values(newsSharedGroups).map(g=>[g.title,g.anchor]),[['文章分類標籤','article-header-categories'],['底部分類導覽','article-categories']])
+assert.deepEqual(Object.values(newsSharedGroups).map(g=>[g.title,g.anchor]),[['文章分類標籤','article-header-categories']])
 const latestShared=block('news-latest','news-latest:頁面共用設定'),activityShared=block('news-activities','news-activities:頁面共用設定')
 assert.equal(newsSharedGroup(latestShared),'文章標題上方的分類連結')
-assert.equal(newsSharedGroup(latestShared,'','copy.text8'),'文章底部的分類選單')
+assert.equal(newsSharedGroup(latestShared,'','copy.text8'),'文章標題上方的分類連結')
 assert.equal(newsSharedGroup(latestShared,'','copy.field2'),'文章標題上方的分類連結')
 assert.equal(newsSharedGroup(activityShared),'文章標題上方的分類連結')
 assert.equal(newsSharedGroup(activityShared,'文章標題上方的分類連結'),'文章標題上方的分類連結')
 assert.equal(newsSharedGroup(block('news-video','news-video:頁面共用設定')),'文章標題上方的分類連結')
-for(const [page,indexes] of [['news-latest',[8,10,12]],['news-activities',[7,9,11]],['news-video',[7,9,11]]])for(const [i,index] of indexes.entries()){
- const f=field(page,page+':頁面共用設定','copy.text'+index)
- assert.equal(f.label,['優惠活動','最新消息','媒體影音'][i]+'按鈕文字')
- assert.equal(f.schema.sharedSetting.location,'底部分類導覽')
+for(const page of ['news-latest','news-activities','news-video']){
+ assert.deepEqual(block(page,page+':頁面共用設定').fields.map(f=>f.path),['copy.text3','copy.field2'])
 }
 assert.equal(previewFieldRole({label:'分類按鈕上方的標題文字',schema:{}}),'heading')
 assert.equal(previewFieldRole({label:'一般文章上方返回文字',schema:{}}),'button')

@@ -1,4 +1,5 @@
 import {previewFieldRole,clarifySharedBlock} from './shared-settings.mjs'
+import {newsCategoryEntries} from './news-categories.mjs'
 import {inspirationBreadcrumb,latestNewsBreadcrumb} from './page-breadcrumbs.mjs'
 import {firstImage,rowName} from './workflow.mjs'
 import {blockThumbnail,pageFieldValue,valueAt,withValue,desktopCatalogueFields,usesDesktopCatalogue} from './page-editors.mjs'
@@ -134,11 +135,14 @@ export function homeHeroPosition(bodies,selected){
 export function newsBreadcrumbPosition(block,bodies,presentation={}){
  const latest=block?.id?.startsWith('news-latest:')
  const copy=bodies[latest?'view-pages-news-latest-slug-':block?.fields?.[0]?.documentId]?.copy||{}
+ const category=block?.id?.split(':')[0]?.replace('news-','')
+ const shared=newsCategoryEntries(bodies['view-pages-news-index']||{newsCategories:presentation.newsCategories})
+ const active=shared.find(entry=>entry.id===category)
  return{
   title:copy.text1||'',
   trail:latest?latestNewsBreadcrumb(bodies['view-pages-news-latest-index']?.copy):null,
-  categories:[{value:copy.text3,path:'copy.text3',destination:'copy.field2'},{value:copy.text5,path:'copy.text5',destination:'copy.field4'}],
-  sharedCategories:(latest?[8,10,12]:block?.kind==='news-shared'&&/^news-(activities|video):/.test(block?.id||'')?[7,9,11]:[]).map(index=>({value:copy['text'+index],path:'copy.text'+index,destination:'copy.field'+(index-1)})),
+  categories:[{value:copy.text3,path:'copy.text3',destination:'copy.field2'},{value:active?.label??copy.text5,path:'newsCategories.'+active?.index+'.label',destination:'newsCategories.'+active?.index+'.to'}],
+
   image:presentation.detailHeroImage,
   article:presentation.detailSample,
  }

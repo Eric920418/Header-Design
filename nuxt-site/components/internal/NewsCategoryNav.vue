@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { Camera, Images, PlaySquare } from 'lucide-vue-next'
+import {newsCategoryDestination} from '~/shared/cms/news-categories.mjs'
 
 defineProps<{ active: 'activities' | 'latest' | 'video' }>()
 
 const route = useRoute()
-const categories = [
-  { id: 'activities', label: '優惠活動', path: '/news/activities', icon: Camera },
-  { id: 'latest', label: '最新消息', path: '/news/latest', icon: Images },
-  { id: 'video', label: '媒體影音', path: '/news/video', icon: PlaySquare },
-] as const
+const categories = await useNewsCategories()
+const icons = { activities: Camera, latest: Images, video: PlaySquare }
 const categoryQuery = computed(() => {
   const { page: _page, ...query } = route.query
   return query
@@ -16,14 +14,14 @@ const categoryQuery = computed(() => {
 </script>
 
 <template>
-  <nav class="news-category-nav" aria-label="優惠消息分類">
+  <nav id="news-category-nav" class="news-category-nav" aria-label="優惠消息分類">
     <NuxtLink
       v-for="category in categories"
       :key="category.id"
-      :to="{ path: category.path, query: categoryQuery }"
+      :to="newsCategoryDestination(category.to,categoryQuery)"
       :aria-current="active === category.id ? 'page' : undefined"
     >
-      <component :is="category.icon" aria-hidden="true" />
+      <component :is="icons[category.id as keyof typeof icons]" aria-hidden="true" />
       {{ category.label }}
     </NuxtLink>
   </nav>

@@ -106,7 +106,7 @@ const copyGroups={
   ['主視覺標題',{text1:'主視覺標題'}],
   ['麵包屑編輯設定',{breadcrumbHome:'首頁連結文字',breadcrumbList:'優惠消息目前位置文字'}],
   ['優惠消息列表',{text2:readingField('總覽頁文章列表','清單名稱')}],
-  ['頁面共用設定',{text3:'分類按鈕上方的標題文字'}],
+  ['頁面共用設定',{text3:'總覽側欄標題'}],
   ['最新文章',{text4:'最新文章區標題'}],
  ],
  'news-latest-index':[['主視覺標題',{text1:'主視覺標題'}],['最新消息列表',{text2:readingField('最新消息清單','清單名稱')}]],
@@ -205,7 +205,7 @@ export const pagePositions={
   {...section('麵包屑編輯設定','消息總覽主視覺下方的位置導覽文字','page-breadcrumb','news-breadcrumb'),help:'只調整優惠消息總覽的導覽文字；首頁連結仍返回首頁，文章內頁的導覽維持原設定。'},
   {...section('優惠消息列表','找到文章後按「編輯文章」，可修改封面、標題、摘要與內文。','news-overview','news-list-title'),aliases:['news:最新消息列表','news:全部消息列表']},
   {...section('最新文章','官網右側顯示的文章與側欄標題','news-recent','sidebar-recent-title'),aliases:['news:最近文章推薦'],help:'文章與「優惠消息列表」共用。修改封面、標題、摘要或內文，會同步更新該篇文章。'},
-  {...section('頁面共用設定','總覽側欄的消息分類標籤、標題與連結','navigation','news-tags-title'),aliases:['news:最新消息分類標籤','news:消息分類選單'],help:'分類名稱、順序與連結用於優惠消息總覽側欄；各分類文章內頁的設定維持原入口。'},
+  {...section('頁面共用設定','總覽側欄標題與全消息頁共用的分類標籤','navigation','news-tags-title'),aliases:['news:最新消息分類標籤','news:消息分類選單'],help:'三個消息分類標籤共用於總覽側欄、分類列表上方與文章底部；文章上方依該篇文章的分類使用對應標籤。'},
  ]},
  'news-latest':{hero:commonHero,sections:[
   section('主視覺標題','列表最上方的大標題','hero','latest-page-title'),

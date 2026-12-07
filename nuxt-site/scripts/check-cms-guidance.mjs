@@ -69,7 +69,7 @@ for(const block of blocks){
   assert.equal(prior?.documentId+':'+prior?.path,field.schema.destinationAfter,block.id)
  }
 }
-assert.equal(destinations,37)
+assert.equal(destinations,25,'Twelve article-local category destinations are consolidated into the three shared tags')
 const mediaUrlLabels={
  'site-visuals:brandVideoSrc':'首頁品牌承諾影片網址（MP4）',
  'site-visuals:serviceVideoSrc':'服務流程影片網址（MP4）',

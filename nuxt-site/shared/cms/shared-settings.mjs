@@ -11,7 +11,6 @@ import {franchisePartnersDocument,franchisePartnerHeadingFields,isFranchisePartn
 const sharedSettingsTitles={'home:主視覺輪播':'共用文字與按鈕','home:品牌系列':'本區塊共用設定','home:廚房產品':'本區塊共用設定','home:設計案例':'本區塊共用設定','home:全台門市據點':'本區塊共用設定','series-catalogue:型錄管理':'型錄卡片共用按鈕'}
 export const newsSharedGroups={
  '文章標題上方的分類連結':{title:'文章分類標籤',anchor:'article-header-categories'},
- '文章底部的分類選單':{title:'底部分類導覽',anchor:'article-categories'},
 }
 export function newsSharedGroup(block,group='',path=''){
  const requested=group||block?.fields.find(f=>f.path===path)?.formGroup

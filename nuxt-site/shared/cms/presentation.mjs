@@ -1,4 +1,5 @@
 import {fieldLocationPresentation} from './field-locations.mjs'
+import {isRetiredNewsCategoryField} from './news-categories.mjs'
 import {auxiliaryFieldLabel,imageDescriptionTitle,imageDescriptionHelp} from './auxiliary-labels.mjs'
 import {builderCommonSchema,builderCommonField} from './builder-common.mjs'
 import {builderBrandsSchema,builderBrandHeadingDocument,builderBrandHeadingFields,isBuilderBrandHeading} from './builder-brands.mjs'
@@ -165,6 +166,7 @@ export function placeDestinations(fields, keyOf, afterOf) {
 
 export function fieldPresentation(resourceId,path,schema={}){
  const normalized=path.replace(/^\./,'').replace(/\.\d+(?=\.|$)/g,'.*'),key=normalized.split('.').at(-1)
+ if(isRetiredNewsCategoryField(resourceId,normalized))return{hidden:true}
  const located=fieldLocationPresentation(resourceId,normalized);if(located)return located
  if(resourceId===knowledgeListDocument&&isKnowledgeListHeading(normalized))return{label:schema.label,singleLine:schema.singleLine}
  if(resourceId===knowledgeRelatedDocument&&isKnowledgeRelatedField(normalized)&&normalized!=='copy.moreDestination')return{label:schema.label,singleLine:schema.singleLine}
@@ -186,9 +188,9 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId==='view-pages-builders-sakura-kitchen'&&normalized==='copy.field24')return{label:'固定連結位置',readOnly:true,fixedDestination:'建商專區 → 品牌館資訊與預約',fixedDestinationValues:['/builders#appointment'],help:'品牌優勢全景圖片上的預約按鈕；保留目前連結，無需選擇連結位置。'}
  if(resourceId==='view-pages-builders-sakura-kitchen'&&normalized==='copy.field30')return{label:'固定連結位置',readOnly:true,fixedDestination:'建商專區 → 品牌館資訊與預約',fixedDestinationValues:['/builders#appointment'],help:'品牌系列圖片清單下方的預約按鈕；保留目前連結，無需選擇連結位置。'}
  if(resourceId===builderAppointmentDocument&&isBuilderAppointmentHeading(normalized))return{label:schema.label}
- if(resourceId==='view-pages-news-index'&&normalized==='copy.text3')return{label:'分類按鈕上方的標題文字',singleLine:true,help:'顯示在官網文章右側，「優惠活動／最新消息／媒體影音」三個按鈕上方。'}
- if(resourceId==='view-pages-news-index'&&normalized==='newsCategories.*.label')return{label:'分類按鈕名稱',singleLine:true}
- if(resourceId==='view-pages-news-index'&&normalized==='newsCategories')return{label:'側欄分類按鈕',searchLabel:'搜尋分類按鈕名稱',newItemLabel:'分類按鈕'}
+ if(resourceId==='view-pages-news-index'&&normalized==='copy.text3')return{label:'總覽側欄標題',singleLine:true,help:'顯示在優惠消息總覽右側，三個消息分類標籤的上方。'}
+ if(resourceId==='view-pages-news-index'&&normalized==='newsCategories.*.label')return{label:'標籤文字',singleLine:true}
+ if(resourceId==='view-pages-news-index'&&normalized==='newsCategories')return{label:'消息分類標籤',searchLabel:'搜尋消息分類標籤',fixedItems:true}
  if(resourceId==='data-catalogues'&&normalized==='KITCHEN_CATALOGUES')return{label:'型錄清單',searchLabel:'搜尋型錄名稱'}
  if(resourceId==='view-pages-gallery-slug-'&&normalized==='copy.heroTitle')return{label:'主視覺標題',singleLine:true}
  if(resourceId===franchiseFaqDocument&&normalized==='copy.field52')return{label:'封面前往頁面',help:'若封面和標題原本使用同一個連結，修改此處會一起更新；不同連結則各自保留。'}

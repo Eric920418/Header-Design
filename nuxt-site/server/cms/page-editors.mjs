@@ -35,7 +35,7 @@ async function rowPresentation(p){
  return result
 }
 async function positionPresentation(p){
- const definition=pagePositions[p.id],ids=[...new Set(['site-visuals',...p.ids,...(p.brand?['data-productCatalogues']:[]),...(p.id==='inspiration'?['data-storeCases','custom-cases']:[]),...(definition?.sections||[]).flatMap(s=>Array.isArray(s.image)?[s.image[0]]:[])])]
+ const definition=pagePositions[p.id],ids=[...new Set(['site-visuals',...p.ids,...(p.category?['view-pages-news-index']:[]),...(p.brand?['data-productCatalogues']:[]),...(p.id==='inspiration'?['data-storeCases','custom-cases']:[]),...(definition?.sections||[]).flatMap(s=>Array.isArray(s.image)?[s.image[0]]:[])])]
  const rows=(await query(`SELECT d.id,v.body FROM cms.Documents d JOIN cms.Versions v ON v.id=d.publishedId WHERE d.id IN (${ids.map((_,i)=>'@context'+i).join(',')})`,Object.fromEntries(ids.map((id,i)=>['context'+i,id])))).recordset
  const bodies=Object.fromEntries(rows.map(d=>[d.id,JSON.parse(d.body)])),heroImage=firstImage(positionImage(definition?.hero,bodies))
  const result={heroImage,blockImages:Object.fromEntries((definition?.sections||[]).map(s=>[p.id+':'+s.name,firstImage(positionImage(s.image,bodies))])),sections:definition?.sections||[]}
@@ -57,6 +57,7 @@ async function positionPresentation(p){
   result.recentArticles=recentNewsArticles.map(({id,title,cover,displayDate,publishedAt})=>({id,title,image:cover,date:displayDate||publishedAt}))
  }
  if(p.category){
+  result.newsCategories=bodies['view-pages-news-index']?.newsCategories||[]
   const first=articles[0]
   const images=bodies['site-visuals']?.images
   result.detailHeroImage=p.category==='latest'

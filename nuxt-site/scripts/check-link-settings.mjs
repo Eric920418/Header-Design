@@ -1,3 +1,5 @@
+import {isRetiredNewsCategoryField,newsCategoryEntries,newsCategoryIds,newsCategoryDestination} from '../shared/cms/news-categories.mjs'
+import {newsBreadcrumbPosition} from '../shared/cms/workbench.mjs'
 import {editorSchema} from '../server/cms/page-editors.mjs'
 import {workbenchBlocks} from '../shared/cms/workbench.mjs'
 import assert from 'node:assert/strict'
@@ -10,7 +12,9 @@ for(const block of blocks)for(const field of block.fields){
  function walk(s,path){if(s.hidden||Object.hasOwn(s,'fixed'))return;if(s.destination){const setting=linkSetting(field.documentId,path);assert(setting,field.documentId+':'+path);assert.equal(s.label,setting.label);assert(!/^(前往頁面|連結|網址|預約)$/.test(s.label));count++;if(setting.unused){assert(s.readOnly);assert(s.advanced)}}for(const[k,v]of Object.entries(s.fields||{}))walk(v,path+'.'+k);if(s.item)walk(s.item,path+'.*')}
  walk(field.schema,field.path)
 }
-assert(count>=80,'All existing destination definitions must remain represented')
+const retiredCount=['latest','activities','video'].flatMap(category=>Object.keys(bodies['view-pages-news-'+category+'-slug-'].copy).filter(key=>key.startsWith('field')&&isRetiredNewsCategoryField('view-pages-news-'+category+'-slug-','copy.'+key))).length
+assert.equal(retiredCount,12)
+assert(count+retiredCount>=80,'Every destination must remain active or explicitly consolidated')
 const block=(id)=>blocks.find(b=>b.id===id)
 const support=focusedLinkSetting(block('franchise:總部支援'),bodies,null,'copy.supportDestination')
 assert.equal(support.raw,'');assert.equal(support.effective,bodies['data-franchise'].FRANCHISE_FORM_URL)
@@ -101,3 +105,31 @@ console.log('PASS related footer caption: original fallback, custom/intentional 
 const articleLabel=block('knowledge:頁面共用設定'),labelId='view-pages-knowledge-design-slug-';assert.equal(linkSetting(labelId,'copy.field1').label,'標籤連結');
 for(const path of ['copy.field1','copy.text2']){const custom=structuredClone(bodies);custom[labelId].copy.text2='指南分類';custom[labelId].copy.field1='/knowledge';const target=focusedLinkSetting(articleLabel,custom,null,path,labelId);assert.equal(target.caption,'指南分類');assert.equal(target.raw,'/knowledge');assert.equal(linkSettingLocation(target,articleLabel,custom,'/knowledge/design/kitchen-outlet-planning'),'/knowledge/design/kitchen-outlet-planning#knowledge-return-link');}
 assert.equal(JSON.stringify(seed),original);console.log('PASS article label caption and link pairing, unchanged source values and exact article-header anchor');
+
+const categorySettings=block('news:頁面共用設定')
+assert.equal(categorySettings.fields.find(f=>f.path==='copy.text3').label,'總覽側欄標題')
+assert(categorySettings.fields.find(f=>f.path==='newsCategories').schema.fixedItems)
+const edited=structuredClone(bodies['view-pages-news-index'])
+edited.newsCategories[0]={label:'活動新名稱',to:'/news/video'}
+const entries=newsCategoryEntries(edited)
+assert.deepEqual(entries.map(c=>c.id),newsCategoryIds,'Category identity must survive edited wording and destinations')
+assert.deepEqual(entries[0],{label:'活動新名稱',to:'/news/video',id:'activities',index:0})
+assert.equal(newsCategoryDestination('/news/activities?campaign=own#list',{campaign:'old',cmsPreview:'page:news',filter:['a','b']}),'/news/activities?campaign=own&cmsPreview=page%3Anews&filter=a&filter=b#list')
+for(const to of ['https://example.com/news?x=1#tags','//example.com/news','mailto:news@example.com'])assert.equal(newsCategoryDestination(to,{cmsPreview:'private',cmsDraft:'private'}),to,'External URLs must remain exact and never receive preview parameters')
+for(const [i,category]of newsCategoryIds.entries()){
+ const scene=newsBreadcrumbPosition(block('news-'+category+':頁面共用設定'),{...bodies,'view-pages-news-index':edited})
+ assert.equal(scene.categories[1].value,entries[i].label,'Position preview must reflect the matching shared category')
+}
+for(const category of newsCategoryIds){
+ const fields=block('news-'+category+':頁面共用設定').fields
+ assert.deepEqual(fields.map(f=>f.path),['copy.text3','copy.field2'],'Only the overview link remains local to each article type')
+}
+for(const path of ['newsCategories','newsCategories.0.label','newsCategories.0.to']){
+ const impacts=fieldImpacts({documentId:'view-pages-news-index',path})
+ assert.equal(impacts.length,10)
+ assert(impacts.some(t=>t.href==='/news#news-tags-title'))
+ for(const category of newsCategoryIds){assert(impacts.some(t=>t.href==='/news/'+category+'#news-category-nav'));assert(impacts.some(t=>t.href.startsWith('/news/'+category+'/')&&t.href.endsWith('#article-categories')));assert(impacts.some(t=>t.href.startsWith('/news/'+category+'/')&&t.href.endsWith('#article-header-categories')))}
+}
+assert.deepEqual(fieldImpacts({documentId:'view-pages-news-index',path:'copy.text3'}),[{label:'優惠消息總覽 → 總覽側欄標題',href:'/news#news-tags-title'}])
+assert.equal(JSON.stringify(seed),original)
+console.log('PASS shared news categories: one owner, stable category identity, ten affected placements, retired duplicates and immutable stored content')

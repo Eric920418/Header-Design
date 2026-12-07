@@ -8,6 +8,9 @@ const { activityArticleDetails } = await useCmsResource('data-activityArticles',
 const { newsArticles } = await useCmsResource('data-news', { newsArticles: cmsSeed_newsArticles })
 
 
+const newsCategories = await useNewsCategories()
+const categoryIcons = {activities:Camera,latest:Images,video:PlaySquare}
+
 const route = useRoute()
 const slug = String(route.params.slug)
 const detail = activityArticleDetails.find(entry => entry.slug === slug)
@@ -16,6 +19,8 @@ const article = detail ? newsArticles.find(entry => entry.id === detail.id) : un
 if (!detail || !article) {
   throw createError({ statusCode: 404, message: `優惠活動「${slug}」不存在或尚未公開。` })
 }
+
+const articleCategory = computed(() => newsCategories.value.find(category => category.id === article.category))
 
 const activityArticles = newsArticles.filter(entry => entry.category === 'activities')
 
@@ -60,7 +65,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           <div class="activity-detail-meta entry-meta-top">
             <span id="article-header-categories" class="categories-link">
               <NuxtLink :to="cmsCopy.copy.field2">{{ cmsCopy.copy.text3 }}</NuxtLink>
-              <NuxtLink :to="cmsCopy.copy.field4">{{ cmsCopy.copy.text5 }}</NuxtLink>
+              <NuxtLink :to="articleCategory?.to || cmsCopy.copy.field4">{{ articleCategory?.label ?? cmsCopy.copy.text5 }}</NuxtLink>
             </span>
             <span class="posted-on">
               <time :datetime="article.publishedAt">{{ article.displayDate }}</time>
@@ -109,9 +114,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           </template>
 
           <nav class="activity-detail-categories" id="article-categories" aria-label="優惠消息分類" v-reveal="{ anim: 'opalMoveUp' }">
-            <NuxtLink :to="cmsCopy.copy.field6" aria-current="page"><Camera aria-hidden="true" />{{ cmsCopy.copy.text7 }}</NuxtLink>
-            <NuxtLink :to="cmsCopy.copy.field8"><Images aria-hidden="true" />{{ cmsCopy.copy.text9 }}</NuxtLink>
-            <NuxtLink :to="cmsCopy.copy.field10"><PlaySquare aria-hidden="true" />{{ cmsCopy.copy.text11 }}</NuxtLink>
+            <NuxtLink v-for="category in newsCategories" :key="category.id" :to="category.to" :aria-current="article.category === category.id ? 'page' : undefined"><component :is="categoryIcons[category.id as keyof typeof categoryIcons]" aria-hidden="true" />{{ category.label }}</NuxtLink>
           </nav>
         </div>
       </div>
