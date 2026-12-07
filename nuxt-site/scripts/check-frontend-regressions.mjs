@@ -581,7 +581,7 @@ assert(/\.kitchen-guide-heading h2 \{[^}]*font-size: 50px;[^}]*line-height: 1.2;
 assert(guideHeadingSource.includes('.kitchen-guide-newsroom { padding: 60px 15px; }')&&guideHeadingSource.includes('.kitchen-guide-heading__mobile-break { display: initial; }'),'指南手機左右留白對稱，原分行保留')
 console.log('PASS 廚房裝修指南列表雙語標題')
 const guideRelatedHeadingSource=await readFile(new URL('../components/internal/KnowledgeRelatedCarousel.vue',import.meta.url),'utf8')
-assert(guideRelatedHeadingSource.includes('class="knowledge-related-home07__chinese">廚房知識與靈感</span>Take A Look<br><em>At Our Latest</em><br>Articles')&&guideRelatedHeadingSource.includes('<span>更多廚房知識</span>'),'指南文章延伸區需指定中文、三行英文及中文CTA')
+const {knowledgeRelatedHeading}=await import('../shared/cms/knowledge-related.mjs');assert.deepEqual(knowledgeRelatedHeading(),{relatedEnglishLabel:'Straight From The Newsroom',relatedChineseTitle:'廚房知識與靈感',relatedEnglishTitle:{first:'Take A Look',second:'At Our Latest',third:'Articles'},relatedButtonText:'更多廚房知識'});assert(guideRelatedHeadingSource.includes('relatedHeading.relatedEnglishTitle.second')&&guideRelatedHeadingSource.includes('relatedHeading.relatedButtonText'),'指南文章延伸區沿用指定中文、三行英文及中文CTA預設並接入CMS')
 assert(!guideRelatedHeadingSource.includes('Check out our latest blog posts')&&guideRelatedHeadingSource.includes('to="/knowledge"'),'移除原說明且保留CTA原列表入口')
 assert(/\.knowledge-related-home07__intro h2 \{[^}]*font-size: 50px;/.test(guideRelatedHeadingSource)&&/\.knowledge-related-home07__chinese \{[^}]*font-size: 40px;[^}]*font-weight: 600;/.test(guideRelatedHeadingSource),'延伸文章桌機英文50px／上方中文40px600')
 console.log('PASS 裝修指南文章延伸區標題及CTA')

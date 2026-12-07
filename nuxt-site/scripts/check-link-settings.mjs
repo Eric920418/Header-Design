@@ -1,3 +1,4 @@
+import {editorSchema} from '../server/cms/page-editors.mjs'
 import {workbenchBlocks} from '../shared/cms/workbench.mjs'
 import assert from 'node:assert/strict'
 import {fieldImpacts} from '../shared/cms/impact-targets.mjs'
@@ -85,3 +86,14 @@ const advantage=block('builder-series:品牌優勢'),fixedAdvantage=advantage.fi
 const seriesCollection=block('builder-series:品牌系列'),fixedCollection=seriesCollection.fields.find(f=>f.path==='copy.field30');assert.equal(fixedCollection.label,'固定連結位置');assert.equal(fixedCollection.schema.readOnly,true);assert.equal(fixedDestinationName(fixedCollection.schema,'/builders#appointment'),'建商專區 → 品牌館資訊與預約');for(const path of ['copy.field30','copy.text31']){const target=focusedLinkSetting(seriesCollection,bodies,null,path,'view-pages-builders-sakura-kitchen');assert.equal(target.raw,bodies['view-pages-builders-sakura-kitchen'].copy.field30);assert.equal(target.caption,bodies['view-pages-builders-sakura-kitchen'].copy.text31);assert.equal(target.destinationTitle,'建商專區 → 品牌館資訊與預約');assert.equal(linkSettingLocation(target,seriesCollection,bodies,'/builders/sakura-kitchen'),'/builders/sakura-kitchen#builder-series-booking')}assert.equal(fixedDestinationName(fixedCollection.schema,'https://example.test/original'),'https://example.test/original');assert.equal(JSON.stringify(seed),original);console.log('PASS series collection readonly original booking location, editable caption pairing, real footer action anchor and retained custom URL');
 
 for(const path of ['copy.text46','copy.supportDestination'])assert.equal(fieldImpacts({documentId:'view-pages-franchising-intro',path})[0].href,'/franchising/intro#franchise-support-action')
+
+const related=pageBlocks(pageEditors.find(p=>p.id==='knowledge'),seed.map(d=>({...d,schema:editorSchema({...d,schemaJson:JSON.stringify(d.schema)})}))).find(b=>b.id==='knowledge:文章下方延伸閱讀'),relatedId='view-pages-knowledge-design-slug-'
+for(const caption of [undefined,'更多指南','']){
+ const custom=structuredClone(bodies);custom[relatedId].copy.relatedButtonText=caption;custom[relatedId].copy.moreDestination='https://example.test/guide'
+ for(const field of ['copy.moreDestination','copy.relatedButtonText']){
+  const action=focusedLinkSetting(related,custom,null,field,relatedId)
+  assert.equal(action.caption,caption??'更多廚房知識');assert.equal(action.raw,'https://example.test/guide');assert.equal(linkSettingLocation(action,related,custom,'/knowledge/design/systemcabinet'),'/knowledge/design/systemcabinet#knowledge-related-heading')
+ }
+}
+assert.equal(JSON.stringify(seed),original)
+console.log('PASS related footer caption: original fallback, custom/intentional blank text, unchanged URL and precise article-footer button location')

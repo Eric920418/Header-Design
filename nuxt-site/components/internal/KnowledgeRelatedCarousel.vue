@@ -2,6 +2,7 @@
 import emblaCarouselVue from 'embla-carousel-vue'
 import { ArrowUpRight } from 'lucide-vue-next'
 import type { KitchenGuideArticle, NewsArticleSummary } from '~/types/content'
+import {knowledgeRelatedHeading} from '~/shared/cms/knowledge-related.mjs'
 
 type RelatedArticle = KitchenGuideArticle | NewsArticleSummary
 
@@ -13,6 +14,7 @@ const props = withDefaults(defineProps<{
 })
 
 const settings = props.variant === 'home07' ? await useCmsResource('view-pages-knowledge-design-slug-', { copy: { moreDestination: '/knowledge' }, cmsSettings: { visible: true } }) : null
+const relatedHeading = computed(() => knowledgeRelatedHeading(settings?.copy))
 const home07Articles = computed(() => props.articles.slice(0, 2))
 const articleRoute = (article: RelatedArticle) => 'legacyPath' in article
   ? article.legacyPath
@@ -25,10 +27,10 @@ const [viewport] = emblaCarouselVue({ loop: false, align: 'start', duration: 24 
 <template>
   <section v-if="variant === 'home07'" id="knowledge-related-heading" class="knowledge-related knowledge-related--home07" aria-label="延伸文章">
     <header class="knowledge-related-home07__intro" v-reveal="{ anim: 'opalMoveRight' }">
-      <InternalSectionPill>Straight From The Newsroom</InternalSectionPill>
-      <h2><span class="knowledge-related-home07__chinese"><InternalHeadingText text="廚房知識與靈感" /></span><InternalHeadingText text="Take A Look" /><br><em><InternalHeadingText text="At Our Latest" /></em><br><InternalHeadingText text="Articles" /></h2>
+      <InternalSectionPill>{{ relatedHeading.relatedEnglishLabel }}</InternalSectionPill>
+      <h2><span class="knowledge-related-home07__chinese"><InternalHeadingText :text="relatedHeading.relatedChineseTitle" /></span><InternalHeadingText :text="relatedHeading.relatedEnglishTitle.first" /><br><em><InternalHeadingText :text="relatedHeading.relatedEnglishTitle.second" /></em><br><InternalHeadingText :text="relatedHeading.relatedEnglishTitle.third" /></h2>
       <NuxtLink :to="settings?.copy.moreDestination || '/knowledge'" class="knowledge-related-home07__cta site-content-cta">
-        <span>更多廚房知識</span>
+        <span>{{ relatedHeading.relatedButtonText }}</span>
         <i class="site-cta-icon"><ArrowUpRight aria-hidden="true" /></i>
       </NuxtLink>
     </header>

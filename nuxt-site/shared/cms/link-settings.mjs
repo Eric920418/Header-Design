@@ -1,3 +1,4 @@
+import {knowledgeRelatedDocument,knowledgeRelatedHeading} from './knowledge-related.mjs'
 import {effectiveBuilderBrandsBody} from './builder-brands.mjs'
 // Presentation only: never write a destination or its fallback into stored content.
 import {galleryCaseRoute} from './gallery-cases.mjs'
@@ -23,7 +24,7 @@ export const linkSettings={
  },
  'view-pages-knowledge-design-systemcabinet':{...copy({field1:link('系統櫃文章上方返回連結','system-cabinet-return','copy.text2'),field14:link('挑選步驟的門板系列推薦連結','system-cabinet-steps','',{button:'門板系列推薦'}),field18:link('文章結語的系列型錄連結','system-cabinet-closing','copy.text19')}),'designStyleLinks.*.to':link('挑選步驟的設計風格連結','system-cabinet-steps','designStyleLinks.*.label')},
  'data-kitchenSystemCabinet':{'systemCabinetCaseStudies.*.url':link('系統櫃文章推薦案例連結','system-cabinet-cases','systemCabinetCaseStudies.*.title')},
- 'view-pages-knowledge-design-slug-':copy({field1:link('文章上方的返回連結','knowledge-return-link','copy.text2'),moreDestination:link('延伸文章「更多廚房知識」按鈕連結','knowledge-related-heading','',{button:'更多廚房知識',automatic:'knowledge-more'})}),
+ 'view-pages-knowledge-design-slug-':copy({field1:link('文章上方的返回連結','knowledge-return-link','copy.text2'),moreDestination:link('延伸文章「更多廚房知識」按鈕連結','knowledge-related-heading','copy.relatedButtonText',{button:'更多廚房知識',automatic:'knowledge-more'})}),
  'knowledge-articles':{
   'items.*.detail.sections.*.points.*.url':link('文章重點標題連結','','items.*.detail.sections.*.points.*.title',{articleSection:true}),
   'items.*.detail.links.*.url':link('文章結語文字連結','knowledge-closing-links','items.*.detail.links.*.label'),
@@ -86,6 +87,7 @@ export function linkCaptionPresentation(id,path,label){
  const explicit={
   'knowledge-articles:items.*.detail.links.*.label':'文章結語連結文字',
   'view-pages-knowledge-design-slug-:copy.text2':'文章上方的返回連結',
+  'view-pages-knowledge-design-slug-:copy.relatedButtonText':'按鈕文字',
   'view-pages-builders-index:copy.text5':'預約按鈕文字',
   'view-pages-franchising-intro:copy.text9':'主視覺第一個按鈕文字',
   'view-pages-franchising-intro:copy.text13':'主視覺第二個按鈕文字',
@@ -145,7 +147,7 @@ export function focusedLinkSetting(block,bodies,selected,path='',documentId=''){
  if(suite?.id){anchor='suite-tab-'+suite.id;note='官網會開啟「'+(suite.name||suite.title||suite.id)+'」套系分頁。'}
  if(setting.articleSection){const index=targetPath.match(/\.sections\.(\d+)\./)?.[1];anchor=(root.documentId==='news-articles'?'cms-article-links-':'cms-article-section-')+(Number(index)+1)}
  if(setting.storeSection){const index=targetPath.match(/\.article\.(\d+)\./)?.[1];anchor='case-article-'+(Number(index)+1)}
- const label=editedCaption||(setting.caption&&at(setting.captionDocument?bodies[setting.captionDocument]:body,concrete(setting.caption,targetPath)))||setting.button||setting.label.replace(/連結|網址$/,'')
+ const label=targetDocument===knowledgeRelatedDocument&&targetPath==='copy.moreDestination'?knowledgeRelatedHeading(body?.copy).relatedButtonText:editedCaption||(setting.caption&&at(setting.captionDocument?bodies[setting.captionDocument]:body,concrete(setting.caption,targetPath)))||setting.button||setting.label.replace(/連結|網址$/,'')
  const caption=targetDocument==='view-pages-builders-sakura-kitchen'&&targetPath==='copy.field9'?[at(body,'copy.text10'),at(body,'copy.text11')].filter(value=>typeof value==='string'&&value.length).join('\n'):targetDocument==='data-builders'&&label==='專人聯繫'?'立即預約':label
  const destinationSchema=block.fields.find(f=>f.documentId===targetDocument&&f.path===targetPath)?.schema
  const destinationTitle=fixedDestinationName(destinationSchema,effective)||destinationSchema?.optionLabels?.[destinationSchema.enum?.indexOf(effective)]

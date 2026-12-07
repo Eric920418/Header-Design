@@ -1,3 +1,4 @@
+import {knowledgeRelatedDocument,knowledgeRelatedBlock,knowledgeRelatedHref,knowledgeRelatedFields,knowledgeRelatedHeading,knowledgeRelatedArticles,effectiveKnowledgeRelatedBody} from '../shared/cms/knowledge-related.mjs'
 import {knowledgeListDocument,knowledgeListBlock,knowledgeListFields,knowledgeListHeading,knowledgeListSchema} from '../shared/cms/knowledge-list-heading.mjs'
 import {knowledgeItemContent,knowledgeArticleFocus} from '../shared/cms/knowledge-editor.mjs'
 import {fieldLocationTarget} from '../shared/cms/field-locations.mjs'
@@ -120,10 +121,10 @@ const oldCards=seriesCardRedirect({sitePage:'series',block:'series:首頁與選�
 assert.deepEqual(oldCards,{path:'/admin/home',query:{section:'design',q:'AI',page:'2',returnPath:'/admin/content',sitePage:'home',block:'home:品牌系列',list:'data-kitchenStyles:KITCHEN_STYLES',item:'aikitchen'}})
 assert.equal(seriesCardRedirect({sitePage:'series',block:'series:系列內頁'}),undefined)
 const guidePage=pageEditors.find(p=>p.id==='knowledge'),guideBlocks=pageBlocks(guidePage,docs)
-assert.deepEqual(guideBlocks.filter(b=>!b.secondary).map(b=>b.name),['主視覺標題','麵包屑編輯設定','廚房裝修指南列表頁','文章管理','頁面共用設定'])
+assert.deepEqual(guideBlocks.filter(b=>!b.secondary).map(b=>b.name),['主視覺標題','麵包屑編輯設定','廚房裝修指南列表頁','文章管理','文章下方延伸閱讀','頁面共用設定'])
 const guideArticles=guideBlocks.find(b=>b.name==='文章管理'),guideShared=guideBlocks.find(b=>b.name==='頁面共用設定')
 assert(guideArticles.aliases.includes('knowledge:系統櫃板材比較'))
-assert(guideShared.aliases.includes('knowledge:延伸文章按鈕'))
+assert(guideBlocks.find(b=>b.id===knowledgeRelatedBlock).aliases.includes('knowledge:延伸文章按鈕'))
 assert.deepEqual(guideArticles.fields.filter(f=>!f.formGroup).map(f=>[f.documentId,f.path]),[['knowledge-articles','items']])
 assert(guideArticles.fields.some(f=>f.path==='systemCabinetMaterials'&&f.formGroup==='系統櫃板材比較'))
 const guideSearch=guideBlocks.find(b=>b.name==='顯示與搜尋設定')
@@ -171,6 +172,35 @@ const knowledgeListing=docs.find(d=>d.id==='view-pages-knowledge-index')
  assert.deepEqual(knowledgeListHeading({listEnglishTitle:{accent:''}}).listEnglishTitle,{before:'Take A ',accent:'',after:' Latest Articles'})
  assert.equal(JSON.stringify(before),snapshot,'List heading fallbacks cannot overwrite original page data')
  console.log('PASS knowledge listing: dedicated ordered entry, original whitespace/colors, editable heading segments, no phantom defaults, isolated valid changes and exact list-only impacts')
+}
+
+{
+ const related=guideBlocks.find(b=>b.id===knowledgeRelatedBlock),doc=docs.find(d=>d.id===knowledgeRelatedDocument),id=doc.id,before=structuredClone(doc.body),snapshot=JSON.stringify(before),effective=effectiveKnowledgeRelatedBody(id,before)
+ assert.equal(related.kind,'knowledge-related');assert.equal(related.href,knowledgeRelatedHref)
+ assert.deepEqual(related.fields.map(f=>f.path),[...Object.keys(knowledgeRelatedFields).map(key=>'copy.'+key),'copy.moreDestination'])
+ assert(related.fields.every(f=>!f.formGroup));assert(!guideShared.fields.some(f=>f.path==='copy.moreDestination'))
+ assert.deepEqual(knowledgeRelatedHeading(before.copy),{relatedEnglishLabel:'Straight From The Newsroom',relatedChineseTitle:'廚房知識與靈感',relatedEnglishTitle:{first:'Take A Look',second:'At Our Latest',third:'Articles'},relatedButtonText:'更多廚房知識'})
+ assert(!hasPageChanges([related],{[id]:before},{[id]:effective}));assert.deepEqual(pageChanges([related],[doc],{[id]:before},{[id]:effective}),[])
+ assert.deepEqual(Object.values(related.fields.find(f=>f.path==='copy.relatedEnglishTitle').schema.fields).map(f=>f.label),['第一行文字','第二行文字','第三行文字'])
+ for(const path of ['copy.relatedEnglishLabel','copy.relatedChineseTitle','copy.relatedEnglishTitle.first','copy.relatedEnglishTitle.second','copy.relatedEnglishTitle.third','copy.relatedButtonText']){
+  const next=withValue(effective,path,'延伸閱讀驗收')
+  checkPageBody(guidePage,id,before,next,doc.schema);validate(next,doc.schema)
+  const changes=pageChanges([related],[doc],{[id]:before},{[id]:next})
+  assert.equal(changes.length,1);assert.equal(changes[0].path,path);assert.equal(changes[0].before,valueAt(effective,path));assert.equal(changes[0].after,'延伸閱讀驗收')
+  assert.deepEqual(changeImpacts(changes).map(target=>target.href),[knowledgeRelatedHref])
+  assert(hasPageChanges([related],{[id]:before},{[id]:next}))
+ }
+ assert.equal(knowledgeRelatedHeading({relatedButtonText:''}).relatedButtonText,'')
+ assert.deepEqual(knowledgeRelatedHeading({relatedEnglishTitle:{second:''}}).relatedEnglishTitle,{first:'Take A Look',second:'',third:'Articles'})
+ for(const original of [undefined,'','https://example.test/knowledge']){
+  const body={...before,copy:{...before.copy,moreDestination:original}}
+  assert.equal(effectiveKnowledgeRelatedBody(id,body).copy.moreDestination,original)
+ }
+ const published=publicContent('data-kitchenGuides',seoBodies['knowledge-articles']).KITCHEN_GUIDE_ARTICLES
+ const recommendations=knowledgeRelatedArticles(published)
+ assert.deepEqual(recommendations.map(a=>a.id),published.filter(a=>a.id!=='systemcabinet').slice(0,2).map(a=>a.id));assert(recommendations.every(a=>a.categoryLabel==='廚房裝修指南'))
+ assert.equal(JSON.stringify(before),snapshot,'Related footer fallbacks must not overwrite approved content')
+ console.log('PASS related footer: dedicated editor and legacy alias, six editable text segments, exact original URL, no phantom defaults, valid isolated changes, precise impacts and original two-article recommendation rule')
 }
 
 const relabelledGuide=structuredClone(knowledgeListing.body)

@@ -12,6 +12,7 @@ import {effectiveServiceBreadcrumbBody} from './page-breadcrumbs.mjs'
 import {valueAt,pageFieldValue,pageEditors,pageBlocks,inRowScope} from './page-editors.mjs'
 import {effectiveHomeHeadingBody} from './home-headings.mjs'
 import {knowledgeListDocument,effectiveKnowledgeListBody} from './knowledge-list-heading.mjs'
+import {knowledgeRelatedDocument,effectiveKnowledgeRelatedBody} from './knowledge-related.mjs'
 import {headingFieldLabel} from './heading-labels.mjs'
 import {editingSchema} from './presentation.mjs'
 import {itemCaption,itemKey,itemThumbnail} from './workbench.mjs'
@@ -71,6 +72,8 @@ export function pageChanges(blocks,documents,previous,next,context={}){
  const serviceId='view-pages-service-process'
  previous={...previous,[serviceId]:effectiveServiceBreadcrumbBody(previous[serviceId]),[knowledgeListDocument]:effectiveKnowledgeListBody(knowledgeListDocument,previous[knowledgeListDocument])}
  next={...next,[serviceId]:effectiveServiceBreadcrumbBody(next[serviceId]),[knowledgeListDocument]:effectiveKnowledgeListBody(knowledgeListDocument,next[knowledgeListDocument])}
+ previous={...previous,[knowledgeRelatedDocument]:effectiveKnowledgeRelatedBody(knowledgeRelatedDocument,previous[knowledgeRelatedDocument])}
+ next={...next,[knowledgeRelatedDocument]:effectiveKnowledgeRelatedBody(knowledgeRelatedDocument,next[knowledgeRelatedDocument])}
  return documents.flatMap(d=>contentChanges(effectiveFranchiseNewsBody(d.id,effectiveFranchiseFaqBody(d.id,effectiveFranchiseSupportBody(d.id,effectiveFranchiseMarketingBody(d.id,effectiveFranchiseInvitationBody(d.id,effectiveFranchiseAdvantagesBody(d.id,effectiveFranchisePartnersBody(d.id,effectiveHomeHeadingBody(d.id,effectiveServiceHeadingBody(d.id,effectiveBuilderBrandsBody(d.id,effectiveBuilderCommonBody(d.id,previous[d.id]))))))))))),effectiveFranchiseNewsBody(d.id,effectiveFranchiseFaqBody(d.id,effectiveFranchiseSupportBody(d.id,effectiveFranchiseMarketingBody(d.id,effectiveFranchiseInvitationBody(d.id,effectiveFranchiseAdvantagesBody(d.id,effectiveFranchisePartnersBody(d.id,effectiveHomeHeadingBody(d.id,effectiveServiceHeadingBody(d.id,effectiveBuilderBrandsBody(d.id,effectiveBuilderCommonBody(d.id,next[d.id]))))))))))),editingSchema(d.schema,d.id))
   .filter(change=>d.id!=='data-builders'||!overlaps('builderPartners',change.path)).map(change=>{
   const body=change.kind==='remove'?previous[d.id]:next[d.id]

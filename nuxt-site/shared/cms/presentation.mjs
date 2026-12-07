@@ -11,6 +11,7 @@ import {franchiseAdvantagesSchema,franchiseAdvantagesDocument,franchiseAdvantage
 import {franchisePartnersSchema,franchisePartnersDocument,franchisePartnerHeadingFields} from './franchise-partners.mjs'
 import {serviceHeadingDocument,serviceHeadingFields,serviceHeadingSchema} from './service-headings.mjs'
 import {knowledgeListDocument,isKnowledgeListHeading} from './knowledge-list-heading.mjs'
+import {knowledgeRelatedDocument,isKnowledgeRelatedField} from './knowledge-related.mjs'
 import {linkFieldPresentation,linkCaptionPresentation} from './link-settings.mjs'
 import copyFields from './presentation-copy.json' with {type:'json'}
 import { homeHeroSchema, HOME_HERO_ID } from './hero-media.mjs'
@@ -166,6 +167,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  const normalized=path.replace(/^\./,'').replace(/\.\d+(?=\.|$)/g,'.*'),key=normalized.split('.').at(-1)
  const located=fieldLocationPresentation(resourceId,normalized);if(located)return located
  if(resourceId===knowledgeListDocument&&isKnowledgeListHeading(normalized))return{label:schema.label,singleLine:schema.singleLine}
+ if(resourceId===knowledgeRelatedDocument&&isKnowledgeRelatedField(normalized)&&normalized!=='copy.moreDestination')return{label:schema.label,singleLine:schema.singleLine}
  if(resourceId==='view-pages-gallery-slug-'&&normalized.startsWith('metaLabels.')){
   const label={style:'設計風格',color:'設計顏色',series:'設計系列',form:'設計形式',size:'設計尺寸',kitchenArea:'廚房坪數',budget:'廚具預算',countertop:'檯面材質',household:'家的組成',designer:'設計師'}[key]
   if(label)return{label}

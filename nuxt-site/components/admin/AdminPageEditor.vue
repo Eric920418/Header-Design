@@ -28,6 +28,7 @@ import {builderCatalogueNoticeAnchor,isBuilderCatalogueNotice} from '~/shared/cm
 import {productCatalogueDocument,productCatalogueTitle} from '~/shared/cms/product-catalogue.mjs'
 import {focusedSharedSetting,newsSharedGroups,newsSharedGroup} from '~/shared/cms/shared-settings.mjs'
 import {focusedLinkSetting,linkSettingLocation} from '~/shared/cms/link-settings.mjs'
+import {knowledgeRelatedBlock,knowledgeRelatedHref,knowledgeRelatedArticles} from '~/shared/cms/knowledge-related.mjs'
 const props=defineProps<{id:string}>()
 const route=useRoute(),router=useRouter(),{api,session,message}=useCmsAdmin()
 const {data:namedPages}=useNuxtData<any[]>('cms-pages')
@@ -82,11 +83,15 @@ const sharedNews=computed(()=>active.value?.kind==='news-shared')
 const heroImageEditor=computed(()=>{const guide=active.value?.heroEditing;if(guide?.mode!=='shared')return;const link=pageEditorLink('visuals',route.query,guide.block);return {...link,query:{...link.query,field:guide.path}}})
 const sharedStoreCases=computed(()=>active.value?.kind==='store-shared')
 const knowledgeArticles=computed(()=>active.value?.id==='knowledge:文章管理')
+const knowledgeRelated=computed(()=>active.value?.id===knowledgeRelatedBlock)
+const relatedArticles=computed(()=>knowledgeRelatedArticles(pageData.value?.positionPresentation?.knowledgeListArticles||[]))
+function relatedArticleEditor(id:string){const link=pageEditorLink('knowledge',route.query,'knowledge:文章管理');return {...link,query:{...link.query,list:'knowledge-articles:items',item:id}}}
 const systemCabinetFields=computed(()=>knowledgeArticles.value?active.value.fields.filter((f:any)=>isSystemCabinetDocument(f.documentId)):[])
 const knowledgeSection=computed(()=>legacyKnowledgeSection(route.query.block))
 const basePositionBlock=computed(()=>{
  const original=storeCaseContentPosition(active.value,workbench.selection.value,focusedField.value,bodies.value['data-storeCases']?.storeCases)
  const block=original?.displayName?{...original,name:original.displayName}:original
+ if(knowledgeRelated.value)return {...block,previewPage:knowledgeRelatedHref}
  const location=fieldLocationTarget(focusedDocument.value,focusedField.value,bodies.value)
  if(location&&active.value?.id!=='knowledge:文章管理')return {...block,previewPage:location.href,fieldLocation:location}
  const builderTarget=builderCommonTarget(block,focusedField.value,workbench.selection.value,bodies.value,workbench.focused.value===workbench.selection.value?.scope)
@@ -620,6 +625,10 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
      <legend>{{ group.title }}</legend>
      <AdminFields v-for="field in group.fields" :key="field.documentId+':'+field.path" :model-value="pageFieldValue(bodies,field)" :schema="field.schema" :document-id="field.documentId" :path="field.path" @update:model-value="update(field,$event)" />
     </fieldset>
+    <section v-if="sharedKnowledge" class="cms-knowledge-related-shortcut">
+     <h3>更多廚房知識按鈕</h3>
+     <NuxtLink class="cms-button" :to="pageEditorLink('knowledge',route.query,knowledgeRelatedBlock)">編輯文章下方延伸閱讀</NuxtLink>
+    </section>
    </fieldset>
    <fieldset v-else-if="regionField" :disabled="busy" class="cms-fields">
     <div class="cms-field">
@@ -630,6 +639,12 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
    </fieldset>
    <template v-else-if="!collections.length&&!homeSingleCommon">
     <fieldset :disabled="busy" class="cms-edit-form" :class="{'cms-franchise-download-fields':brochureSettings.length}"><legend v-if="mainSectionSettings">本區塊共用設定</legend><div v-for="f in mainFields" :key="f.documentId+':'+f.path" class="cms-block-field" :class="{'cms-block-field-long':brochureSettings.length&&(f.schema.format==='media'||f.path==='copy.text9')}"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div></fieldset>
+    <section v-if="knowledgeRelated" class="cms-knowledge-related-articles">
+     <h3>推薦文章</h3>
+     <p class="cms-field-help">沿用「文章管理」的文章，依原有順序排除正在閱讀的文章後，顯示前兩篇。右側以「系統櫃專題」文章底部為例。</p>
+     <p v-for="article in relatedArticles" :key="article.id"><NuxtLink class="cms-button" :to="relatedArticleEditor(article.id)">編輯推薦文章：{{ article.title }}</NuxtLink></p>
+     <NuxtLink class="cms-button" :to="pageEditorLink('knowledge',route.query,'knowledge:文章管理')">前往文章管理</NuxtLink>
+    </section>
     <section v-if="brochureSettings.length" class="cms-download-actions-settings">
      <h3>預覽與下載按鈕</h3>
      <p class="cms-field-help">更換 PDF 請到「型錄管理」。</p>
@@ -665,3 +680,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
  <AdminDialog :open="locationOpen" title="選擇要修改的位置" @close="locationOpen=false"><nav class="cms-block-nav cms-block-picker" aria-label="選擇官網區塊"><button v-for="b in navigationBlocks" :key="b.id" type="button" :aria-current="currentLocation===b.id?'location':undefined" @click="chooseLocation(b.id)"><AdminThumbnail :src="blockPicture(b)" :alt="b.name+'縮圖'" /><span><strong>{{ b.displayName||b.name }}</strong><small>{{ b.hint }}</small></span></button></nav></AdminDialog>
  <AdminDialog :open="confirming" :title="confirmMode==='unpublish'?'確認暫停本頁內容':confirmMode==='save'?'確認儲存共用內容':'確認要更新到官網的內容'" wide @close="confirming=false"><p>{{ confirmMode==='unpublish'?(pageData?.unpublishIds?'暫停後，官網將隱藏此頁面。請先確認下方的使用位置。':'這會暫停本頁管理的所有內容。使用共用資料的頁面也可能無法載入。'):confirmMode==='save'?'儲存草稿後，官網不會立即改變。':'以下修改會一起更新到官網，請確認項目與修改前後內容。' }}</p><p v-if="confirmMode!=='unpublish'&&confirmation&&!confirmation.current?.length&&!confirmation.saved?.length" class="cms-notice" role="status">已儲存內容與官網相同；確認後只會同步更新狀態，文字與圖片不會改變。</p><section v-if="confirmation?.current?.length"><h3>本次尚未儲存的修改（{{ confirmation.current.length }}）</h3><AdminChangeList :changes="confirmation.current" /></section><section v-if="confirmation?.saved?.length"><h3>其他已儲存、尚未更新的修改（{{ confirmation.saved.length }}）</h3><AdminChangeList :changes="confirmation.saved" /></section><details v-if="confirmation?.impacts?.length" open><summary>這些內容的官網使用位置</summary><ul><li v-for="i in confirmation.impacts" :key="i.href+i.label">{{ i.label }}</li></ul></details><p v-if="error" class="cms-error" role="alert">{{ error }}</p><div class="cms-actions"><button type="button" class="cms-button" :disabled="busy" @click="confirming=false">返回修改</button><button type="button" class="cms-button cms-button-gold" :disabled="busy" @click="save(confirmMode)">{{ busy?'處理中…':confirmMode==='unpublish'?'確認暫停':confirmMode==='save'?'確認儲存':'確認更新官網' }}</button></div></AdminDialog>
 </section></template>
+
+<style scoped>
+.cms-knowledge-related-articles .cms-button{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left;}
+</style>

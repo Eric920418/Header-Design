@@ -6,6 +6,7 @@ import {builderCatalogueDocument,isBuilderCatalogueNotice} from './builder-catal
 import {productCatalogueDocument,productCatalogueFields} from './product-catalogue.mjs'
 import {headingFieldLabel} from './heading-labels.mjs'
 import {knowledgeListFields} from './knowledge-list-heading.mjs'
+import {knowledgeRelatedFields,knowledgeRelatedHref} from './knowledge-related.mjs'
 
 const view=id=>'view-pages-'+id
 export const readingField=(readingGroup,label=readingGroup+'名稱')=>({readingGroup,label:({區塊名稱:readingGroup+'區域辨識名稱',頁面名稱:'品牌頁首區域辨識名稱',清單名稱:readingGroup+'辨識名稱',篩選區塊名稱:readingGroup+'區域辨識名稱',表格說明:readingGroup+'輔助說明'})[label]||label,advanced:true,help:''})
@@ -94,7 +95,7 @@ const copyGroups={
   ['上一篇與下一篇',{text7:'上一篇按鈕文字',text8:'下一篇按鈕文字'}],['顧客評論',{text9:'留言區標題'}],
  ],
  'knowledge-index':[['主視覺標題',{text1:'主視覺標題'}],['廚房裝修指南列表頁',Object.fromEntries(Object.entries(knowledgeListFields).map(([key,field])=>[key,field.label]))]],
- 'knowledge-design-slug-':[['文章底部返回按鈕',{field1:'前往頁面',text2:'按鈕文字'}],['延伸文章按鈕',{moreDestination:'前往頁面'}]],
+ 'knowledge-design-slug-':[['文章底部返回按鈕',{field1:'前往頁面',text2:'按鈕文字'}],['文章下方延伸閱讀',{...Object.fromEntries(Object.entries(knowledgeRelatedFields).map(([key,field])=>[key,field.label])),moreDestination:'前往頁面'}]],
  'knowledge-design-systemcabinet':[
   ['系統櫃文章返回按鈕',{field1:'前往頁面',text2:'按鈕文字'}],['系統櫃材質重點',{text3:'段落標題'}],
   ['系統櫃板材比較',{text4:'段落標題',text5:readingField('板材比較表','表格說明'),text6:'材質欄位名稱',text7:'手機滑動提示文字'}],
@@ -163,6 +164,7 @@ export const pagePositions={
   section('麵包屑編輯設定','列表與內頁上方的位置導覽文字','page-breadcrumb','knowledge-breadcrumb'),
   section('廚房裝修指南列表頁','文章清單上方的中英文標題','knowledge-list','kitchen-guide-heading'),
   section('文章管理','文章封面、摘要與內文，含系統櫃專題','cards','kitchen-guide-heading'),
+  {...section('文章下方延伸閱讀','文章底部標題、按鈕與推薦文章','knowledge-related'),href:knowledgeRelatedHref,previewPage:knowledgeRelatedHref,aliases:['knowledge:延伸文章按鈕','knowledge:更多廚房知識按鈕']},
   section('頁面共用設定','文章返回、延伸閱讀及顯示設定','article'),
  ]},
  'series-catalogue':{hero:commonHero,sections:[

@@ -127,7 +127,7 @@ console.log('PASS knowledge return names, actual article-header location, origin
 
 const knowledgeItems=block('knowledge','knowledge:文章管理').fields.find(f=>f.documentId==='knowledge-articles').schema.item
 assert.equal(knowledgeItems.fields.detail.fields.links.item.fields.label.label,'文章結語連結文字')
-const knowledgeMore=knowledgeReturn.fields.find(f=>f.path==='copy.moreDestination')
+const knowledgeMore=block('knowledge','knowledge:文章下方延伸閱讀').fields.find(f=>f.path==='copy.moreDestination')
 assert.equal(knowledgeMore.schema.sharedSetting.location,'廚房知識文章 → 更多廚房知識按鈕')
 assert.equal(knowledgeMore.schema.sharedSetting.scope,'系統櫃專題及使用延伸文章圖文區的知識文章共用')
 console.log('PASS clear knowledge closing-link label and precise shared related-article action scope')

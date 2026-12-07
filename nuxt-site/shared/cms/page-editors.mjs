@@ -13,6 +13,7 @@ import {serviceBreadcrumb} from './page-breadcrumbs.mjs'
 import {isSystemCabinetDocument,legacyKnowledgeSection} from './knowledge-editor.mjs'
 import {effectiveHomeHeadingBody} from './home-headings.mjs'
 import {effectiveKnowledgeListBody} from './knowledge-list-heading.mjs'
+import {knowledgeRelatedDocument,isKnowledgeRelatedField,effectiveKnowledgeRelatedBody} from './knowledge-related.mjs'
 import {builderStrengthsDocument,builderStrengthsFields,isBuilderStrengthsCopy} from './builder-strengths.mjs'
 import {builderHomeOneDocument,builderHomeOneField,builderHomeOneImage} from './builder-home-one.mjs'
 import {builderAppointmentDocument,builderAppointmentHeadingFields,isBuilderAppointmentHeading} from './builder-appointment.mjs'
@@ -132,7 +133,7 @@ export function searchResultLink(result,query={}){
 export const valueAt=(body,path)=>path.split('.').reduce((v,key)=>v?.[key],body)
 export const inRowScope=(schema,row)=>(!schema.rowFilter||valueAt(row,schema.rowFilter.path)===schema.rowFilter.value)&&(!schema.rowIds||schema.rowIds.includes(row?.id))
 export function pageFieldValue(bodies, field){
- const body=effectiveKnowledgeListBody(field.documentId,bodies?.[field.documentId])
+ const body=effectiveKnowledgeRelatedBody(field.documentId,effectiveKnowledgeListBody(field.documentId,bodies?.[field.documentId]))
  if(field.documentId==='view-pages-service-process'&&['copy.breadcrumbHome','copy.breadcrumbList'].includes(field.path))return serviceBreadcrumb(body?.copy)[field.path.slice(5)]
  if(field.documentId===builderCatalogueDocument&&field.path==='copy.previewButtonText')return body?.copy?.previewButtonText??''
  if(field.documentId===builderSeriesDocument&&Object.hasOwn(builderSeriesHeadingFields,field.path.slice(5)))return builderSeriesHeading(body?.copy)[field.path.slice(5)]
@@ -246,20 +247,20 @@ export function pageBlocks(p,documents){
   const add=(path,s)=>{
    if(s.hidden||Object.hasOwn(s,'fixed'))return
    if(d.id==='data-productBrands'&&!path.startsWith('PRODUCT_BRANDS.'+p.brand))return
-   const previous=fieldGroup(p,d.id,path,s),displaySettings=previous==='顯示與搜尋設定'
+   const previous=fieldGroup(p,d.id,path,s),displaySettings=previous==='顯示與搜尋設定',related=p.id==='knowledge'&&d.id===knowledgeRelatedDocument&&isKnowledgeRelatedField(path)
    const positionName=positionGroup(p.id,d.id,path)||previous
    const systemArticle=p.id==='knowledge'&&isSystemCabinetDocument(d.id)
    const formGroup=displaySettings?undefined:systemArticle?positionName
     :p.id===storeCasesPageId&&d.id===storeDetailsResource?Object.keys(storeCaseSharedSections).find(group=>storeCaseSharedSections[group].paths.includes(path))
     :p.id==='inspiration'&&Object.hasOwn(inspirationSharedGroups,previous)?previous
     :['news-latest','news-activities','news-video'].includes(p.id)&&positionName==='頁面共用設定'?(/^copy\.(field2|text3|field4|text5)$/.test(path)?'文章標題上方的分類連結':'文章底部的分類選單')
-    :p.id==='knowledge'&&d.id!==view('knowledge-index')&&d.id!=='knowledge-articles'?positionName:undefined
+    :p.id==='knowledge'&&d.id!==view('knowledge-index')&&d.id!=='knowledge-articles'&&!related?positionName:undefined
    const guideBreadcrumb=p.id==='knowledge'&&d.id===view('knowledge-index')&&path.startsWith('copy.breadcrumb')
    const name=displaySettings?'顯示與搜尋設定':systemArticle?'文章管理':guideBreadcrumb?'麵包屑編輯設定':formGroup?'頁面共用設定':positionName
    const id=p.id+':'+name,location=positionField(d.id,path)
    let block=blocks.find(b=>b.id===id)
    if(!block){block={id,name,secondary:name==='顯示與搜尋設定',href:p.id==='home'?resourceGuide(workspaceFor(d.id).id).href:p.href,...(p.id==='inspiration'?inspirationSections[name]:{}),fields:[]};blocks.push(block)}
-   const aliases=[previous,positionName,...(displaySettings&&systemArticle?['文章顯示設定']:[])].filter(alias=>alias!==name&&(!systemArticle||!['顯示與搜尋設定','整頁共用文字'].includes(alias)))
+   const aliases=[previous,positionName,...(displaySettings&&systemArticle?['文章顯示設定']:[])].filter(alias=>alias!==name&&(!related||alias!=='整頁共用文字')&&(!systemArticle||!['顯示與搜尋設定','整頁共用文字'].includes(alias)))
    if(aliases.length)block.aliases=[...new Set([...(block.aliases||[]),...aliases.map(alias=>p.id+':'+alias)])]
    if(p.id==='visuals'&&path.startsWith('images.'))block.aliases=[...new Set([...(block.aliases||[]),'visuals:圖片集'])]
    if(p.id==='home'&&d.id==='data-kitchenStyles'&&path==='KITCHEN_STYLES')block.aliases=[...(block.aliases||[]),'home:首頁與選單系列卡片']
