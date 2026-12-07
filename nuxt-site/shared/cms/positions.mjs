@@ -73,7 +73,7 @@ const copyGroups={
  'franchising-intro':[
   ['主視覺標題',{field1:'背景圖片',field2:'背景圖片說明',text3:'區塊英文標籤',text4:'區塊中文主標題（第一段）',text5:'區塊中文主標題（第二段）',text7:'介紹文字第一段',text8:'介紹文字第二段',text9:'申請加盟按鈕文字',field10:'門市大圖',field11:'門市圖片說明',field12:'說明會前往頁面',text13:'說明會按鈕文字'}],
   ['加盟夥伴真實分享',{partnersEnglishLabel:'區塊英文標籤',partnersChineseTitle:'區塊中文主標題',partnersEnglishTitleFirst:'區塊英文主標題（第一段）',partnersEnglishTitleSecond:'區塊英文主標題（第二段）',field17:'影片辨識名稱（無障礙使用）'}],['加盟介紹輪播圖',{field18:franchiseMarqueeRows[0].label,field19:'上排圖片說明（替代文字）',field20:'上排接續圖片（桌機）',field22:franchiseMarqueeRows[1].label,field23:'下排圖片說明（替代文字）',field24:'下排接續圖片（桌機）'}],
-  ['專業品牌實力',{text26:'區塊英文標籤',advantagesChineseTitle:'區塊中文主標題',advantagesEnglishTitleFirst:'區塊英文主標題（第一段）',advantagesEnglishTitleSecond:'區塊英文主標題（第二段）',text30:'區塊介紹文字',text31:'優勢卡片編號後的文字'}],
+  ['專業品牌實力',{text26:'區塊英文標籤',advantagesChineseTitle:'區塊中文主標題',advantagesEnglishTitleFirst:'區塊英文主標題（第一段）',advantagesEnglishTitleSecond:'區塊英文主標題（第二段）',text30:'介紹文字',text31:'優勢卡片編號後的文字'}],
   ['加盟邀請',{text32:'區塊英文標籤',invitationEnglishTitle:'區塊英文主標題',text35:'介紹文字',text36:'按鈕文字'}],
   ['了解加盟資訊',{faqEnglishLabel:'區塊英文標籤',faqChineseTitle:'區塊中文主標題',faqEnglishTitleFirst:'區塊英文主標題（第一段）',faqEnglishTitleSecond:'區塊英文主標題（第二段）'}],['品牌信賴',{marketingEnglishLabel:'區塊英文標籤',marketingEnglishLead:'主標題前置英文',marketingChineseTitle:'區塊中文主標題',marketingEnglishTitleFirst:'區塊英文主標題（第一段）',marketingEnglishTitleSecond:'區塊英文主標題（第二段）',text42:'區塊介紹文字'}],['加盟流程與辦法',{text43:'區塊中文主標題',field44:'流程圖',field45:'流程圖圖片說明'}],
   ['加盟資格與條件',{text47:'區塊中文主標題'}],['總部支援',{text46:'按鈕文字',supportDestination:'前往頁面'}],

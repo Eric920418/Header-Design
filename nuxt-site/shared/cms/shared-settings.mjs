@@ -36,7 +36,7 @@ const specific={
  ...Object.fromEntries(Object.entries(franchiseMarketingHeadingFields).map(([key,f])=>[franchiseMarketingDocument+':copy.'+key,f.label])),
  [franchiseMarketingDocument+':copy.text42']:'區塊介紹文字',
  ...Object.fromEntries(Object.entries(franchiseAdvantageHeadingFields).map(([key,f])=>[franchiseAdvantagesDocument+':copy.'+key,f.label])),
- [franchiseAdvantagesDocument+':copy.text30']:'區塊介紹文字',
+ [franchiseAdvantagesDocument+':copy.text30']:'介紹文字',
  [franchiseAdvantagesDocument+':copy.text31']:'優勢卡片編號後的文字',
  ...Object.fromEntries(Object.entries(franchisePartnerHeadingFields).map(([key,field])=>[franchisePartnersDocument+':copy.'+key,field.label])),
  [franchisePartnersDocument+':copy.field17']:'影片名稱',
