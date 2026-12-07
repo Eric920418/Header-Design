@@ -41,7 +41,7 @@ export const linkSettings={
   FRANCHISE_BROCHURE_URL:link('加盟型錄預覽與下載 PDF 檔案','franchise-pdf-actions','',{file:true,sourcePage:'/franchising/download'}),
  },
  'view-pages-franchising-intro':copy({field12:link('主視覺第二個按鈕連結','franchise-hero-seminar','copy.text13',{note:'加盟介紹頁首、主視覺右側的第二個按鈕；右側預覽顯示目前實際按鈕文字。'}),supportDestination:link('按鈕連結','franchise-support-action','copy.text46',{automatic:'franchise-apply'}),field52:link('封面連結','franchise-faq-download-cover','copy.text56',{note:'原本封面與標題使用同一個網址時，編輯封面連結會維持兩處同步。'}),field55:link('標題連結','franchise-faq-download-title','copy.text56'),field62:link('按鈕連結','franchise-news-more','copy.text63')}),
- 'view-pages-franchising-form':copy({field4:link('加盟申請表單的資料下載按鈕連結','franchise-application-title','copy.text5')}),
+ 'view-pages-franchising-form':copy({field4:link('下載按鈕連結','franchise-application-title','copy.text5')}),
  'view-pages-franchising-download':copy({field22:link('加盟資料頁底部返回按鈕連結','franchise-download-back','copy.text23')}),
  'data-builders':{'builderBrandCards.*.href':link('品牌卡片連結位置','','builderBrandCards.*.title',{conditional:'builder-brand'}),BUILDER_APPOINTMENT_HASH:link('固定連結位置','builders-hero-booking','copy.text5',{captionDocument:'view-pages-builders-index',note:'建商專區頁首主視覺的預約按鈕；原連結前往本頁下方的品牌館資訊與預約。'})},
  'view-pages-builders-sakura-kitchen':copy({field9:link('固定連結位置','builder-sakura-booking','copy.text11',{note:'品牌主視覺左下方的兩行預約按鈕；原連結保持不變，無需選擇連結位置。'}),field12:link('導覽連結位置','builder-sakura-commitment','copy.text17',{note:'主視覺右下方的品牌承諾導覽卡片；圖片、標題、說明與底部導覽文字共用這個原連結。'}),field24:link('固定連結位置','builder-advantage-booking','copy.text25',{note:'品牌優勢全景圖片上的預約按鈕；原連結保持不變，無需選擇連結位置。'}),field30:link('固定連結位置','builder-series-booking','copy.text31',{note:'品牌系列圖片清單下方的預約按鈕；原連結保持不變，無需選擇連結位置。'})}),

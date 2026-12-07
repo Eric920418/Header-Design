@@ -80,7 +80,7 @@ const copyGroups={
   ['加盟資料下載入口',{field52:'封面連結',field53:'封面圖片',field54:'封面圖片說明',field55:'標題連結',text56:'標題文字',text57:'介紹文字'}],
   ['最新加盟資訊',{text58:'區塊英文標籤',newsEnglishLead:'主標題前置英文',newsChineseTitle:'區塊中文主標題',newsEnglishTitleFirst:'區塊英文主標題（第一段）',newsEnglishTitleSecond:'區塊英文主標題（第二段）',field62:'更多消息前往頁面',text63:'更多消息按鈕文字'}],
  ],
- 'franchising-form':[['加盟申請表單',{text1:'區塊英文標籤',text2:'區塊中文主標題',text3:'表單介紹文字',field4:'下載按鈕前往頁面',text5:'下載按鈕文字'}]],
+ 'franchising-form':[['加盟申請表單',{text1:'區塊英文標籤',text2:'區塊中文主標題',text3:'介紹文字',field4:'下載按鈕連結',text5:'下載按鈕文字'}]],
  'franchising-download':[
   ['主視覺標題',{field1:'主視覺背景圖片',field2:'圖片說明',text3:'區塊英文標籤',text4:'區塊英文主標題'}],
   ['區塊共用設定',{text5:'區塊中文主標題（第一行）',text6:'區塊中文主標題（第二行）',field7:'品牌標誌',field8:'標誌圖片說明',text9:'檔案介紹文字',text10:'格式欄位名稱',text11:'檔案格式文字',text12:'頁數欄位名稱',text13:'頁數文字',text14:'大小欄位名稱',text15:'檔案大小文字',text16:'線上預覽按鈕文字',text17:'下載按鈕文字',text18:'載入中的提示文字',text19:'載入失敗的提示文字',text20:'重試按鈕文字',text21:'頁碼前的文字',field22:'返回按鈕前往頁面',text23:'返回按鈕文字'}],
