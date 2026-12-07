@@ -9,7 +9,7 @@ import {effectiveFranchiseAdvantagesBody} from './franchise-advantages.mjs'
 import {effectiveFranchisePartnersBody} from './franchise-partners.mjs'
 import {clarifySharedBlock} from './shared-settings.mjs'
 import {effectiveServiceHeadingBody} from './service-headings.mjs'
-import {serviceBreadcrumb} from './page-breadcrumbs.mjs'
+import {effectiveBreadcrumbBody} from './page-breadcrumbs.mjs'
 import {isSystemCabinetDocument,legacyKnowledgeSection} from './knowledge-editor.mjs'
 import {effectiveHomeHeadingBody} from './home-headings.mjs'
 import {effectiveKnowledgeListBody} from './knowledge-list-heading.mjs'
@@ -100,9 +100,11 @@ export function seriesCardRedirect(query={}){
 export function storeCaseRedirect(query={}){
  if(query.sitePage!=='stores')return
  const oldSection=typeof query.block==='string'&&query.block.startsWith('stores:')?query.block.slice('stores:'.length):''
+ const detailLegacy=query.legacy===storeDetailsResource||oldSection==='整頁共用文字'
+ const detailRequest=detailLegacy||query.list===storeCasesScope||query.legacy===storeCasesResource
+ if(!detailRequest&&pagePositions.stores.sections.some(section=>section.name===oldSection))return
  const detailSection=pagePositions[storeCasesPageId].sections.find(s=>s.name===oldSection||s.aliases?.includes(storeCasesPageId+':'+oldSection))
  const detailBlock=detailSection?storeCasesPageId+':'+(storeCaseSharedGroup(oldSection)?oldSection:detailSection.name):undefined
- const detailLegacy=query.legacy===storeDetailsResource||oldSection==='整頁共用文字'
  if(!detailBlock&&!detailLegacy&&query.list!==storeCasesScope&&query.legacy!==storeCasesResource&&oldSection!=='門市與案例')return
  const {legacy,...params}=query
  const block=detailBlock||(detailLegacy?storeCasesPageId+':頁面共用設定':storeCasesBlock)
@@ -133,8 +135,7 @@ export function searchResultLink(result,query={}){
 export const valueAt=(body,path)=>path.split('.').reduce((v,key)=>v?.[key],body)
 export const inRowScope=(schema,row)=>(!schema.rowFilter||valueAt(row,schema.rowFilter.path)===schema.rowFilter.value)&&(!schema.rowIds||schema.rowIds.includes(row?.id))
 export function pageFieldValue(bodies, field){
- const body=effectiveKnowledgeRelatedBody(field.documentId,effectiveKnowledgeListBody(field.documentId,bodies?.[field.documentId]))
- if(field.documentId==='view-pages-service-process'&&['copy.breadcrumbHome','copy.breadcrumbList'].includes(field.path))return serviceBreadcrumb(body?.copy)[field.path.slice(5)]
+ const body=effectiveBreadcrumbBody(field.documentId,effectiveKnowledgeRelatedBody(field.documentId,effectiveKnowledgeListBody(field.documentId,bodies?.[field.documentId])))
  if(field.documentId===builderCatalogueDocument&&field.path==='copy.previewButtonText')return body?.copy?.previewButtonText??''
  if(field.documentId===builderSeriesDocument&&Object.hasOwn(builderSeriesHeadingFields,field.path.slice(5)))return builderSeriesHeading(body?.copy)[field.path.slice(5)]
  if(field.documentId===builderBrandHeadingDocument&&isBuilderBrandHeading(field.path))return builderBrandHeadings(body?.copy)[field.path.slice(5)]

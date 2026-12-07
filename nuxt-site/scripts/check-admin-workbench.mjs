@@ -617,7 +617,7 @@ assert.deepEqual(serviceBlocks.map(b=>b.name),['主視覺標題','麵包屑編�
  assert.deepEqual(serviceBreadcrumb({}),{breadcrumbHome:'首頁',breadcrumbList:'服務流程'})
  assert.deepEqual(serviceBreadcrumb({breadcrumbHome:' ',breadcrumbList:''}),serviceBreadcrumb({}))
  const before=structuredClone(document.body),after=structuredClone(before)
- for(const values of [{breadcrumbHome:'',breadcrumbList:' '},serviceBreadcrumb({})]){
+ for(const values of [{breadcrumbHome:'',breadcrumbList:' '}]){
   const restored={...before,copy:{...before.copy,...values}}
   assert(!hasPageChanges(serviceBlocks,{[document.id]:before},{[document.id]:restored}))
   assert.deepEqual(pageChanges(serviceBlocks,[document],{[document.id]:before},{[document.id]:restored}),[])
@@ -631,6 +631,34 @@ assert.deepEqual(serviceBlocks.map(b=>b.name),['主視覺標題','麵包屑編�
  assert.equal(scene.contextImage,previewBodies['site-visuals'].images.asset_44761f00)
  assert(!Object.hasOwn(before.copy,'breadcrumbHome'),'Existing content must not need a database migration or backfill')
  assert.deepEqual(document.body,before)
+}
+{
+ let breadcrumbCount=0
+ for(const page of pageEditors)for(const block of pageBlocks(page,docs))for(const field of block.fields.filter(field=>/^copy\.breadcrumb[A-Z]/.test(field.path))){
+  const doc=docs.find(doc=>doc.id===field.documentId),before=structuredClone(doc.body),key=field.path.slice(5)
+  delete before.copy[key]
+  const snapshot=JSON.stringify(before)
+  assert.equal(field.schema.placeholder,undefined,'Unset breadcrumb fields must visibly stay blank: '+doc.id+':'+field.path)
+  for(const value of [undefined,'','  \t ']){
+   const after=withValue(before,field.path,value)
+   assert.equal(pageFieldValue({[doc.id]:after},field),'')
+   assert(!hasPageChanges([block],{[doc.id]:before},{[doc.id]:after}))
+   assert.deepEqual(pageChanges([block],[doc],{[doc.id]:before},{[doc.id]:after}),[])
+  }
+  for(const value of [' 保留自訂文字 ',field.schema.help.match(/「(.*?)」/)[1]]){
+   const saved=withValue(before,field.path,value),cleared=withValue(saved,field.path,'')
+   assert.equal(pageFieldValue({[doc.id]:saved},field),value,'Saved overrides must not be trimmed, replaced or hidden')
+   checkPageBody(page,doc.id,before,saved,doc.schema);validate(saved,doc.schema)
+   assert(hasPageChanges([block],{[doc.id]:saved},{[doc.id]:cleared}))
+   const changes=pageChanges([block],[doc],{[doc.id]:saved},{[doc.id]:cleared})
+   assert.equal(changes.length,1);assert.equal(changes[0].path,field.path);assert.equal(changes[0].before,value);assert.equal(changes[0].after,'尚未設定')
+   assert.equal(pageFieldValue({[doc.id]:cleared},field),'')
+  }
+  assert.equal(JSON.stringify(before),snapshot,'Reading blank fields must not backfill original content')
+  breadcrumbCount++
+ }
+ assert.equal(breadcrumbCount,28)
+ console.log('PASS all 28 breadcrumb fields: visibly blank when unset, no placeholder fallback or phantom edits, preserved saved overrides, legal explicit reset and immutable source data')
 }
 for(const [name,oldName,anchor,field] of [
  ['服務流程','服務流程與介紹','service-intro-title','serviceSteps'],
@@ -955,6 +983,10 @@ for(const name of sharedSections)assert.equal(storeCaseRedirect({sitePage:'store
 const oldStoreLink={section:'service',sitePage:'stores',q:'安康店',page:'2',block:'stores:門市與案例',list:'data-storeCases:storeCases',item:storeDoc.body.storeCases[0].slug}
 assert.deepEqual(storeCaseRedirect(oldStoreLink).query,{...oldStoreLink,sitePage:storeCasesPageId,block:storeCasesPageId+':案例管理'})
 assert.equal(storeCaseRedirect({sitePage:'stores',block:'stores:區域與縣市'}),undefined)
+for(const name of ['主視覺標題','麵包屑編輯設定']){
+ assert.equal(storeCaseRedirect({sitePage:'stores',block:'stores:'+name}),undefined,'Current store-list sections cannot be redirected to case-detail sections with the same name')
+ for(const detail of [{legacy:'view-pages-gallery-slug-'},{list:'data-storeCases:storeCases'}])assert.equal(storeCaseRedirect({sitePage:'stores',block:'stores:'+name,...detail}).query.block,'store-cases:'+name,'Explicit legacy case links must still reach their original case-detail section')
+}
 const changedRegion=structuredClone(storeDoc.body)
 changedRegion.regionCities['北部'].reverse()
 checkPageBody(listPage,storeDoc.id,storeDoc.body,changedRegion,storeDoc.schema)

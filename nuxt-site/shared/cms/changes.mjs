@@ -8,7 +8,7 @@ import {effectiveFranchiseInvitationBody} from './franchise-invitation.mjs'
 import {effectiveFranchiseAdvantagesBody} from './franchise-advantages.mjs'
 import {effectiveFranchisePartnersBody} from './franchise-partners.mjs'
 import {effectiveServiceHeadingBody} from './service-headings.mjs'
-import {effectiveServiceBreadcrumbBody} from './page-breadcrumbs.mjs'
+import {effectiveBreadcrumbBody} from './page-breadcrumbs.mjs'
 import {valueAt,pageFieldValue,pageEditors,pageBlocks,inRowScope} from './page-editors.mjs'
 import {effectiveHomeHeadingBody} from './home-headings.mjs'
 import {knowledgeListDocument,effectiveKnowledgeListBody} from './knowledge-list-heading.mjs'
@@ -69,9 +69,10 @@ export function contentChanges(previous,next,schema,path='',labels=[]){
 }
 
 export function pageChanges(blocks,documents,previous,next,context={}){
- const serviceId='view-pages-service-process'
- previous={...previous,[serviceId]:effectiveServiceBreadcrumbBody(previous[serviceId]),[knowledgeListDocument]:effectiveKnowledgeListBody(knowledgeListDocument,previous[knowledgeListDocument])}
- next={...next,[serviceId]:effectiveServiceBreadcrumbBody(next[serviceId]),[knowledgeListDocument]:effectiveKnowledgeListBody(knowledgeListDocument,next[knowledgeListDocument])}
+ previous=Object.fromEntries(Object.entries(previous).map(([id,body])=>[id,effectiveBreadcrumbBody(id,body)]))
+ next=Object.fromEntries(Object.entries(next).map(([id,body])=>[id,effectiveBreadcrumbBody(id,body)]))
+ previous={...previous,[knowledgeListDocument]:effectiveKnowledgeListBody(knowledgeListDocument,previous[knowledgeListDocument])}
+ next={...next,[knowledgeListDocument]:effectiveKnowledgeListBody(knowledgeListDocument,next[knowledgeListDocument])}
  previous={...previous,[knowledgeRelatedDocument]:effectiveKnowledgeRelatedBody(knowledgeRelatedDocument,previous[knowledgeRelatedDocument])}
  next={...next,[knowledgeRelatedDocument]:effectiveKnowledgeRelatedBody(knowledgeRelatedDocument,next[knowledgeRelatedDocument])}
  return documents.flatMap(d=>contentChanges(effectiveFranchiseNewsBody(d.id,effectiveFranchiseFaqBody(d.id,effectiveFranchiseSupportBody(d.id,effectiveFranchiseMarketingBody(d.id,effectiveFranchiseInvitationBody(d.id,effectiveFranchiseAdvantagesBody(d.id,effectiveFranchisePartnersBody(d.id,effectiveHomeHeadingBody(d.id,effectiveServiceHeadingBody(d.id,effectiveBuilderBrandsBody(d.id,effectiveBuilderCommonBody(d.id,previous[d.id]))))))))))),effectiveFranchiseNewsBody(d.id,effectiveFranchiseFaqBody(d.id,effectiveFranchiseSupportBody(d.id,effectiveFranchiseMarketingBody(d.id,effectiveFranchiseInvitationBody(d.id,effectiveFranchiseAdvantagesBody(d.id,effectiveFranchisePartnersBody(d.id,effectiveHomeHeadingBody(d.id,effectiveServiceHeadingBody(d.id,effectiveBuilderBrandsBody(d.id,effectiveBuilderCommonBody(d.id,next[d.id]))))))))))),editingSchema(d.schema,d.id))

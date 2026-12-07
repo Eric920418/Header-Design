@@ -54,6 +54,31 @@ const builderCatalogueLabels = {
   breadcrumbList: { fallback: '建商專區型錄', label: '型錄頁目前位置文字' },
 }
 
+const breadcrumbDefinitions = {
+  'view-pages-design-inspiration-index': inspirationLabels,
+  'view-pages-gallery-index': storeLabels,
+  'view-pages-gallery-slug-': storeCaseLabels,
+  'view-pages-knowledge-index': knowledgeLabels,
+  'view-pages-service-process': serviceLabels,
+  'view-pages-catalogues-kitchenware-catalog': seriesCatalogueLabels,
+  'view-pages-catalogues-catalog': productCatalogueLabels,
+  'view-pages-news-index': newsLabels,
+  'view-pages-news-latest-index': latestNewsLabels,
+  'view-pages-franchising-download': franchiseDownloadLabels,
+  'view-pages-builders-catalogues': builderCatalogueLabels,
+}
+
+// Editor values reflect saved overrides. Public fallback text stays in breadcrumb().
+export function effectiveBreadcrumbBody(id, body) {
+  const labels = breadcrumbDefinitions[id]
+  if (!body || !labels) return body
+  const values = Object.fromEntries(Object.keys(labels).map(key => {
+    const value = body.copy?.[key]
+    return [key, value == null || typeof value === 'string' && !value.trim() ? '' : value]
+  }))
+  return { ...body, copy: { ...body.copy, ...values } }
+}
+
 function breadcrumb(copy, labels) {
   return Object.fromEntries(Object.entries(labels).map(([key, { fallback }]) => [
     key, copy[key]?.trim() || fallback,
@@ -65,9 +90,6 @@ export const storeCaseBreadcrumb = (copy = {}) => breadcrumb(copy, storeCaseLabe
 export const storeBreadcrumb = (copy = {}) => breadcrumb(copy, storeLabels)
 export const knowledgeBreadcrumb = (copy = {}) => breadcrumb(copy, knowledgeLabels)
 export const serviceBreadcrumb = (copy = {}) => breadcrumb(copy, serviceLabels)
-export function effectiveServiceBreadcrumbBody(body) {
-  return body ? { ...body, copy: { ...body.copy, ...serviceBreadcrumb(body.copy) } } : body
-}
 export const seriesCatalogueBreadcrumb = (copy = {}) => breadcrumb(copy, seriesCatalogueLabels)
 export const productCatalogueBreadcrumb = (copy = {}) => breadcrumb(copy, productCatalogueLabels)
 export const newsBreadcrumb = (copy = {}) => breadcrumb(copy, newsLabels)
@@ -76,21 +98,11 @@ export const franchiseDownloadBreadcrumb = (copy = {}) => breadcrumb(copy, franc
 export const builderCatalogueBreadcrumb = (copy = {}) => breadcrumb(copy, builderCatalogueLabels)
 
 export function breadcrumbSchema(id, schema) {
-  const labels = id === 'view-pages-design-inspiration-index' ? inspirationLabels
-    : id === 'view-pages-gallery-index' ? storeLabels
-    : id === 'view-pages-gallery-slug-' ? storeCaseLabels
-    : id === 'view-pages-knowledge-index' ? knowledgeLabels
-    : id === 'view-pages-service-process' ? serviceLabels
-    : id === 'view-pages-catalogues-kitchenware-catalog' ? seriesCatalogueLabels
-    : id === 'view-pages-catalogues-catalog' ? productCatalogueLabels
-    : id === 'view-pages-news-index' ? newsLabels
-    : id === 'view-pages-news-latest-index' ? latestNewsLabels
-    : id === 'view-pages-franchising-download' ? franchiseDownloadLabels
-    : id === 'view-pages-builders-catalogues' ? builderCatalogueLabels : null
+  const labels = breadcrumbDefinitions[id]
   if (!labels) return schema
   const copy = schema.fields.copy
   const fields = Object.fromEntries(Object.entries(labels).map(([key, { label, fallback }]) => [
-    key, { type: 'string', label, singleLine: true, ...(id === 'view-pages-service-process' ? { placeholder: fallback } : {}), help: `留空會顯示「${fallback}」。` },
+    key, { type: 'string', label, singleLine: true, help: `留空會顯示「${fallback}」。` },
   ]))
   if(id==='view-pages-gallery-slug-')fields.heroTitle={type:'string',label:'主視覺標題',singleLine:true,help:'所有門市案例內頁共用。留空維持目前只有位置導覽的頁首。'}
   return { ...schema, fields: { ...schema.fields, copy: { ...copy, fields: { ...copy.fields, ...fields } } } }
