@@ -19,6 +19,7 @@ const home=[
 const blockFieldLabels={
  'home:品牌承諾':{'view-components-home-HomeWhatWeDo:copy.text9':'按鈕文字','view-components-home-HomeWhatWeDo:copy.field8':'按鈕連結','site-visuals:brandVideoSrc':'影片網址'},
  'service:品牌影片':{'site-visuals:serviceVideoSrc':'影片網址'},
+ 'franchise:加盟資料下載入口':{'data-franchise:FRANCHISE_BROCHURE_URL':'加盟資料（PDF）'},
 }
 // Display groups only; original document paths and server write scopes stay intact.
 export function workbenchBlocks(page,blocks,recentArticles){
