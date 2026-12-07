@@ -23,10 +23,11 @@ import { serviceHeadingSchema } from './service-headings.mjs'
 import { productCatalogueSchema } from './product-catalogue.mjs'
 import { knowledgeListSchema } from './knowledge-list-heading.mjs'
 import { knowledgeRelatedSchema } from './knowledge-related.mjs'
+import {newsOverviewSchema} from './news-categories.mjs'
 
 export function documentSchema(id, schema) {
   for (const extend of [builderCommonSchema,builderBrandsSchema,homeHeroSchema, homeGallerySchema, builderSeriesSchema, kitchenSeriesHeroSchema, customCasesSchema, homeHeadingSchema, pageDestinationSchema, breadcrumbSchema, builderStrengthsSchema, builderHomeOneSchema, builderAppointmentSchema, builderCatalogueSchema, productCatalogueSchema, serviceHeadingSchema, franchisePartnersSchema, franchiseAdvantagesSchema, franchiseInvitationSchema, franchiseMarketingSchema, franchiseSupportSchema, franchiseFaqSchema, franchiseNewsSchema]) {
     schema = extend(id, schema)
   }
-  return knowledgeRelatedSchema(id,knowledgeListSchema(id,schema))
+  return newsOverviewSchema(id,knowledgeRelatedSchema(id,knowledgeListSchema(id,schema)))
 }

@@ -33,7 +33,7 @@ export const linkSettings={
   'items.*.detail.sections.*.links.*.url':link('消息文章段落文字連結','','items.*.detail.sections.*.links.*.label',{articleSection:true}),
   'items.*.detail.caseLink.url':link('影音文章下方案例連結','video-case-link','items.*.detail.caseLink.label',{conditional:'video-article'}),
  },
- 'view-pages-news-index':{'newsCategories.*.to':categoryLink('標籤連結','news-tags-title','newsCategories.*.label')},
+ 'view-pages-news-index':{'newsCategories.*.to':categoryLink('標籤連結','news-tags-title','newsCategories.*.label'),'newsOverviewEntry.to':link('標籤連結','article-header-categories','newsOverviewEntry.label',{fallback:'/news',button:'優惠消息',shared:true,destinationScope:'news-categories'})},
  'view-pages-about-exhibition':copy({bookingDestination:link('品牌館資訊「立即預約」按鈕連結','pavilion-booking-notice','',{button:'立即預約',fallback:'/builders#appointment'})}),
  'data-franchise':{
   FRANCHISE_FORM_URL:link('申請加盟按鈕共用連結（主視覺第一個按鈕）','franchise-hero-apply','copy.text9',{captionDocument:'view-pages-franchising-intro',shared:true,note:'同時用於主視覺、加盟邀請；總部支援未另設連結時也沿用此網址。'}),

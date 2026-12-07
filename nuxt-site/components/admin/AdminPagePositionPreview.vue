@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {builderBrandCards,builderBrandHeadings,builderBrandTitleParts} from '~/shared/cms/builder-brands.mjs'
+import {newsOverviewEntry} from '~/shared/cms/news-categories.mjs'
 import {franchiseNewsHeading} from '~/shared/cms/franchise-news-headings.mjs'
 import {franchiseFaqHeading} from '~/shared/cms/franchise-faq.mjs'
 import {franchiseSupportParts} from '~/shared/cms/franchise-support.mjs'
@@ -55,6 +56,8 @@ const isProductCatalogue=computed(()=>props.block?.id.startsWith('product-catalo
 const trailCopy=computed(()=>props.bodies[props.block?.fields[0]?.documentId]?.copy)
 const pageTrail=computed(()=>props.block?.id==='service:麵包屑編輯設定'?serviceBreadcrumb(trailCopy.value):props.block?.id==='news:麵包屑編輯設定'?newsBreadcrumb(trailCopy.value):props.block?.id==='stores:麵包屑編輯設定'?storeBreadcrumb(trailCopy.value):isCatalogueTrail.value?seriesCatalogueBreadcrumb(trailCopy.value):knowledgeBreadcrumb(trailCopy.value))
 const newsCategoryTitleActive=computed(()=>!props.focusedField||props.focusedField==='copy.text3')
+const newsOverviewEntryActive=computed(()=>props.block?.id==='news:頁面共用設定'&&props.focusedField?.startsWith('newsOverviewEntry'))
+const overviewEntry=computed(()=>newsOverviewEntry(props.bodies['view-pages-news-index']))
 const newsCategoryEditing=computed(()=>newsCategoryTitleActive.value?'正在編輯：總覽側欄標題':props.selected?.value?.label?'正在編輯：消息分類標籤「'+props.selected.value.label+'」'+(props.focusedField?.endsWith('.to')?'的連結':props.focusedField?.endsWith('.label')?'的名稱':''):'正在編輯：消息分類標籤')
 const focusedDestination=computed(()=>{const field=props.block?.fields.find((f:any)=>f.path===props.focusedField);return field?linkSetting(field.documentId,field.path):undefined})
 const effectiveFocus=computed(()=>props.focusedField||(props.block?.kind==='news-shared'?props.block.fields[0]?.path:''))
@@ -533,6 +536,12 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
       <p v-if="itemText(item)">{{ itemText(item) }}</p>
      </div>
     </article>
+   </div>
+   <div v-else-if="newsOverviewEntryActive" class="cms-news-category-preview cms-news-overview-entry-preview">
+    <p class="cms-field-help" role="status">正在編輯：總覽入口</p>
+    <div class="cms-scene-news-meta"><span data-news-overview-entry class="is-focused">{{ overviewEntry.label }}</span><span>{{ presentation?.overviewEntryCategory }}</span></div>
+    <h3 v-if="presentation?.samples?.[0]" class="cms-scene-news-title">{{ presentation.samples[0].title }}</h3>
+    <AdminThumbnail v-if="presentation?.samples?.[0]?.image" :src="presentation.samples[0].image" :alt="presentation.samples[0].title+'封面'" class="cms-scene-wide-image" />
    </div>
    <div v-else-if="block?.id==='news:頁面共用設定'" class="cms-news-category-preview">
     <p class="cms-field-help" role="status">{{ newsCategoryEditing }}</p>

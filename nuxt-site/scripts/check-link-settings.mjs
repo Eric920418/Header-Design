@@ -13,7 +13,7 @@ for(const block of blocks)for(const field of block.fields){
  walk(field.schema,field.path)
 }
 const retiredCount=['latest','activities','video'].flatMap(category=>Object.keys(bodies['view-pages-news-'+category+'-slug-'].copy).filter(key=>key.startsWith('field')&&isRetiredNewsCategoryField('view-pages-news-'+category+'-slug-','copy.'+key))).length
-assert.equal(retiredCount,12)
+assert.equal(retiredCount,15)
 assert(count+retiredCount>=80,'Every destination must remain active or explicitly consolidated')
 const block=(id)=>blocks.find(b=>b.id===id)
 const support=focusedLinkSetting(block('franchise:總部支援'),bodies,null,'copy.supportDestination')
@@ -34,13 +34,9 @@ assert.equal(linkSettingLocation(target,series,bodies,'/home-style/aikitchen'),'
 const noCards=structuredClone(bodies);noCards['data-kitchenSeries'].KITCHEN_SERIES_PAGES[0].cases=[]
 assert.equal(focusedLinkSetting(series,noCards,null,'KITCHEN_SERIES_PAGES.0.buttonDestinations.moreCases').effective,'/design-inspiration')
 for(const category of ['activities','video']){
- const active=focusedLinkSetting(block('news-'+category+':頁面共用設定'),bodies,null,'copy.field2')
- assert(!active.unused);assert.equal(active.effective,bodies['view-pages-news-'+category+'-slug-'].copy.field2);assert.equal(active.raw,active.effective)
- assert.equal(active.anchor,'article-header-categories')
- const documentId='view-pages-news-'+category+'-slug-',newsDetailRoute='/news/'+category+'/original-article'
- for(const path of ['copy.text3','copy.field2','copy.text5','copy.field4'])assert.equal(fieldImpacts({documentId,path},{newsDetailRoute})[0].href,newsDetailRoute+'#article-header-categories')
- for(const path of ['copy.text7','copy.field6','copy.text9','copy.field8','copy.text11','copy.field10'])assert.equal(fieldImpacts({documentId,path},{newsDetailRoute})[0].href,newsDetailRoute+'#article-categories')
+ assert.equal(focusedLinkSetting(block('news-'+category+':頁面共用設定'),bodies,null,'copy.field2'),undefined,'Retired per-category overview link must not remain editable')
 }
+
 const news=structuredClone(bodies);news['news-articles']={items:[{slug:'example',summary:{category:'latest'},detail:{sections:[{links:[{label:'文章連結',url:'/knowledge'}]}]}}]}
 const article=focusedLinkSetting(block('news-latest:最新消息列表'),news,null,'items.0.detail.sections.0.links.0.url')
 assert.equal(article.caption,'文章連結');assert.equal(article.raw,'/knowledge');assert.equal(linkSettingLocation(article,{},news,'/news/latest'),'/news/latest/example#cms-article-links-1')
@@ -122,7 +118,7 @@ for(const [i,category]of newsCategoryIds.entries()){
 }
 for(const category of newsCategoryIds){
  const fields=block('news-'+category+':頁面共用設定').fields
- assert.deepEqual(fields.map(f=>f.path),['copy.text3','copy.field2'],'Only the overview link remains local to each article type')
+ assert.deepEqual(fields.map(f=>f.path),[],'Only the overview link remains local to each article type')
 }
 for(const path of ['newsCategories','newsCategories.0.label','newsCategories.0.to']){
  const impacts=fieldImpacts({documentId:'view-pages-news-index',path})
@@ -133,3 +129,7 @@ for(const path of ['newsCategories','newsCategories.0.label','newsCategories.0.t
 assert.deepEqual(fieldImpacts({documentId:'view-pages-news-index',path:'copy.text3'}),[{label:'優惠消息總覽 → 總覽側欄標題',href:'/news#news-tags-title'}])
 assert.equal(JSON.stringify(seed),original)
 console.log('PASS shared news categories: one owner, stable category identity, ten affected placements, retired duplicates and immutable stored content')
+
+const overview=focusedLinkSetting(categorySettings,bodies,null,'newsOverviewEntry.to')
+assert.equal(overview.effective,'/news');assert.equal(overview.caption,'優惠消息');assert.equal(overview.anchor,'article-header-categories');assert(overview.shared)
+for(const path of ['newsOverviewEntry','newsOverviewEntry.label','newsOverviewEntry.to']){const impacts=fieldImpacts({documentId:'view-pages-news-index',path});assert.equal(impacts.length,3);assert(impacts.every(t=>t.href.endsWith('#article-header-categories')))}

@@ -61,6 +61,7 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
  if(builderField)return[target('建商專區 → '+builderField.block,(documentId==='view-pages-builders-index'?'/builders':documentId==='view-pages-builders-sakura-kitchen'?'/builders/sakura-kitchen':'/builders/catalogues')+'#'+builderField.anchor)]
  const targets = resourceGuide(documentId)?.impacts || []
  const [key, index, property] = path.split('.')
+ if(documentId==='view-pages-news-index'&&key==='newsOverviewEntry')return ['activities','latest','video'].map((category,i)=>target(['優惠活動','最新消息','媒體影音'][i]+'文章 → 總覽入口',resourceGuide('view-pages-news-'+category+'-slug-').href+'#article-header-categories'))
  if(documentId==='view-pages-news-index'&&key==='newsCategories')return[
   target('優惠消息總覽 → 消息分類標籤','/news#news-tags-title'),
   ...['activities','latest','video'].flatMap((category,i)=>{

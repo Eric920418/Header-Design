@@ -92,6 +92,7 @@ const basePositionBlock=computed(()=>{
  const original=storeCaseContentPosition(active.value,workbench.selection.value,focusedField.value,bodies.value['data-storeCases']?.storeCases)
  const block=original?.displayName?{...original,name:original.displayName}:original
  if(knowledgeRelated.value)return {...block,previewPage:knowledgeRelatedHref}
+ if(newsOverviewSettings.value&&focusedField.value.startsWith('newsOverviewEntry'))return {...block,previewPage:(pageData.value?.positionPresentation?.overviewEntryPath||'/news/latest')+'#article-header-categories'}
  const location=fieldLocationTarget(focusedDocument.value,focusedField.value,bodies.value)
  if(location&&active.value?.id!=='knowledge:文章管理')return {...block,previewPage:location.href,fieldLocation:location}
  const builderTarget=builderCommonTarget(block,focusedField.value,workbench.selection.value,bodies.value,workbench.focused.value===workbench.selection.value?.scope)
@@ -118,7 +119,7 @@ const basePositionBlock=computed(()=>{
  if(newsArticleList.value&&!workbench.editing.value)return {...block,previewPage:block.href}
  if(sharedNews.value){
   const group=newsSharedGroup(block,focusedGroup.value,focusedField.value)
-  const anchor=newsSharedGroups[group as keyof typeof newsSharedGroups]?.anchor||'article-categories'
+  const anchor=newsSharedGroups[group as keyof typeof newsSharedGroups]?.anchor||'article-header-categories'
   const path=pageData.value?.positionPresentation?.detailPath||block.href.split('#')[0]
   return {...block,sharedGroup:group,fields:block.fields.filter((f:any)=>f.formGroup===group),previewPage:path+'#'+anchor}
  }
@@ -160,6 +161,7 @@ const sharedFocus=computed(()=>focusedSharedSetting(basePositionBlock.value,bodi
 const focusedLink=computed(()=>focusedLinkSetting(basePositionBlock.value,bodies.value,workbench.selection.value,focusedField.value,focusedDocument.value))
 const positionBlock=computed(()=>{
  const block=basePositionBlock.value,target=focusedLink.value
+ if(newsOverviewSettings.value&&focusedField.value.startsWith('newsOverviewEntry'))return block
  if(!target)return sharedFocus.value?.href?{...block,previewPage:sharedFocus.value.href}:block
  const selected=workbench.selection.value
  const base=block?.previewPage||(props.id==='home'?'/':itemWebsitePath(selected?.documentId,selected?.value)||selected?.href)||block?.href||pageData.value?.href||'/'
@@ -474,7 +476,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <p class="cms-field-help">「線上預覽」與「下載 PDF」共用此檔案。下方圖片顯示在官網頁面中。</p>
    </fieldset>
    <fieldset v-if="newsOverviewSettings" :disabled="busy" class="cms-edit-form cms-news-category-title-settings">
-    <AdminFields v-for="f in commonFields" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
+    <AdminFields v-for="f in commonFields" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </fieldset>
    <fieldset v-if="active?.kind==='builders-brand-intro'" :disabled="busy" class="cms-edit-form cms-collection-fields">
     <AdminItems v-for="f in collections" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
@@ -634,6 +636,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <AdminFields v-for="f in builderNoticeFields" :key="f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </fieldset>
    <fieldset v-if="sharedInspiration||sharedKnowledge||sharedNews||sharedStoreCases" :disabled="busy" class="cms-edit-form">
+    <NuxtLink v-if="sharedNews" class="cms-button" :to="pageEditorLink('news',route.query,'news:頁面共用設定')">編輯共用的總覽入口</NuxtLink>
     <NuxtLink v-if="sharedNews" class="cms-button" :to="pageEditorLink('news',route.query,'news:頁面共用設定')">編輯共用的消息分類標籤</NuxtLink>
     <fieldset v-for="group in sharedFormGroups" :key="group.key" :data-position-group="group.key" class="cms-inspiration-form-group" :class="{'cms-news-link-settings':sharedNews}">
      <legend>{{ group.title }}</legend>

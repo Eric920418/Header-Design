@@ -1,5 +1,5 @@
 import {fieldLocationPresentation} from './field-locations.mjs'
-import {isRetiredNewsCategoryField} from './news-categories.mjs'
+import {isRetiredNewsCategoryField,newsOverviewSchema} from './news-categories.mjs'
 import {auxiliaryFieldLabel,imageDescriptionTitle,imageDescriptionHelp} from './auxiliary-labels.mjs'
 import {builderCommonSchema,builderCommonField} from './builder-common.mjs'
 import {builderBrandsSchema,builderBrandHeadingDocument,builderBrandHeadingFields,isBuilderBrandHeading} from './builder-brands.mjs'
@@ -167,6 +167,7 @@ export function placeDestinations(fields, keyOf, afterOf) {
 export function fieldPresentation(resourceId,path,schema={}){
  const normalized=path.replace(/^\./,'').replace(/\.\d+(?=\.|$)/g,'.*'),key=normalized.split('.').at(-1)
  if(isRetiredNewsCategoryField(resourceId,normalized))return{hidden:true}
+ if(resourceId==='view-pages-news-index'&&normalized.startsWith('newsOverviewEntry'))return{label:schema.label,singleLine:schema.singleLine}
  const located=fieldLocationPresentation(resourceId,normalized);if(located)return located
  if(resourceId===knowledgeListDocument&&isKnowledgeListHeading(normalized))return{label:schema.label,singleLine:schema.singleLine}
  if(resourceId===knowledgeRelatedDocument&&isKnowledgeRelatedField(normalized)&&normalized!=='copy.moreDestination')return{label:schema.label,singleLine:schema.singleLine}
@@ -295,6 +296,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  return{label:'內容欄位',help:'此欄位尚未提供位置說明，請先確認對應範圍。',unmapped:true}
 }
 export function editingSchema(schema,resourceId,path=''){
+ if(!path)schema=newsOverviewSchema(resourceId,schema)
  if(!path)schema=builderCommonSchema(resourceId,builderBrandsSchema(resourceId,franchiseNewsSchema(resourceId,franchiseFaqSchema(resourceId,franchiseSupportSchema(resourceId,franchiseMarketingSchema(resourceId,franchiseInvitationSchema(resourceId,franchiseAdvantagesSchema(resourceId,franchisePartnersSchema(resourceId,serviceHeadingSchema(resourceId,pageDestinationSchema(resourceId,homeHeadingSchema(resourceId,homeGallerySchema(resourceId,homeHeroSchema(resourceId,schema))))))))))))))
  const result={...schema},info=fieldPresentation(resourceId,path,schema)
  if(path)Object.assign(result,info)

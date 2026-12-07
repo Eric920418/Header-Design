@@ -8,7 +8,7 @@ const { activityArticleDetails } = await useCmsResource('data-activityArticles',
 const { newsArticles } = await useCmsResource('data-news', { newsArticles: cmsSeed_newsArticles })
 
 
-const newsCategories = await useNewsCategories()
+const {categories:newsCategories,overviewEntry} = await useNewsNavigation()
 const categoryIcons = {activities:Camera,latest:Images,video:PlaySquare}
 
 const route = useRoute()
@@ -64,7 +64,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
         <header class="activity-detail-header entry-header" v-reveal="{ anim: 'opalMoveUp' }">
           <div class="activity-detail-meta entry-meta-top">
             <span id="article-header-categories" class="categories-link">
-              <NuxtLink :to="cmsCopy.copy.field2">{{ cmsCopy.copy.text3 }}</NuxtLink>
+              <NuxtLink :to="overviewEntry.to">{{ overviewEntry.label }}</NuxtLink>
               <NuxtLink :to="articleCategory?.to || cmsCopy.copy.field4">{{ articleCategory?.label ?? cmsCopy.copy.text5 }}</NuxtLink>
             </span>
             <span class="posted-on">

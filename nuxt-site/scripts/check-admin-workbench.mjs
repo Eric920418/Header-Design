@@ -1,3 +1,4 @@
+import {newsCategoryDocument,newsOverviewEntry,effectiveNewsOverviewBody} from '../shared/cms/news-categories.mjs'
 import {knowledgeRelatedDocument,knowledgeRelatedBlock,knowledgeRelatedHref,knowledgeRelatedFields,knowledgeRelatedHeading,knowledgeRelatedArticles,effectiveKnowledgeRelatedBody} from '../shared/cms/knowledge-related.mjs'
 import {knowledgeListDocument,knowledgeListBlock,knowledgeListFields,knowledgeListHeading,knowledgeListSchema} from '../shared/cms/knowledge-list-heading.mjs'
 import {knowledgeItemContent,knowledgeArticleFocus} from '../shared/cms/knowledge-editor.mjs'
@@ -679,7 +680,7 @@ const newsOverview=pageSummary(pageEditors.find(p=>p.id==='news'),[],docs)
 const overviewSections=[
  ['優惠消息列表','全部消息列表','news-list-title',['items','copy.text2']],
  ['最新文章','最近文章推薦','sidebar-recent-title',['copy.text4']],
- ['頁面共用設定','消息分類選單','news-tags-title',['newsCategories','copy.text3']],
+ ['頁面共用設定','消息分類選單','news-tags-title',['newsCategories','copy.text3','newsOverviewEntry']],
 ]
 assert.deepEqual(newsOverview.blocks.filter(b=>!b.secondary).map(b=>b.name),['主視覺標題','麵包屑編輯設定',...overviewSections.map(row=>row[0])])
 for(const [name,oldName,anchor,fields] of overviewSections){
@@ -749,14 +750,14 @@ for(const category of ['latest','activities','video']){
  assert.equal(scene.image,background)
  assert.equal(scene.article,sample)
  assert.equal(scene.title,copy.text1)
- assert.deepEqual(scene.categories.map(c=>c.value),[copy.text3,copy.text5])
+ assert.deepEqual(scene.categories.map(c=>c.value),[newsOverviewEntry(previewBodies[newsCategoryDocument]).label,copy.text5])
  if(category!=='latest'){
   const shared=blocks.find(b=>b.id===id+':頁面共用設定')
   assert.equal(shared.kind,'news-shared')
   assert(shared.aliases.includes(id+':文章旁的分類選單'))
-  assert.deepEqual(shared.fields.map(f=>f.path),['copy.text3','copy.field2'])
+  assert.deepEqual(shared.fields.map(f=>f.path),[])
   assert(shared.fields.every(f=>f.schema.sharedSetting.scope==='所有'+(category==='activities'?'優惠活動':'媒體影音')+'文章內頁共用'))
-  assert.equal(shared.fields.filter(f=>f.formGroup==='文章標題上方的分類連結').length,2)
+  assert.equal(shared.fields.filter(f=>f.formGroup==='文章標題上方的分類連結').length,0)
   assert.equal(shared.fields.filter(f=>f.formGroup==='文章底部的分類選單').length,0)
   const sharedScene=newsBreadcrumbPosition(shared,previewBodies,{detailSample:sample,detailHeroImage:background})
   assert.equal(sharedScene.sharedCategories,undefined,'Retired footer settings must not appear in category-page editors')
@@ -1283,4 +1284,32 @@ const previewField=builderCatalogueCards.fields.find(f=>f.path==='copy.previewBu
  const ordinary=structuredClone(steps);ordinary.id='service:服務流程'
  assert(pagePositionContent(ordinary,bodies,{},undefined,'systemCabinetSelectionSteps.5.title').items.length>1,'Other pages keep their existing array overview')
  console.log('PASS knowledge focused later rows, current sixth-step sources, recommended case body, exact ordinary article anchors and unchanged content/other page previews')
+}
+
+{
+ const page=pageEditors.find(p=>p.id==='news'),doc=docs.find(d=>d.id===newsCategoryDocument),blocks=workbenchBlocks('news',pageBlocks(page,docs)),shared=blocks.find(b=>b.id==='news:頁面共用設定'),field=shared.fields.find(f=>f.path==='newsOverviewEntry')
+ const original=JSON.stringify(doc.body),before={[doc.id]:doc.body},defaults={label:'優惠消息',to:'/news'}
+ assert(field,'Shared overview entry must exist in the news page settings')
+ assert.deepEqual(pageFieldValue(before,field),defaults)
+ assert.deepEqual(newsOverviewEntry(doc.body),defaults)
+ assert.equal(hasPageChanges(blocks,before,before),false)
+ const effective=effectiveNewsOverviewBody(doc.id,doc.body)
+ assert.deepEqual(pageChanges(blocks,[doc],before,{[doc.id]:effective}),[],'Visible defaults cannot create phantom changes')
+ const edited=structuredClone(doc.body);edited.newsOverviewEntry={label:'返回消息總覽',to:'/news?from=article#news-list-title'}
+ validate(edited,doc.schema);checkPageBody(page,doc.id,doc.body,edited,doc.schema)
+ const changes=pageChanges(blocks,[doc],before,{[doc.id]:edited})
+ assert.deepEqual(changes.map(c=>[c.path,c.before,c.after]),[['newsOverviewEntry.label','優惠消息','返回消息總覽'],['newsOverviewEntry.to','/news','/news?from=article#news-list-title']])
+ for(const change of changes){assert.equal(change.impacts.length,3);assert(change.impacts.every(t=>t.href.endsWith('#article-header-categories')))}
+ assert.deepEqual(edited.newsCategories,doc.body.newsCategories);assert.deepEqual(edited.copy,doc.body.copy)
+ assert.equal(newsOverviewEntry({newsOverviewEntry:{label:'',to:''}}).label,'');assert.equal(newsOverviewEntry({newsOverviewEntry:{label:'',to:''}}).to,'/news')
+ for(const category of ['activities','latest','video']){
+  const block=pageBlocks(pageEditors.find(p=>p.id==='news-'+category),docs).find(b=>b.name==='頁面共用設定')
+  assert(block);assert.deepEqual(block.fields,[],'Category settings must link to the common owner without duplicate fields')
+  const scene=newsBreadcrumbPosition(block,{...before,[doc.id]:edited,...previewBodies,[doc.id]:edited})
+  assert.equal(scene.categories[0].value,'返回消息總覽');assert.equal(scene.categories[1].value,previewBodies['view-pages-news-'+category+'-slug-'].copy.text5)
+  const local=docs.find(d=>d.id==='view-pages-news-'+category+'-slug-')
+  assert.throws(()=>checkPageBody(pageEditors.find(p=>p.id==='news-'+category),local.id,local.body,{...local.body,copy:{...local.body.copy,text3:'不可從子頁修改'}},local.schema),/固定資料|頁面以外/)
+ }
+ assert.equal(JSON.stringify(doc.body),original)
+ console.log('PASS common overview entry: defaults without phantom changes, one canonical owner, exact review values, legal scoped updates, three article-header targets and unchanged category/content data')
 }

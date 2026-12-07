@@ -9,6 +9,7 @@ import {effectiveFranchiseAdvantagesBody} from './franchise-advantages.mjs'
 import {effectiveFranchisePartnersBody} from './franchise-partners.mjs'
 import {effectiveServiceHeadingBody} from './service-headings.mjs'
 import {effectiveBreadcrumbBody} from './page-breadcrumbs.mjs'
+import {effectiveNewsOverviewBody} from './news-categories.mjs'
 import {valueAt,pageFieldValue,pageEditors,pageBlocks,inRowScope} from './page-editors.mjs'
 import {effectiveHomeHeadingBody} from './home-headings.mjs'
 import {knowledgeListDocument,effectiveKnowledgeListBody} from './knowledge-list-heading.mjs'
@@ -69,8 +70,8 @@ export function contentChanges(previous,next,schema,path='',labels=[]){
 }
 
 export function pageChanges(blocks,documents,previous,next,context={}){
- previous=Object.fromEntries(Object.entries(previous).map(([id,body])=>[id,effectiveBreadcrumbBody(id,body)]))
- next=Object.fromEntries(Object.entries(next).map(([id,body])=>[id,effectiveBreadcrumbBody(id,body)]))
+ previous=Object.fromEntries(Object.entries(previous).map(([id,body])=>[id,effectiveNewsOverviewBody(id,effectiveBreadcrumbBody(id,body))]))
+ next=Object.fromEntries(Object.entries(next).map(([id,body])=>[id,effectiveNewsOverviewBody(id,effectiveBreadcrumbBody(id,body))]))
  previous={...previous,[knowledgeListDocument]:effectiveKnowledgeListBody(knowledgeListDocument,previous[knowledgeListDocument])}
  next={...next,[knowledgeListDocument]:effectiveKnowledgeListBody(knowledgeListDocument,next[knowledgeListDocument])}
  previous={...previous,[knowledgeRelatedDocument]:effectiveKnowledgeRelatedBody(knowledgeRelatedDocument,previous[knowledgeRelatedDocument])}

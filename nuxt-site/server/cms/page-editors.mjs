@@ -54,9 +54,12 @@ async function positionPresentation(p){
   const {newsArticles,recentNewsArticles}=publicContent('data-news',bodies['news-articles']||{items:[]})
   const samples=items=>items.slice(0,3).map(item=>({title:item.title,image:item.cover}))
   result.samples=samples(newsArticles)
+  result.overviewEntryPath=newsArticles[0]?.legacyPath
+  result.overviewEntryCategory=newsArticles[0]?.categoryLabel
   result.recentArticles=recentNewsArticles.map(({id,title,cover,displayDate,publishedAt})=>({id,title,image:cover,date:displayDate||publishedAt}))
  }
  if(p.category){
+  result.newsOverviewEntry=bodies['view-pages-news-index']?.newsOverviewEntry
   result.newsCategories=bodies['view-pages-news-index']?.newsCategories||[]
   const first=articles[0]
   const images=bodies['site-visuals']?.images

@@ -1,4 +1,5 @@
 import {auxiliaryFieldLabel} from './auxiliary-labels.mjs'
+import {newsCategoryDocument,newsOverviewEntry} from './news-categories.mjs'
 import {builderSeriesDocument,builderSeriesHeadingFields,builderSeriesHeading,builderCommonField} from './builder-common.mjs'
 import {builderBrandCards,builderBrandHeadingDocument,isBuilderBrandHeading,builderBrandHeadings} from './builder-brands.mjs'
 import {effectiveFranchiseNewsBody} from './franchise-news-headings.mjs'
@@ -135,6 +136,7 @@ export function searchResultLink(result,query={}){
 export const valueAt=(body,path)=>path.split('.').reduce((v,key)=>v?.[key],body)
 export const inRowScope=(schema,row)=>(!schema.rowFilter||valueAt(row,schema.rowFilter.path)===schema.rowFilter.value)&&(!schema.rowIds||schema.rowIds.includes(row?.id))
 export function pageFieldValue(bodies, field){
+ if(field.documentId===newsCategoryDocument&&field.path==='newsOverviewEntry')return newsOverviewEntry(bodies?.[field.documentId])
  const body=effectiveBreadcrumbBody(field.documentId,effectiveKnowledgeRelatedBody(field.documentId,effectiveKnowledgeListBody(field.documentId,bodies?.[field.documentId])))
  if(field.documentId===builderCatalogueDocument&&field.path==='copy.previewButtonText')return body?.copy?.previewButtonText??''
  if(field.documentId===builderSeriesDocument&&Object.hasOwn(builderSeriesHeadingFields,field.path.slice(5)))return builderSeriesHeading(body?.copy)[field.path.slice(5)]
@@ -278,6 +280,7 @@ export function pageBlocks(p,documents){
    else add(key,s)
   }
  }
+ if(p.category&&!blocks.some(b=>b.name==='頁面共用設定'))blocks.push({id:p.id+':頁面共用設定',name:'頁面共用設定',href:p.href,aliases:[p.id+':文章旁的分類選單'],fields:[]})
  for(const block of blocks)block.fields=placeDestinations(block.fields,f=>f.documentId+':'+f.path,f=>f.schema.destinationAfter)
  const sorted=pagePositions[p.id]?.sections.length?pagePositions[p.id].sections.map(s=>s.name):order[p.id]||[]
  return blocks.map(b=>{const positioned=decoratePosition(p.id,b),located=positioned.anchor?{...positioned,href:p.href.split('#')[0]+'#'+positioned.anchor}:positioned;const heroEditing=heroImageGuidance(located);return {...clarifySharedBlock(p.id,located),...(heroEditing?{displayName:heroEditing.title,heroEditing}:{})}}).sort((a,b)=>Number(a.secondary)-Number(b.secondary)||(sorted.includes(a.name)?sorted.indexOf(a.name):99)-(sorted.includes(b.name)?sorted.indexOf(b.name):99))

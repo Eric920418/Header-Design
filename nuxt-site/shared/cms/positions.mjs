@@ -303,6 +303,7 @@ export function positionGroup(page,id,path){
  if(id.startsWith('catalog-'))return '商品顯示與排序'
  if(path==='metaLabels')return '案例規格'
  if(id===view('news-index')&&path==='newsCategories')return '頁面共用設定'
+ if(id===view('news-index')&&path==='newsOverviewEntry')return '頁面共用設定'
  if(page==='privacy'&&['sections','numbers'].includes(path))return '隱私權條款'
  if(path==='sitemapGroups')return '網站地圖與隱私權入口'
  if(page==='builder-catalogues'&&id===builderCatalogueDocument){
