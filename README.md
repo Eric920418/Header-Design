@@ -6133,3 +6133,4 @@ final result: passed
 - 依截圖將「服務流程 → 品牌影片」的 `site-visuals.serviceVideoSrc` 顯示名稱簡化為「影片網址」，沿用首頁品牌承諾影片的區塊限定命名方式。
 - 僅調整此欄位的 label／schema.label；原影片網址、MP4 格式說明、封面、預覽錨點與其他已定案設定保留。「網站共用設定」中的服務影片來源名稱也維持原設定，不修改資料庫。
 - 驗證：共用設定、工作台、CMS guidance、連結四項既有檢查與 `pnpm build` 通過。全部 29 個編輯頁的定義比對，僅此欄的兩個顯示 label 改變；seed、原網址／封面、所有欄位位置與預覽 href 不變，建置後欄寬與預覽 CSS 雜湊相同。65 份正式公開內容已於部署前唯讀保存，證據位於既有 `.gstack/qa-reports/cms-service-video-label-20261207/`。
+- 正式部署：程式碼 `c304915cae8d69f053b381a1054884f6f71c5531` 已 push `origin/main`，Vercel `dpl_5VY8kMpf83pQ3hkDusA1Qczir2ih` 為 READY，兩正式網域均已載入此區塊限定的「影片網址」名稱。各核對 36 份後台資產，65 份已發布資料與部署前逐項一致，欄寬／預覽 CSS 雜湊相同，部署 error log 0 筆；未登入正式 CMS 或改寫資料庫。完成紀錄僅提交 README，不另觸發部署。
