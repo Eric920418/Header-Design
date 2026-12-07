@@ -6127,3 +6127,9 @@ final result: passed
 - 只調整這一個欄位的後台顯示名稱；原介紹內容、清單／分頁下方的共用設定位置、共用範圍、預覽錨點與官網排版全部保留，不更新資料庫。
 - 驗證：既有共用設定／工作台／CMS guidance 檢查與 `pnpm build` 通過。比對全部 29 個編輯頁定義，僅這一欄的 label／schema.label 改動；原值、共用範圍、位置、預覽 href、seed 及後台欄寬／預覽 CSS 均不變。
 - 正式部署：程式碼 `e2dedbad2dcf36387b769fadbe30339b91561170` 已 push `origin/main`，Vercel `dpl_Er5ZkkZBDWHQsETxSpspfYTRnH96` 為 READY；兩個正式網域均已載入精確的 `view-pages-service-process:copy.text6 → 介紹文字` 後台顯示對應。65 份已發布資料與部署前完全一致，欄寬／預覽 CSS 均與本機驗收一致，部署 error log 0 筆；未登入正式 CMS 或改寫任何資料。
+
+## 2026-12-07 服務流程影片網址欄位名稱
+
+- 依截圖將「服務流程 → 品牌影片」的 `site-visuals.serviceVideoSrc` 顯示名稱簡化為「影片網址」，沿用首頁品牌承諾影片的區塊限定命名方式。
+- 僅調整此欄位的 label／schema.label；原影片網址、MP4 格式說明、封面、預覽錨點與其他已定案設定保留。「網站共用設定」中的服務影片來源名稱也維持原設定，不修改資料庫。
+- 驗證：共用設定、工作台、CMS guidance、連結四項既有檢查與 `pnpm build` 通過。全部 29 個編輯頁的定義比對，僅此欄的兩個顯示 label 改變；seed、原網址／封面、所有欄位位置與預覽 href 不變，建置後欄寬與預覽 CSS 雜湊相同。65 份正式公開內容已於部署前唯讀保存，證據位於既有 `.gstack/qa-reports/cms-service-video-label-20261207/`。
