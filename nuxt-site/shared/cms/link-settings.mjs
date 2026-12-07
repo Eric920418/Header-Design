@@ -94,6 +94,7 @@ export function linkCaptionPresentation(id,path,label){
   'view-pages-franchising-intro:copy.text36':'加盟邀請申請按鈕文字',
   'view-pages-builders-sakura-kitchen:copy.text10':'按鈕文字（第一行）',
   'view-pages-builders-sakura-kitchen:copy.text11':'按鈕文字（第二行）',
+  'view-pages-builders-sakura-kitchen:copy.text25':'預約按鈕文字',
   'view-pages-builders-sakura-kitchen:copy.text31':'預約按鈕文字',
  }
  if(explicit[id+':'+path])return{label:explicit[id+':'+path],linkCaption:true}
