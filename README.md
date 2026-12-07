@@ -6265,3 +6265,4 @@ final result: passed
 - 依 00:43:44 截圖，將「SAKURA KITCHEN → 品牌優勢」的「品牌優勢區預約按鈕文字」簡化為「預約按鈕文字」。僅更改後台欄名，原 copy.text25 值、固定連結位置、圖文與 builder-advantage-booking 預覽錨點及其他已定案設定保留，不更新資料庫。
 - 為這個原有文字欄補上明確的按鈕文案對應，避免通用名稱推斷將簡化後的欄名誤轉成「固定連結位置」；沿用既有配對及定位機制，並在原連結檢查中補驗欄名，原固定連結、文字值與編輯權限保持不變。
 - 驗證：四項 CMS 檢查、pnpm typecheck、pnpm build 通過；29 個編輯頁比對僅此欄名稱／搜尋文字及明確文案標記變動，其餘資料路徑、預覽 metadata 與 seed 不變。1440px 桌面、390px 手機均確認新欄名可編輯且原值為「立即預約」，固定連結仍指向建商專區品牌館資訊與預約；真實官網草稿按鈕維持 /builders#appointment，聚焦定位仍為 builder-advantage-booking。無水平溢位或瀏覽器錯誤，沒有輸入、儲存或發布內容修改；全域及元件 CSS 逐字相同，65 份本機文件、147 個版本與結構指紋不變，自己的臨時帳號／預覽／連線及本機伺服器已清理。證據位於既有 .gstack/qa-reports/cms-builder-advantage-button-label-20261208/。
+- 正式部署：3526ab7d 已 push origin/main，Production dpl_DYg3Cu45j6P8rXFGufP5gkVVvRc9 為 READY，兩正式網域均指向本版。各核對 36 份實際後台資產，新欄名、明確文案對應與歷次定案標記均已載入；正式 CSS 與本機驗收版完全相同，各 65 份已發布內容與部署前逐項一致，部署錯誤紀錄 0。正式驗證涵蓋部署／模組／CSS／公開內容 API，桌面手機與原固定連結及圖片按鈕草稿預覽於本機驗證；完成紀錄僅提交 README，不另為文件觸發部署。
