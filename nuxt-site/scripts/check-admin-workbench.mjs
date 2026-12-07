@@ -10,7 +10,7 @@ import {updateFranchiseSupportPart,franchiseSupportParts,franchiseSupportFields,
 import {franchiseMarketingDocument,franchiseMarketingHeadingFields,franchiseMarketingHeading,franchiseMarketingParts,franchiseMarketingAnchor,effectiveFranchiseMarketingBody} from '../shared/cms/franchise-marketing.mjs'
 import {franchiseInvitationHeading,franchiseInvitationAnchor,effectiveFranchiseInvitationBody} from '../shared/cms/franchise-invitation.mjs'
 import {franchiseAdvantageHeadingFields,franchiseAdvantagesHeading,franchiseAdvantageAnchor,effectiveFranchiseAdvantagesBody} from '../shared/cms/franchise-advantages.mjs'
-import {franchisePartnersDocument,franchisePartnerHeadingFields,franchisePartnersHeading,franchisePartnerAnchor,effectiveFranchisePartnersBody} from '../shared/cms/franchise-partners.mjs'
+import {franchisePartnersDocument,franchisePartnerHeadingFields,franchisePartnersHeading,franchisePartnerAnchor,effectiveFranchisePartnersBody,franchisePartnerVideoTitle} from '../shared/cms/franchise-partners.mjs'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {runInNewContext} from 'node:vm'
@@ -1124,6 +1124,16 @@ for(const[key,field]of Object.entries(franchisePartnerHeadingFields)){
 }
 assert.equal(pageChanges(franchise,[partnerDoc],{[partnerDoc.id]:partnerDoc.body},{[partnerDoc.id]:effectiveFranchisePartnersBody(partnerDoc.id,partnerDoc.body)}).length,0,'Unstored original fallback headings must not create false pending changes')
 assert.equal(franchisePartnersHeading({partnersChineseTitle:''}).partnersChineseTitle,'','Explicit empty content must be retained')
+assert(!partnerBlock.fields.some(f=>f.path==='copy.field17'),'The duplicated accessible video name must not remain editable')
+assert(partnerDoc.schema.fields.copy.fields.field17.hidden)
+assert.equal(franchisePartnerVideoTitle({field17:'舊獨立影片名稱',partnersChineseTitle:'目前區塊標題'}),'目前區塊標題')
+for(const value of [undefined,'','   '])assert.equal(franchisePartnerVideoTitle({partnersChineseTitle:value}),'加盟夥伴真實分享','An empty visible heading must not create an unnamed video player')
+const oldVideoNameEdit=structuredClone(partnerDoc.body);oldVideoNameEdit.copy.field17='不可再獨立編輯'
+assert.throws(()=>checkPageBody(partnerPage,partnerDoc.id,partnerDoc.body,oldVideoNameEdit,partnerDoc.schema),/固定資料|頁面以外/)
+const partnerTitleEdit=structuredClone(partnerDoc.body);partnerTitleEdit.copy.partnersChineseTitle='加盟夥伴分享測試'
+const partnerTitleChanges=pageChanges(franchise,[partnerDoc],{[partnerDoc.id]:partnerDoc.body},{[partnerDoc.id]:partnerTitleEdit})
+assert.deepEqual(partnerTitleChanges[0].impacts.map(t=>t.href),['/franchising/intro#franchise-partners-chinese-title','/franchising/intro#franchise-partners-video'])
+assert.equal(partnerTitleEdit.copy.field17,partnerDoc.body.copy.field17,'Keep the original stored video name without rewriting it')
 assert.equal(franchisePartnerAnchor('franchiseVideoId'),'franchise-partners-video');assert.equal(franchisePartnerAnchor('franchiseTestimonials.1.quote'),'franchise-partner-1')
 assert.equal(JSON.stringify(partnerDoc),partnerBefore,'No fallback headings may be written into original documents or schemas')
 console.log('PASS editable original partner headings, exact fields and anchors, isolated changes, no phantom defaults, explicit blanks and unchanged source')

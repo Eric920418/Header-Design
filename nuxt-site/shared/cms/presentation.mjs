@@ -202,7 +202,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId===franchiseAdvantagesDocument&&normalized.startsWith('copy.')&&Object.hasOwn(franchiseAdvantageHeadingFields,key))return{label:franchiseAdvantageHeadingFields[key].label,singleLine:true}
  if(resourceId===franchiseAdvantagesDocument&&normalized==='copy.text31')return{label:'優勢卡片編號後的文字',help:'顯示在六張優勢卡片的編號後方，例如「01 · SAKURA」，不是左側的大型組別數字。'}
  if(resourceId===franchisePartnersDocument&&normalized.startsWith('copy.')&&Object.hasOwn(franchisePartnerHeadingFields,key))return{label:franchisePartnerHeadingFields[key].label,singleLine:true}
- if(resourceId===franchisePartnersDocument&&normalized==='copy.field17')return{label:'影片名稱',singleLine:true,help:'供語音輔助工具辨識播放按鈕、封面與播放器，不會修改畫面上的區塊標題。'}
+ if(resourceId===franchisePartnersDocument&&normalized==='copy.field17')return{hidden:true}
  if(resourceId==='site-visuals'&&normalized==='franchiseVideoId')return{label:'YouTube 影片（網址或影片 ID）',help:'此區塊共用一支影片；下方人物分享不會改變這支影片。可輸入 YouTube 網址或影片 ID。'}
  if(resourceId===serviceHeadingDocument&&normalized.startsWith('copy.')&&Object.hasOwn(serviceHeadingFields,key))return{label:serviceHeadingFields[key].label,singleLine:true}
  if(resourceId===builderStrengthsDocument&&normalized==='strengths')return{label:'智能整合圖文',newItemLabel:'圖文項目'}

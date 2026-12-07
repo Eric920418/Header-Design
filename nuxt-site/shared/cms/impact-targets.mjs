@@ -128,7 +128,8 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
   if (key === 'FRANCHISE_OFFICIAL_FORM_URL') return [target('加盟申請 → 送出失敗時的備用表單', '/franchising/form')]
   return targets.slice(0,1)
  }
- if(documentId===franchisePartnersDocument&&(isFranchisePartnerHeading(path)||path==='copy.field17'))return[target('加盟介紹 → 加盟夥伴真實分享','/franchising/intro#'+franchisePartnerAnchor(path))]
+ if(documentId===franchisePartnersDocument&&path==='copy.partnersChineseTitle')return[target('加盟介紹 → 加盟夥伴真實分享','/franchising/intro#'+franchisePartnerAnchor(path)),target('加盟介紹 → 影片無障礙名稱','/franchising/intro#franchise-partners-video')]
+ if(documentId===franchisePartnersDocument&&isFranchisePartnerHeading(path))return[target('加盟介紹 → 加盟夥伴真實分享','/franchising/intro#'+franchisePartnerAnchor(path))]
  if(documentId==='site-visuals'&&path==='franchiseVideoId')return[target('加盟介紹 → 加盟夥伴共用影片','/franchising/intro#franchise-partners-video')]
  if (documentId === 'view-pages-franchising-intro' && ['copy.text46','copy.supportDestination'].includes(path))
   return [target('加盟介紹 → 總部支援的加盟申請按鈕','/franchising/intro#franchise-support-action')]

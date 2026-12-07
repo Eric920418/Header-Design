@@ -7,7 +7,7 @@ import {franchiseSupportParts} from '~/shared/cms/franchise-support.mjs'
 import {franchiseMarketingHeading} from '~/shared/cms/franchise-marketing.mjs'
 import {franchiseInvitationHeading} from '~/shared/cms/franchise-invitation.mjs'
 import {franchiseAdvantagesHeading} from '~/shared/cms/franchise-advantages.mjs'
-import {franchisePartnersHeading} from '~/shared/cms/franchise-partners.mjs'
+import {franchisePartnersHeading,franchisePartnerVideoTitle} from '~/shared/cms/franchise-partners.mjs'
 import {ArrowRight,ArrowUpRight,Play,Plus,Search,MessageSquare,Download,MapPin,ExternalLink,Check,Clock3} from 'lucide-vue-next'
 import type {BrandPavilion} from '~/types/content'
 import type {ProductCatalogue} from '~/data/productCatalogues'
@@ -47,6 +47,7 @@ const advantageExample=computed(()=>props.selected?.value||props.bodies['data-fr
 const advantageIndex=computed(()=>props.selected?.index??0)
 const advantageFocus=(part:string)=>highlighted('franchiseAdvantages.'+advantageIndex.value+'.'+part)
 const partnerHeading=computed(()=>franchisePartnersHeading(props.bodies['view-pages-franchising-intro']?.copy))
+const partnerVideoTitle=computed(()=>franchisePartnerVideoTitle(props.bodies['view-pages-franchising-intro']?.copy))
 const partnerVideoId=computed(()=>{const raw=props.bodies['site-visuals']?.franchiseVideoId||'';if(/^[\w-]{11}$/.test(raw))return raw;try{const u=new URL(raw);const id=['youtu.be','www.youtu.be'].includes(u.hostname)?u.pathname.slice(1):['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(u.hostname)?u.searchParams.get('v')||u.pathname.split('/')[2]:'';return u.protocol==='https:'&&/^[\w-]{11}$/.test(id||'')?id:''}catch{return''}})
 const scene=computed(()=>pagePositionContent(props.block,props.bodies,props.presentation,props.selected,props.focusedField))
 const breadcrumb=computed(()=>newsBreadcrumbPosition(props.block,props.bodies,props.presentation))
@@ -698,8 +699,8 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
     <template v-else-if="scene.kind==='franchise-partners'">
     <p :class="{'is-focused':highlighted('copy.partnersEnglishLabel')}" data-partner-heading="partnersEnglishLabel">{{ partnerHeading.partnersEnglishLabel }}</p>
     <h3 v-for="key in ['partnersChineseTitle','partnersEnglishTitleFirst','partnersEnglishTitleSecond']" :key="key" :data-partner-heading="key" :class="{'is-focused':highlighted('copy.'+key)}">{{ partnerHeading[key] }}</h3>
-    <div :class="{'is-focused':['franchiseVideoId','copy.field17'].includes(focusedField||'')}" data-partner-video>
-     <InternalFranchiseVideo v-if="partnerVideoId" :key="partnerVideoId" :video-id="partnerVideoId" :title="bodies['view-pages-franchising-intro']?.copy?.field17||''" />
+    <div :class="{'is-focused':['franchiseVideoId','copy.partnersChineseTitle'].includes(focusedField||'')}" data-partner-video>
+     <InternalFranchiseVideo v-if="partnerVideoId" :key="partnerVideoId" :video-id="partnerVideoId" :title="partnerVideoTitle" />
      <p v-else class="cms-error" role="alert">無法辨識 YouTube 影片，請輸入有效網址或 11 碼影片 ID。目前輸入：{{ bodies['site-visuals']?.franchiseVideoId }}</p>
     </div>
     <article v-if="selected" data-partner-person>
