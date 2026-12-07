@@ -64,11 +64,11 @@ assert.equal(hardware.schema.sharedSetting.scope,'僅廚房配備型錄卡片使
 assert.equal(field('visuals','visuals:共用主視覺背景','images.asset_7692def0').schema.sharedSetting.href,'/news#news-page-title')
 assert.equal(field('franchise','franchise:加盟資格與條件','copy.text47').schema.sharedSetting.href,'/franchising/intro#franchise-qualification-title')
 const store=block('store-cases','store-cases:頁面共用設定'),absent=structuredClone(bodies)
-absent['data-storeCases'].storeCases.forEach(row=>{delete row.meta?.household})
-assert.equal(focusedSharedSetting(store,absent,'metaLabels.household').inactive,true)
-absent['data-storeCases'].storeCases[0].meta.household='3人'
-assert.equal(focusedSharedSetting(store,absent,'metaLabels.household').inactive,false)
-assert.equal(storeCaseSharedPosition(store,{},'案例規格','','metaLabels.household').previewPage,store.href.split('#')[0]+'#case-spec-title')
+absent['data-storeCases'].storeCases.forEach(row=>{delete row.meta?.designer})
+assert.equal(focusedSharedSetting(store,absent,'metaLabels.designer').inactive,true)
+absent['data-storeCases'].storeCases[0].meta.designer='設計師測試'
+assert.equal(focusedSharedSetting(store,absent,'metaLabels.designer').inactive,false)
+assert.equal(storeCaseSharedPosition(store,{},'案例規格','','metaLabels.designer').previewPage,store.href.split('#')[0]+'#case-spec-title')
 assert.equal(focusedSharedSetting(store,bodies,'seo.title'),undefined)
 const header=block('menu','menu:左側主導覽'),row=bodies['view-components-SiteHeader'].leftNav.find(i=>Array.isArray(i.mega))
 assert(pagePositionContent(header,bodies,{}, {value:row}).buttons.some(f=>f.path==='copy.text2'))

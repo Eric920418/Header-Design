@@ -110,7 +110,7 @@ export function focusedSharedSetting(block,bodies,path='',documentId=''){
  let schema=field.schema
  const suffix=path.slice(field.path.length+1)
  if(path&&path!==field.path)for(const key of suffix.split('.'))schema=schema?.fields?.[key]||schema?.item
- if(!schema||schema.advanced||schema.imageReading)return
+ if(!schema||schema.hidden||schema.advanced||schema.imageReading)return
  const label=path&&path!==field.path?field.schema.sharedSetting.location+'的'+schema.label:field.label
  const inactive=field.documentId==='view-pages-gallery-slug-'&&path.startsWith('metaLabels.')&&!(bodies['data-storeCases']?.storeCases||[]).some(row=>row.meta?.[path.slice(11)])
  const note=inactive?'目前刊登的案例都沒有填寫這項規格，因此官網暫不顯示此列。右側顯示規格表所在位置；有案例填寫後，才會使用這個欄位名稱。':''
