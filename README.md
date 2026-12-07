@@ -6147,3 +6147,4 @@ final result: passed
 
 - 依截圖將左側「區域與縣市」移至「地區篩選列」正下方，接著才是「搜尋結果提示」與「無符合門市提示」。只調整既有區塊排序與對應序號；前次移入的「全部區域按鈕文字」、所有原欄位、資料、連結、預覽錨點與版面保持原設定，不修改資料庫。
 - 驗證：四項既有工作台／共用設定／CMS guidance／連結檢查與 `pnpm build` 通過；29 個編輯頁的完整定義比對，僅此導覽排序與相應序號不同。建置後六項導覽順序正確，原欄寬／元件／預覽 CSS 雜湊完全相同，seed 保留；65 份正式公開內容已唯讀保存。證據位於既有 `.gstack/qa-reports/cms-store-region-order-20261207/`。
+- 正式部署：`07f0c6de240333ccd096209ba2af9ba11eb6a25f` 已 push `origin/main`，本次 Git 自動部署正常啟動，Production `dpl_6wqUePcQsbEyjiSt8quVZcthwxTF` 為 READY，兩正式網域均已指向本版。各核對 36 份後台資產，實際載入的六項導覽順序正確；欄寬／預覽 CSS 與本機一致，各 65 份已發布資料與部署前相同，error log 0 筆。正式未登入 CMS 或改寫資料庫；完成紀錄僅提交 README，不另觸發部署。
