@@ -564,7 +564,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
    <details v-if="defaultListCommon&&active?.id!=='home:主視覺輪播'" :key="active?.id" class="cms-secondary cms-list-common-settings" :class="{'cms-news-recent-common-settings':newsRecent}" :data-position-group="newsRecent?'news-recent-common-settings':'list-common-settings'">
     <summary>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</summary>
     <fieldset v-for="group in partnerSettings" :key="group.title" :disabled="busy" class="cms-edit-form">
-     <legend>{{ group.title }}</legend>
+     <legend v-if="active?.kind!=='builders-brand-intro'||!['區塊標題','區塊介紹'].includes(group.title)">{{ group.title }}</legend>
      <AdminFields v-for="f in group.fields" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
     </fieldset>
     <fieldset v-if="!partnerSettings.length" :disabled="busy" class="cms-edit-form">
