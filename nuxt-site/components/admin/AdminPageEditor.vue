@@ -665,7 +665,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     </section>
     <section v-if="brochureSettings.length" class="cms-download-actions-settings">
      <h3>預覽與下載按鈕</h3>
-     <p class="cms-field-help">更換 PDF 請到「型錄管理」。</p>
+     <p class="cms-field-help">更換 PDF 請到「加盟資料管理」。</p>
      <fieldset :disabled="busy" class="cms-edit-form cms-franchise-download-fields">
       <div v-for="f in brochureSettings" :key="f.path" class="cms-block-field"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div>
      </fieldset>
