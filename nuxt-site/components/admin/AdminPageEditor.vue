@@ -30,12 +30,17 @@ import {productCatalogueDocument,productCatalogueTitle} from '~/shared/cms/produ
 import {focusedSharedSetting,newsSharedGroups,newsSharedGroup} from '~/shared/cms/shared-settings.mjs'
 import {focusedLinkSetting,linkSettingLocation} from '~/shared/cms/link-settings.mjs'
 import {knowledgeRelatedBlock,knowledgeRelatedHref,knowledgeRelatedArticles} from '~/shared/cms/knowledge-related.mjs'
-import {knowledgeListDocument,knowledgeListEnglishTitle,withKnowledgeListEnglishTitle} from '~/shared/cms/knowledge-list-heading.mjs'
+import {knowledgeListDocument,knowledgeListSelectionPath,knowledgeListEnglishTitle,withKnowledgeListEnglishTitle,withKnowledgeListArticleIds,knowledgeListArticles} from '~/shared/cms/knowledge-list-heading.mjs'
+import {publicContent} from '~/shared/cms/public-content.mjs'
 const props=defineProps<{id:string}>()
 const route=useRoute(),router=useRouter(),{api,session,message}=useCmsAdmin()
 const {data:namedPages}=useNuxtData<any[]>('cms-pages')
 const pageData=ref<any>(),docs=ref<any[]>([]),bodies=ref<Record<string,any>>({}),baseline=ref<Record<string,any>>({}),error=ref(''),notice=ref(''),busy=ref(false),fieldErrors=ref<any[]>([]),selections=ref<Record<string,string>>({}),locationOpen=ref(false),positionOpen=ref(false),focusedField=ref(''),formRoot=ref<HTMLElement>()
 provide('cms-field-errors',fieldErrors);provide('cms-item-selections',selections)
+const knowledgeListAvailableArticles=computed<any[]>(()=>{
+ const document=docs.value.find(d=>d.id==='knowledge-articles')
+ return document?publicContent('data-kitchenGuides',document.publishedBody||{items:[]}).KITCHEN_GUIDE_ARTICLES:pageData.value?.positionPresentation?.knowledgeListArticles||[]
+})
 const blocks=computed<any[]>(()=>{const named=namedPages.value?.find(p=>p.id===props.id);return workbenchBlocks(props.id,(pageData.value?.blocks||[]).map((b:any)=>({...b,name:named?.blocks.find((n:any)=>n.id===b.id)?.name||b.name})),pageData.value?.positionPresentation?.recentArticles||[])})
 const active=computed(()=>blocks.value.find(b=>b.aliases.includes(route.query.block))||blocks.value[0])
 const newsOverviewSettings=computed(()=>active.value?.id==='news:頁面共用設定')
@@ -255,6 +260,9 @@ function updateKnowledgeListEnglishTitle(value:string){
  const body=bodies.value[knowledgeListDocument]
  bodies.value={...bodies.value,[knowledgeListDocument]:{...body,copy:withKnowledgeListEnglishTitle(body.copy,value,baseline.value[knowledgeListDocument].copy)}}
 }
+function updateKnowledgeListArticles(ids:string[]){
+ bodies.value={...bodies.value,[knowledgeListDocument]:withKnowledgeListArticleIds(bodies.value[knowledgeListDocument],ids,baseline.value[knowledgeListDocument],knowledgeListAvailableArticles.value)}
+}
 const sharedFormGroups=computed(()=>{
  const groups=sharedStoreCases.value?storeCaseSharedSections:sharedNews.value?newsSharedGroups:sharedKnowledge.value?knowledgeSharedSections:inspirationSharedGroups
  return Object.entries(groups).map(([key,group])=>({
@@ -311,7 +319,7 @@ const settingGroups=computed(()=>{
  }
  return Array.from(groups.values())
 })
-const positionPresentation=computed(()=>({...pageData.value?.positionPresentation,rows:pageData.value?.rowPresentation}))
+const positionPresentation=computed(()=>({...pageData.value?.positionPresentation,rows:pageData.value?.rowPresentation,...(props.id==='knowledge'?{knowledgeListArticles:knowledgeListAvailableArticles.value,blockImages:{...pageData.value?.positionPresentation?.blockImages,'knowledge:廚房裝修指南列表頁':knowledgeListArticles(knowledgeListAvailableArticles.value,bodies.value[knowledgeListDocument]?.listArticleIds)[0]?.cover||''}}:{})}))
 function blockPicture(block:any){
  if(seriesPart.value){
   const item=workbench.selection.value?.value
@@ -347,7 +355,7 @@ const modified=computed(()=>blocks.value.filter(b=>editableBlockFields(b).some((
  return JSON.stringify(value(bodies.value))!==JSON.stringify(value(baseline.value))
 })))
 const dirty=computed(()=>modified.value.length>0),pending=computed(()=>hasPageChanges(blocks.value,Object.fromEntries(docs.value.map(d=>[d.id,d.publishedBody])),baseline.value))
-const impactContext=computed(()=>({heroTitlePages:pageData.value?.positionPresentation?.heroTitlePages,caseDetailRoute:pageData.value?.positionPresentation?.detailCase?.route,newsDetailRoute:pageData.value?.positionPresentation?.detailPath}))
+const impactContext=computed(()=>({heroTitlePages:pageData.value?.positionPresentation?.heroTitlePages,caseDetailRoute:pageData.value?.positionPresentation?.detailCase?.route,newsDetailRoute:pageData.value?.positionPresentation?.detailPath,knowledgeListArticles:knowledgeListAvailableArticles.value}))
 const changeDetails=computed(()=>pageChanges(blocks.value,docs.value,baseline.value,bodies.value,impactContext.value)),changesOpen=ref(false)
 const status=computed(()=>dirty.value?`尚未儲存 · ${changeDetails.value.length} 處修改`:pending.value?'已儲存，官網尚未更新':'官網已更新')
 const shared=computed(()=>changeImpacts(changeDetails.value).filter(i=>i.href.split('#')[0]!==pageData.value?.href.split('#')[0]||/全站|所有官網頁面/.test(i.label)))
@@ -555,6 +563,8 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
       <AdminFields :model-value="row.value.copy.join('\n')" :schema="{...f.schema.item.fields.copy,type:'string',help:'每行顯示為一句服務說明。'}" :document-id="f.documentId" :path="`services.${row.index}.copy`" @update:model-value="updateHomeOneService(f,row.index,'copy',$event)" />
      </template>
     </AdminItems>
+   </div><div v-else-if="active?.kind==='knowledge-list'&&f.documentId===knowledgeListDocument&&f.path===knowledgeListSelectionPath" class="cms-block-field">
+    <AdminKnowledgeListArticles :model-value="pageFieldValue(bodies,f)" :articles="knowledgeListAvailableArticles" :document-id="f.documentId" :path="f.path" :article-editor="relatedArticleEditor" @update:model-value="updateKnowledgeListArticles" />
    </div><div v-else-if="f===homeStoreField" class="cms-block-field cms-home-store-manager">
     <div class="cms-field cms-region-picker"><label :for="regionLabelId">區域</label><select :id="regionLabelId" :value="storeRegion" @change="changeStoreRegion"><option v-for="region in regionNames" :key="region" :value="region">{{ region }}</option></select></div>
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="homeStoreSchema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
@@ -568,7 +578,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
      </div>
     </fieldset>
    </details>
-   <details v-if="defaultListCommon&&active?.id!=='home:主視覺輪播'" :key="active?.id" class="cms-secondary cms-list-common-settings" :class="{'cms-news-recent-common-settings':newsRecent}" :data-position-group="newsRecent?'news-recent-common-settings':'list-common-settings'">
+   <details v-if="defaultListCommon&&active?.id!=='home:主視覺輪播'" :key="active?.id" class="cms-secondary cms-list-common-settings" :class="{'cms-news-recent-common-settings':newsRecent,'cms-knowledge-list-common-settings':active?.kind==='knowledge-list'}" :data-position-group="newsRecent?'news-recent-common-settings':'list-common-settings'">
     <summary>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</summary>
     <fieldset v-for="group in partnerSettings" :key="group.title" :disabled="busy" class="cms-edit-form">
      <legend v-if="(!['builders-brand-intro','builders-strengths'].includes(active?.kind)||!['區塊標題','區塊介紹'].includes(group.title))&&(active?.kind!=='builders-appointment'||!['區塊標題','品牌館資訊與預約說明'].includes(group.title))">{{ group.title }}</legend>
@@ -576,7 +586,8 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     </fieldset>
     <fieldset v-if="!partnerSettings.length" :disabled="busy" class="cms-edit-form">
      <div v-for="f in commonFields" :key="f.documentId+':'+f.path" class="cms-block-field">
-      <AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
+      <AdminFields v-if="active?.kind==='knowledge-list'&&f.documentId===knowledgeListDocument&&f.path==='copy.listEnglishTitle'" class="cms-knowledge-list-title-field" :model-value="knowledgeListEnglishTitle(bodies[knowledgeListDocument]?.copy)" :schema="{...f.schema,type:'string',singleLine:true}" :document-id="f.documentId" :path="f.path" :error-paths="['copy.listEnglishTitle.before','copy.listEnglishTitle.accent','copy.listEnglishTitle.after']" @update:model-value="updateKnowledgeListEnglishTitle" />
+      <AdminFields v-else :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
      </div>
     </fieldset>
    </details>

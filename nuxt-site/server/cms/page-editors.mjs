@@ -15,6 +15,7 @@ import {firstImage} from '../../shared/cms/workflow.mjs'
 import {pageSearchItems,publishReview,hasPageChanges,sameContent} from '../../shared/cms/changes.mjs'
 import {workbenchBlocks} from '../../shared/cms/workbench.mjs'
 import {kitchenHeroStory} from '../../shared/cms/kitchen-series-hero.mjs'
+import {knowledgeListArticles} from '../../shared/cms/knowledge-list-heading.mjs'
 
 export const editorSchema=d=>documentSchema(d.id,JSON.parse(d.schemaJson))
 export async function pageEditorSummaries(){
@@ -74,7 +75,7 @@ async function positionPresentation(p){
  }
  if(p.id==='knowledge'){
   result.knowledgeListArticles=publicContent('data-kitchenGuides',bodies['knowledge-articles']||{items:[]}).KITCHEN_GUIDE_ARTICLES
-  result.blockImages['knowledge:廚房裝修指南列表頁']=result.knowledgeListArticles[0]?.cover||''
+  result.blockImages['knowledge:廚房裝修指南列表頁']=knowledgeListArticles(result.knowledgeListArticles,bodies['view-pages-knowledge-index']?.listArticleIds)[0]?.cover||''
   const related=(bodies['knowledge-articles']?.items||[]).filter(i=>i.enabled&&i.slug!=='systemcabinet')
   if(related.length)result.detailPath='/knowledge/design/'+related[0].slug
   result.relatedArticles=related.slice(0,2).map(i=>({title:i.summary.title,image:i.summary.cover}))

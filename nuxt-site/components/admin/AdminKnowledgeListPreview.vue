@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import {knowledgeListHeading,knowledgeListEnglishTitle} from '~/shared/cms/knowledge-list-heading.mjs'
-const props=defineProps<{copy?:Record<string,any>;articles:any[];focusedField?:string}>()
+import {knowledgeListHeading,knowledgeListEnglishTitle,knowledgeListArticles} from '~/shared/cms/knowledge-list-heading.mjs'
+const props=defineProps<{copy?:Record<string,any>;articles:any[];articleIds?:string[];focusedField?:string}>()
 const heading=computed(()=>knowledgeListHeading(props.copy))
+const displayedArticles=computed(()=>knowledgeListArticles(props.articles,props.articleIds))
 const focused=(path:string)=>props.focusedField===path||!!props.focusedField&&path.startsWith(props.focusedField+'.')
 </script>
 
@@ -15,19 +16,20 @@ const focused=(path:string)=>props.focusedField===path||!!props.focusedField&&pa
     <p class="cms-knowledge-list-english" :class="{'is-focused':focused('copy.listEnglishTitle')||focusedField?.startsWith('copy.listEnglishTitle.')}">{{ knowledgeListEnglishTitle(copy) }}</p>
    </div>
   </header>
-  <div v-if="articles.length" class="cms-knowledge-list-articles" aria-label="已發布文章的位置示意">
+  <div v-if="displayedArticles.length" class="cms-knowledge-list-articles" aria-label="已發布文章的位置示意">
    <article class="cms-knowledge-list-featured">
-    <AdminThumbnail :src="articles[0].cover" :alt="articles[0].title+'封面'" />
-    <small>{{ articles[0].categoryLabel }} · {{ articles[0].displayDate }}</small>
-    <h4>{{ articles[0].title }}</h4><p>{{ articles[0].excerpt }}</p>
+    <AdminThumbnail :src="displayedArticles[0].cover" :alt="displayedArticles[0].title+'封面'" />
+    <small>{{ displayedArticles[0].categoryLabel }} · {{ displayedArticles[0].displayDate }}</small>
+    <h4>{{ displayedArticles[0].title }}</h4><p>{{ displayedArticles[0].excerpt }}</p>
    </article>
    <div class="cms-knowledge-list-sidebar">
-    <article v-for="article in articles" :key="article.id">
+    <article v-for="article in displayedArticles" :key="article.id">
      <AdminThumbnail :src="article.cover" :alt="article.title+'封面'" />
      <div><small>{{ article.categoryLabel }} · {{ article.displayDate }}</small><h4>{{ article.title }}</h4><p>{{ article.excerpt }}</p></div>
     </article>
    </div>
   </div>
+  <p v-else class="cms-empty">目前沒有文章。</p>
  </div>
 </template>
 

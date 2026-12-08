@@ -11,7 +11,7 @@ import {franchiseInvitationSchema,franchiseInvitationDocument,franchiseInvitatio
 import {franchiseAdvantagesSchema,franchiseAdvantagesDocument,franchiseAdvantageHeadingFields} from './franchise-advantages.mjs'
 import {franchisePartnersSchema,franchisePartnersDocument,franchisePartnerHeadingFields} from './franchise-partners.mjs'
 import {serviceHeadingDocument,serviceHeadingFields,serviceHeadingSchema} from './service-headings.mjs'
-import {knowledgeListDocument,isKnowledgeListHeading} from './knowledge-list-heading.mjs'
+import {knowledgeListDocument,isKnowledgeListHeading,isKnowledgeListSelection} from './knowledge-list-heading.mjs'
 import {knowledgeRelatedDocument,isKnowledgeRelatedField} from './knowledge-related.mjs'
 import {linkFieldPresentation,linkCaptionPresentation} from './link-settings.mjs'
 import copyFields from './presentation-copy.json' with {type:'json'}
@@ -170,6 +170,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(isRetiredNewsCategoryField(resourceId,normalized))return{hidden:true}
  if(resourceId==='view-pages-news-index'&&normalized.startsWith('newsOverviewEntry'))return{label:schema.label,singleLine:schema.singleLine}
  const located=fieldLocationPresentation(resourceId,normalized);if(located)return located
+ if(resourceId===knowledgeListDocument&&isKnowledgeListSelection(normalized))return{label:schema.label}
  if(resourceId===knowledgeListDocument&&isKnowledgeListHeading(normalized))return{label:schema.label,singleLine:schema.singleLine}
  if(resourceId===knowledgeRelatedDocument&&isKnowledgeRelatedField(normalized)&&normalized!=='copy.moreDestination')return{label:schema.label,singleLine:schema.singleLine}
  if(resourceId==='view-pages-gallery-slug-'&&normalized.startsWith('metaLabels.')){

@@ -1,6 +1,6 @@
 import {newsCategoryDocument,newsOverviewEntry,effectiveNewsOverviewBody} from '../shared/cms/news-categories.mjs'
 import {knowledgeRelatedDocument,knowledgeRelatedBlock,knowledgeRelatedHref,knowledgeRelatedFields,knowledgeRelatedHeading,knowledgeRelatedArticles,effectiveKnowledgeRelatedBody} from '../shared/cms/knowledge-related.mjs'
-import {knowledgeListDocument,knowledgeListBlock,knowledgeListFields,knowledgeListHeading,knowledgeListSchema,knowledgeListEnglishTitle,withKnowledgeListEnglishTitle} from '../shared/cms/knowledge-list-heading.mjs'
+import {knowledgeListDocument,knowledgeListBlock,knowledgeListFields,knowledgeListHeading,knowledgeListSchema,knowledgeListEnglishTitle,withKnowledgeListEnglishTitle,knowledgeListArticleIds,knowledgeListArticles,withKnowledgeListArticleIds,knowledgeListSelectionPath} from '../shared/cms/knowledge-list-heading.mjs'
 import {knowledgeItemContent,knowledgeArticleFocus} from '../shared/cms/knowledge-editor.mjs'
 import {fieldLocationTarget} from '../shared/cms/field-locations.mjs'
 import {builderBrandCards,builderBrandAnchor,effectiveBuilderBrandsBody,updateBuilderBrandCards,builderBrandHeadingFields,builderBrandHeadings,builderBrandTitleParts,builderBrandHeadingAnchor} from '../shared/cms/builder-brands.mjs'
@@ -153,7 +153,7 @@ const knowledgeListing=docs.find(d=>d.id==='view-pages-knowledge-index')
 {
  const list=guideBlocks.find(b=>b.id===knowledgeListBlock),before=structuredClone(knowledgeListing.body),snapshot=JSON.stringify(before),id=knowledgeListDocument
  assert.equal(list.kind,'knowledge-list');assert.equal(list.href,'/knowledge#kitchen-guide-heading')
- assert.deepEqual(list.fields.map(f=>f.path),Object.keys(knowledgeListFields).map(key=>'copy.'+key))
+ assert.deepEqual(list.fields.map(f=>f.path),[...Object.keys(knowledgeListFields).map(key=>'copy.'+key),knowledgeListSelectionPath])
  assert.deepEqual(Object.values(list.fields.find(f=>f.path==='copy.listEnglishTitle').schema.fields).map(f=>f.label),['前段文字','金色文字','後段文字'])
  const expected={listEnglishLabel:'Straight From The Newsroom',listEnglishLead:'Explore Our',listChineseTitle:'廚房裝修指南',listEnglishTitle:{before:'Take A ',accent:'Look At Our',after:' Latest Articles'}}
  assert.deepEqual(knowledgeListHeading(before.copy),expected)
@@ -189,6 +189,68 @@ const knowledgeListing=docs.find(d=>d.id==='view-pages-knowledge-index')
  assert.deepEqual(withKnowledgeListEnglishTitle(partial,knowledgeListEnglishTitle(partial)),partial,'Partial legacy values and explicit blanks must round-trip exactly')
  assert.equal(JSON.stringify(before),snapshot,'List heading fallbacks cannot overwrite original page data')
  console.log('PASS knowledge listing: one full-title input, immutable legacy segments, exact blank/space/Unicode edits and restoration, valid scoped writes and list-only impacts')
+}
+
+{
+ const list=guideBlocks.find(b=>b.id===knowledgeListBlock),id=knowledgeListDocument,before=structuredClone(knowledgeListing.body)
+ const source=docs.find(d=>d.id==='knowledge-articles').body,snapshot=JSON.stringify(source)
+ const articles=publicContent('data-kitchenGuides',source).KITCHEN_GUIDE_ARTICLES,ids=articles.map(article=>article.id),articleSnapshot=JSON.stringify(articles),recommendations=structuredClone(knowledgeRelatedArticles(articles))
+ const context={knowledgeListArticles:articles}
+ assert.equal(blockImpacts(list,[],context).length,1,'The heading and selection affect one existing list page, without duplicate impact entries')
+ assert(ids.length>1)
+ assert.deepEqual(knowledgeListArticleIds(before,articles),ids)
+ assert.deepEqual(knowledgeListArticles(articles,undefined),articles)
+ assert.deepEqual(withKnowledgeListArticleIds(before,ids,before,articles),before,'Reading the current default cannot create a saved selection')
+ for(const selected of [[ids[1]], [...ids].reverse(), []]){
+  const next=withKnowledgeListArticleIds(before,selected,before,articles)
+  checkPageBody(guidePage,id,before,next,knowledgeListing.schema);validate(next,knowledgeListing.schema)
+  assert.deepEqual(knowledgeListArticles(articles,next.listArticleIds).map(a=>a.id),selected)
+  const changes=pageChanges([list],[knowledgeListing],{[id]:before},{[id]:next},context)
+  assert.equal(changes.length,1);assert.equal(changes[0].path,knowledgeListSelectionPath);assert.equal(changes[0].label,'列表頁文章清單')
+  assert(changes[0].before.includes(articles[0].title),'Review must describe the existing default using actual article names')
+  assert(selected.length?changes[0].after.includes(articles.find(a=>a.id===selected[0]).title):changes[0].after==='不顯示文章')
+  assert.deepEqual(changeImpacts(changes).map(target=>target.href),['/knowledge#kitchen-guide-heading'])
+  assert.deepEqual(withKnowledgeListArticleIds(next,ids,before,articles),before,'Restoring all original rows restores absence of the setting')
+  assert.throws(()=>checkPageBody(pageEditors.find(p=>p.id==='home'),id,before,next,knowledgeListing.schema))
+ }
+ assert.deepEqual(knowledgeListArticles(articles,[ids[1],'missing',ids[1],ids[0]]).map(a=>a.id),[ids[1],ids[0]],'Unknown and duplicate IDs cannot create invalid or duplicate public cards')
+ assert.deepEqual(knowledgeListArticles([],ids),[])
+ assert.deepEqual(knowledgeListArticleIds({listArticleIds:[]},articles),[],'An intentional empty list cannot fall back to all articles')
+ assert.throws(()=>validate({...before,listArticleIds:[ids[0],ids[0]]},knowledgeListing.schema),/重複/)
+ assert.throws(()=>validate({...before,listArticleIds:[42]},knowledgeListing.schema),/格式錯誤/)
+ assert.deepEqual(knowledgeRelatedArticles(articles),recommendations,'Other recommendations use the full original article source')
+ assert.equal(JSON.stringify(articles),articleSnapshot)
+ assert.equal(JSON.stringify(source),snapshot,'Selection cannot alter articles or their publication status')
+ console.log('PASS knowledge list selection: default/no phantom writes, subset/order/empty, exact review titles and scope, duplicate validation, unavailable references and immutable articles')
+}
+
+{
+ const component=await readFile(new URL('../components/admin/AdminKnowledgeListArticles.vue',import.meta.url),'utf8')
+ const model=reactive({modelValue:undefined,articles:Array.from({length:8},(_,i)=>({id:'guide-'+i,title:'文章 '+i})),documentId:knowledgeListDocument,path:knowledgeListSelectionPath}),original=JSON.stringify(model.articles),issues=ref([])
+ let emissions=0
+ const context={ref,computed,watch,knowledgeListArticleIds,knowledgeListArticles,useId:()=> 'knowledge-list-test',inject:()=>issues,defineProps:()=>model,defineEmits:()=>((_event,value)=>{emissions++;model.modelValue=value})}
+ const scope=effectScope()
+ try{
+  const script=component.match(/<script setup[^>]*>([\s\S]*?)<\/script>/)[1].replace(/^import .*$/gm,'')+'\nthis.ui={ids,filtered,pages,page,search,toggle,move,rows,fieldError};'
+  scope.run(()=>runInNewContext(ts.transpileModule(script,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,context))
+  const ui=context.ui
+  assert.equal(emissions,0);assert.equal(ui.ids.value.length,8);assert.equal(ui.pages.value,2)
+  model.articles=[...model.articles,{id:'new-published',title:'新發布文章'}];assert.equal(ui.ids.value.length,9,'An unset selection must include newly published candidates')
+  model.modelValue=['guide-0'];assert.equal(ui.ids.value.length,1,'A curated selection must not automatically include newly published articles')
+  model.modelValue=undefined;model.articles=model.articles.slice(0,8)
+  ui.toggle('guide-7',false);assert.equal(ui.ids.value.length,7);assert(!ui.ids.value.includes('guide-7'))
+  ui.toggle('guide-7',true);assert.equal(ui.ids.value.join(','),model.articles.map(a=>a.id).join(','))
+  ui.move('guide-2',-1);assert.equal(ui.ids.value.slice(0,3).join(','),'guide-0,guide-2,guide-1')
+  ui.page.value=2;ui.search.value='文章 7';await nextTick();assert.equal(ui.filtered.value.length,1);assert.equal(ui.page.value,1)
+  const calls=emissions;ui.move('guide-2',1);assert.equal(emissions,calls,'Filtered rows must not reorder hidden selections')
+  ui.toggle('guide-7',false);assert.equal(ui.ids.value.length,7,'Selecting while searching must preserve every other row')
+  ui.search.value='沒有這篇';await nextTick();assert.equal(ui.filtered.value.length,0);assert.equal(ui.pages.value,1)
+  model.modelValue=['missing','guide-0'];assert.equal(ui.rows.value[0].article,undefined);assert(ui.rows.value[0].title.includes('未發布'))
+  issues.value=[{documentId:knowledgeListDocument,path:knowledgeListSelectionPath,message:'完整清單錯誤'},{documentId:knowledgeListDocument,path:knowledgeListSelectionPath+'.0',message:'完整文章錯誤'},{documentId:'other',path:knowledgeListSelectionPath,message:'別頁錯誤'}]
+  assert.equal(ui.fieldError.value,'完整清單錯誤；完整文章錯誤')
+  assert.equal(JSON.stringify(model.articles),original)
+ }finally{scope.stop()}
+ console.log('PASS actual article-selector component: no initial emit, checkbox/order, search/page clamping, preserved hidden selections, unavailable references and complete scoped errors')
 }
 
 {

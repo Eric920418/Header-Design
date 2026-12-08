@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {knowledgeListSearchDefaults} from '~/shared/cms/search-settings.mjs'
-import {knowledgeListHeading} from '~/shared/cms/knowledge-list-heading.mjs'
-const cmsCopy = await useCmsResource('view-pages-knowledge-index', {"copy":{"text1":"Kitchen Knowledge","text2":" Take A Look At ","text3":"Our Latest Blog","text4":" & Articles. "},"cmsSettings":{"visible":true,"seoTitle":"","seoDescription":""}})
+import {knowledgeListHeading,knowledgeListArticles} from '~/shared/cms/knowledge-list-heading.mjs'
+const cmsCopy = await useCmsResource('view-pages-knowledge-index', {"copy":{"text1":"Kitchen Knowledge","text2":" Take A Look At ","text3":"Our Latest Blog","text4":" & Articles. "},listArticleIds:undefined as string[]|undefined,"cmsSettings":{"visible":true,"seoTitle":"","seoDescription":""}})
 import { knowledgeBreadcrumb } from '~/shared/cms/page-breadcrumbs.mjs'
 const breadcrumbs = knowledgeBreadcrumb(cmsCopy.copy)
 const listHeading = computed(() => knowledgeListHeading(cmsCopy.copy))
@@ -10,14 +10,15 @@ import { KITCHEN_GUIDE_ARTICLES as cmsSeed_KITCHEN_GUIDE_ARTICLES } from '~/data
 const { KITCHEN_GUIDE_ARTICLES } = await useCmsResource('data-kitchenGuides', { KITCHEN_GUIDE_ARTICLES: cmsSeed_KITCHEN_GUIDE_ARTICLES })
 
 
-const featuredArticle = KITCHEN_GUIDE_ARTICLES[0]!
+const listedArticles = computed(() => knowledgeListArticles(KITCHEN_GUIDE_ARTICLES,cmsCopy.listArticleIds))
+const featuredArticle = computed(() => listedArticles.value[0])
 
 useSeoMeta({
   title: knowledgeListSearchDefaults.title,
   description: knowledgeListSearchDefaults.description,
   ogTitle: '廚房裝修指南｜SAKURA 整體廚房',
   ogDescription: '廚房系統櫃、插座配置與中島餐桌的實用規劃知識。',
-  ogImage: featuredArticle.cover,
+  ogImage: () => featuredArticle.value?.cover,
 })
 useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.seoTitle}:{}), meta: cmsCopy.cmsSettings.seoDescription ? [{name:'description',content:cmsCopy.cmsSettings.seoDescription}] : [] }))
 </script>
@@ -52,7 +53,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           </h2>
         </header>
 
-        <div class="kitchen-guide-posts">
+        <div v-if="featuredArticle" class="kitchen-guide-posts">
           <article v-reveal="{ anim: 'opalMoveUp' }" class="kitchen-guide-featured">
             <NuxtLink :to="featuredArticle.detailRoute ?? featuredArticle.legacyUrl" class="kitchen-guide-featured__image-link" :aria-label="`閱讀文章：${featuredArticle.title}`">
               <InternalGuideImage :src="featuredArticle.cover" :alt="`${featuredArticle.title}文章封面`" eager class="kitchen-guide-featured__image" />
@@ -68,7 +69,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           </article>
 
           <div v-reveal="{ anim: 'opalMoveUp', delay: 100 }" class="kitchen-guide-list">
-            <article v-for="article in KITCHEN_GUIDE_ARTICLES" :key="article.id" class="kitchen-guide-list-item">
+            <article v-for="article in listedArticles" :key="article.id" class="kitchen-guide-list-item">
               <NuxtLink :to="article.detailRoute ?? article.legacyUrl" class="kitchen-guide-list-item__image-link" :aria-label="`閱讀文章：${article.title}`">
                 <InternalGuideImage :src="article.cover" :alt="`${article.title}文章封面`" class="kitchen-guide-list-item__image" />
               </NuxtLink>
@@ -83,6 +84,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
             </article>
           </div>
         </div>
+        <p v-else role="status">目前沒有文章。</p>
       </div>
     </section>
   </main>

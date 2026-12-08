@@ -5,7 +5,7 @@ import {builderAppointmentDocument,isBuilderAppointmentHeading} from './builder-
 import {builderCatalogueDocument,isBuilderCatalogueNotice} from './builder-catalogue.mjs'
 import {productCatalogueDocument,productCatalogueFields} from './product-catalogue.mjs'
 import {headingFieldLabel} from './heading-labels.mjs'
-import {knowledgeListFields} from './knowledge-list-heading.mjs'
+import {knowledgeListFields,knowledgeListDocument,knowledgeListSelectionPath} from './knowledge-list-heading.mjs'
 import {knowledgeRelatedFields,knowledgeRelatedHref} from './knowledge-related.mjs'
 
 const view=id=>'view-pages-'+id
@@ -162,7 +162,7 @@ export const pagePositions={
  knowledge:{hero:commonHero,sections:[
   section('主視覺標題','列表最上方的大標題','hero','kitchen-guide-page-title'),
   section('麵包屑編輯設定','列表與內頁上方的位置導覽文字','page-breadcrumb','knowledge-breadcrumb'),
-  section('廚房裝修指南列表頁','文章清單上方的中英文標題','knowledge-list','kitchen-guide-heading'),
+  section('廚房裝修指南列表頁','列表文章、順序與共用標題','knowledge-list','kitchen-guide-heading'),
   section('文章管理','文章封面、摘要與內文，含系統櫃專題','cards','kitchen-guide-heading'),
   {...section('文章下方延伸閱讀','文章底部標題、按鈕與推薦文章','knowledge-related'),href:knowledgeRelatedHref,previewPage:knowledgeRelatedHref,aliases:['knowledge:延伸文章按鈕','knowledge:更多廚房知識按鈕']},
   section('頁面共用設定','文章返回、延伸閱讀及顯示設定','article'),
@@ -278,6 +278,7 @@ const dataGroups={
  'data-kitchenSystemCabinet':{systemCabinetImportance:'系統櫃材質重點',systemCabinetMaterials:'系統櫃板材比較',systemCabinetSelectionSteps:'系統櫃挑選步驟',systemCabinetCaseStudies:'系統櫃推薦案例'},
 }
 export function positionGroup(page,id,path){
+ if(id===knowledgeListDocument&&path===knowledgeListSelectionPath)return '廚房裝修指南列表頁'
  if(page==='home'||page==='inspiration')return
  if(path==='cmsSettings'||path==='seo')return
  if(page==='series-catalogue'&&id===view('catalogues-kitchenware-catalog')&&path.startsWith('copy.breadcrumb'))return '麵包屑編輯設定'

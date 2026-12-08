@@ -2,6 +2,38 @@ import {headingLabels} from './heading-labels.mjs'
 
 export const knowledgeListDocument='view-pages-knowledge-index'
 export const knowledgeListBlock='knowledge:廚房裝修指南列表頁'
+export const knowledgeListSelectionPath='listArticleIds'
+export const isKnowledgeListSelection=path=>path===knowledgeListSelectionPath||path.startsWith(knowledgeListSelectionPath+'.')
+
+export function knowledgeListArticleIds(body={},articles=[]){
+ return Array.isArray(body?.listArticleIds)?[...body.listArticleIds]:articles.map(article=>article.id)
+}
+
+export function knowledgeListArticles(articles=[],ids){
+ if(ids===undefined)return [...articles]
+ const available=new Map(articles.map(article=>[article.id,article]))
+ return [...new Set(Array.isArray(ids)?ids:[])].flatMap(id=>available.has(id)?[available.get(id)]:[])
+}
+
+export function withKnowledgeListArticleIds(body,ids,original=body,articles=[]){
+ const next={...body}
+ if(JSON.stringify(ids)===JSON.stringify(knowledgeListArticleIds(original,articles))){
+  if(Object.hasOwn(original,'listArticleIds'))next.listArticleIds=[...original.listArticleIds]
+  else delete next.listArticleIds
+ }else next.listArticleIds=[...ids]
+ return next
+}
+
+export function knowledgeListSelectionChanges(previous,next,articles=[]){
+ if(JSON.stringify(previous?.listArticleIds)===JSON.stringify(next?.listArticleIds))return []
+ const names=new Map(articles.map(article=>[article.id,article.title]))
+ const caption=body=>{
+  const ids=knowledgeListArticleIds(body,articles)
+  if(!ids.length)return '不顯示文章'
+  return (body?.listArticleIds===undefined?'依發布順序顯示全部文章：':'指定文章：')+ids.map(id=>names.get(id)||'已下架或未發布的文章').join(' → ')
+ }
+ return [{path:knowledgeListSelectionPath,label:'列表頁文章清單',before:caption(previous),after:caption(next),kind:'selection'}]
+}
 export const knowledgeListFields={
  listEnglishLabel:{label:headingLabels.englishLabel,value:'Straight From The Newsroom'},
  listEnglishLead:{label:headingLabels.englishLead,value:'Explore Our'},
@@ -35,7 +67,7 @@ export function knowledgeListSchema(id,schema){
  const fields=Object.fromEntries(Object.entries(knowledgeListFields).map(([key,{label,value}])=>[key,typeof value==='string'
   ?{type:'string',label,singleLine:true}
   :{type:'object',label,fields:Object.fromEntries(['before','accent','after'].map((part,index)=>[part,{type:'string',label:['前段文字','金色文字','後段文字'][index],singleLine:true}]))}]))
- return {...schema,fields:{...schema.fields,copy:{...copy,fields:{...copy.fields,...fields}}}}
+ return {...schema,fields:{...schema.fields,copy:{...copy,fields:{...copy.fields,...fields}},listArticleIds:{type:'array',label:'列表頁文章清單',uniqueItems:true,item:{type:'string',label:'文章'}}}}
 }
 
 export function effectiveKnowledgeListBody(id,body){

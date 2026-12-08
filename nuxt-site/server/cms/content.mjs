@@ -27,6 +27,7 @@ export function validate(value,schema,path='內容') {
  if(schema.type==='nullable'){if(value!==null&&typeof value!=='string')fail(400,`${path} 格式錯誤`);return}
  if(schema.type==='array'){
   if(!Array.isArray(value)||value.length<(schema.min||0)||value.length>2000)fail(400,`${path} 項目數不符（至少 ${schema.min||0} 項）`)
+  if(schema.uniqueItems&&new Set(value.map(item=>JSON.stringify(item))).size!==value.length)fail(400,`${path} 不可包含重複項目`)
   const ids=new Set();for(const [i,v] of value.entries()){validate(v,schema.item,`${path}[${i+1}]`);const id=v?.id??v?.slug;if(id!==undefined){if(ids.has(String(id)))fail(400,`${path} 識別碼重複`);ids.add(String(id))}}return
  }
  if(schema.type==='object'){

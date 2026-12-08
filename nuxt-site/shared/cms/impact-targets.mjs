@@ -1,5 +1,5 @@
 import {knowledgeRelatedDocument,knowledgeRelatedHref,isKnowledgeRelatedField} from './knowledge-related.mjs'
-import {knowledgeListDocument,isKnowledgeListHeading} from './knowledge-list-heading.mjs'
+import {knowledgeListDocument,isKnowledgeListHeading,isKnowledgeListSelection} from './knowledge-list-heading.mjs'
 import {builderCommonField} from './builder-common.mjs'
 import {builderBrandHeadingDocument,isBuilderBrandHeading,builderBrandHeadingAnchor} from './builder-brands.mjs'
 import {franchiseNewsDocument,isFranchiseNewsHeading,franchiseNewsAnchor} from './franchise-news-headings.mjs'
@@ -55,7 +55,7 @@ const visuals = {
 
 export function fieldImpacts({ documentId, path = '', category, slug, rowId, blockHref }, context = {}, previous, next) {
  if(documentId===knowledgeRelatedDocument&&isKnowledgeRelatedField(path)&&path!=='copy.moreDestination')return[target('知識文章 → 文章下方延伸閱讀',knowledgeRelatedHref)]
- if(documentId===knowledgeListDocument&&isKnowledgeListHeading(path))return[target('廚房裝修指南列表 → 文章清單上方','/knowledge#kitchen-guide-heading')]
+ if(documentId===knowledgeListDocument&&(isKnowledgeListHeading(path)||isKnowledgeListSelection(path)))return[target('廚房裝修指南列表 → 文章清單上方','/knowledge#kitchen-guide-heading')]
  if(documentId==='view-pages-service-process'&&serviceHeadingPaths.includes(path))return[target('服務流程 → 介紹標題與英文標籤','/service-process#service-intro-title')]
  const builderField=builderCommonField(documentId,path)
  if(builderField)return[target('建商專區 → '+builderField.block,(documentId==='view-pages-builders-index'?'/builders':documentId==='view-pages-builders-sakura-kitchen'?'/builders/sakura-kitchen':'/builders/catalogues')+'#'+builderField.anchor)]

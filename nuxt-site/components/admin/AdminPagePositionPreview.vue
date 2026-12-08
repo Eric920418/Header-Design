@@ -210,7 +210,7 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
     <h3 v-if="articleLabelSample?.title">{{ articleLabelSample.title }}</h3>
     <AdminThumbnail v-if="articleLabelSample?.image" :src="articleLabelSample.image" :alt="articleLabelSample.alt" class="cms-scene-wide-image" />
    </div>
-   <AdminKnowledgeListPreview v-else-if="scene.kind==='knowledge-list'" :copy="bodies['view-pages-knowledge-index']?.copy" :articles="presentation?.knowledgeListArticles||[]" :focused-field="focusedField" />
+   <AdminKnowledgeListPreview v-else-if="scene.kind==='knowledge-list'" :copy="bodies['view-pages-knowledge-index']?.copy" :articles="presentation?.knowledgeListArticles||[]" :article-ids="bodies['view-pages-knowledge-index']?.listArticleIds" :focused-field="focusedField" />
    <AdminKnowledgeRelatedPreview v-else-if="scene.kind==='knowledge-related'" :copy="bodies['view-pages-knowledge-design-slug-']?.copy" :articles="presentation?.knowledgeListArticles||[]" :focused-field="focusedField" />
    <div v-else-if="scene.kind==='franchise-invitation'" class="cms-invitation-preview" :style="{backgroundImage:'linear-gradient(180deg,rgba(15,14,13,.35),rgba(15,14,13,.88)),url('+JSON.stringify(scene.mappedImage||bodies['site-visuals']?.images?.asset_b3dcb152||'/section-6/builders/builder-hero.jpg')+')'}">
     <p data-invitation-label :class="{'is-focused':highlighted('copy.text32')}">{{ bodies['view-pages-franchising-intro']?.copy?.text32 }}</p>
