@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {mediaUseLabels,mediaUnits,mediaInCollection,mediaLocationSummary,pdfUseCategories,pdfMediaCategories,pdfCategoryLabels} from '~/shared/cms/media-library.mjs'
+import {mediaUseLabels,mediaUnits,mediaInCollection,mediaLocationSummary,pdfUseCategories,pdfMediaCategories,pdfCategoryLabels,isRetiredMedia} from '~/shared/cms/media-library.mjs'
 const props=defineProps<{selected?:string;picking?:boolean;kind?:'image'|'pdf'}>()
 const emit=defineEmits<{select:[media:any]}>()
 const context=inject<any>('cms-media-context',ref([])),scope=ref(props.picking?'page':'all')
@@ -17,11 +17,12 @@ const {data:media,error,pending,refresh}=await useAsyncData<any[]>('cms-media',(
 const kindFilter=computed(()=>props.kind||(props.picking?undefined:fileType.value))
 const pdfMode=computed(()=>kindFilter.value==='pdf')
 const matchesKind=(i:any)=>!kindFilter.value||(kindFilter.value==='pdf'?i.mime==='application/pdf':i.mime.startsWith('image/'))
+const retiredSelection=computed(()=>!!props.selected&&isRetiredMedia({src:props.selected},media.value||[]))
 const local=computed<any[]>(()=>context.value.filter((i:any)=>kindFilter.value==='pdf'?i.pdf:!i.pdf))
 const available=computed(()=>{
- const records=(media.value||[]).filter(i=>!i.archived&&matchesKind(i)),extra=[...local.value]
+ const retired=(media.value||[]).filter(i=>isRetiredMedia(i)),records=(media.value||[]).filter(i=>!i.archived&&!isRetiredMedia(i)&&matchesKind(i)),extra=[...local.value]
  if(props.selected&&!extra.some(i=>i.src===props.selected))extra.unshift({src:props.selected,label:'目前使用的'+(props.kind==='pdf'?'檔案':'圖片'),pdf:props.kind==='pdf'})
- return [...extra.filter(i=>!records.some(m=>m.src===i.src||m.originUrl===i.src)).map(i=>({id:'page:'+i.src,src:i.src,name:'',alt:i.label,category:'本頁使用',mime:i.pdf?'application/pdf':'image/unknown',uses:[],originUrl:i.src})),...records].sort((a,b)=>Number(current(b))-Number(current(a)))
+ return [...extra.filter(i=>!isRetiredMedia(i,retired)&&!records.some(m=>m.src===i.src||m.originUrl===i.src)).map(i=>({id:'page:'+i.src,src:i.src,name:'',alt:i.label,category:'本頁使用',mime:i.pdf?'application/pdf':'image/unknown',uses:[],originUrl:i.src})),...records].sort((a,b)=>Number(current(b))-Number(current(a)))
 })
 const categories=computed(()=>['全部',...new Set(available.value.filter(i=>!i.linkedOnly).map(i=>i.category))])
 function current(i:any){return !!props.selected&&(i.src===props.selected||i.originUrl===props.selected)}
@@ -61,6 +62,6 @@ if(props.picking&&!local.value.length)scope.value=props.selected?'current':'all'
    </div>
   </button>
  </div>
- <p v-if="!filtered.length&&!pending" class="cms-empty">{{ scope==='page'?'本頁尚未使用這類素材。':scope==='current'?'這個欄位尚未選擇素材。':scope==='recent'?'尚無上傳的素材。':pdfMode?'此分類目前沒有符合範圍的 PDF。':'沒有符合的素材。' }}<button v-if="scope!=='all'" type="button" class="cms-button" @click="scope='all';category='全部';query=''">查看全部素材</button></p>
+ <p v-if="!filtered.length&&!pending" class="cms-empty">{{ scope==='page'?'本頁尚未使用這類素材。':scope==='current'?(retiredSelection?'這張舊圖已移出素材選項，請選擇其他圖片。':'這個欄位尚未選擇素材。'):scope==='recent'?'尚無上傳的素材。':pdfMode?'此分類目前沒有符合範圍的 PDF。':'沒有符合的素材。' }}<button v-if="scope!=='all'" type="button" class="cms-button" @click="scope='all';category='全部';query=''">查看全部素材</button></p>
  <div v-if="filtered.length>12" class="cms-actions cms-pagination"><button type="button" class="cms-button" :disabled="page===1" @click="page--">上一頁</button><span>{{ page }} / {{ Math.ceil(filtered.length/12) }} · 共 {{ filtered.length }} 筆</span><button type="button" class="cms-button" :disabled="page*12>=filtered.length" @click="page++">下一頁</button></div>
 </template>

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {mediaLibrary,mediaInCollection,mediaLocationSummary,pdfUseCategories,pdfMediaCategories,pdfCategoryLabels} from '../shared/cms/media-library.mjs'
+import {mediaLibrary,mediaInCollection,mediaLocationSummary,pdfUseCategories,pdfMediaCategories,pdfCategoryLabels,isRetiredMedia} from '../shared/cms/media-library.mjs'
 import seed from '../shared/cms/seed.json' with {type:'json'}
 const source=seed.find(d=>d.id==='view-pages-builders-catalogues'),data=structuredClone(source.data),schema=source.schema
 const image='/media/11111111-1111-1111-1111-111111111111',pdf='/media/22222222-2222-2222-2222-222222222222'
@@ -7,6 +7,14 @@ data.catalogues[0].cover=image;data.catalogues[0].pdfUrl=pdf
 const versions=[{id:source.id,schema,body:data,versionId:'pub',publishedId:'pub',draftId:'pub'}]
 const rows=[{id:image.slice(7),name:'cover',uses:[{documentId:source.id,state:'published'}]},{id:pdf.slice(7),name:'file',uses:[{documentId:source.id,state:'published'}]},{id:'33333333-3333-3333-3333-333333333333',name:'old',uses:[{documentId:source.id,state:'history'}]},{id:'44444444-4444-4444-4444-444444444444',name:'unmapped',uses:[{documentId:source.id,state:'published'}]},{id:'55555555-5555-5555-5555-555555555555',name:'upload',uses:[]}]
 const original=JSON.stringify({rows,versions}),result=mediaLibrary(rows,versions)
+const retired={id:'66666666-6666-6666-6666-666666666666',originUrl:'/section-3/service-process/breadcrumb-df.jpg',name:'breadcrumb-df.jpg',uses:[{documentId:'site-visuals',state:'published'}]}
+const retiredBefore=JSON.stringify(retired)
+assert(isRetiredMedia(retired))
+assert(isRetiredMedia({src:retired.originUrl+'?rev=2#preview'}))
+assert(isRetiredMedia({src:'/media/'+retired.id},[retired]),'A selected media ID must not reintroduce the retired image')
+assert(!isRetiredMedia({name:'breadcrumb-df.jpg',originUrl:'/uploads/custom-room.jpg'}),'Never retire a different image based only on its filename')
+assert(!isRetiredMedia({originUrl:'/section-3/store-songzhu.jpg'}),'The current store hero remains available')
+assert.equal(JSON.stringify(retired),retiredBefore,'Retiring a picker choice must preserve stored metadata and references')
 assert.equal(JSON.stringify({rows,versions}),original,'Read-only projection must never mutate original values')
 for(const m of result.slice(0,2)){
  assert.equal(m.usage,'published');assert(m.units.includes('builders'));assert(m.locations.length)

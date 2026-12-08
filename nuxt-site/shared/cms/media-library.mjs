@@ -27,6 +27,13 @@ export function pdfCategoryLabels(media){
  return pdfUseCategories.filter(c=>categories.includes(c.key)).map(c=>c.label)
 }
 const key=value=>typeof value==='string'?value.split(/[?#]/)[0]:''
+// Current article heroes use the store photo. Keep this retired template's bytes
+// and version references intact, but stop offering it in the media library.
+const retiredMediaSources=new Set(['/section-3/service-process/breadcrumb-df.jpg'])
+export function isRetiredMedia(media,records=[]){
+ const sources=[key(media.src),key(media.originUrl)].filter(Boolean)
+ return sources.some(src=>retiredMediaSources.has(src))||records.some(record=>retiredMediaSources.has(key(record.originUrl))&&sources.includes('/media/'+record.id))
+}
 const linkString=link=>link.path+'?'+new URLSearchParams(link.query).toString()
 
 // Read-only projection. Never infer that a published data reference proves a rendered image.
