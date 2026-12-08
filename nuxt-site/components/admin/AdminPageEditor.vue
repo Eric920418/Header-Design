@@ -743,4 +743,5 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
 .cms-knowledge-related-articles .cms-button{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left;}
 .cms-builder-series-common-settings>.cms-edit-form+.cms-edit-form{margin-top:24px;}
 .cms-partner-common-settings>.cms-edit-form+.cms-edit-form{margin-top:24px;}
+.cms-advantage-common-settings>.cms-edit-form+.cms-edit-form{margin-top:24px;}
 </style>
