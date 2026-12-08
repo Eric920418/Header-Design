@@ -1,3 +1,4 @@
+import {systemCabinetDocument,systemCabinetSections,systemCabinetSectionTitle,withSystemCabinetSections} from '../shared/cms/system-cabinet-sections.mjs'
 import {newsCategoryDocument,newsOverviewEntry,effectiveNewsOverviewBody} from '../shared/cms/news-categories.mjs'
 import {knowledgeRelatedDocument,knowledgeRelatedBlock,knowledgeRelatedHref,knowledgeRelatedFields,knowledgeRelatedHeading,knowledgeRelatedArticles,effectiveKnowledgeRelatedBody} from '../shared/cms/knowledge-related.mjs'
 import {knowledgeListDocument,knowledgeListBlock,knowledgeListFields,knowledgeListHeading,knowledgeListSchema,knowledgeListEnglishTitle,withKnowledgeListEnglishTitle,knowledgeListArticleIds,knowledgeListArticles,withKnowledgeListArticleIds,knowledgeListSelectionPath} from '../shared/cms/knowledge-list-heading.mjs'
@@ -1400,4 +1401,25 @@ const previewField=builderCatalogueCards.fields.find(f=>f.path==='copy.previewBu
  }
  assert.equal(JSON.stringify(doc.body),original)
  console.log('PASS common overview entry: defaults without phantom changes, one canonical owner, exact review values, legal scoped updates, three article-header targets and unchanged category/content data')
+}
+
+{
+ const doc=docs.find(d=>d.id===systemCabinetDocument),page=pageEditors.find(p=>p.id==='knowledge'),blocks=workbenchBlocks('knowledge',pageBlocks(page,docs)),body=structuredClone(doc.body),snapshot=JSON.stringify(body),sections=systemCabinetSections(body)
+ assert.equal(sections.length,5);assert.deepEqual(sections.map(s=>s.id),['system-cabinet-importance','system-cabinet-materials','system-cabinet-steps','system-cabinet-cases','system-cabinet-closing'])
+ assert.deepEqual(withSystemCabinetSections(body,sections,body),body);assert.equal(Object.hasOwn(body,'articleSections'),false)
+ const next=withSystemCabinetSections(body,[sections[1],sections[0],...sections.slice(2)],body)
+ validate(next,doc.schema);checkPageBody(page,doc.id,body,next,doc.schema)
+ const changes=pageChanges(blocks,[doc],{[doc.id]:body},{[doc.id]:next});assert.equal(changes.length,1);assert.equal(changes[0].kind,'order');assert.match(changes[0].before,/材質重點 → 板材比較表/)
+ assert.deepEqual(changeImpacts(changes).map(i=>i.href),['/knowledge/design/systemcabinet#system-cabinet-title'])
+ assert.deepEqual(withSystemCabinetSections(next,sections,body),body)
+ const custom={id:'new-paragraph',kind:'content',content:{heading:'新增測試段落',paragraphs:['保留原段落'],image:{src:'/section-1/kitchen-guide/system-cabinet.jpg',alt:'測試圖片'},points:[{title:'重點',paragraphs:['重點文字'],url:'/knowledge'}]}}
+ const added=withSystemCabinetSections(body,[sections[0],custom,...sections.slice(1)],body);validate(added,doc.schema);assert.equal(systemCabinetSectionTitle(custom),custom.content.heading)
+ assert.equal(systemCabinetSections(added)[1].content.points[0].url,'/knowledge');assert.deepEqual(withSystemCabinetSections(added,sections,body),body)
+ validate({...body,articleSections:[]},doc.schema);assert.equal(systemCabinetSections({articleSections:[]}).length,0)
+ assert.throws(()=>validate({...body,articleSections:[sections[0],sections[0]]},doc.schema),/識別碼重複/)
+ assert.throws(()=>validate({...body,articleSections:[{...sections[0],id:'wrong-source'}]},doc.schema),/原有段落/)
+ assert.throws(()=>validate({...body,articleSections:[{id:'new',kind:'content'}]},doc.schema),/需要識別碼與內容/)
+ assert.throws(()=>validate({...body,articleSections:[{...custom,content:{paragraphs:['x'.repeat(30001)]}}]},doc.schema),/最多 30000 字/)
+ assert.equal(JSON.stringify(body),snapshot);assert.deepEqual(next.copy,body.copy);assert.deepEqual(next.designStyleLinks,body.designStyleLinks)
+ console.log('PASS system-cabinet sections: unchanged legacy references, true order impact, empty/add/remove, exact unset restoration, complete content validation and no copied source data')
 }

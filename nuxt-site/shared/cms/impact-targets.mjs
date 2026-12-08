@@ -54,6 +54,7 @@ const visuals = {
 }
 
 export function fieldImpacts({ documentId, path = '', category, slug, rowId, blockHref }, context = {}, previous, next) {
+ if(documentId==='view-pages-knowledge-design-systemcabinet'&&path.startsWith('articleSections'))return[target('系統櫃文章 → 文章內容與順序','/knowledge/design/systemcabinet#system-cabinet-title')]
  if(documentId===knowledgeRelatedDocument&&isKnowledgeRelatedField(path)&&path!=='copy.moreDestination')return[target('知識文章 → 文章下方延伸閱讀',knowledgeRelatedHref)]
  if(documentId===knowledgeListDocument&&(isKnowledgeListHeading(path)||isKnowledgeListSelection(path)))return[target('廚房裝修指南列表 → 文章清單上方','/knowledge#kitchen-guide-heading')]
  if(documentId==='view-pages-service-process'&&serviceHeadingPaths.includes(path))return[target('服務流程 → 介紹標題與英文標籤','/service-process#service-intro-title')]

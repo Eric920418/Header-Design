@@ -1,4 +1,5 @@
 import {effectiveBuilderCommonBody} from './builder-common.mjs'
+import {systemCabinetDocument,effectiveSystemCabinetBody} from './system-cabinet-sections.mjs'
 import {effectiveBuilderBrandsBody} from './builder-brands.mjs'
 import {effectiveFranchiseNewsBody} from './franchise-news-headings.mjs'
 import {effectiveFranchiseFaqBody} from './franchise-faq.mjs'
@@ -71,6 +72,8 @@ export function contentChanges(previous,next,schema,path='',labels=[]){
 }
 
 export function pageChanges(blocks,documents,previous,next,context={}){
+ previous={...previous,[systemCabinetDocument]:effectiveSystemCabinetBody(systemCabinetDocument,previous[systemCabinetDocument])}
+ next={...next,[systemCabinetDocument]:effectiveSystemCabinetBody(systemCabinetDocument,next[systemCabinetDocument])}
  previous=Object.fromEntries(Object.entries(previous).map(([id,body])=>[id,effectiveNewsOverviewBody(id,effectiveBreadcrumbBody(id,body))]))
  next=Object.fromEntries(Object.entries(next).map(([id,body])=>[id,effectiveNewsOverviewBody(id,effectiveBreadcrumbBody(id,body))]))
  previous={...previous,[knowledgeListDocument]:effectiveKnowledgeListBody(knowledgeListDocument,previous[knowledgeListDocument])}

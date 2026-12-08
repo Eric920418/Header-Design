@@ -16,7 +16,7 @@ function update(path:string,value:any){emit('update:modelValue',updateArticleFie
 </script>
 <template>
  <div class="cms-article-form">
-  <template v-for="name in main" :key="name"><AdminFields v-if="field(name)" :model-value="valueAt(modelValue,name)" :schema="field(name)" :document-id="documentId" :path="`${path}.${name}`" @update:model-value="update(name,$event)" /></template>
+  <template v-for="name in main" :key="name"><slot v-if="name==='detail.sections'" name="article-content"><AdminFields v-if="field(name)" :model-value="valueAt(modelValue,name)" :schema="field(name)" :document-id="documentId" :path="`${path}.${name}`" @update:model-value="update(name,$event)" /></slot><AdminFields v-else-if="field(name)" :model-value="valueAt(modelValue,name)" :schema="field(name)" :document-id="documentId" :path="`${path}.${name}`" @update:model-value="update(name,$event)" /></template>
   <AdminFields v-if="schema.fields.enabled" :model-value="modelValue.enabled" :schema="schema.fields.enabled" :document-id="documentId" :path="`${path}.enabled`" @update:model-value="update('enabled',$event)" />
   <details v-if="extra.length" class="cms-secondary cms-article-extra"><summary>補充設定：內頁圖片、日期格式與相關連結</summary><div class="cms-article-form"><AdminFields v-for="name in extra" :key="name" :model-value="valueAt(modelValue,name)" :schema="field(name)" :document-id="documentId" :path="`${path}.${name}`" @update:model-value="update(name,$event)" /></div></details>
  </div>

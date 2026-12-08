@@ -5,6 +5,7 @@ import {firstImage,rowName} from './workflow.mjs'
 import {blockThumbnail,pageFieldValue,valueAt,withValue,desktopCatalogueFields,usesDesktopCatalogue} from './page-editors.mjs'
 import {decoratePosition,franchiseMarqueeRows,franchiseSupportImageFallback,franchiseSupportImagePath,pagePositions,positionImage} from './positions.mjs'
 import {builderHomeOneDocument,builderHomeOneImage,builderHomeOneImages} from './builder-home-one.mjs'
+import {systemCabinetSectionTitle} from './system-cabinet-sections.mjs'
 
 const home=[
  ['主視覺輪播','首頁輪播圖片','首頁圖片、標題與連結','hero'],
@@ -101,6 +102,7 @@ export function freshArticleValue(value,schema){
  return schema.type==='string'?schema.enum?.[0]||'':value
 }
 export function itemCaption(value,index,schema={}){
+ if(schema.editor==='system-cabinet-sections')return systemCabinetSectionTitle(value)
  if(typeof value!=='object')return schema.item?.format==='media'?'圖片 '+(index+1):String(value||'文字 '+(index+1))
  if(value?.year)return String(value.year)+' 年'
  if(Array.isArray(value?.value)&&Array.isArray(value?.lines))return value.value.join(' ')+' · '+value.lines[0]

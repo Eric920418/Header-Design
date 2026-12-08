@@ -31,6 +31,7 @@ import {focusedSharedSetting,newsSharedGroups,newsSharedGroup} from '~/shared/cm
 import {focusedLinkSetting,linkSettingLocation} from '~/shared/cms/link-settings.mjs'
 import {knowledgeRelatedBlock,knowledgeRelatedHref,knowledgeRelatedArticles} from '~/shared/cms/knowledge-related.mjs'
 import {knowledgeListDocument,knowledgeListSelectionPath,knowledgeListEnglishTitle,withKnowledgeListEnglishTitle,withKnowledgeListArticleIds,knowledgeListArticles} from '~/shared/cms/knowledge-list-heading.mjs'
+import {systemCabinetDocument,systemCabinetSectionsPath,systemCabinetSections,withSystemCabinetSections} from '~/shared/cms/system-cabinet-sections.mjs'
 import {publicContent} from '~/shared/cms/public-content.mjs'
 const props=defineProps<{id:string}>()
 const route=useRoute(),router=useRouter(),{api,session,message}=useCmsAdmin()
@@ -94,6 +95,11 @@ const knowledgeRelated=computed(()=>active.value?.id===knowledgeRelatedBlock)
 const relatedArticles=computed(()=>knowledgeRelatedArticles(pageData.value?.positionPresentation?.knowledgeListArticles||[]))
 function relatedArticleEditor(id:string){const link=pageEditorLink('knowledge',route.query,'knowledge:文章管理');return {...link,query:{...link.query,list:'knowledge-articles:items',item:id}}}
 const systemCabinetFields=computed(()=>knowledgeArticles.value?active.value.fields.filter((f:any)=>isSystemCabinetDocument(f.documentId)):[])
+const systemCabinetEditor=ref<any>()
+const systemCabinetSectionsField=computed(()=>systemCabinetFields.value.find((f:any)=>f.path===systemCabinetSectionsPath))
+function updateSystemCabinetSections(sections:any[]){bodies.value={...bodies.value,[systemCabinetDocument]:withSystemCabinetSections(bodies.value[systemCabinetDocument],sections,baseline.value[systemCabinetDocument])}}
+function selectSystemCabinetSection(value:any){focusedGroup.value=value.group;focusedDocument.value=value.documentId;focusedField.value=value.path}
+function setSystemCabinetEditor(value:any){systemCabinetEditor.value=value}
 const knowledgeSection=computed(()=>legacyKnowledgeSection(route.query.block))
 const basePositionBlock=computed(()=>{
  const original=storeCaseContentPosition(active.value,workbench.selection.value,focusedField.value,bodies.value['data-storeCases']?.storeCases)
@@ -134,6 +140,10 @@ const basePositionBlock=computed(()=>{
  if(regionField.value)return {...block,storeRegion:storeRegion.value,previewPage:`/gallery?region=${encodeURIComponent(storeRegion.value)}#gallery-filter-title`}
  if(seriesPart.value&&block)return {...block,name:seriesPart.value.name,seriesPart:seriesPart.value.id}
  if(knowledgeArticles.value){
+  if(workbench.selection.value?.value?.slug==='systemcabinet'&&focusedDocument.value===systemCabinetDocument&&focusedField.value.startsWith('articleSections.')){
+   const section=systemCabinetSections(bodies.value[systemCabinetDocument])[Number(focusedField.value.split('.')[1])]
+   if(section?.kind==='content')return {...block,name:'文章內文',systemSection:section.content,previewPage:knowledgeArticlePath+'#cms-system-section-'+section.id,fields:[]}
+  }
   const articleFocus=knowledgeArticleFocus(workbench.selection.value,focusedField.value)
   if(articleFocus)return {...block,fields:block.fields.filter((f:any)=>!isSystemCabinetDocument(f.documentId)),previewPage:articleFocus.href}
   const group=focusedGroup.value||knowledgeSection.value
@@ -279,9 +289,8 @@ function restoreSystemCabinet(){
  for(const field of systemCabinetFields.value)update(field,pageFieldValue(baseline.value,field))
 }
 function focusSystemCabinet(group=''){
- const section=formRoot.value?.querySelector('.cms-knowledge-article-sections')
- const target=group?section?.querySelector<HTMLElement>(`[data-position-group="${CSS.escape(group)}"] > summary`):section?.querySelector<HTMLElement>('h3')
- target?.focus()
+ if(group==='系統櫃文章返回按鈕'){formRoot.value?.querySelector<HTMLElement>('[data-position-group="系統櫃文章返回按鈕"] > summary')?.focus();return}
+ systemCabinetEditor.value?.open(group)
 }
 watch([knowledgeSection,workbench.editing],async ([group,editing])=>{
  if(!group||editing!=='knowledge-articles:items')return
@@ -394,7 +403,7 @@ async function focusError(){const issue=fieldErrors.value[0];if(!issue)return;co
  if(!ids)return true
  const index=Number(issue.path.slice(f.path.length+1).split('.')[0])
  return recentArticleIndexes(pageFieldValue(bodies.value,f),ids).includes(index)
- }));if(block&&(!seriesPart.value||block.id!==active.value?.id))await selectBlock(block.id);const part=seriesPart.value&&issue.documentId==='data-kitchenSeries'&&sectionForSeriesField(issue.path);if(part)await chooseLocation(part.id);if(issue.documentId===headerId&&desktopCatalogueFields.includes(issue.path))await openCatalogueEditor();if(props.id==='knowledge'&&!active.value?.secondary&&isSystemCabinetDocument(issue.documentId)){const field=systemCabinetFields.value.find((f:any)=>f.documentId===issue.documentId&&(issue.path===f.path||issue.path.startsWith(f.path+'.')));await openSystemCabinet('knowledge:'+(field?.formGroup||'系統櫃材質重點'))}
+ }));if(block&&(!seriesPart.value||block.id!==active.value?.id))await selectBlock(block.id);const part=seriesPart.value&&issue.documentId==='data-kitchenSeries'&&sectionForSeriesField(issue.path);if(part)await chooseLocation(part.id);if(issue.documentId===headerId&&desktopCatalogueFields.includes(issue.path))await openCatalogueEditor();if(props.id==='knowledge'&&!active.value?.secondary&&isSystemCabinetDocument(issue.documentId)){const field=systemCabinetFields.value.find((f:any)=>f.documentId===issue.documentId&&(issue.path===f.path||issue.path.startsWith(f.path+'.')));await openSystemCabinet('knowledge:'+(field?.formGroup||'系統櫃材質重點'));if(issue.path.startsWith('articleSections.')){await nextTick();await nextTick();systemCabinetEditor.value?.openPath(issue.path)}}
  if(homeStoreField.value&&issue.documentId===HOME_STORES_ID&&issue.path.startsWith('stores.')){const store=bodies.value[HOME_STORES_ID]?.stores?.[Number(issue.path.split('.')[1])];if(store)selectStoreRegion(store.region)}
  if(regionField.value&&issue.documentId===regionField.value.documentId&&issue.path.startsWith('regionCities.'))selectStoreRegion(issue.path.split('.')[1])
  await nextTick();await nextTick();const input=formRoot.value?.querySelector<HTMLElement>('[aria-invalid=true]');for(let p=input?.parentElement;p;p=p.parentElement)if(p instanceof HTMLDetailsElement)p.open=true;input?.focus()}
@@ -538,16 +547,16 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" :series-part="seriesPart.id" @update:model-value="update(f,$event)" />
    </div><div v-else-if="knowledgeArticles&&f.documentId==='knowledge-articles'" class="cms-block-field">
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" :has-related-changes="systemCabinetChanged" @update:model-value="update(f,$event)" @cancel-related="restoreSystemCabinet">
-     <template #item-actions="{row}"><button v-if="row.value.slug==='systemcabinet'" type="button" class="cms-button" @click="focusSystemCabinet()">跳到專題內文</button></template>
+     <template #item-actions="{row}"><button v-if="row.value.slug==='systemcabinet'" type="button" class="cms-button" @click="focusSystemCabinet()">跳到文章內容</button></template>
+     <template #article-content="{row}">
+      <AdminSystemCabinetSections v-if="row.value.slug==='systemcabinet'&&systemCabinetSectionsField" :ref="setSystemCabinetEditor" :body="bodies[systemCabinetDocument]" :schema="systemCabinetSectionsField.schema" :bodies="bodies" :groups="systemCabinetGroups" :open-group="knowledgeSection" @update:model-value="updateSystemCabinetSections" @update:field="update" @section-focus="selectSystemCabinetSection" />
+      <AdminFields v-else :model-value="row.value.detail.sections" :schema="{...f.schema.item.fields.detail.fields.sections,label:'文章內文',newItemLabel:'段落'}" :document-id="f.documentId" :path="`${f.path}.${row.index}.detail.sections`" @update:model-value="update(f,pageFieldValue(bodies,f).map((item:any,index:number)=>index===row.index?{...item,detail:{...item.detail,sections:$event}}:item))" />
+     </template>
      <template #item-settings="{row}">
-      <section v-if="row.value.slug==='systemcabinet'" class="cms-knowledge-article-sections">
-       <h3 tabindex="-1">系統櫃專題內文</h3>
-       <p class="cms-field-help">選擇文章的段落，就能修改該處的文字、圖片和連結。</p>
-       <details v-for="group in systemCabinetGroups" :key="group.key" class="cms-secondary" :data-position-group="group.key" :open="knowledgeSection===group.key">
-        <summary>{{ group.title }}</summary>
-        <AdminFields v-for="field in group.fields" :key="field.documentId+':'+field.path" :model-value="pageFieldValue(bodies,field)" :schema="field.schema" :document-id="field.documentId" :path="field.path" :label="field.schema.type==='object'?field.label:undefined" @update:model-value="update(field,$event)" />
-       </details>
-      </section>
+      <details v-if="row.value.slug==='systemcabinet'" class="cms-secondary" data-position-group="系統櫃文章返回按鈕" :open="knowledgeSection==='系統櫃文章返回按鈕'">
+       <summary>文章上方的返回連結</summary>
+       <AdminFields v-for="field in systemCabinetGroups.find(group=>group.key==='系統櫃文章返回按鈕')?.fields||[]" :key="field.path" :model-value="pageFieldValue(bodies,field)" :schema="field.schema" :document-id="field.documentId" :path="field.path" @update:model-value="update(field,$event)" />
+      </details>
      </template>
     </AdminItems>
    </div><div v-else-if="caseManagement&&f.documentId==='custom-cases'" class="cms-block-field">

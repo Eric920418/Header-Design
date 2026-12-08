@@ -200,6 +200,12 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
     </template>
     <template v-else><h3>{{ knowledgeArticle.summary?.title }}</h3><AdminThumbnail :src="knowledgeArticle.detail.cover?.src||knowledgeArticle.summary?.cover" :alt="knowledgeArticle.detail.cover?.alt||knowledgeArticle.summary?.title" class="cms-scene-wide-image" /></template>
    </div>
+   <div v-else-if="block.systemSection" class="cms-system-cabinet-section-preview">
+    <h3 v-if="block.systemSection.heading">{{ block.systemSection.heading }}</h3>
+    <p v-for="(paragraph,index) in block.systemSection.paragraphs" :key="index">{{ paragraph }}</p>
+    <AdminThumbnail v-if="block.systemSection.image?.src" :src="block.systemSection.image.src" :alt="block.systemSection.image.alt" class="cms-scene-wide-image" />
+    <section v-for="(point,index) in block.systemSection.points" :key="index"><h4>{{ point.title }}</h4><small v-if="point.url">{{ point.url }}</small><AdminThumbnail v-if="point.image?.src" :src="point.image.src" :alt="point.image.alt" class="cms-scene-wide-image" /><p v-for="(paragraph,paragraphIndex) in point.paragraphs" :key="paragraphIndex">{{ paragraph }}</p></section>
+   </div>
    <p v-else-if="scene.kind==='inactive'" class="cms-scene-a11y">官網目前沒有顯示區塊，這些設定不會出現在頁面上。</p>
 
    <div v-else-if="scene.kind==='knowledge-article-label'" class="cms-knowledge-article-label-preview">

@@ -97,6 +97,7 @@ const copyGroups={
  'knowledge-index':[['主視覺標題',{text1:'主視覺標題'}],['廚房裝修指南列表頁',Object.fromEntries(Object.entries(knowledgeListFields).map(([key,field])=>[key,field.label]))]],
  'knowledge-design-slug-':[['文章底部返回按鈕',{field1:'前往頁面',text2:'按鈕文字'}],['文章下方延伸閱讀',{...Object.fromEntries(Object.entries(knowledgeRelatedFields).map(([key,field])=>[key,field.label])),moreDestination:'前往頁面'}]],
  'knowledge-design-systemcabinet':[
+  ['系統櫃文章內文',{articleSections:'文章內容'}],
   ['系統櫃文章返回按鈕',{field1:'前往頁面',text2:'按鈕文字'}],['系統櫃材質重點',{text3:'段落標題'}],
   ['系統櫃板材比較',{text4:'段落標題',text5:readingField('板材比較表','表格說明'),text6:'材質欄位名稱',text7:'手機滑動提示文字'}],
   ['系統櫃挑選步驟',{text8:'段落標題',text9:'介紹文字',text10:'色彩建議連結前文字',text11:'色彩建議連結後文字',text12:'門板造型說明',text13:'系列推薦前的文字',field14:'系列推薦前往頁面'}],
@@ -316,6 +317,7 @@ export function positionGroup(page,id,path){
   if(path==='brochurePages'||path==='FRANCHISE_BROCHURE_URL')return '型錄管理'
  }
  if(id===view('knowledge-design-systemcabinet')&&['designStyleLinks','kitchenSeriesLinks'].includes(path))return '系統櫃挑選步驟'
+ if(id===view('knowledge-design-systemcabinet')&&path==='articleSections')return '系統櫃文章內文'
  return positionField(id,path)?.name||dataGroups[id]?.[path]
 }
 export function decoratePosition(page,block){

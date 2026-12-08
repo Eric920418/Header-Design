@@ -7,6 +7,7 @@ import { HOME_GALLERY_ID } from '../../shared/cms/gallery-cases.mjs'
 import { HOME_STORES_ID, storeLocationIssue } from '../../shared/cms/store-location.mjs'
 import { caseLibrary, validateGalleryCases } from './case-library.mjs'
 import {contentAliases,publicContent} from '../../shared/cms/public-content.mjs'
+import {systemCabinetSectionIssue} from '../../shared/cms/system-cabinet-sections.mjs'
 export {contentAliases}
 export function safeLink(value) {
  if(typeof value!=='string'||value.length>2000||/[\u0000-\u001f\\]/.test(value)) return false
@@ -28,7 +29,8 @@ export function validate(value,schema,path='內容') {
  if(schema.type==='array'){
   if(!Array.isArray(value)||value.length<(schema.min||0)||value.length>2000)fail(400,`${path} 項目數不符（至少 ${schema.min||0} 項）`)
   if(schema.uniqueItems&&new Set(value.map(item=>JSON.stringify(item))).size!==value.length)fail(400,`${path} 不可包含重複項目`)
-  const ids=new Set();for(const [i,v] of value.entries()){validate(v,schema.item,`${path}[${i+1}]`);const id=v?.id??v?.slug;if(id!==undefined){if(ids.has(String(id)))fail(400,`${path} 識別碼重複`);ids.add(String(id))}}return
+  const ids=new Set();for(const [i,v] of value.entries()){validate(v,schema.item,`${path}[${i+1}]`);const id=v?.id??v?.slug;if(id!==undefined){if(ids.has(String(id)))fail(400,`${path} 識別碼重複`);ids.add(String(id))}}
+  if(schema.editor==='system-cabinet-sections'){const issue=systemCabinetSectionIssue(value);if(issue)fail(400,path+issue)}return
  }
  if(schema.type==='object'){
   if(!value||typeof value!=='object'||Array.isArray(value))fail(400,`${path} 必須是物件`)
