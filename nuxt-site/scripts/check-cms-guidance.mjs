@@ -44,6 +44,11 @@ assert.equal(galleryCopy.label,'標題與按鈕設定')
 assert.deepEqual(['text2','text3','field4','text5'].map(key=>galleryCopy.fields[key].label),['區塊英文標籤','區塊中文主標題','按鈕連結','按鈕文字'])
 assert.equal(Object.keys(galleryCopy.fields)[Object.keys(galleryCopy.fields).indexOf('text5')+1],'field4')
 const blocks=pageEditors.flatMap(page=>pageBlocks(page,seed))
+const visualSource=seed.find(d=>d.id==='site-visuals'),visualBefore=JSON.stringify(visualSource)
+assert(editingSchema(visualSource.schema,'site-visuals').fields.images.fields.asset_98d304fd.hidden,'Retired breadcrumb background must not be editable')
+assert(!blocks.some(b=>b.fields.some(f=>f.documentId==='site-visuals'&&f.path==='images.asset_98d304fd')),'Retired background must not appear in editor fields or position previews')
+assert.deepEqual(blocks.find(b=>b.id==='visuals:品牌與服務背景').fields.map(f=>f.path),['images.asset_44761f00','images.asset_9b0c0f62','images.asset_73c853de','images.asset_809f4bbe','images.asset_daa09d8d'],'Keep the other five backgrounds in their original order')
+assert.equal(JSON.stringify(visualSource),visualBefore,'Retiring an editor field must preserve the stored schema and original image value')
 for(const field of blocks.flatMap(block=>block.fields)){
  if(!/替代文字/.test(copyFields[field.documentId]?.[field.path]?.label||''))continue
  assert(field.schema.imageReading&&field.schema.advanced,field.documentId+':'+field.path)

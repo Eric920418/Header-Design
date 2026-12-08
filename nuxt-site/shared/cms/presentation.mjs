@@ -166,6 +166,7 @@ export function placeDestinations(fields, keyOf, afterOf) {
 
 export function fieldPresentation(resourceId,path,schema={}){
  const normalized=path.replace(/^\./,'').replace(/\.\d+(?=\.|$)/g,'.*'),key=normalized.split('.').at(-1)
+ if(resourceId==='site-visuals'&&normalized==='images.asset_98d304fd')return{hidden:true}
  if(isRetiredNewsCategoryField(resourceId,normalized))return{hidden:true}
  if(resourceId==='view-pages-news-index'&&normalized.startsWith('newsOverviewEntry'))return{label:schema.label,singleLine:schema.singleLine}
  const located=fieldLocationPresentation(resourceId,normalized);if(located)return located
