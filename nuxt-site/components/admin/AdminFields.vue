@@ -3,10 +3,10 @@ import {fixedDestinationName} from '~/shared/cms/link-settings.mjs'
 import {imageDescriptionTitle} from '~/shared/cms/auxiliary-labels.mjs'
 import {imageReadingHelp} from '~/shared/cms/presentation.mjs'
 
-const props=defineProps<{modelValue:any;schema:any;label?:string;path?:string;documentId?:string}>()
+const props=defineProps<{modelValue:any;schema:any;label?:string;path?:string;documentId?:string;errorPaths?:string[]}>()
 const emit=defineEmits<{'update:modelValue':[value:any]}>()
 const picker=ref(false),title=computed(()=>props.schema.label||'內容項目'),hintId=useId(),errors=inject<any>('cms-field-errors',ref([]))
-const fieldError=computed(()=>errors.value?.find((e:any)=>e.documentId===props.documentId&&e.path===(props.path||'').replace(/^\./,''))?.message)
+const fieldError=computed(()=>errors.value?.filter((e:any)=>e.documentId===props.documentId&&[(props.path||'').replace(/^\./,''),...props.errorPaths||[]].includes(e.path)).map((e:any)=>e.message).join('；'))
 const fields=computed(()=>Object.entries(props.schema.fields||{}).filter(([,s]:any)=>!Object.hasOwn(s,'fixed')&&!s.hidden) as [string,any][])
 const contentFields=computed(()=>fields.value.filter(([,field])=>!field.imageReading))
 const imageReadingFields=computed(()=>fields.value.filter(([,field])=>field.imageReading))

@@ -55,7 +55,7 @@ export const remainingHomeHeadings = {
   [HOME_STORES_ID]: {
     englishLead: {label:headingLabels.englishLead, value:'Explore Our'},
     englishTitleFirst: {label:headingLabels.englishTitleFirst, value:'Find Us '},
-    // The gold span is part of the first English title line; retain its original key and value.
+    // Retain both legacy segments while the editor presents one English title line.
     englishTitleSecond: {label:headingLabels.englishTitleFirst, value:'Stores At'},
     englishTitleThird: {label:'區塊英文主標題（第三段）', value:'SAKURA KITCHEN'},
   },
@@ -63,6 +63,25 @@ export const remainingHomeHeadings = {
 
 export function homeRemainingHeading(id, copy = {}) {
   return Object.fromEntries(Object.entries(remainingHomeHeadings[id] || {}).map(([key, field]) => [key, copy[key] ?? field.value]))
+}
+
+export function homeStoreEnglishFirstTitle(copy = {}) {
+  const heading = homeRemainingHeading(HOME_STORES_ID, copy)
+  return heading.englishTitleFirst + heading.englishTitleSecond
+}
+
+export function withHomeStoreEnglishFirstTitle(copy, value, original = copy) {
+  const next = {...copy}
+  if (value === homeStoreEnglishFirstTitle(original)) {
+    for (const key of ['englishTitleFirst', 'englishTitleSecond']) {
+      if (Object.hasOwn(original, key)) next[key] = original[key]
+      else delete next[key]
+    }
+  } else {
+    next.englishTitleFirst = value
+    next.englishTitleSecond = ''
+  }
+  return next
 }
 
 export function homeHeadingSchema(id, schema) {

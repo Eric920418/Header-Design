@@ -9,7 +9,7 @@ import {workspaceInput} from '../server/cms/workspaces.mjs'
 import {pageEditors,pageEditor,pageBlocks,legacyPage,legacyPageLink,pageEditorLink,searchPages,pageSummary,valueAt,withValue,pageFieldValue} from '../shared/cms/page-editors.mjs'
 import {checkPageBody,pageEditorInput,editorSchema,changePageEditor} from '../server/cms/page-editors.mjs'
 import {validate} from '../server/cms/content.mjs'
-import {HOME_PROJECT_ID,HOME_SERVICES_ID,homeProjectHeading,homeServicesHeading} from '../shared/cms/home-headings.mjs'
+import {HOME_PROJECT_ID,HOME_SERVICES_ID,homeProjectHeading,homeServicesHeading,homeStoreEnglishFirstTitle,withHomeStoreEnglishFirstTitle} from '../shared/cms/home-headings.mjs'
 import {hasPageChanges,pageChanges} from '../shared/cms/changes.mjs'
 const seed=JSON.parse(await readFile(new URL('../shared/cms/seed.json',import.meta.url)))
 assert.deepEqual(['copy.field1','copy.text2','copy.text3','copy.text4'].map(path=>fieldPresentation('view-pages-privacy',path).label),['頁面英文標題','條款介紹文字','最後修訂日期','公司名稱'])
@@ -81,6 +81,20 @@ const heroDoc=pageDocuments.find(d=>d.id==='view-components-home-HomeHero'),hero
 heroNext.slides[0].image='/kitchen-styles/basic-plus.jpg';heroNext.slides[0].mobileImage='/kitchen-styles/basic-plus.jpg'
 checkPageBody(pageEditor('home'),heroDoc.id,heroDoc.body,heroNext,heroDoc.schema)
 const locationDoc=pageDocuments.find(d=>d.id==='view-components-home-HomeStoreLocation'),locationNext=structuredClone(locationDoc.body)
+const originalStoreCopy=structuredClone(locationDoc.body.copy),storeTitle=homeStoreEnglishFirstTitle(originalStoreCopy)
+assert.equal(storeTitle,'Find Us Stores At')
+assert.deepEqual(withHomeStoreEnglishFirstTitle(originalStoreCopy,storeTitle),originalStoreCopy,'Opening the unified field cannot create pending changes')
+for(const title of ['Discover  Our Stores 在台灣','', ' Find Us Stores At ']){
+ const nextCopy=withHomeStoreEnglishFirstTitle(originalStoreCopy,title,originalStoreCopy)
+ assert.equal(homeStoreEnglishFirstTitle(nextCopy),title,'Unified editing must preserve every entered character')
+ const body={...locationDoc.body,copy:nextCopy}
+ checkPageBody(homePage,locationDoc.id,locationDoc.body,body,locationDoc.schema)
+ validate(body,locationDoc.schema)
+ assert.deepEqual(withHomeStoreEnglishFirstTitle(nextCopy,storeTitle,originalStoreCopy),originalStoreCopy,'Restoring the displayed title must restore both original stored segments')
+}
+assert.deepEqual(locationDoc.body.copy,originalStoreCopy,'Heading adapters cannot mutate stored content')
+assert.deepEqual(withHomeStoreEnglishFirstTitle({},homeStoreEnglishFirstTitle({})),{},'Legacy default-only versions must remain unchanged')
+console.log('PASS one store-title input: immutable original segments, exact blank/space/Unicode edits, valid original schema and lossless restoration')
 locationNext.stores[0].region='中部';locationNext.stores[0].city='臺中市';checkPageBody(pageEditor('home'),locationDoc.id,locationDoc.body,locationNext,locationDoc.schema)
 const changedRegions=structuredClone(locationNext)
 changedRegions.regions['中部'].pop()

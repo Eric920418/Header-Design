@@ -1258,7 +1258,7 @@
 .cms .cms-home-store-heading small{font-size:10px;}
 .cms .cms-home-store-heading strong,.cms .cms-home-store-english{font-size:20px;line-height:1.2;}
 .cms .cms-home-store-english{white-space:pre-wrap;}
-.cms .cms-home-store-english>span:last-child{color:#b28b4f;}
+.cms .cms-home-store-english,.cms .cms-home-store-heading strong{color:#CAA05C;}
 .cms .cms-home-store-layout{display:grid;gap:12px;min-width:0;}
 .cms .cms-home-store-map{height:230px;overflow:hidden;border-radius:12px;min-width:0;}
 .cms .cms-home-store-information{min-width:0;overflow-wrap:anywhere;}

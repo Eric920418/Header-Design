@@ -133,9 +133,9 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           <h2 id="store-location-heading" v-reveal="{ anim: 'opalMoveLeft', delay: 100 }" class="store-location-title">
             <span class="bilingual-heading-lead"><span class="store-location-title__eyebrow">{{ heading.englishLead }}</span>
             <span class="store-location-title__chinese"><InternalHeadingText :text="cmsCopy.copy.text2" /></span></span>
-            {{ ' ' }}<span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText :text="heading.englishTitleFirst" /><span class="text-[#CAA05C]"><InternalHeadingText :text="heading.englishTitleSecond" /></span></span><br />
+            {{ ' ' }}<span class="bilingual-heading-english" style="color: #CAA05C"><InternalHeadingText :text="heading.englishTitleFirst" /><InternalHeadingText :text="heading.englishTitleSecond" /></span><br />
             <span class="store-location-title__chinese bilingual-heading-chinese-part"><InternalHeadingText :text="cmsCopy.copy.text3" /></span>
-            {{ ' ' }}<span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText :text="heading.englishTitleThird" /></span>
+            {{ ' ' }}<span class="bilingual-heading-english" style="color: #CAA05C"><InternalHeadingText :text="heading.englishTitleThird" /></span>
           </h2>
         </div>
       </div>

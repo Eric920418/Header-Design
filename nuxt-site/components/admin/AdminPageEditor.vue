@@ -21,6 +21,7 @@ import {FRANCHISE_FAQ_DISPLAY_LIMIT} from '~/data/franchise'
 import {knowledgeArticleFocus,knowledgeArticlePath,knowledgeArticleSections,knowledgeSharedSections,isSystemCabinetDocument,legacyKnowledgeSection} from '~/shared/cms/knowledge-editor.mjs'
 import {seriesEditorSections,seriesEditorSection,sectionForSeriesField} from '~/shared/cms/series-editor.mjs'
 import {HOME_STORES_ID,homeStoreListSchema,storeRegionCities} from '~/shared/cms/store-location.mjs'
+import {homeStoreEnglishFirstTitle,withHomeStoreEnglishFirstTitle} from '~/shared/cms/home-headings.mjs'
 import {builderHomeOneDocument,builderHomeOneImage,builderHomeOneImages} from '~/shared/cms/builder-home-one.mjs'
 import {storeCaseContentPosition} from '~/shared/cms/store-case-content.mjs'
 import {caseManagementReturn} from '~/shared/cms/case-management.mjs'
@@ -245,6 +246,10 @@ const homeCommonFields=computed(()=>{
  const fields=homeSingleCommon.value?mainFields.value:commonFields.value
  return homeStoreEnglishFirstParts.value.length===2?fields.filter(f=>f.documentId!==HOME_STORES_ID||f.path!=='copy.englishTitleSecond'):fields
 })
+function updateHomeStoreEnglishFirstTitle(value:string){
+ const body=bodies.value[HOME_STORES_ID]
+ bodies.value={...bodies.value,[HOME_STORES_ID]:{...body,copy:withHomeStoreEnglishFirstTitle(body.copy,value,baseline.value[HOME_STORES_ID].copy)}}
+}
 const sharedFormGroups=computed(()=>{
  const groups=sharedStoreCases.value?storeCaseSharedSections:sharedNews.value?newsSharedGroups:sharedKnowledge.value?knowledgeSharedSections:inspirationSharedGroups
  return Object.entries(groups).map(([key,group])=>({
@@ -553,10 +558,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <summary>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</summary>
     <fieldset :disabled="busy" class="cms-edit-form">
      <div v-for="f in homeCommonFields" :key="f.documentId+':'+f.path" class="cms-block-field">
-      <fieldset v-if="homeStoreEnglishFirstParts.length===2&&f.documentId===HOME_STORES_ID&&f.path==='copy.englishTitleFirst'" class="cms-fields cms-store-first-english-title">
-       <legend>{{ f.schema.label }}</legend>
-       <AdminFields v-for="part in homeStoreEnglishFirstParts" :key="part.path" :model-value="pageFieldValue(bodies,part)" :schema="{...part.schema,label:part.path==='copy.englishTitleFirst'?'一般文字':'金色文字'}" :document-id="part.documentId" :path="part.path" @update:model-value="update(part,$event)" />
-      </fieldset>
+      <AdminFields v-if="homeStoreEnglishFirstParts.length===2&&f.documentId===HOME_STORES_ID&&f.path==='copy.englishTitleFirst'" class="cms-store-first-english-title" :model-value="homeStoreEnglishFirstTitle(bodies[HOME_STORES_ID]?.copy)" :schema="f.schema" :document-id="f.documentId" :path="f.path" :error-paths="['copy.englishTitleSecond']" @update:model-value="updateHomeStoreEnglishFirstTitle" />
       <AdminFields v-else :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
      </div>
     </fieldset>

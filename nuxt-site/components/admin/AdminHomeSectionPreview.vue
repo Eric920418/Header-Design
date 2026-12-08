@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {ArrowRight,MapPin} from 'lucide-vue-next'
-import {HOME_GALLERY_ID,HOME_STORES_ID,homeRemainingHeading} from '~/shared/cms/home-headings.mjs'
+import {HOME_GALLERY_ID,HOME_STORES_ID,homeRemainingHeading,homeStoreEnglishFirstTitle} from '~/shared/cms/home-headings.mjs'
 const props=defineProps<{block:any;bodies:Record<string,any>;selected?:any;focusedField?:string}>()
 const focus=(...paths:string[])=>paths.includes(props.focusedField||'')
 const itemFocus=(path:string,key:string)=>focus(path+'.'+(props.selected?.index||0)+'.'+key)
@@ -42,7 +42,7 @@ const logos=computed(()=>props.selected?.path==='logos'?[props.selected.value]:p
     <div>
      <small :class="{'is-focused':focus('copy.englishLead')}">{{ storeHeading.englishLead }}</small>
      <h3 :class="{'is-focused':focus('copy.text2')}">{{ stores?.copy.text2 }}</h3>
-     <div class="cms-home-store-english"><span :class="{'is-focused':focus('copy.englishTitleFirst')}">{{ storeHeading.englishTitleFirst }}</span><span :class="{'is-focused':focus('copy.englishTitleSecond')}">{{ storeHeading.englishTitleSecond }}</span></div>
+     <div class="cms-home-store-english" :class="{'is-focused':focus('copy.englishTitleFirst','copy.englishTitleSecond')}">{{ homeStoreEnglishFirstTitle(stores?.copy) }}</div>
      <h3 :class="{'is-focused':focus('copy.text3')}">{{ stores?.copy.text3 }}</h3>
      <strong :class="{'is-focused':focus('copy.englishTitleThird')}">{{ storeHeading.englishTitleThird }}</strong>
     </div>
