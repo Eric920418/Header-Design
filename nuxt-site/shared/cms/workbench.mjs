@@ -1,3 +1,4 @@
+import {publicContent} from './public-content.mjs'
 import {previewFieldRole,clarifySharedBlock} from './shared-settings.mjs'
 import {newsCategoryEntries,newsOverviewEntry} from './news-categories.mjs'
 import {inspirationBreadcrumb,latestNewsBreadcrumb} from './page-breadcrumbs.mjs'
@@ -162,6 +163,8 @@ export function pagePositionContent(block,bodies,presentation={},selected,focuse
  const texts=fields.filter(f=>typeof f.value==='string'&&!f.schema.format&&!f.schema.enum&&!f.schema.advanced).map(f=>({path:f.path,label:f.label,value:f.value,...(f.schema.sharedSetting||f.schema.linkCaption?{role:previewFieldRole(f)}:{})}))
  const knowledgeFocusedArray=page==='knowledge'?fields.find(f=>f.documentId!=='knowledge-articles'&&f.schema.type==='array'&&focusedPath?.startsWith(f.path+'.')):undefined
  const knowledgeArray=knowledgeFocusedArray||(page==='knowledge'?fields.find(f=>f.documentId==='data-kitchenSystemCabinet'&&f.schema.type==='array'):undefined)
+ const activityList=block?.id==='news-activities:優惠活動列表'
+ const activityItems=activityList?publicContent('data-news',bodies['news-articles']||{items:[]}).newsArticles.filter(article=>article.category==='activities').slice(0,3).map(article=>({title:article.title,image:article.cover,value:article})):null
  const arrays=(knowledgeArray?[knowledgeArray]:fields).filter(f=>f.schema.type==='array'&&!f.schema.newsOverview).flatMap(f=>(f.value||[]).map((v,i)=>({v,i})).filter(({v})=>!f.schema.rowFilter||valueAt(v,f.schema.rowFilter.path)===f.schema.rowFilter.value).filter(({i},index)=>knowledgeFocusedArray?i===Number(focusedPath.slice(f.path.length+1).split('.')[0]):index<3).map(({v,i},index)=>({title:itemCaption(v,knowledgeArray?i:index,f.schema),image:itemThumbnail(v,f.schema,presentation.rows?.[f.documentId]?.[v?.id]),value:v})))
  const recentField=fields.find(f=>f.schema.recentArticleIds)
  const recentItems=recentField?recentArticleIndexes(recentField.value,recentField.schema.recentArticleIds).map(index=>{
@@ -176,7 +179,7 @@ export function pagePositionContent(block,bodies,presentation={},selected,focuse
  const sample=block?.anchor==='news-list-title'?presentation.samples||[]:[]
  const fixedAction=block?.fixedAction
  const referenceItems=fixedAction==='廚房商品型錄下載'?presentation.catalogueCovers:fixedAction==='更多廚房知識'?presentation.relatedArticles:sample
- const items=block?.kind==='franchise-news'?franchiseItems:block?.kind==='news-recent'?recentItems:knowledgeArray?arrays:selected?[{title:selected.caption,image:selected.image||'',value:selected.value}]:arrays.length?arrays:referenceItems||[]
+ const items=activityItems|| (block?.kind==='franchise-news'?franchiseItems:block?.kind==='news-recent'?recentItems:knowledgeArray?arrays:selected?[{title:selected.caption,image:selected.image||'',value:selected.value}]:arrays.length?arrays:referenceItems||[])
  const video=fields.find(f=>f.schema.format==='youtube')?.value
  const videoImage=typeof video==='string'&&/^[\w-]{11}$/.test(video)?'https://i.ytimg.com/vi/'+video+'/hqdefault.jpg':''
  const focusedImage=firstImage(fields.find(f=>f.path===focusedPath&&f.schema.format==='media')?.value)

@@ -18,7 +18,7 @@ import {runInNewContext} from 'node:vm'
 import {randomUUID} from 'node:crypto'
 import ts from 'typescript'
 import {ref,reactive,computed,watch,nextTick,effectScope} from 'vue'
-import {pageEditors,pageBlocks,searchResultLink,seriesCardRedirect} from '../shared/cms/page-editors.mjs'
+import {pageEditors,pageBlocks,searchResultLink,activityArticleRedirect,seriesCardRedirect} from '../shared/cms/page-editors.mjs'
 import {checkPageBody,editorSchema} from '../server/cms/page-editors.mjs'
 import {workbenchBlocks,itemKey,itemCaption,itemThumbnail,positionContent,freshArticleValue,thumbnailPlaceholder,inspirationPosition,pagePositionContent,newsBreadcrumbPosition,homeHeroPosition,itemWebsitePath,articleDateLabel,updateArticleField,recentArticleIndexes,updateFranchiseMarqueeImage,updateFranchiseFaqDestination} from '../shared/cms/workbench.mjs'
 import {seriesEditorSections,seriesEditorSchema,sectionForSeriesField} from '../shared/cms/series-editor.mjs'
@@ -642,10 +642,14 @@ previewBodies['view-pages-about-exhibition'].copy.field7='/right-pavilion-photo.
 assert.equal(pagePositionContent(pavilion,previewBodies,{},null,'copy.field7').image,'/right-pavilion-photo.webp','Focusing the second photo must show that photo, not the first one')
 assert.notEqual(thumbnailPlaceholder('申請表單'),thumbnailPlaceholder('品牌優勢問答'));assert.notEqual(thumbnailPlaceholder('網站選單'),thumbnailPlaceholder('板材比較'))
 const activities=workbenchBlocks('news-activities',pageBlocks(pageEditors.find(p=>p.id==='news-activities'),docs)).find(b=>b.name==='優惠活動列表')
-assert(activities.aliases.includes('news-activities:活動管理'))
-assert(activities.aliases.includes('news-activities:消息列表'))
+const activityBlocks=workbenchBlocks('news-activities',pageBlocks(pageEditors.find(p=>p.id==='news-activities'),docs)),activityManager=activityBlocks.find(b=>b.name==='文章管理')
+assert(activityManager.aliases.includes('news-activities:活動管理'))
+assert(activityManager.aliases.includes('news-activities:消息列表'))
+assert.deepEqual(activityBlocks.filter(b=>!b.secondary).map(b=>b.name),['主視覺標題','麵包屑導覽設定','優惠活動列表','文章管理','頁面共用設定'])
+assert(!activities.fields.some(f=>f.documentId==='news-articles'))
+assert.equal(activityBlocks.flatMap(b=>b.fields).filter(f=>f.documentId==='news-articles'&&f.path==='items').length,1)
 assert.equal(activities.href,'/news/activities#activity-list-title')
-const activityItems=activities.fields.find(f=>f.documentId==='news-articles')
+const activityItems=activityManager.fields.find(f=>f.documentId==='news-articles')
 assert.equal(activityItems.schema.label,'文章清單')
 assert.equal(activityItems.schema.searchLabel,'搜尋文章標題')
 assert.equal(activityItems.schema.newItemLabel,'活動')
@@ -1422,4 +1426,18 @@ const previewField=builderCatalogueCards.fields.find(f=>f.path==='copy.previewBu
  assert.throws(()=>validate({...body,articleSections:[{...custom,content:{paragraphs:['x'.repeat(30001)]}}]},doc.schema),/最多 30000 字/)
  assert.equal(JSON.stringify(body),snapshot);assert.deepEqual(next.copy,body.copy);assert.deepEqual(next.designStyleLinks,body.designStyleLinks)
  console.log('PASS system-cabinet sections: unchanged legacy references, true order impact, empty/add/remove, exact unset restoration, complete content validation and no copied source data')
+}
+
+{
+ const scope='news-articles:items',original={sitePage:'news-activities',section:'news',block:'news-activities:優惠活動列表',list:scope,item:'example-activity',field:'items.2.summary.title',q:'升級',legacy:'news-articles'},snapshot=JSON.stringify(original)
+ for(const block of ['news-activities:優惠活動列表','news-activities:活動管理','news-activities:消息列表']){
+  const link=activityArticleRedirect({...original,block});assert.equal(link.path,'/admin/content');assert.equal(link.query.block,'news-activities:文章管理');for(const key of ['sitePage','section','list','item','field','q'])assert.equal(link.query[key],original[key]);assert.equal(link.query.legacy,undefined)
+ }
+ const create=activityArticleRedirect({sitePage:'news-activities',block:'news-activities:優惠活動列表',create:scope});assert.equal(create.query.create,scope)
+ const fieldOnly=activityArticleRedirect({sitePage:'news-activities',block:'news-activities:優惠活動列表',field:'items.1.summary.title'});assert.equal(fieldOnly.query.field,'items.1.summary.title');assert.equal(fieldOnly.query.block,'news-activities:文章管理')
+ for(const query of [{sitePage:'news-activities',block:'news-activities:優惠活動列表'},{sitePage:'news-activities',block:'news-activities:文章管理',list:scope,item:'id'},{sitePage:'news-latest',block:'news-activities:優惠活動列表',list:scope},{sitePage:'news-video',list:scope},{sitePage:'news-activities',block:'news-activities:頁面共用設定',list:scope}])assert.equal(activityArticleRedirect(query),undefined)
+ const bodies=Object.fromEntries(docs.map(d=>[d.id,d.body])),originalBodies=JSON.stringify(bodies),expected=publicContent('data-news',bodies['news-articles']).newsArticles.filter(a=>a.category==='activities').slice(0,3)
+ const scene=pagePositionContent(activities,bodies);assert.deepEqual(scene.items.map(i=>i.title),expected.map(a=>a.title));assert.deepEqual(scene.items.map(i=>i.image),expected.map(a=>a.cover));assert(scene.items.every(i=>i.value.category==='activities'))
+ assert.equal(JSON.stringify(bodies),originalBodies);assert.equal(JSON.stringify(original),snapshot)
+ console.log('PASS activity article management: single owner, exact sidebar order, filtered list preview, preserved legacy item/create/search links, no redirect loops or other-category changes')
 }
