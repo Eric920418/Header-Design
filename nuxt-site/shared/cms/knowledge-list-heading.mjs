@@ -15,6 +15,20 @@ export function knowledgeListHeading(copy={}){
  return heading
 }
 
+export function knowledgeListEnglishTitle(copy={}){
+ const title=knowledgeListHeading(copy).listEnglishTitle
+ return title.before+title.accent+title.after
+}
+
+export function withKnowledgeListEnglishTitle(copy,value,original=copy){
+ const next={...copy}
+ if(value===knowledgeListEnglishTitle(original)){
+  if(Object.hasOwn(original,'listEnglishTitle'))next.listEnglishTitle={...original.listEnglishTitle}
+  else delete next.listEnglishTitle
+ }else next.listEnglishTitle={...copy.listEnglishTitle,before:value,accent:'',after:''}
+ return next
+}
+
 export function knowledgeListSchema(id,schema){
  if(id!==knowledgeListDocument)return schema
  const copy=schema.fields.copy

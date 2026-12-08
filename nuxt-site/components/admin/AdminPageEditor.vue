@@ -30,6 +30,7 @@ import {productCatalogueDocument,productCatalogueTitle} from '~/shared/cms/produ
 import {focusedSharedSetting,newsSharedGroups,newsSharedGroup} from '~/shared/cms/shared-settings.mjs'
 import {focusedLinkSetting,linkSettingLocation} from '~/shared/cms/link-settings.mjs'
 import {knowledgeRelatedBlock,knowledgeRelatedHref,knowledgeRelatedArticles} from '~/shared/cms/knowledge-related.mjs'
+import {knowledgeListDocument,knowledgeListEnglishTitle,withKnowledgeListEnglishTitle} from '~/shared/cms/knowledge-list-heading.mjs'
 const props=defineProps<{id:string}>()
 const route=useRoute(),router=useRouter(),{api,session,message}=useCmsAdmin()
 const {data:namedPages}=useNuxtData<any[]>('cms-pages')
@@ -249,6 +250,10 @@ const homeCommonFields=computed(()=>{
 function updateHomeStoreEnglishFirstTitle(value:string){
  const body=bodies.value[HOME_STORES_ID]
  bodies.value={...bodies.value,[HOME_STORES_ID]:{...body,copy:withHomeStoreEnglishFirstTitle(body.copy,value,baseline.value[HOME_STORES_ID].copy)}}
+}
+function updateKnowledgeListEnglishTitle(value:string){
+ const body=bodies.value[knowledgeListDocument]
+ bodies.value={...bodies.value,[knowledgeListDocument]:{...body,copy:withKnowledgeListEnglishTitle(body.copy,value,baseline.value[knowledgeListDocument].copy)}}
 }
 const sharedFormGroups=computed(()=>{
  const groups=sharedStoreCases.value?storeCaseSharedSections:sharedNews.value?newsSharedGroups:sharedKnowledge.value?knowledgeSharedSections:inspirationSharedGroups
@@ -662,7 +667,10 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
      <legend v-if="mainSectionSettings&&!franchiseDownloadCommon">本區塊共用設定</legend>
      <template v-for="f in mainFields" :key="f.documentId+':'+f.path">
       <h3 v-if="franchiseDownloadCommon&&f.path==='copy.text10'" class="cms-franchise-file-info-title cms-block-field-long">檔案資訊</h3>
-      <div class="cms-block-field" :class="{'cms-block-field-long':brochureSettings.length&&(f.schema.format==='media'||f.path==='copy.text9')}"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div>
+      <div class="cms-block-field" :class="{'cms-block-field-long':brochureSettings.length&&(f.schema.format==='media'||f.path==='copy.text9')}">
+       <AdminFields v-if="active?.kind==='knowledge-list'&&f.documentId===knowledgeListDocument&&f.path==='copy.listEnglishTitle'" class="cms-knowledge-list-title-field" :model-value="knowledgeListEnglishTitle(bodies[knowledgeListDocument]?.copy)" :schema="{...f.schema,type:'string',singleLine:true}" :document-id="f.documentId" :path="f.path" :error-paths="['copy.listEnglishTitle.before','copy.listEnglishTitle.accent','copy.listEnglishTitle.after']" @update:model-value="updateKnowledgeListEnglishTitle" />
+       <AdminFields v-else :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
+      </div>
      </template>
     </fieldset>
     <section v-if="knowledgeRelated" class="cms-knowledge-related-articles">

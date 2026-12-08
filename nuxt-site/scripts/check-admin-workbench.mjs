@@ -1,6 +1,6 @@
 import {newsCategoryDocument,newsOverviewEntry,effectiveNewsOverviewBody} from '../shared/cms/news-categories.mjs'
 import {knowledgeRelatedDocument,knowledgeRelatedBlock,knowledgeRelatedHref,knowledgeRelatedFields,knowledgeRelatedHeading,knowledgeRelatedArticles,effectiveKnowledgeRelatedBody} from '../shared/cms/knowledge-related.mjs'
-import {knowledgeListDocument,knowledgeListBlock,knowledgeListFields,knowledgeListHeading,knowledgeListSchema} from '../shared/cms/knowledge-list-heading.mjs'
+import {knowledgeListDocument,knowledgeListBlock,knowledgeListFields,knowledgeListHeading,knowledgeListSchema,knowledgeListEnglishTitle,withKnowledgeListEnglishTitle} from '../shared/cms/knowledge-list-heading.mjs'
 import {knowledgeItemContent,knowledgeArticleFocus} from '../shared/cms/knowledge-editor.mjs'
 import {fieldLocationTarget} from '../shared/cms/field-locations.mjs'
 import {builderBrandCards,builderBrandAnchor,effectiveBuilderBrandsBody,updateBuilderBrandCards,builderBrandHeadingFields,builderBrandHeadings,builderBrandTitleParts,builderBrandHeadingAnchor} from '../shared/cms/builder-brands.mjs'
@@ -171,8 +171,24 @@ const knowledgeListing=docs.find(d=>d.id==='view-pages-knowledge-index')
  }
  assert.equal(knowledgeListHeading({listEnglishLead:''}).listEnglishLead,'')
  assert.deepEqual(knowledgeListHeading({listEnglishTitle:{accent:''}}).listEnglishTitle,{before:'Take A ',accent:'',after:' Latest Articles'})
+ const originalCopy=withDefaults.copy,title=knowledgeListEnglishTitle(originalCopy)
+ assert.equal(title,'Take A Look At Our Latest Articles')
+ assert.deepEqual(withKnowledgeListEnglishTitle(originalCopy,title),originalCopy,'Opening one title input cannot create pending changes')
+ for(const text of ['Discover  Our Guides 廚房靈感','',' Take A Look At Our Latest Articles ']){
+  const copy=withKnowledgeListEnglishTitle(originalCopy,text,originalCopy),next={...withDefaults,copy}
+  assert.equal(knowledgeListEnglishTitle(copy),text,'Every entered character must be preserved')
+  checkPageBody(guidePage,id,before,next,knowledgeListing.schema);validate(next,knowledgeListing.schema)
+  const changes=pageChanges([list],[knowledgeListing],{[id]:before},{[id]:next})
+  assert.deepEqual(changeImpacts(changes).map(target=>target.href),['/knowledge#kitchen-guide-heading'])
+  const restored={...withDefaults,copy:withKnowledgeListEnglishTitle(copy,title,originalCopy)}
+  assert.deepEqual(restored,withDefaults,'Restoring the input must restore all original title parts')
+  assert(!hasPageChanges([list],{[id]:before},{[id]:restored}))
+ }
+ assert.deepEqual(withKnowledgeListEnglishTitle({},knowledgeListEnglishTitle({})),{},'Legacy default-only content must remain unchanged')
+ const partial={listEnglishTitle:{accent:''}}
+ assert.deepEqual(withKnowledgeListEnglishTitle(partial,knowledgeListEnglishTitle(partial)),partial,'Partial legacy values and explicit blanks must round-trip exactly')
  assert.equal(JSON.stringify(before),snapshot,'List heading fallbacks cannot overwrite original page data')
- console.log('PASS knowledge listing: dedicated ordered entry, original whitespace/colors, editable heading segments, no phantom defaults, isolated valid changes and exact list-only impacts')
+ console.log('PASS knowledge listing: one full-title input, immutable legacy segments, exact blank/space/Unicode edits and restoration, valid scoped writes and list-only impacts')
 }
 
 {

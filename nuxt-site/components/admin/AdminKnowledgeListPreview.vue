@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {knowledgeListHeading} from '~/shared/cms/knowledge-list-heading.mjs'
+import {knowledgeListHeading,knowledgeListEnglishTitle} from '~/shared/cms/knowledge-list-heading.mjs'
 const props=defineProps<{copy?:Record<string,any>;articles:any[];focusedField?:string}>()
 const heading=computed(()=>knowledgeListHeading(props.copy))
 const focused=(path:string)=>props.focusedField===path||!!props.focusedField&&path.startsWith(props.focusedField+'.')
@@ -12,7 +12,7 @@ const focused=(path:string)=>props.focusedField===path||!!props.focusedField&&pa
    <div>
     <span :class="{'is-focused':focused('copy.listEnglishLead')}">{{ heading.listEnglishLead }}</span>
     <h3 :class="{'is-focused':focused('copy.listChineseTitle')}">{{ heading.listChineseTitle }}</h3>
-    <p class="cms-knowledge-list-english"><span :class="{'is-focused':focused('copy.listEnglishTitle.before')}">{{ heading.listEnglishTitle.before }}</span><span class="cms-knowledge-list-accent" :class="{'is-focused':focused('copy.listEnglishTitle.accent')}">{{ heading.listEnglishTitle.accent }}</span><span :class="{'is-focused':focused('copy.listEnglishTitle.after')}">{{ heading.listEnglishTitle.after }}</span></p>
+    <p class="cms-knowledge-list-english" :class="{'is-focused':focused('copy.listEnglishTitle')||focusedField?.startsWith('copy.listEnglishTitle.')}">{{ knowledgeListEnglishTitle(copy) }}</p>
    </div>
   </header>
   <div v-if="articles.length" class="cms-knowledge-list-articles" aria-label="已發布文章的位置示意">

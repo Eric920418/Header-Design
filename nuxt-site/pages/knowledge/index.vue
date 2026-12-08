@@ -48,7 +48,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           <h2 id="kitchen-guide-heading" v-reveal="{ anim: 'opalMoveLeft', delay: 100 }">
             <span class="bilingual-heading-lead"><span class="kitchen-guide-heading__eyebrow">{{ listHeading.listEnglishLead }}</span>
             <span class="kitchen-guide-heading__chinese"><InternalHeadingText :text="listHeading.listChineseTitle" /></span></span><br class="kitchen-guide-heading__mobile-break">
-            {{ ' ' }}<span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText :text="listHeading.listEnglishTitle.before" /><span class="kitchen-guide-heading__accent"><InternalHeadingText :text="listHeading.listEnglishTitle.accent" /></span><InternalHeadingText :text="listHeading.listEnglishTitle.after" /></span>
+            {{ ' ' }}<span class="bilingual-heading-english" style="color: #CAA05C"><InternalHeadingText :text="listHeading.listEnglishTitle.before" /><InternalHeadingText :text="listHeading.listEnglishTitle.accent" /><InternalHeadingText :text="listHeading.listEnglishTitle.after" /></span>
           </h2>
         </header>
 
