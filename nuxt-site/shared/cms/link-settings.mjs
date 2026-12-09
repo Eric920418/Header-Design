@@ -49,7 +49,7 @@ export const linkSettings={
   ...copy({field1:link('桌機展開選單的型錄按鈕連結','site-header','copy.text2',{note:'展開含型錄入口的桌機選單後顯示。'}),field9:link('桌機頁首品牌標誌連結','site-header','',{button:'SAKURA KITCHEN 品牌標誌'}),field12:link('手機頁首品牌標誌連結','site-header','',{button:'手機品牌標誌',note:'手機版頁首顯示。'}),field19:link('手機選單的型錄連結','site-header','copy.text20',{note:'開啟手機選單後顯示。'})}),
   ...Object.fromEntries(['leftNav.*.to','leftNav.*.children.*.to','leftNav.*.mega.*.to','rightNav.*.to','rightNav.*.children.*.to'].map(path=>[path,link((path.startsWith('left')?'左側':'右側')+(path.includes('children')?'子選單項目':path.includes('mega')?'展開選單卡片':'主選單項目')+'連結','site-header',path.replace(/\.to$/,'.label'),{note:'含子項目時，需展開官網對應選單查看。'})])),
  },
- 'view-components-SiteFooter':{...copy({field2:link('頁尾隱私權政策連結','footer-navigation','copy.text3'),field4:link('頁尾數位展板連結','footer-navigation','',{button:'數位展板'}),field7:link('頁尾 YouTube 社群連結','footer-navigation','',{button:'YouTube'})}),'sitemapGroups.*.links.*.1':link('頁尾網站地圖項目連結','footer-sitemap','sitemapGroups.*.links.*.0',{note:'點開頁尾「網站地圖」後顯示。'})},
+ 'view-components-SiteFooter':{...copy({field2:link('頁尾隱私權政策連結','footer-navigation','copy.text3'),field4:link('數位展板連結','footer-navigation','',{button:'數位展板',directUrl:true}),field7:link('YouTube 社群連結','footer-navigation','',{button:'YouTube',directUrl:true})}),'sitemapGroups.*.links.*.1':link('頁尾網站地圖項目連結','footer-sitemap','sitemapGroups.*.links.*.0',{note:'點開頁尾「網站地圖」後顯示。'})},
  'view-pages-gallery-slug-':copy({field1:link('案例上方「到店預約」按鈕連結','case-booking','copy.text2'),storeBookingDestination:link('門市資訊旁「到店預約」按鈕連結','case-store-booking','copy.text2',{fallback:'https://www.sakura-kitchenlife.com.tw/measuring'})}),
  'data-storeCases':{
   'storeCases.*.reservationUrl':link('推薦案例預約連結','related-cases-title','',{button:'預約門市',conditional:'store-backup'}),
@@ -81,7 +81,11 @@ export function fixedDestinationName(schema,value){
 }
 export function linkFieldPresentation(id,path){
  const setting=linkSetting(id,path)
- return setting?{label:setting.label,...(setting.destinationScope?{destinationScope:setting.destinationScope}:{}),...(setting.unused?{advanced:true,readOnly:true,disclosureTitle:setting.label,help:'此舊欄位目前未被官網按鈕使用，原值保留供查閱。'}:{})}:undefined
+ return setting?{label:setting.label,...(setting.directUrl?{directUrl:true}:{}),...(setting.destinationScope?{destinationScope:setting.destinationScope}:{}),...(setting.unused?{advanced:true,readOnly:true,disclosureTitle:setting.label,help:'此舊欄位目前未被官網按鈕使用，原值保留供查閱。'}:{})}:undefined
+}
+export function testLinkUrl(value){
+ if(typeof value!=='string'||!value||value.length>2000||/[\u0000-\u001f\\]/.test(value))return ''
+ try{const url=new URL(value);return ['https:','http:'].includes(url.protocol)&&!url.username&&!url.password?value:''}catch{return ''}
 }
 export function linkCaptionPresentation(id,path,label){
  const explicit={

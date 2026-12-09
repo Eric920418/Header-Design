@@ -4,6 +4,7 @@ const props=defineProps<{block:any;bodies:Record<string,any>;selected?:any;pageT
 const {data:sitePages}=useNuxtData<any[]>('cms-pages')
 const {data:workspaces}=useNuxtData<any[]>('cms-workspaces')
 const searchSettings=computed(()=>props.block?.fields?.some((f:any)=>['cmsSettings','seo'].includes(f.path)))
+const footerSocial=computed(()=>props.block?.id==='footer:數位展板與社群連結')
 const productBrand=computed(()=>/^products-(sakura|svago|teka):品牌介紹$/.test(props.block?.id||'')&&!props.linkTarget)
 const targetName=computed(()=>props.linkTarget?.destinationTitle||destinationName(props.linkTarget?.effective,destinationGroups(sitePages.value||[],workspaces.value||[])))
 </script>
@@ -11,7 +12,7 @@ const targetName=computed(()=>props.linkTarget?.destinationTitle||destinationNam
  <section class="cms-position" aria-label="官網位置示意">
   <header><h2>{{ searchSettings?'頁面顯示與搜尋引擎預覽':'官網位置預覽' }}</h2><span class="cms-position-badge">{{ searchSettings?'設定示意':'局部預覽' }}</span></header>
   <div class="cms-position-trail">{{ pageTitle }}<template v-if="(block?.displayName||block?.name)&&block.name!==pageTitle"><span aria-hidden="true"> › </span>{{ block.displayName||block.name }}</template><template v-if="selected"> › {{ selected.caption }}</template></div>
-  <section v-if="linkTarget" class="cms-link-target" aria-label="正在設定的官網連結" :data-link-path="linkTarget.path" :data-shared-path="sharedTarget?.path">
+  <section v-if="linkTarget&&!footerSocial" class="cms-link-target" aria-label="正在設定的官網連結" :data-link-path="linkTarget.path" :data-shared-path="sharedTarget?.path">
    <h3>{{ sharedTarget?.label||linkTarget.label }}</h3>
    <small>{{ sharedTarget?.scope||(linkTarget.shared?'所有相關頁面共用':linkTarget.item?'此筆內容的連結':'本區塊的連結') }} · {{ linkTarget.state }}</small>
    <strong class="cms-link-target-caption">{{ linkTarget.caption }}</strong>
@@ -28,7 +29,8 @@ const targetName=computed(()=>props.linkTarget?.destinationTitle||destinationNam
   </section>
   <p v-if="block?.fieldLocation?.note" class="cms-field-help" role="status" data-field-location-note>{{ block.fieldLocation.note }}</p>
   <template v-if="!linkTarget?.unused">
-  <AdminStoreCaseContentPreview v-if="selected&&['store-case-story','store-case-carousel','store-case-links'].includes(block?.kind)" :item="selected.value" :block="block" :path="'storeCases.'+selected.index" :copy="bodies['view-pages-gallery-slug-']?.copy" :focused-field="focusedField" />
+  <AdminFooterSocialPreview v-if="footerSocial" :copy="bodies['view-components-SiteFooter']?.copy" :focused-field="focusedField" />
+  <AdminStoreCaseContentPreview v-else-if="selected&&['store-case-story','store-case-carousel','store-case-links'].includes(block?.kind)" :item="selected.value" :block="block" :path="'storeCases.'+selected.index" :copy="bodies['view-pages-gallery-slug-']?.copy" :focused-field="focusedField" />
   <AdminProductBrandPreview v-else-if="productBrand" :brand="block.id.split(':')[0].slice(9)" :bodies="bodies" :focused-field="focusedField" />
   <AdminSeriesPositionPreview v-else-if="block?.seriesPart" :part="block.seriesPart" :item="selected?.value" :focused-field="focusedField" />
   <AdminHomeHeroPreview v-else-if="block?.id==='home:主視覺輪播'" :bodies="bodies" :selected="selected" :focused-field="focusedField" />
