@@ -46,6 +46,7 @@ export function validate(value,schema,path='內容') {
  if(typeof value==='number'&&((schema.min!==undefined&&value<schema.min)||(schema.max!==undefined&&value>schema.max)))fail(400,`${schema.label||path} 須介於 ${schema.min}–${schema.max}`)
  if(typeof value==='string'){
   if(value.length>30000)fail(400,`${path} 最多 30000 字`)
+  if(schema.format==='nav-label'&&!value.trim())fail(400,`${path} 不可空白`)
   if(['url','media'].includes(schema.format)&&!safeLink(value))fail(400,`${path} 網址不安全或格式錯誤`)
   if(schema.format==='youtube'&&!/^[A-Za-z0-9_-]{11}$/.test(value))fail(400,`${path} 必須是有效 YouTube 影片 ID`)
   if(schema.format==='media'&&value&&!value.startsWith('/')&&!/^https?:\/\//.test(value))fail(400,`${path} 素材需使用網站路徑或 HTTPS 網址`)

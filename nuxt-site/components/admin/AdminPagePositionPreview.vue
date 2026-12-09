@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {submenuLabel} from '~/shared/cms/header-submenus.mjs'
 import {builderBrandCards,builderBrandHeadings,builderBrandTitleParts} from '~/shared/cms/builder-brands.mjs'
 import {newsOverviewEntry} from '~/shared/cms/news-categories.mjs'
 import {franchiseNewsHeading} from '~/shared/cms/franchise-news-headings.mjs'
@@ -152,7 +153,7 @@ const homeOneServices=computed<{title:string;copy:string[]}[]>(()=>props.bodies[
 const appointmentHeading=computed(()=>builderAppointmentHeading(buildersCopy.value))
 const appointmentPavilions=computed<BrandPavilion[]>(()=>props.bodies['data-brandPavilions']?.brandPavilions||[])
 const appointmentPavilion=computed(()=>appointmentPavilions.value.find(p=>p.id===(props.selected?.path==='brandPavilions'?props.selected.value?.id:'taipei'))||appointmentPavilions.value[0])
-const links=computed(()=>scene.value.items.flatMap((i:any)=>i.value?.mega||i.value?.children||i.value?.links||[i.value]).map((i:any)=>Array.isArray(i)?{label:i[0]}:i).filter((i:any)=>i?.label||i?.title).slice(0,8))
+const links=computed(()=>scene.value.items.flatMap((i:any)=>i.value?.mega||i.value?.children||i.value?.links||[i.value]).map((i:any)=>Array.isArray(i)?{label:i[0]}:props.block?.id==='menu:左側主導覽'?{...i,label:submenuLabel(i)}:i).filter((i:any)=>i?.label||i?.title).slice(0,8))
 const previewStores=computed(()=>scene.value.items.map((i:any)=>({name:i.value?.storeName||i.value?.name||i.title,address:i.value?.address,hours:i.value?.hours,phone:i.value?.contact?.phone||i.value?.phone,image:i.image})).filter((i:any)=>i.address||i.image))
 const table=computed(()=>{const f=props.block?.fields.find((f:any)=>f.path==='systemCabinetMaterials');return f?props.bodies[f.documentId]?.[f.path]:null})
 const tableRowFocus=computed(()=>/^systemCabinetMaterials\.rows\.(\d+)(?:\.|$)/.exec(props.focusedField||''))

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {seriesMenuLabel} from '~/shared/cms/header-submenus.mjs'
 const cmsCopy = await useCmsResource('view-components-SiteHeader', {"leftNav":[{"label":"設計案例","seriesMega":true,"children":[{"label":"品牌系列"},{"label":"設計靈感","to":"/design-inspiration"},{"label":"廚房裝修指南","to":"/knowledge"},{"label":"品牌系列型錄","to":"/catalogues/kitchenware-catalog","external":true}]},{"label":"廚房產品","mega":[{"label":"SAKURA 廚電","image":"/products/sakura.jpg","logo":"/home-2026/logos/sakura.svg","to":"/products/sakura"},{"label":"SVAGO","image":"/products/svago.jpg","logo":"/home-2026/logos/svago.svg","to":"/products/svago"},{"label":"TEKA","image":"/products/teka.jpg","logo":"/home-2026/logos/teka.svg","to":"/products/teka"}]},{"label":"門市與服務","children":[{"label":"服務流程","to":"/service-process"},{"label":"案例門市","to":"/gallery"},{"label":"免費丈量","to":"https://icare.sakura.com.tw/auth/login?toph=/member/measuring&FS=kitchen","external":true},{"label":"客服中心","to":"https://icare.sakura.com.tw","external":true}]},{"label":"優惠消息","to":"/news","children":[{"label":"優惠活動","to":"/news/activities"},{"label":"最新消息","to":"/news/latest"},{"label":"媒體影音","to":"/news/video"}]}],"rightNav":[{"label":"品牌承諾","children":[{"label":"品牌優勢","to":"/about/advantage"},{"label":"櫻花集團品牌館","to":"/about/exhibition"},{"label":"關於我們","to":"/about/introduce"}]},{"label":"我要加盟","to":"/franchising/intro","children":[{"label":"加盟介紹","to":"/franchising/intro#introduction"},{"label":"加盟優勢","to":"/franchising/intro#advantages"},{"label":"加盟金與流程","to":"/franchising/intro#franchise-process"},{"label":"加盟Q&A","to":"/franchising/intro#franchise-faq"},{"label":"加盟申請表單","to":"/franchising/form"},{"label":"加盟資料下載","to":"/franchising/download"}]},{"label":"建商專區","to":"/builders","children":[{"label":"建商專區首頁","to":"/builders"},{"label":"SAKURA KITCHEN","to":"/builders/sakura-kitchen"},{"label":"建商專區型錄","to":"/builders/catalogues"}]},{"label":"櫻花集團","to":"https://www.sakura.com.tw/"}],"copy":{"field1":"/catalogues/catalog","text2":" 廚房商品型錄 ","text3":"Design Inspiration","text4":"品牌系列","text5":"Kitchen Series","text6":"品牌系列","text7":"目前開放 AI Kitchen","text8":"尚未開放","field9":"/","field10":"/home-2026/logos/sakura-kitchen-horizontal.svg","field11":"SAKURA Kitchen","field12":"/","field13":"/home-2026/logos/sakura-kitchen-horizontal.svg","field14":"SAKURA Kitchen","text15":"總覽","text16":"品牌系列","text17":"尚未開放","text18":"・尚未開放","field19":"/catalogues/catalog","text20":"廚房商品型錄","text21":"站內搜尋"},"cmsSettings":{"visible":true,"seoTitle":"","seoDescription":""}})
 
 import { ArrowRight, ChevronDown, Menu, Search, X } from 'lucide-vue-next'
@@ -6,7 +7,7 @@ import { KITCHEN_STYLES as cmsSeed_KITCHEN_STYLES } from '~/data/kitchenStyles'
 const { KITCHEN_STYLES } = await useCmsResource('data-kitchenStyles', { KITCHEN_STYLES: cmsSeed_KITCHEN_STYLES })
 
 
-type NavChild = { label: string; to?: string; external?: boolean; disabled?: boolean }
+type NavChild = { displayLabel?: string; label: string; to?: string; external?: boolean; disabled?: boolean }
 type MegaCard = { label: string; image: string; logo: string; to?: string }
 type NavItem = { label: string; to?: string; children?: NavChild[]; mega?: MegaCard[]; seriesMega?: boolean }
 
@@ -240,7 +241,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
                       <div class="border-r border-[#E3E3E8] pr-7 xl:pr-10">
                         <p class="text-[11px] uppercase tracking-[0.18em] text-[#9F9FA4]">{{ cmsCopy.copy.text3 }}</p>
                         <h2 class="mt-1 flex items-center gap-3 font-display text-[24px] font-semibold leading-[30px] text-[#1C1C1D]">
-                          <span>{{ cmsCopy.copy.text4 }}</span>
+                          <span>{{ seriesMenuLabel(item,cmsCopy.copy.text4) }}</span>
                           <ArrowRight aria-hidden="true" class="h-5 w-5 text-[#CAA05C]" />
                         </h2>
                         <nav aria-label="設計案例分類" class="mt-5 border-t border-[#E3E3E8] pt-2">
@@ -259,7 +260,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 
                       <div class="min-w-0">
                         <div class="mb-3 flex items-end justify-between">
-                          <div><p class="text-[11px] uppercase tracking-[0.18em] text-[#9F9FA4]">{{ cmsCopy.copy.text5 }}</p><h2 class="mt-1 font-display text-[24px] font-semibold leading-[30px] text-[#1C1C1D]">{{ cmsCopy.copy.text6 }}</h2></div>
+                          <div><p class="text-[11px] uppercase tracking-[0.18em] text-[#9F9FA4]">{{ cmsCopy.copy.text5 }}</p><h2 class="mt-1 font-display text-[24px] font-semibold leading-[30px] text-[#1C1C1D]">{{ seriesMenuLabel(item,cmsCopy.copy.text6) }}</h2></div>
                           <p class="text-xs text-[#9F9FA4]">{{ cmsCopy.copy.text7 }}</p>
                         </div>
                         <div class="grid grid-cols-5 gap-3 xl:gap-4">
@@ -358,7 +359,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
             <NuxtLink v-if="item.to && !['/franchising/intro', '/builders'].includes(item.to)" :to="item.to" class="block py-3 text-sm text-[#CAA05C]">{{ item.label }}{{ cmsCopy.copy.text15 }}</NuxtLink>
             <template v-if="item.seriesMega">
               <button type="button" :aria-expanded="mobileSeriesOpen" aria-controls="mobile-brand-series" class="flex w-full items-center justify-between py-3 text-sm text-[#CAA05C]" @click="mobileSeriesOpen = !mobileSeriesOpen">
-                {{ cmsCopy.copy.text16 }}<ChevronDown aria-hidden="true" class="h-4 w-4 transition-transform motion-reduce:transition-none" :class="{ 'rotate-180': mobileSeriesOpen }" />
+                {{ seriesMenuLabel(item,cmsCopy.copy.text16) }}<ChevronDown aria-hidden="true" class="h-4 w-4 transition-transform motion-reduce:transition-none" :class="{ 'rotate-180': mobileSeriesOpen }" />
               </button>
               <div id="mobile-brand-series" v-show="mobileSeriesOpen">
                 <template v-for="style in KITCHEN_STYLES" :key="style.slug">

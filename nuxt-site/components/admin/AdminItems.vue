@@ -39,6 +39,8 @@ const editing=computed(()=>active.value&&(!workbench||workbench.editing.value===
 const itemSchema=computed(()=>{
  const s=JSON.parse(JSON.stringify(props.schema.item))
  if(props.schema.editor==='article-sections'&&s.fields?.table)s.fields={heading:s.fields.heading,table:s.fields.table,...s.fields}
+ if(props.documentId==='view-components-SiteHeader'&&props.path==='leftNav'&&active.value?.value.seriesMega&&s.fields?.children)s.fields.children={...s.fields.children,editor:'design-submenus',originalItems:tracking.value?.saved[active.value.key]?.children||[]}
+ if(props.documentId==='view-components-SiteHeader'&&/^leftNav\.\d+\.children$/.test(props.path||'')&&s.fields?.displayLabel)s.fields.displayLabel.hidden=true
  if(props.schema.itemLabels?.[active.value?.index??-1])s.label=props.schema.itemLabels[active.value!.index]
  if(props.schema.editor==='builder-brands'){const coming=active.value?.value.type!=='project';for(const key of ['subtitle','logo','href'])s.fields[key].hidden=coming;s.fields.title.label=coming?'品牌名稱（清單辨識用）':'品牌名稱';s.fields.title.help=coming?'官網維持顯示共用的即將推出文字。':undefined}
  if(props.schema.source&&s.fields)for(const k of ['id','name'])if(s.fields[k])s.fields[k].readOnly=true

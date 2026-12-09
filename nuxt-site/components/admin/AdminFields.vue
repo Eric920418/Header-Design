@@ -39,6 +39,7 @@ function set(key:string,value:any){
   </details>
  </fieldset>
  <AdminHomeCases v-else-if="schema.editor==='home-cases'" :model-value="modelValue" :schema="schema" :document-id="documentId" :path="path" :label="title" :invalid="!!fieldError" @update:model-value="emit('update:modelValue',$event)" />
+ <AdminNavigationChildren v-else-if="schema.editor==='design-submenus'" :model-value="modelValue||[]" :schema="schema" :document-id="documentId" :path="path" @update:model-value="emit('update:modelValue',$event)" />
  <AdminItems v-else-if="schema.type==='array'" :model-value="modelValue||[]" :schema="schema" :document-id="documentId" :path="path" @update:model-value="emit('update:modelValue',$event)" />
  <div v-else-if="schema.fixedDestination" class="cms-field" role="group" :aria-label="title" :aria-describedby="fieldError?hintId:undefined" tabindex="0"><strong>{{ title }}</strong><p>{{ fixedDestinationName(schema,modelValue) }}</p></div>
  <div v-else-if="schema.enum" class="cms-field"><label :for="hintId+'-select'">{{ title }}</label><select :id="hintId+'-select'" :value="modelValue" :disabled="schema.readOnly" :aria-describedby="fieldError?hintId:undefined" :aria-invalid="!!fieldError" @change="emit('update:modelValue',($event.target as HTMLSelectElement).value)"><option v-if="schema.optionLabels&&!schema.enum.includes(modelValue)" :value="modelValue">目前自訂尺寸（保留）</option><option v-for="(v,index) in schema.enum" :key="v" :value="v">{{ schema.optionLabels?.[index]||({latest:'最新消息',activities:'優惠活動',video:'影片'} as any)[v]||v }}</option></select></div>
