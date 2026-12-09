@@ -57,7 +57,7 @@ export const remainingHomeHeadings = {
     englishTitleFirst: {label:headingLabels.englishTitleFirst, value:'Find Us '},
     // Retain both legacy segments while the editor presents one English title line.
     englishTitleSecond: {label:headingLabels.englishTitleFirst, value:'Stores At'},
-    englishTitleThird: {label:'區塊英文主標題（第三段）', value:'SAKURA KITCHEN'},
+    englishTitleThird: {label:headingLabels.englishTitleSecond, value:'SAKURA KITCHEN'},
   },
 }
 
