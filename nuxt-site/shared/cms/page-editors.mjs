@@ -117,6 +117,11 @@ export function newsArticleRedirect(query={}){
  return link
 }
 export function activityArticleRedirect(query={}){return query.sitePage==='news-activities'?newsArticleRedirect(query):undefined}
+export function privacyEditorRedirect(query={}){
+ if(query.sitePage!=='privacy'||query.block!=='privacy:頁面標題與修訂日期')return
+ const block=query.field==='copy.field1'?'privacy:主視覺設定':typeof query.field==='string'&&query.field.startsWith('copy.breadcrumb')?'privacy:麵包屑編輯設定':'privacy:隱私權條款'
+ return{path:'/admin/content',query:{...query,block}}
+}
 export function storeCaseRedirect(query={}){
  if(query.sitePage!=='stores')return
  const oldSection=typeof query.block==='string'&&query.block.startsWith('stores:')?query.block.slice('stores:'.length):''

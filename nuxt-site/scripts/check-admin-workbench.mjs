@@ -742,8 +742,8 @@ assert.deepEqual(serviceBlocks.map(b=>b.name),['主視覺標題','麵包屑編�
   assert.equal(JSON.stringify(before),snapshot,'Reading blank fields must not backfill original content')
   breadcrumbCount++
  }
- assert.equal(breadcrumbCount,28)
- console.log('PASS all 28 breadcrumb fields: visibly blank when unset, no placeholder fallback or phantom edits, preserved saved overrides, legal explicit reset and immutable source data')
+ assert.equal(breadcrumbCount,30)
+ console.log('PASS all 30 breadcrumb fields: visibly blank when unset, no placeholder fallback or phantom edits, preserved saved overrides, legal explicit reset and immutable source data')
 }
 for(const [name,oldName,anchor,field] of [
  ['服務流程','服務流程與介紹','service-intro-title','serviceSteps'],

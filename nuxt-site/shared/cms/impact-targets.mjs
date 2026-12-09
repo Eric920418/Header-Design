@@ -178,6 +178,7 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
  if(documentId==='view-pages-news-index'&&path.startsWith('copy.breadcrumb'))return[target('優惠消息總覽 → 位置導覽','/news#news-breadcrumb')]
  if(documentId==='view-pages-gallery-index'&&path.startsWith('copy.breadcrumb'))return[target('案例門市列表 → 位置導覽','/gallery#gallery-breadcrumb')]
  if(documentId==='view-pages-service-process'&&path.startsWith('copy.breadcrumb'))return[target('服務流程 → 主視覺標題下方的位置導覽','/service-process#service-breadcrumb')]
+ if(documentId==='view-pages-privacy'&&(/^(sections|numbers)(?:\.|$)/.test(path)||path==='copy.field1'||/^copy\.text[234]$/.test(path)||path.startsWith('copy.breadcrumb')))return[target(path==='copy.field1'?'隱私權政策 → 主視覺':path.startsWith('copy.breadcrumb')?'隱私權政策 → 麵包屑':'隱私權政策 → 隱私權條款','/privacy'+(path==='copy.field1'?'#privacy-hero':path.startsWith('copy.breadcrumb')?'#privacy-breadcrumb':/^copy\.text[34]$/.test(path)?'#privacy-revision':'#privacy-terms'))]
  if (documentId === seriesCatalogueDocument && path.startsWith('copy.breadcrumb'))
   return [target('品牌系列型錄 → 位置導覽','/catalogues/kitchenware-catalog#series-catalogue-breadcrumb')]
  if (documentId === 'data-catalogues' && key === 'KITCHEN_CATALOGUES' || documentId === seriesCatalogueDocument && /^copy\.text[2-4]$/.test(path))

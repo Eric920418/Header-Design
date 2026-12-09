@@ -30,6 +30,7 @@ const targetName=computed(()=>props.linkTarget?.destinationTitle||destinationNam
   <p v-if="block?.fieldLocation?.note" class="cms-field-help" role="status" data-field-location-note>{{ block.fieldLocation.note }}</p>
   <template v-if="!linkTarget?.unused">
   <AdminFooterSocialPreview v-if="footerSocial" :copy="bodies['view-components-SiteFooter']?.copy" :focused-field="focusedField" />
+  <AdminPrivacyTermsPreview v-else-if="block?.kind==='privacy-terms'" :body="bodies['view-pages-privacy']" :selected="selected" :focused-field="focusedField" />
   <AdminStoreCaseContentPreview v-else-if="selected&&['store-case-story','store-case-carousel','store-case-links'].includes(block?.kind)" :item="selected.value" :block="block" :path="'storeCases.'+selected.index" :copy="bodies['view-pages-gallery-slug-']?.copy" :focused-field="focusedField" />
   <AdminProductBrandPreview v-else-if="productBrand" :brand="block.id.split(':')[0].slice(9)" :bodies="bodies" :focused-field="focusedField" />
   <AdminSeriesPositionPreview v-else-if="block?.seriesPart" :part="block.seriesPart" :item="selected?.value" :focused-field="focusedField" />

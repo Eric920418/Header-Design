@@ -5,6 +5,7 @@ withDefaults(defineProps<{
   background?: string
   parentLabel?: string
   breadcrumbLabel?: string
+  breadcrumbId?: string
   headingTag?: 'h1' | 'p'
 }>(), {
   eyebrow: 'SAKURA KITCHEN',
@@ -22,7 +23,7 @@ withDefaults(defineProps<{
       <div v-reveal="{ anim: 'slideInUp' }">
         <InternalSectionPill tone="dark">{{ eyebrow }}</InternalSectionPill>
         <component :is="headingTag" class="mt-6 max-w-[1000px] font-display text-[54px] font-semibold leading-[.96] sm:text-[78px] lg:text-[110px]">{{ title }}</component>
-        <nav aria-label="麵包屑" class="mt-8 flex items-center gap-2 text-sm text-white/75 sm:text-base">
+        <nav :id="breadcrumbId" aria-label="麵包屑" class="mt-8 flex items-center gap-2 text-sm text-white/75 sm:text-base">
           <InternalSmartBreadcrumb :fallback='[{ label: parentLabel, to: "/" }, { label: breadcrumbLabel || title }]' v-slot="{ items, follow }">
             <template v-for="(item, index) in items" :key="index">
               <span v-if="index" aria-hidden="true">/</span>

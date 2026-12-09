@@ -125,7 +125,7 @@ const copyGroups={
   ['麵包屑導覽設定',{text1:'內頁英文標題'}],
   ['頁面共用設定',{field2:'優惠消息前往頁面',text3:'優惠消息連結文字',field4:'媒體影音前往頁面',text5:'媒體影音連結文字',field6:'優惠活動前往頁面',text7:'優惠活動連結文字',field8:'最新消息前往頁面',text9:'最新消息連結文字',field10:'媒體影音前往頁面',text11:'媒體影音連結文字'}],
  ],
- privacy:[['頁面標題與修訂日期',{field1:'頁面英文標題',text2:'條款介紹文字',text3:'最後修訂日期',text4:'公司名稱'}]],
+ privacy:[['主視覺設定',{field1:'主視覺標題'}],['麵包屑編輯設定',{breadcrumbHome:'首頁連結文字',breadcrumbList:'隱私權政策目前位置文字'}],['隱私權條款',{text2:'頁面標題',text3:'最後修訂日期',text4:'公司署名'}]],
  'service-process':[
   ['主視覺標題',{text1:'主視覺標題'}],['麵包屑編輯設定',{breadcrumbHome:'首頁連結文字',breadcrumbList:'服務流程目前位置文字'}],['服務流程',{englishLabel:'區塊英文標籤',text2:'區塊中文主標題',englishTitle:'區塊英文主標題',text6:'介紹文字'}],['品牌影片',{field7:'影片圖片說明'}],
  ],
@@ -272,7 +272,7 @@ export const pagePositions={
  ]},
  footer:{sections:[section('網站地圖與隱私權入口','頁尾網站地圖與隱私權連結','footer'),section('數位展板與社群連結','頁尾右側的外部連結與圖示','footer'),section('版權與品牌標誌','頁尾底部版權與品牌標誌','footer')]},
  visuals:{sections:[section('共用主視覺背景','多個列表頁使用的背景圖片','hero'),section('加盟與建商背景','加盟與建商頁的裝飾背景','cards'),section('品牌與服務背景','品牌介紹、服務與知識頁背景','cards'),section('首頁品牌影片','首頁品牌承諾的影片與封面','video'),section('加盟夥伴影片','加盟頁分享影片','video'),section('品牌館影片','集團品牌館的影片','video'),section('服務介紹影片','服務流程的影片與封面','video')]},
- privacy:{sections:[section('頁面標題與修訂日期','隱私權頁的標題與修訂資訊','article'),section('隱私權條款','條款編號與各段完整內容','article','privacy-0')]},
+ privacy:{hero:'/services/h6-bg-2.jpg',sections:[section('主視覺設定','隱私權頁首的英文標題','hero','privacy-hero'),section('麵包屑編輯設定','頁首的首頁與目前位置文字','page-breadcrumb','privacy-breadcrumb'),{...section('隱私權條款','頁面標題、修訂日期、公司署名與條款內容','privacy-terms','privacy-terms'),aliases:['privacy:頁面標題與修訂日期']}]},
 }
 
 const dataGroups={

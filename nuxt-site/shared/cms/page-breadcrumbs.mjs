@@ -37,6 +37,7 @@ const newsLabels = {
   breadcrumbHome: inspirationLabels.breadcrumbHome,
   breadcrumbList: { fallback: '優惠消息', label: '優惠消息目前位置文字' },
 }
+const privacyLabels={breadcrumbHome:inspirationLabels.breadcrumbHome,breadcrumbList:{fallback:'隱私權政策',label:'隱私權政策目前位置文字'}}
 
 const latestNewsLabels = {
   breadcrumbHome: inspirationLabels.breadcrumbHome,
@@ -55,6 +56,7 @@ const builderCatalogueLabels = {
 }
 
 const breadcrumbDefinitions = {
+  'view-pages-privacy':privacyLabels,
   'view-pages-design-inspiration-index': inspirationLabels,
   'view-pages-gallery-index': storeLabels,
   'view-pages-gallery-slug-': storeCaseLabels,
@@ -96,6 +98,7 @@ export const newsBreadcrumb = (copy = {}) => breadcrumb(copy, newsLabels)
 export const latestNewsBreadcrumb = (copy = {}) => breadcrumb(copy, latestNewsLabels)
 export const franchiseDownloadBreadcrumb = (copy = {}) => breadcrumb(copy, franchiseDownloadLabels)
 export const builderCatalogueBreadcrumb = (copy = {}) => breadcrumb(copy, builderCatalogueLabels)
+export const privacyBreadcrumb = (copy = {}) => breadcrumb(copy, privacyLabels)
 
 export function breadcrumbSchema(id, schema) {
   const labels = breadcrumbDefinitions[id]
