@@ -91,6 +91,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
         >
           <h2 v-if="section.heading"><InternalHeadingText :text="section.heading" /></h2>
           <p v-for="paragraph in section.paragraphs" :key="paragraph">{{ paragraph }}</p>
+          <InternalArticleTable v-if="section.table" :table="section.table" />
 
           <figure v-if="section.image" class="knowledge-detail-section__media" v-reveal="{ anim: 'opalScaleUp', delay: 100 }">
             <InternalGuideImage :src="section.image.src" :alt="section.image.alt" />

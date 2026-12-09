@@ -1362,3 +1362,6 @@
 .cms .cms-media-caption .cms-media-location-summary {display:block;color:var(--cms-ink);line-height:1.5;}
 .cms .cms-media-scope-help {margin-top:10px;}
 @media(max-width:767px){.cms .cms-media-library-detail {grid-template-columns:minmax(0,1fr);gap:20px;}}
+
+.cms .cms-table-insert-tools{flex-wrap:wrap;}
+.cms .cms-table-insert-tools>strong{flex-basis:100%;}

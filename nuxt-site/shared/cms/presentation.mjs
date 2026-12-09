@@ -1,3 +1,4 @@
+import {articleTablesSchema} from './article-tables.mjs'
 import {fieldLocationPresentation} from './field-locations.mjs'
 import {isRetiredNewsCategoryField,newsOverviewSchema} from './news-categories.mjs'
 import {auxiliaryFieldLabel,imageDescriptionTitle,imageDescriptionHelp} from './auxiliary-labels.mjs'
@@ -166,6 +167,7 @@ export function placeDestinations(fields, keyOf, afterOf) {
 
 export function fieldPresentation(resourceId,path,schema={}){
  const normalized=path.replace(/^\./,'').replace(/\.\d+(?=\.|$)/g,'.*'),key=normalized.split('.').at(-1)
+ if(['knowledge-articles','news-articles'].includes(resourceId)&&/^items\.\*\.detail\.sections\.\*\.table(?:\.|$)/.test(normalized))return{label:schema.label||'表格列'}
  if(resourceId==='site-visuals'&&normalized==='images.asset_98d304fd')return{hidden:true}
  if(isRetiredNewsCategoryField(resourceId,normalized))return{hidden:true}
  if(resourceId==='view-pages-news-index'&&normalized.startsWith('newsOverviewEntry'))return{label:schema.label,singleLine:schema.singleLine}
@@ -300,9 +302,10 @@ export function fieldPresentation(resourceId,path,schema={}){
  return{label:'內容欄位',help:'此欄位尚未提供位置說明，請先確認對應範圍。',unmapped:true}
 }
 export function editingSchema(schema,resourceId,path=''){
+ if(!path)schema=articleTablesSchema(resourceId,schema)
  if(!path)schema=newsOverviewSchema(resourceId,schema)
  if(!path)schema=builderCommonSchema(resourceId,builderBrandsSchema(resourceId,franchiseNewsSchema(resourceId,franchiseFaqSchema(resourceId,franchiseSupportSchema(resourceId,franchiseMarketingSchema(resourceId,franchiseInvitationSchema(resourceId,franchiseAdvantagesSchema(resourceId,franchisePartnersSchema(resourceId,serviceHeadingSchema(resourceId,pageDestinationSchema(resourceId,homeHeadingSchema(resourceId,homeGallerySchema(resourceId,homeHeroSchema(resourceId,schema))))))))))))))
- const result={...schema},info=fieldPresentation(resourceId,path,schema)
+ const result={...schema},info=schema.editor==='article-table'?{label:'內文表格'}:fieldPresentation(resourceId,path,schema)
  if(path)Object.assign(result,info)
  const caption=copyButtonText[resourceId.slice(5)]?.[path.match(/^copy\.field(\d+)$/)?.[1]]
  if(caption&&schema.format==='url')result.destinationAfter=resourceId+':copy.text'+caption

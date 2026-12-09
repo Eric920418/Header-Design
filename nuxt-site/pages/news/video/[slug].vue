@@ -85,6 +85,13 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
         <div class="media-detail-body entry-content">
           <section class="media-detail-copy" v-reveal="{ anim: 'opalMoveUp' }">
             <p v-for="paragraph in detail.paragraphs" :key="paragraph">{{ paragraph }}</p>
+            <section v-for="(section,index) in detail.sections||[]" :key="index" :id="'cms-article-section-'+(index+1)">
+              <h2 v-if="section.heading">{{ section.heading }}</h2><p v-for="(paragraph,i) in section.paragraphs" :key="i">{{ paragraph }}</p>
+              <InternalArticleTable v-if="section.table" :table="section.table" />
+              <ul v-if="section.bullets?.length"><li v-for="(bullet,i) in section.bullets" :key="i">{{ bullet }}</li></ul>
+              <p v-for="(link,i) in section.links" :key="i"><a :href="link.url" target="_blank" rel="noopener noreferrer">{{ link.label }}</a></p>
+              <figure v-for="(image,i) in section.images" :key="i"><InternalGuideImage :src="image.src" :alt="image.alt" /></figure>
+            </section>
             <a id="video-case-link" :href="detail.caseLink.url" target="_blank" rel="noopener noreferrer">
               {{ detail.caseLink.label }}
             </a>

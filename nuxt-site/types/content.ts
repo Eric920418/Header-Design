@@ -159,7 +159,14 @@ export interface ActivityArticleLink {
   url: string
 }
 
+export interface ArticleTable {
+  caption?: string
+  headers: string[]
+  rows: string[][]
+}
+
 export interface ActivityArticleSection {
+  table?: ArticleTable
   heading?: string
   paragraphs?: string[]
   bullets?: string[]
@@ -184,6 +191,7 @@ export interface LatestArticleDetail {
 }
 
 export interface MediaVideoDetail {
+  sections?: ActivityArticleSection[]
   id: string
   slug: string
   videoId: string

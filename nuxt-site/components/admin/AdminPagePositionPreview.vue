@@ -95,6 +95,7 @@ const knowledgeItem=(item:any)=>props.block?.id==='knowledge:文章管理'?knowl
 const knowledgeDetail=computed(()=>props.block?.id==='knowledge:文章管理'?knowledgeArticleFocus(props.selected,props.focusedField):undefined)
 const knowledgeArticle=computed(()=>props.selected?.value)
 const articleLabelSample=computed(()=>knowledgeLabelSample(props.bodies['knowledge-articles']?.items||[],props.block?.previewPage||''))
+const newsTable=computed(()=>{const match=/^items\.(\d+)\.detail\.sections\.(\d+)(?:\.|$)/.exec(props.focusedField||'');return match&&props.selected?.documentId==='news-articles'?props.selected.value?.detail?.sections?.[Number(match[2])]?.table:undefined})
 const knowledgeSection=computed(()=>knowledgeDetail.value?.sectionIndex===undefined?undefined:knowledgeArticle.value?.detail?.sections?.[knowledgeDetail.value.sectionIndex])
 const knowledgeFocus=(path:string)=>knowledgeDetail.value?.relative===path||knowledgeDetail.value?.relative.startsWith(path+'.')
 const itemText=(item:any)=>{const knowledge=knowledgeItem(item);if(knowledge?.paragraphs.length)return knowledge.paragraphs.join('\n');const text=item.value?.summary?.excerpt||item.value?.intro?.paragraphs||item.value?.description||item.value?.paragraphs||item.value?.detail||item.value?.copy||item.value?.quote||item.value?.excerpt||item.value?.summary||'';return Array.isArray(text)?text.join('\n'):typeof text==='string'?text:''}
@@ -178,11 +179,13 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
      </template>
     </div>
    </template>
+   <div v-else-if="newsTable"><InternalArticleTable :table="newsTable" /></div>
    <div v-else-if="knowledgeDetail" class="cms-knowledge-detail-preview">
     <small>{{ knowledgeArticle.summary?.title }}</small>
     <template v-if="knowledgeSection">
      <h3 v-if="knowledgeSection.heading" :class="{'is-focused':knowledgeFocus('detail.sections.'+knowledgeDetail.sectionIndex+'.heading')}">{{ knowledgeSection.heading }}</h3>
      <p v-for="(paragraph,index) in knowledgeSection.paragraphs" :key="index" :class="{'is-focused':knowledgeFocus('detail.sections.'+knowledgeDetail.sectionIndex+'.paragraphs.'+index)}">{{ paragraph }}</p>
+     <InternalArticleTable v-if="knowledgeSection.table" :table="knowledgeSection.table" />
      <AdminThumbnail v-if="knowledgeSection.image" :src="knowledgeSection.image.src" :alt="knowledgeSection.image.alt" class="cms-scene-wide-image" />
      <section v-for="(point,index) in knowledgeSection.points" :key="index" :class="{'is-focused':knowledgeFocus('detail.sections.'+knowledgeDetail.sectionIndex+'.points.'+index)}">
       <h4>{{ point.title }}</h4><small v-if="point.url">{{ point.url }}</small>
@@ -203,6 +206,7 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
    <div v-else-if="block.systemSection" class="cms-system-cabinet-section-preview">
     <h3 v-if="block.systemSection.heading">{{ block.systemSection.heading }}</h3>
     <p v-for="(paragraph,index) in block.systemSection.paragraphs" :key="index">{{ paragraph }}</p>
+    <InternalArticleTable v-if="block.systemSection.table" :table="block.systemSection.table" />
     <AdminThumbnail v-if="block.systemSection.image?.src" :src="block.systemSection.image.src" :alt="block.systemSection.image.alt" class="cms-scene-wide-image" />
     <section v-for="(point,index) in block.systemSection.points" :key="index"><h4>{{ point.title }}</h4><small v-if="point.url">{{ point.url }}</small><AdminThumbnail v-if="point.image?.src" :src="point.image.src" :alt="point.image.alt" class="cms-scene-wide-image" /><p v-for="(paragraph,paragraphIndex) in point.paragraphs" :key="paragraphIndex">{{ paragraph }}</p></section>
    </div>

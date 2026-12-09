@@ -7,6 +7,7 @@ import { HOME_GALLERY_ID } from '../../shared/cms/gallery-cases.mjs'
 import { HOME_STORES_ID, storeLocationIssue } from '../../shared/cms/store-location.mjs'
 import { caseLibrary, validateGalleryCases } from './case-library.mjs'
 import {contentAliases,publicContent} from '../../shared/cms/public-content.mjs'
+import {articleTableIssue} from '../../shared/cms/article-tables.mjs'
 import {systemCabinetSectionIssue} from '../../shared/cms/system-cabinet-sections.mjs'
 export {contentAliases}
 export function safeLink(value) {
@@ -35,7 +36,8 @@ export function validate(value,schema,path='內容') {
  if(schema.type==='object'){
   if(!value||typeof value!=='object'||Array.isArray(value))fail(400,`${path} 必須是物件`)
   for(const key of Object.keys(value)){if(!Object.hasOwn(schema.fields,key))fail(400,`${path}.${key} 不支援`);validate(value[key],schema.fields[key],`${path}.${key}`)}
-  for(const key of schema.required||[])if(!Object.hasOwn(value,key))fail(400,`${path}.${key} 為必填`);return
+  for(const key of schema.required||[])if(!Object.hasOwn(value,key))fail(400,`${path}.${key} 為必填`);
+  if(['article-table','material-table'].includes(schema.editor)){const issue=articleTableIssue(value,schema.editor==='material-table');if(issue)fail(400,`${path}：${issue}`)}return
  }
  if(value===undefined)return
  if(schema.enum&&!schema.enum.includes(value))fail(400,`${path} 選項無效`)

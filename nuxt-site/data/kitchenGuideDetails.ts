@@ -10,7 +10,10 @@ export interface KitchenGuideDetailPoint {
   url?: string
 }
 
+import type {ArticleTable} from '~/types/content'
+
 export interface KitchenGuideDetailSection {
+  table?: ArticleTable
   heading?: string
   paragraphs?: string[]
   image?: KitchenGuideDetailImage

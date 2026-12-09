@@ -106,6 +106,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
             >
               <h4 v-if="section.heading"><InternalHeadingText :text="section.heading" /></h4>
               <p v-for="paragraph in section.paragraphs" :key="paragraph">{{ paragraph }}</p>
+          <InternalArticleTable v-if="section.table" :table="section.table" />
               <ul v-if="section.bullets?.length">
                 <li v-for="bullet in section.bullets" :key="bullet">{{ bullet }}</li>
               </ul>

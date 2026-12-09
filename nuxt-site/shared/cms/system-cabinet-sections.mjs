@@ -1,3 +1,4 @@
+import {articleTableSchema,newArticleTable} from './article-tables.mjs'
 export const systemCabinetDocument='view-pages-knowledge-design-systemcabinet'
 export const systemCabinetSectionsPath='articleSections'
 export const systemCabinetSectionDefinitions=[
@@ -13,7 +14,7 @@ export function systemCabinetSections(body={}){
 }
 export function systemCabinetSectionTitle(section,body={}){
  const definition=systemCabinetSectionDefinition(section)
- return definition?(body.copy?.[definition.titleKey]||definition.label):(section.content?.heading||'新增段落')
+ return definition?(body.copy?.[definition.titleKey]||definition.label):(section.content?.heading||section.content?.table?.caption||(section.content?.table?'內文表格':'新增段落'))
 }
 export function withSystemCabinetSections(body,sections,original=body){
  const next={...body}
@@ -35,12 +36,13 @@ const text=label=>({type:'string',label})
 const strings=label=>({type:'array',label,item:text('文字'),template:''})
 const image={type:'object',label:'圖片',fields:{src:{...text('圖片'),format:'media'},alt:text('圖片說明（替代文字）')},required:['src','alt']}
 export const systemCabinetContentSchema={type:'object',label:'段落',fields:{
- heading:text('段落標題'),paragraphs:strings('段落文字'),image,
+ heading:text('段落標題'),table:articleTableSchema,paragraphs:strings('段落文字'),image,
  points:{type:'array',label:'內容重點',item:{type:'object',fields:{title:text('標題'),paragraphs:strings('文字'),url:{...text('連結'),format:'url'},image},required:['title','paragraphs']},template:{title:'',paragraphs:[]}},
 },required:[]}
 export function systemCabinetSectionsSchema(id,schema){
  if(id!==systemCabinetDocument)return schema
  return {...schema,fields:{...schema.fields,articleSections:{type:'array',label:'文章內文',newItemLabel:'段落',editor:'system-cabinet-sections',
+  insertTemplates:[{label:'新增表格',template:{id:'',kind:'content',content:{table:newArticleTable()}}}],
   item:{type:'object',fields:{id:text('識別碼'),kind:{...text('段落來源'),enum:[...systemCabinetSectionDefinitions.map(d=>d.id),'content']},content:systemCabinetContentSchema},required:['id','kind']},
   template:{id:'',kind:'content',content:{heading:'',paragraphs:[],points:[]}},
  }}}

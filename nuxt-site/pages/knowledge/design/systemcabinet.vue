@@ -150,6 +150,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
         <section v-if="entry.kind==='content'&&entry.content" :id="'cms-system-section-'+entry.id" class="knowledge-copy-block knowledge-custom-section" v-reveal="{ anim: 'opalMoveUp' }">
          <h2 v-if="entry.content.heading"><InternalHeadingText :text="entry.content.heading" /></h2>
          <p v-for="(paragraph,index) in entry.content.paragraphs" :key="index">{{ paragraph }}</p>
+         <InternalArticleTable v-if="entry.content.table" :table="entry.content.table" />
          <figure v-if="entry.content.image?.src"><InternalGuideImage :src="entry.content.image.src" :alt="entry.content.image.alt" /></figure>
          <div v-for="(point,index) in entry.content.points" :key="index" class="knowledge-copy-block__point">
           <h3><a v-if="point.url" :href="point.url" target="_blank" rel="noopener noreferrer"><InternalHeadingText :text="point.title" /></a><InternalHeadingText v-else :text="point.title" /></h3>

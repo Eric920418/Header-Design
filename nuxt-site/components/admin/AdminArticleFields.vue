@@ -4,9 +4,9 @@ import {updateArticleField} from '~/shared/cms/workbench.mjs'
 const props=defineProps<{modelValue:any;schema:any;documentId?:string;path?:string}>()
 const emit=defineEmits<{'update:modelValue':[value:any]}>()
 const video=computed(()=>props.modelValue.summary?.category==='video')
-const main=computed(()=>['summary.title','summary.publishedAt','summary.cover','summary.excerpt',...(video.value?['detail.videoId','detail.paragraphs']:['detail.sections'])])
+const main=computed(()=>['summary.title','summary.publishedAt','summary.cover','summary.excerpt',...(video.value?['detail.videoId','detail.paragraphs','detail.sections']:['detail.sections'])])
 const extra=computed(()=>[
- 'detail.cover',...(video.value?['detail.sections']:['detail.paragraphs','detail.videoId']),
+ 'detail.cover',...(video.value?[]:['detail.paragraphs','detail.videoId']),
  ...Object.keys(props.schema.fields.detail?.fields||{}).filter(k=>!['cover','sections','paragraphs','videoId'].includes(k)).map(k=>'detail.'+k),
  ...Object.keys(props.schema.fields.summary?.fields||{}).filter(k=>!['title','publishedAt','cover','excerpt','category'].includes(k)).map(k=>'summary.'+k),
  ...Object.keys(props.schema.fields).filter(k=>!['summary','detail','enabled'].includes(k))

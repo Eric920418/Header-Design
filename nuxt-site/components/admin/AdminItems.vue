@@ -38,6 +38,7 @@ const active=computed(()=>(props.schema.homeStoreRegion&&workbench?.editing.valu
 const editing=computed(()=>active.value&&(!workbench||workbench.editing.value===scope.value))
 const itemSchema=computed(()=>{
  const s=JSON.parse(JSON.stringify(props.schema.item))
+ if(props.schema.editor==='article-sections'&&s.fields?.table)s.fields={heading:s.fields.heading,table:s.fields.table,...s.fields}
  if(props.schema.itemLabels?.[active.value?.index??-1])s.label=props.schema.itemLabels[active.value!.index]
  if(props.schema.editor==='builder-brands'){const coming=active.value?.value.type!=='project';for(const key of ['subtitle','logo','href'])s.fields[key].hidden=coming;s.fields.title.label=coming?'品牌名稱（清單辨識用）':'品牌名稱';s.fields.title.help=coming?'官網維持顯示共用的即將推出文字。':undefined}
  if(props.schema.source&&s.fields)for(const k of ['id','name'])if(s.fields[k])s.fields[k].readOnly=true
@@ -62,8 +63,9 @@ async function clearCaseSearch(){
  root.value?.querySelector<HTMLInputElement>('input[type=search]')?.focus()
 }
 function item(index:number,value:any){const next=[...props.modelValue];next[index]=value;emit('update:modelValue',next)}
-function add(){
- const template=JSON.parse(JSON.stringify(props.schema.template??'')),t=['news-articles','knowledge-articles'].includes(props.documentId||'')?freshArticleValue(template,props.schema.item):template
+function add(action?:{template?:any}|Event){
+ const custom=!!action&&'template'in action&&action.template!==undefined
+ const template=JSON.parse(JSON.stringify(custom?(action as {template:any}).template:props.schema.template??'')),t=!custom&&['news-articles','knowledge-articles'].includes(props.documentId||'')?freshArticleValue(template,props.schema.item):template
  if(t&&typeof t==='object'&&!Array.isArray(t)){
   if('id'in t)t.id=props.schema.idGenerator==='store'?newStoreId(props.modelValue):typeof t.id==='number'?Math.max(0,...props.modelValue.map(v=>Number(v.id)||0))+1:crypto.randomUUID()
   if('slug'in t)t.slug='new-'+crypto.randomUUID().slice(0,8)
@@ -101,10 +103,10 @@ watch(()=>route.query.create,async target=>{if(!workbench||props.schema.source||
    <div v-if="caseTable&&!allRows.length" class="cms-case-empty">
     <h3>還沒有自建案例</h3>
     <p>新增後可填寫案例標題、介紹、廚房型式和設計風格，並上傳封面和內頁照片。</p>
-    <button type="button" class="cms-button cms-button-gold" @click="add"><Plus :size="16" aria-hidden="true" />新增案例</button>
+    <button type="button" class="cms-button cms-button-gold" @click="add()"><Plus :size="16" aria-hidden="true" />新增案例</button>
    </div>
    <template v-else>
-    <div class="cms-items-tools"><input v-if="caseTable" v-model="search" type="search" aria-label="搜尋案例標題" placeholder="搜尋案例標題" /><strong v-else>{{ label }} <span class="cms-count">{{ rows.length }}</span></strong><slot name="add"><button v-if="!schema.source&&!fixedArticleIds&&!schema.fixedItems" type="button" class="cms-button" :class="{'cms-button-gold':caseTable}" @click="add"><Plus v-if="caseTable" :size="16" aria-hidden="true" />{{ schema.newItemLabel?.startsWith('新增')?schema.newItemLabel:'新增'+(schema.newItemLabel||'項目') }}</button></slot></div>
+    <div class="cms-items-tools" :class="{'cms-table-insert-tools':schema.insertTemplates?.length}"><input v-if="caseTable" v-model="search" type="search" aria-label="搜尋案例標題" placeholder="搜尋案例標題" /><strong v-else>{{ label }} <span class="cms-count">{{ rows.length }}</span></strong><slot name="add"><button v-for="action in schema.insertTemplates||[]" :key="action.label" type="button" class="cms-button" @click="add(action)">{{ action.label }}</button><button v-if="!schema.source&&!fixedArticleIds&&!schema.fixedItems" type="button" class="cms-button" :class="{'cms-button-gold':caseTable}" @click="add()"><Plus v-if="caseTable" :size="16" aria-hidden="true" />{{ schema.newItemLabel?.startsWith('新增')?schema.newItemLabel:'新增'+(schema.newItemLabel||'項目') }}</button></slot></div>
     <input v-if="!schema.hideSearch&&!caseTable&&(workbench||rows.length>8||search)" v-model="search" type="search" :aria-label="schema.searchLabel||`搜尋${label}`" :placeholder="schema.searchLabel||'搜尋'+label+'名稱'" />
     <table v-if="caseTable&&rows.length" class="cms-case-table" aria-label="自建案例" :aria-describedby="allRows.length>1?'cms-custom-case-order-help':undefined"><thead><tr><th scope="col">順序</th><th scope="col">案例</th><th scope="col">官網顯示</th><th scope="col">編輯</th></tr></thead><tbody><tr v-for="r in visible" :key="r.key" :data-row-key="r.key" :class="{'is-selected':selected===r.key&&(!workbench||workbench.focused.value===scope),'is-dragging':dragged===r.key,'is-drop-target':dropTarget===r.key}" @dragover.prevent="dropTarget=dragged?r.key:''" @dragleave="dropTarget=''" @drop.prevent="drop($event,r)">
      <td><button type="button" class="cms-case-order" :draggable="!search&&!workbench?.busy.value" :disabled="!!search||workbench?.busy.value" :aria-label="caption(r)+'，第 '+(r.index+1)+' 位；按上下方向鍵調整順序'" @dragstart="startDrag($event,r)" @dragend="dragged='';dropTarget=''" @keydown.up.prevent="reorder(r.index,r.index-1,true)" @keydown.down.prevent="reorder(r.index,r.index+1,true)"><GripVertical :size="16" aria-hidden="true" /><span>{{ r.index+1 }}</span></button></td>

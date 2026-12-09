@@ -104,6 +104,7 @@ export function freshArticleValue(value,schema){
 }
 export function itemCaption(value,index,schema={}){
  if(schema.editor==='system-cabinet-sections')return systemCabinetSectionTitle(value)
+ if(schema.editor==='article-sections'&&value?.table)return value.heading||value.table.caption||'內文表格'
  if(typeof value!=='object')return schema.item?.format==='media'?'圖片 '+(index+1):String(value||'文字 '+(index+1))
  if(value?.year)return String(value.year)+' 年'
  if(Array.isArray(value?.value)&&Array.isArray(value?.lines))return value.value.join(' ')+' · '+value.lines[0]
