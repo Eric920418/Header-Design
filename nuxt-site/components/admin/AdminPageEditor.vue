@@ -519,7 +519,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <AdminFields v-for="f in commonFields" :key="f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
     <p class="cms-field-help">「線上預覽」與「下載 PDF」共用此檔案。下方圖片顯示在官網頁面中。</p>
    </fieldset>
-   <fieldset v-if="privacyTerms" :disabled="busy" class="cms-edit-form cms-privacy-terms-settings"><AdminFields v-for="field in commonFields" :key="field.path" :model-value="pageFieldValue(bodies,field)" :schema="field.schema" :document-id="field.documentId" :path="field.path" @update:model-value="update(field,$event)" /></fieldset>
+   <fieldset v-if="privacyTerms" :disabled="busy" class="cms-edit-form cms-privacy-terms-settings"><AdminFields v-for="field in commonFields.filter(field=>field.path==='copy.text2')" :key="field.path" :model-value="pageFieldValue(bodies,field)" :schema="field.schema" :document-id="field.documentId" :path="field.path" @update:model-value="update(field,$event)" /></fieldset>
    <fieldset v-if="newsOverviewSettings" :disabled="busy" class="cms-edit-form cms-news-category-title-settings">
     <AdminFields v-for="f in commonFields" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
    </fieldset>
@@ -595,7 +595,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
    </div><div v-else-if="f===homeStoreField" class="cms-block-field cms-home-store-manager">
     <div class="cms-field cms-region-picker"><label :for="regionLabelId">區域</label><select :id="regionLabelId" :value="storeRegion" @change="changeStoreRegion"><option v-for="region in regionNames" :key="region" :value="region">{{ region }}</option></select></div>
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="homeStoreSchema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
-   </div><div v-else class="cms-block-field"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div></template></fieldset>
+   </div><div v-else class="cms-block-field"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /><fieldset v-if="privacyTerms&&f.path==='sections'" :disabled="busy" class="cms-edit-form cms-privacy-terms-footer"><AdminFields v-for="field in commonFields.filter(field=>['copy.text3','copy.text4'].includes(field.path))" :key="field.path" :model-value="pageFieldValue(bodies,field)" :schema="field.schema" :document-id="field.documentId" :path="field.path" @update:model-value="update(field,$event)" /></fieldset></div></template></fieldset>
    <details v-if="homeListCommon||homeSingleCommon" :key="active?.id" class="cms-secondary" :class="{'cms-home-list-common-settings':homeListCommon,'cms-home-single-common-settings':homeSingleCommon,'cms-home-promise-common-settings':active?.id==='home:品牌承諾','cms-home-series-common-settings':active?.id==='home:品牌系列','cms-home-products-common-settings':active?.id==='home:廚房產品','cms-home-gallery-common-settings':active?.id==='home:設計案例','cms-home-stores-common-settings':active?.id==='home:全台門市據點'}">
     <summary>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</summary>
     <fieldset :disabled="busy" class="cms-edit-form">
@@ -754,6 +754,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
 </section></template>
 
 <style scoped>
+.cms-privacy-terms-footer.cms-edit-form{margin-top:24px;}
 .cms-knowledge-related-articles .cms-button{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left;}
 .cms-builder-series-common-settings>.cms-edit-form+.cms-edit-form{margin-top:24px;}
 .cms-partner-common-settings>.cms-edit-form+.cms-edit-form{margin-top:24px;}
