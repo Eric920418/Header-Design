@@ -27,7 +27,7 @@ import {builderStrengthsDocument,isBuilderStrengthsCopy} from './builder-strengt
 import {builderHomeOneDocument,builderHomeOneField} from './builder-home-one.mjs'
 import {builderAppointmentDocument,isBuilderAppointmentHeading} from './builder-appointment.mjs'
 import {builderCatalogueDocument,isBuilderCatalogueNotice} from './builder-catalogue.mjs'
-import {productCatalogueDocument,productCatalogueFields} from './product-catalogue.mjs'
+import {productCatalogueDocument,productCatalogueFields,productCareFields} from './product-catalogue.mjs'
 
 // Presentation only: resource IDs, stored schemas and website content stay intact.
 const target=(label,href)=>({label,href})
@@ -164,6 +164,13 @@ export function placeDestinations(fields, keyOf, afterOf) {
   ordered.splice(ordered.indexOf(caption)+1,0,field)
  }
  return ordered
+}
+
+// Optional titles can appear late in inferred schemas; editor order follows the rendered content.
+const contentFieldOrder={
+ [productCatalogueDocument+':copy']:Object.keys(productCareFields),
+ 'data-productCatalogues:PRODUCT_CARE_CATEGORIES.*.questions.*.details.*':['title','body'],
+ 'data-storeCases:storeCases.*.article.*':['title','paragraphs'],
 }
 
 export function fieldPresentation(resourceId,path,schema={}){
@@ -328,7 +335,8 @@ export function editingSchema(schema,resourceId,path=''){
  if(schema.fields){
   const fieldPath=key=>path?path+'.'+key:key
   const entries=Object.entries(schema.fields).map(([key,value])=>[key,editingSchema(value,resourceId,fieldPath(key))])
-  result.fields=Object.fromEntries(placeDestinations(entries,([key])=>resourceId+':'+fieldPath(key),([,field])=>field.destinationAfter))
+  const ordered=placeDestinations(entries,([key])=>resourceId+':'+fieldPath(key),([,field])=>field.destinationAfter),preferred=contentFieldOrder[resourceId+':'+path]
+  result.fields=Object.fromEntries(preferred?[...preferred.flatMap(key=>ordered.filter(([name])=>name===key)),...ordered.filter(([key])=>!preferred.includes(key))]:ordered)
  }
  if(schema.item)result.item=editingSchema(schema.item,resourceId,path?path+'.*':'*')
  if(resourceId===HOME_GALLERY_ID&&path==='cases')result.editor='home-cases'
