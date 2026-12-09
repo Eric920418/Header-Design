@@ -687,7 +687,9 @@
 .cms .cms-block-no-image{display:grid;place-items:center;background:#f3f1ed;color:#9a8c77;font-size:12px;}
 .cms .cms-workbench .cms-block-nav strong{display:block;font-size:14px;line-height:1.5;font-weight:650;}
 .cms .cms-workbench .cms-block-nav small{display:block;font-size:11px;line-height:1.5;font-weight:400;color:#66625b;margin:0;}
-.cms .cms-workbench .cms-block-nav i{font-size:9px;color:#9b7023;font-style:normal;margin-left:auto;}
+.cms .cms-block-unsaved{display:flex;align-items:center;flex:0 0 auto;width:fit-content;margin-top:4px;padding:2px 6px;border-radius:4px;background:#fbf0d8;color:#805a19;font-size:12px;font-weight:600;line-height:1.5;white-space:nowrap;}
+.cms .cms-location-toggle>span:first-child{min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere;}
+.cms .cms-location-toggle .cms-block-unsaved{margin-top:0;}
 .cms .cms-workbench .cms-page-form{display:block;padding:16px 12px;min-width:0;align-self:start;}
 .cms .cms-workbench .cms-block-heading h2{font-size:19px;}
 .cms .cms-workbench .cms-block-heading p{font-size:12px;margin:2px 0 0;}
