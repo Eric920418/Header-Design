@@ -98,17 +98,23 @@ export function seriesCardRedirect(query={}){
  if(query.list===scope&&typeof query.item==='string')Object.assign(link.query,{list:scope,item:query.item})
  return link
 }
-export function activityArticleRedirect(query={}){
- const scope='news-articles:items',block='news-activities:文章管理'
- if(query.sitePage!=='news-activities'||query.block===block)return
- const old=['news-activities:優惠活動列表','news-activities:活動管理','news-activities:消息列表']
+export function newsArticleRedirect(query={}){
+ const page=query.sitePage,definitions={
+  'news-activities':['優惠活動列表','活動管理','消息列表'],
+  'news-latest':['最新消息列表','消息文章管理','消息管理','消息列表','文章報名圖片提示'],
+ },names=definitions[page]
+ if(typeof page!=='string'||!Array.isArray(names))return
+ const scope='news-articles:items',block=page+':文章管理'
+ if(query.block===block)return
+ const old=names.map(name=>page+':'+name)
  const article=query.list===scope||query.create===scope||query.legacy==='news-articles'||typeof query.field==='string'&&(query.field==='items'||query.field.startsWith('items.'))
  if(!old.slice(1).includes(query.block)&&!((query.block===undefined||old.includes(query.block))&&article))return
  const {legacy,...params}=query
- const link=pageEditorLink('news-activities',params,block)
+ const link=pageEditorLink(page,params,block)
  for(const key of ['list','item','create','field'])if(typeof query[key]==='string')link.query[key]=query[key]
  return link
 }
+export function activityArticleRedirect(query={}){return query.sitePage==='news-activities'?newsArticleRedirect(query):undefined}
 export function storeCaseRedirect(query={}){
  if(query.sitePage!=='stores')return
  const oldSection=typeof query.block==='string'&&query.block.startsWith('stores:')?query.block.slice('stores:'.length):''
@@ -308,7 +314,8 @@ export function pageSummary(p,rows,documents=[]){
  return{...p,title,sectionTitle:primary?.sectionTitle||p.name,thumbnail:thumbnail||summaries.map(w=>w.thumbnail).find(Boolean)||'',pending:summaries.some(w=>w.pending),updatedAt:summaries.map(w=>w.updatedAt).filter(Boolean).sort((a,b)=>new Date(b)-new Date(a))[0],blocks,searchTerms:[p.name,title,...summaries.map(w=>w.searchTerms),...blocks.flatMap(b=>[b.name,b.displayName||'',...b.fields.map(f=>f.label)])].join(' ')}
 }
 export function blockThumbnail(block,bodies){
- if(block.id==='news-activities:優惠活動列表')return publicContent('data-news',bodies['news-articles']||{items:[]}).newsArticles.find(article=>article.category==='activities')?.cover||''
+ const category=({'news-activities:優惠活動列表':'activities','news-latest:最新消息列表':'latest'})[block.id]
+ if(category)return publicContent('data-news',bodies['news-articles']||{items:[]}).newsArticles.find(article=>article.category===category)?.cover||''
  const images=block.fields.filter(f=>!/(?:pdf|brochure)Url$|FRANCHISE_BROCHURE_URL$/i.test(f.path)&&!/(?:PDF|型錄|下載)檔案/.test(f.label)).map(f=>{let value=valueAt(bodies[f.documentId],f.path);if(Array.isArray(value)&&f.schema.rowFilter)value=value.filter(v=>valueAt(v,f.schema.rowFilter.path)===f.schema.rowFilter.value);if(Array.isArray(value)&&f.schema.rowImage)value=value.map(row=>valueAt(row,f.schema.rowImage));const image=firstImage(value);return{image,priority:/封面|主視覺/.test(f.label)?0:/裝飾|線稿|標誌|logo|\/decor\//i.test(f.label+' '+image)?2:1}}).filter(i=>i.image)
  return images.sort((a,b)=>a.priority-b.priority)[0]?.image||''
 }

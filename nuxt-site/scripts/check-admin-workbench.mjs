@@ -18,7 +18,7 @@ import {runInNewContext} from 'node:vm'
 import {randomUUID} from 'node:crypto'
 import ts from 'typescript'
 import {ref,reactive,computed,watch,nextTick,effectScope} from 'vue'
-import {pageEditors,pageBlocks,searchResultLink,activityArticleRedirect,seriesCardRedirect} from '../shared/cms/page-editors.mjs'
+import {pageEditors,pageBlocks,searchResultLink,activityArticleRedirect,newsArticleRedirect,seriesCardRedirect} from '../shared/cms/page-editors.mjs'
 import {checkPageBody,editorSchema} from '../server/cms/page-editors.mjs'
 import {workbenchBlocks,itemKey,itemCaption,itemThumbnail,positionContent,freshArticleValue,thumbnailPlaceholder,inspirationPosition,pagePositionContent,newsBreadcrumbPosition,homeHeroPosition,itemWebsitePath,articleDateLabel,updateArticleField,recentArticleIndexes,updateFranchiseMarqueeImage,updateFranchiseFaqDestination} from '../shared/cms/workbench.mjs'
 import {seriesEditorSections,seriesEditorSchema,sectionForSeriesField} from '../shared/cms/series-editor.mjs'
@@ -849,12 +849,14 @@ for(const category of ['latest','activities','video']){
   assert(shared.fields.filter(f=>/^copy\.(field2|text3|field4|text5)$/.test(f.path)).every(f=>!f.schema.readOnly&&!f.schema.advanced),'Public header links must remain editable')
  }
  if(category==='latest'){
-  assert.deepEqual(blocks.filter(b=>!b.secondary).map(b=>b.name),['主視覺標題','麵包屑編輯設定','最新消息列表','頁面共用設定'])
-  assert(blocks[2].aliases.includes(id+':消息管理')&&blocks[2].aliases.includes(id+':文章報名圖片提示'))
-  assert(blocks[3].aliases.includes(id+':文章旁的分類選單'))
+  assert.deepEqual(blocks.filter(b=>!b.secondary).map(b=>b.name),['主視覺標題','麵包屑編輯設定','最新消息列表','文章管理','頁面共用設定'])
+  assert(blocks[3].aliases.includes(id+':消息管理')&&blocks[3].aliases.includes(id+':文章報名圖片提示'))
+  assert(blocks[4].aliases.includes(id+':文章旁的分類選單'))
   assert.equal(blocks[2].href,'/news/latest#latest-list-title')
-  assert(blocks[2].aliases.includes(id+':消息文章管理')&&blocks[2].aliases.includes(id+':消息列表'))
-  const items=blocks[2].fields.find(f=>f.documentId==='news-articles')
+  assert(blocks[3].aliases.includes(id+':消息文章管理')&&blocks[3].aliases.includes(id+':消息列表'))
+  assert(!blocks[2].fields.some(f=>f.documentId==='news-articles'))
+  assert.equal(blocks.flatMap(b=>b.fields).filter(f=>f.documentId==='news-articles'&&f.path==='items').length,1)
+  const items=blocks[3].fields.find(f=>f.documentId==='news-articles')
   assert.equal(items.schema.label,'文章清單');assert.equal(items.schema.searchLabel,'搜尋文章標題');assert.equal(items.schema.newItemLabel,'消息')
   assert.deepEqual(items.schema.rowFilter,{path:'summary.category',value:'latest'});assert(items.schema.newsOverview)
   const listDoc=docs.find(d=>d.id==='view-pages-news-latest-index'),articleDoc=docs.find(d=>d.id==='view-pages-news-latest-slug-'),edited=structuredClone(listDoc.body)
@@ -1440,4 +1442,24 @@ const previewField=builderCatalogueCards.fields.find(f=>f.path==='copy.previewBu
  const scene=pagePositionContent(activities,bodies);assert.deepEqual(scene.items.map(i=>i.title),expected.map(a=>a.title));assert.deepEqual(scene.items.map(i=>i.image),expected.map(a=>a.cover));assert(scene.items.every(i=>i.value.category==='activities'))
  assert.equal(JSON.stringify(bodies),originalBodies);assert.equal(JSON.stringify(original),snapshot)
  console.log('PASS activity article management: single owner, exact sidebar order, filtered list preview, preserved legacy item/create/search links, no redirect loops or other-category changes')
+}
+
+{
+ const page=pageEditors.find(p=>p.id==='news-latest'),blocks=workbenchBlocks(page.id,pageBlocks(page,docs)),list=blocks.find(b=>b.name==='最新消息列表'),manager=blocks.find(b=>b.name==='文章管理'),source=docs.find(d=>d.id==='news-articles'),snapshot=JSON.stringify(source.body),bodies=Object.fromEntries(docs.map(d=>[d.id,d.body]));
+ assert.equal(manager.id,'news-latest:文章管理');assert.equal(manager.kind,'cards');assert.equal(manager.fields.filter(f=>f.documentId==='news-articles'&&f.path==='items').length,1);
+ assert(!list.fields.some(f=>f.documentId==='news-articles'));
+ const expected=publicContent('data-news',source.body).newsArticles.filter(a=>a.category==='latest').slice(0,3),scene=pagePositionContent(list,bodies);
+ assert.deepEqual(scene.items.map(i=>i.title),expected.map(a=>a.title));assert.deepEqual(scene.items.map(i=>i.image),expected.map(a=>a.cover));assert(scene.items.every(i=>i.value.category==='latest'));
+ assert.equal(blockThumbnail(list,bodies),expected[0].cover);
+ const scope='news-articles:items',query={sitePage:page.id,section:'news',list:scope,item:'franchise-seminar-2026',field:'items.0.detail.sections.0',q:'招商',legacy:'news-articles'},old=['最新消息列表','消息文章管理','消息管理','消息列表','文章報名圖片提示'];
+ for(const name of old){const link=newsArticleRedirect({...query,block:page.id+':'+name});assert.equal(link.query.block,manager.id);assert.equal(link.query.legacy,undefined);for(const key of ['sitePage','section','list','item','field','q'])assert.equal(link.query[key],query[key]);assert.equal(newsArticleRedirect(link.query),undefined)}
+ const create=newsArticleRedirect({sitePage:page.id,block:list.id,create:scope});assert.equal(create.query.block,manager.id);assert.equal(create.query.create,scope);
+ assert.equal(newsArticleRedirect({sitePage:page.id,field:'items.2.summary.title'}).query.block,manager.id);
+ for(const q of [{sitePage:page.id,block:list.id},{sitePage:page.id,block:manager.id,list:scope},{sitePage:page.id,block:page.id+':頁面共用設定',list:scope},{sitePage:'news-video',list:scope},{sitePage:'toString',list:scope},{sitePage:'__proto__',list:scope}])assert.equal(newsArticleRedirect(q),undefined);
+ assert.equal(pageTaskLink([{id:page.id,blocks}],page.id,scope,true).query.block,manager.id);
+ const edited=structuredClone(source.body),article=edited.items.find(a=>a.summary.category==='latest');article.summary.title+=' 測試';checkPageBody(page,source.id,source.body,edited,source.schema);
+ const forbidden=structuredClone(source.body);forbidden.items.find(a=>a.summary.category==='activities').summary.title+=' 測試';assert.throws(()=>checkPageBody(page,source.id,source.body,forbidden,source.schema),/其他分類/);
+ const diff=pageChanges(blocks,docs,bodies,{...bodies,[source.id]:edited});assert(diff.length>0);assert(diff.every(c=>c.blockId===manager.id));
+ assert.equal(JSON.stringify(source.body),snapshot);
+ console.log('PASS latest article manager: single owner, sidebar order, original category data, list preview, scoped writes, redirects, preserved query parameters and canonical create links');
 }

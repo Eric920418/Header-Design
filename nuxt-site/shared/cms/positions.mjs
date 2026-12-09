@@ -211,7 +211,8 @@ export const pagePositions={
  'news-latest':{hero:commonHero,sections:[
   section('主視覺標題','列表最上方的大標題','hero','latest-page-title'),
   {...section('麵包屑編輯設定','列表與文章頁首的位置導覽','breadcrumb'),aliases:['news-latest:文章最上方與返回導覽','news-latest:麵包屑導覽設定']},
-  {...section('最新消息列表','封面、標題、日期與完整內文','news-overview','latest-list-title'),aliases:['news-latest:消息文章管理','news-latest:消息管理','news-latest:消息列表','news-latest:文章報名圖片提示']},
+  section('最新消息列表','列表預覽與清單設定','cards','latest-list-title'),
+  {...section('文章管理','新增、搜尋與編輯最新消息文章','cards','latest-list-title'),aliases:['news-latest:消息文章管理','news-latest:消息管理','news-latest:消息列表','news-latest:文章報名圖片提示']},
   {...section('頁面共用設定','每篇文章共用的分類連結','news-shared'),aliases:['news-latest:文章旁的分類選單']},
  ]},
  ...Object.fromEntries(['activities','video'].map((category,i)=>['news-'+category,{hero:commonHero,sections:[section('主視覺標題','列表最上方的大標題','hero',['activity','video'][i]+'-page-title'),{...section('麵包屑導覽設定','文章頁首的英文標題','breadcrumb'),aliases:['news-'+category+':文章最上方與返回導覽']},{...section(['優惠活動列表','媒體影音列表'][i],i===0?'列表預覽與清單設定':'封面、標題、日期與完整內文','cards',['activity-list-title','video-list-title'][i]),aliases:i===0?[]:['news-video:影音管理','news-video:消息列表']},...(i===0?[{...section('文章管理','新增、搜尋與編輯優惠活動文章','cards','activity-list-title'),aliases:['news-activities:活動管理','news-activities:消息列表']}]:[]),{...section('頁面共用設定','文章上方分類標籤與底部分類導覽的按鈕文字及連結','news-shared'),aliases:['news-'+category+':文章旁的分類選單']}]}])),
@@ -301,7 +302,7 @@ export function positionGroup(page,id,path){
  if(page==='franchise'&&path==='FRANCHISE_BROCHURE_URL')return '加盟資料下載入口'
  if(id==='knowledge-articles')return '文章管理'
  if(page==='news-latest'&&id===view('news-latest-index')&&path.startsWith('copy.breadcrumb'))return '麵包屑編輯設定'
- if(id==='news-articles')return page==='franchise'?'最新加盟資訊':page==='news'?'優惠消息列表':page==='news-latest'?'最新消息列表':page==='news-activities'?'文章管理':'媒體影音列表'
+ if(id==='news-articles')return page==='franchise'?'最新加盟資訊':page==='news'?'優惠消息列表':['news-latest','news-activities'].includes(page)?'文章管理':'媒體影音列表'
  if(id.startsWith('catalog-'))return '商品顯示與排序'
  if(path==='metaLabels')return '案例規格'
  if(id===view('news-index')&&path==='newsCategories')return '頁面共用設定'
