@@ -695,6 +695,7 @@
 .cms .cms-workbench .cms-block-heading p{font-size:12px;margin:2px 0 0;}
 .cms .cms-workbench .cms-edit-form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
 .cms .cms-workbench .cms-collection-fields{gap:20px;}
+.cms .cms-workbench .cms-news-category-title-settings{margin-bottom:24px;}
 .cms .cms-workbench .cms-items{gap:8px;}
 .cms .cms-workbench .cms-items-tools{gap:6px;}
 .cms .cms-workbench .cms-items-tools>strong{font-size:14px;line-height:1.5;}
