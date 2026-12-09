@@ -1,4 +1,19 @@
 export const headerDocument='view-components-SiteHeader'
+export const headerSeriesFields=['copy.text3','copy.text4','copy.text5','copy.text6','copy.text16','copy.text7','copy.text8','copy.text17']
+export const headerSeriesTitleFields=['copy.text4','copy.text6','copy.text16']
+export const headerSeriesHistoryFields=['copy.text7','copy.text8','copy.text17']
+const oldSeriesBlocks=['menu:品牌系列選單設定','menu:展開選單中的系列文字']
+export function headerSeriesEditorTarget(query,body){
+ if(query.submenu==='series'&&!oldSeriesBlocks.includes(query.block))return
+ if(!oldSeriesBlocks.includes(query.block)&&!headerSeriesFields.includes(query.field))return
+ const index=body?.leftNav?.findIndex(item=>item.seriesMega)
+ if(index===undefined||index<0)return
+ const target={...query,block:'menu:左側主導覽',list:headerDocument+':leftNav',item:String(index),submenu:'series'}
+ if(['block','list','item','submenu'].every(key=>query[key]===target[key]))return
+ return target
+}
+export const usesSeriesSettings=(item,original)=>!!(item?.seriesMega||original?.seriesMega)
+export function withoutSeriesMenuLabel(children){return children.map((child,index)=>{if(index!==0)return child;const next={...child};delete next.displayLabel;return next})}
 export function submenuLabel(child){return child?.displayLabel??child?.label??''}
 // Existing desktop headings and mobile text remain independent until an explicit override is saved.
 export function seriesMenuLabel(item,legacy){return item?.children?.[0]?.displayLabel??legacy}

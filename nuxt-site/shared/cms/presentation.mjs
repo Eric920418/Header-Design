@@ -247,6 +247,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId==='view-pages-design-inspiration-index'&&normalized.startsWith('copy.')&&inspirationCopy[key])return{singleLine:true,help:'',...inspirationCopy[key]}
  if(resourceId==='view-pages-design-inspiration-id-'&&normalized.startsWith('copy.')){const label={text1:'沒有圖片時的提示文字',text2:'案例規格標題',text3:'返回列表按鈕文字'}[key];if(label)return{label,singleLine:true}}
  if(resourceId==='view-components-SiteHeader'&&normalized==='leftNav.*.children.*.displayLabel')return{label:'子選單顯示文字'}
+ if(resourceId==='view-components-SiteHeader'&&normalized==='copy.text7')return{hidden:true}
  if(resourceId==='view-components-SiteHeader'&&normalized==='leftNav')return{label:'左側主導覽',positionLegacyLabel:'左側主選單'}
  if(resourceId==='view-components-SiteHeader'&&normalized==='rightNav')return{label:'右側主導覽',positionLegacyLabel:'右側主選單'}
  if(resourceId==='custom-cases'&&normalized==='items')return{label:'自行建置案例',newItemLabel:'案例',editor:'case-table',rowLabel:'title',rowImage:'cover'}

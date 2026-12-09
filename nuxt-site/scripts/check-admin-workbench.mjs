@@ -407,9 +407,9 @@ const identity=pageBlocks(pageEditors.find(p=>p.id==='about'),docs).find(b=>b.na
 assert(!identity.fields.some(f=>f.path==='copy.field10'),'Fixed modal placement is not an editable field')
 const previewBodies=Object.fromEntries(docs.map(d=>[d.id,structuredClone(d.body)])),presentation={heroImage:'/hero.jpg',cases:[{title:'真實案例',image:'/case.jpg'}]},serialized=JSON.stringify(presentation)
 const menu=workbenchBlocks('menu',pageBlocks(pageEditors.find(p=>p.id==='menu'),docs))
-assert.deepEqual(menu.slice(0,3).map(b=>b.name),['左側主導覽','右側主導覽','品牌系列選單設定'])
+assert.deepEqual(menu.slice(0,3).map(b=>b.name),['左側主導覽','右側主導覽','桌機品牌標誌'])
 assert(menu[0].aliases.includes('menu:左側主選單')&&menu[0].aliases.includes('menu:展開選單中的型錄入口'))
-assert.deepEqual(menu[0].fields.map(f=>f.path),['leftNav','copy.text2','copy.field1'])
+assert.deepEqual(menu[0].fields.map(f=>f.path),['leftNav','copy.text2','copy.field1','copy.text3','copy.text4','copy.text5','copy.text6','copy.text8','copy.text16','copy.text17'])
 const header=previewBodies['view-components-SiteHeader']
 assert(menu.some(b=>b.name==='手機選單文字'&&b.fields.some(f=>f.path==='copy.field19')))
 assert.equal(pagePositionContent(menu[0],previewBodies,{}, {value:header.leftNav.find(i=>i.mega)}).buttons[0].value,header.copy.text2)

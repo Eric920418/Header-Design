@@ -261,7 +261,6 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
                       <div class="min-w-0">
                         <div class="mb-3 flex items-end justify-between">
                           <div><p class="text-[11px] uppercase tracking-[0.18em] text-[#9F9FA4]">{{ cmsCopy.copy.text5 }}</p><h2 class="mt-1 font-display text-[24px] font-semibold leading-[30px] text-[#1C1C1D]">{{ seriesMenuLabel(item,cmsCopy.copy.text6) }}</h2></div>
-                          <p class="text-xs text-[#9F9FA4]">{{ cmsCopy.copy.text7 }}</p>
                         </div>
                         <div class="grid grid-cols-5 gap-3 xl:gap-4">
                           <template v-for="style in KITCHEN_STYLES" :key="style.slug">

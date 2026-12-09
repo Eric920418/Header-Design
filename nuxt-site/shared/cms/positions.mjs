@@ -264,9 +264,8 @@ export const pagePositions={
   {...section('型錄管理','管理型錄封面、預覽與下載檔案','builder-catalogue-cards','builder-catalogue-list'),aliases:['builder-catalogues:型錄封面與下載']},
  ]},
  menu:{sections:[
-  {...section('左側主導覽','官網左側分類與連結，含廚房產品型錄按鈕','navigation'),aliases:['menu:左側主選單','menu:展開選單中的型錄入口']},
+  {...section('左側主導覽','官網左側分類、系列選單與型錄按鈕','navigation'),aliases:['menu:左側主選單','menu:展開選單中的型錄入口','menu:品牌系列選單設定','menu:展開選單中的系列文字']},
   {...section('右側主導覽','官網右側分類與連結','navigation'),aliases:['menu:右側主選單']},
-  {...section('品牌系列選單設定','展開品牌系列後的標題與提示','navigation'),aliases:['menu:展開選單中的系列文字']},
   section('桌機品牌標誌','桌機導覽中央的品牌標誌','logos'),
   section('手機品牌標誌','手機頁首的品牌標誌','logos'),
   section('手機選單文字','手機選單的分類與提示','navigation'),

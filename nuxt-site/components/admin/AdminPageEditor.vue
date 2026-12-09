@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {headerSeriesFields,headerSeriesEditorTarget,usesSeriesSettings} from '~/shared/cms/header-submenus.mjs'
 import {sectionHeadingLabel} from '~/shared/cms/heading-labels.mjs'
 import {builderCommonTarget,builderCommonGroups} from '~/shared/cms/builder-common.mjs'
 import {updateBuilderBrandCards,isBuilderBrandHeading,builderBrandHeadingAnchor} from '~/shared/cms/builder-brands.mjs'
@@ -246,10 +247,13 @@ const headerId='view-components-SiteHeader'
 const catalogueIndex=computed(()=>bodies.value[headerId]?.leftNav?.findIndex(usesDesktopCatalogue)??-1)
 const catalogueFields=computed(()=>active.value?.id==='menu:左側主導覽'&&catalogueIndex.value>=0
  ?active.value.fields.filter((f:any)=>desktopCatalogueFields.includes(f.path)):[])
+const seriesMenuFields=computed<any[]>(()=>active.value?.id==='menu:左側主導覽'?active.value.fields.filter((field:any)=>headerSeriesFields.includes(field.path)):[])
+provide('cms-header-series-settings',{fields:seriesMenuFields,value:(field:any)=>pageFieldValue(bodies.value,field),update:(field:any,value:any)=>update(field,value)})
+watch([()=>route.query,()=>bodies.value[headerId]?.leftNav],()=>{if(props.id!=='menu')return;const query=headerSeriesEditorTarget(route.query,bodies.value[headerId]);if(query)void router.replace({query})},{immediate:true})
 const commonFields=computed<any[]>(()=>{
  const body=bodies.value[franchiseMarqueeDocument]
  const repeated=active.value?.kind==='franchise-marquee'?franchiseMarqueeRows.filter(row=>valueAt(body,row.image)===valueAt(body,row.loop)).map(row=>row.loop):[]
- return visibleFields.value.filter((f:any)=>f.schema.type!=='array'&&!f.schema.advanced&&f!==hardwareTitleField.value&&!catalogueFields.value.includes(f)&&!systemCabinetFields.value.includes(f)&&!homeOneSettings.value.includes(f)&&!builderNoticeFields.value.includes(f)&&!repeated.includes(f.path))
+ return visibleFields.value.filter((f:any)=>f.schema.type!=='array'&&!f.schema.advanced&&f!==hardwareTitleField.value&&!catalogueFields.value.includes(f)&&!seriesMenuFields.value.includes(f)&&!systemCabinetFields.value.includes(f)&&!homeOneSettings.value.includes(f)&&!builderNoticeFields.value.includes(f)&&!repeated.includes(f.path))
 })
 const homeListCommon=computed(()=>props.id==='home'&&active.value?.id!=='home:主視覺輪播'&&collections.value.length>0&&commonFields.value.length>0)
 const defaultListCommon=computed(()=>collections.value.length>0&&commonFields.value.length>0&&!franchiseCatalogue.value&&!newsOverviewSettings.value&&!seriesCatalogueCommon.value&&!serviceFlowCommon.value&&!franchisePartnersCommon.value&&!franchiseAdvantagesCommon.value&&!franchiseMarketingCommon.value&&!franchiseSupportCommon.value&&!franchiseFaq.value&&!franchiseNews.value&&!builderSeriesCommon.value&&!homeListCommon.value)
@@ -307,11 +311,17 @@ async function openSystemCabinet(block=typeof route.query.block==='string'?route
  if(route.query.block!==block||route.query.list!==list||route.query.item!==item||route.query.legacy)
   await router.replace({query:{...route.query,legacy:undefined,block,list,item}})
 }
-function catalogueChanged(item:any){
- return usesDesktopCatalogue(item)&&catalogueFields.value.some((f:any)=>pageFieldValue(bodies.value,f)!==pageFieldValue(baseline.value,f))
+function navigationRelatedFields(item:any){
+ const index=bodies.value[headerId]?.leftNav?.indexOf(item),tracked=workbench.rows.value[headerId+':leftNav']
+ const original=tracked?.saved[tracked.order[index]]
+ return usesSeriesSettings(item,original)?seriesMenuFields.value:usesDesktopCatalogue(item)?catalogueFields.value:[]
 }
-function restoreCatalogue(){
- for(const field of catalogueFields.value)update(field,pageFieldValue(baseline.value,field))
+function catalogueChanged(item:any){
+ const fields=navigationRelatedFields(item)
+ return fields.some((f:any)=>pageFieldValue(bodies.value,f)!==pageFieldValue(baseline.value,f))
+}
+function restoreCatalogue(item:any){
+ for(const field of navigationRelatedFields(item))update(field,pageFieldValue(baseline.value,field))
 }
 async function openCatalogueEditor(){
  const index=catalogueIndex.value
@@ -370,7 +380,7 @@ const impactContext=computed(()=>({heroTitlePages:pageData.value?.positionPresen
 const changeDetails=computed(()=>pageChanges(blocks.value,docs.value,baseline.value,bodies.value,impactContext.value)),changesOpen=ref(false)
 const status=computed(()=>dirty.value?`尚未儲存 · ${changeDetails.value.length} 處修改`:pending.value?'已儲存，官網尚未更新':'官網已更新')
 const shared=computed(()=>changeImpacts(changeDetails.value).filter(i=>i.href.split('#')[0]!==pageData.value?.href.split('#')[0]||/全站|所有官網頁面/.test(i.label)))
-const returnLink=computed(()=>{const cases=props.id===storeCasesPageId&&caseManagementReturn(route.query);if(cases)return cases;const {sitePage,block,edit,part,seriesPart,legacy,field,item,list,create,returnPath,returnSection,...query}=route.query;if(typeof returnSection==='string')query.section=returnSection;return{path:returnPath==='/admin/content'?'/admin/content':props.id==='home'?'/admin':'/admin/content',query}})
+const returnLink=computed(()=>{const cases=props.id===storeCasesPageId&&caseManagementReturn(route.query);if(cases)return cases;const {sitePage,block,edit,part,seriesPart,legacy,field,item,list,submenu,create,returnPath,returnSection,...query}=route.query;if(typeof returnSection==='string')query.section=returnSection;return{path:returnPath==='/admin/content'?'/admin/content':props.id==='home'?'/admin':'/admin/content',query}})
 const activeDocs=computed(()=>docs.value.filter(d=>visibleFields.value.some((f:any)=>f.documentId===d.id)))
 const historyDocs=computed(()=>activeDocs.value.filter(d=>!franchiseNews.value||d.id!=='news-articles'))
 const unpublishDocuments=computed(()=>docs.value.filter(d=>d.publishedId&&(!pageData.value?.unpublishIds||pageData.value.unpublishIds.includes(d.id))))
@@ -389,7 +399,7 @@ const impacts=computed(()=>{
  return edited.length?changeImpacts(edited):blockImpacts({...block,fields:block.fields.filter((f:any)=>!f.schema.recentArticleIds)},[],impactContext.value)
 })
 const payload=(action:string)=>({action,documents:docs.value.map(d=>({id:d.id,revision:d.revision,body:bodies.value[d.id]}))})
-async function selectBlock(id:string){locationOpen.value=false;await router.replace({query:{...route.query,block:id,legacy:undefined,field:undefined,list:undefined,item:undefined}});await nextTick();formRoot.value?.querySelector<HTMLElement>('.cms-block-title')?.focus({preventScroll:true})}
+async function selectBlock(id:string){locationOpen.value=false;await router.replace({query:{...route.query,block:id,legacy:undefined,field:undefined,list:undefined,item:undefined,submenu:undefined}});await nextTick();formRoot.value?.querySelector<HTMLElement>('.cms-block-title')?.focus({preventScroll:true})}
 function update(f:any,value:any){
  const body=bodies.value[f.documentId]
  const next=f.documentId==='data-builders'&&f.path==='builderBrandCards'?updateBuilderBrandCards(body,value,baseline.value[f.documentId]):f.documentId===franchiseMarqueeDocument&&active.value?.kind==='franchise-marquee'?updateFranchiseMarqueeImage(body,f.path,value)
@@ -405,7 +415,7 @@ async function focusError(){const issue=fieldErrors.value[0];if(!issue)return;co
  if(!ids)return true
  const index=Number(issue.path.slice(f.path.length+1).split('.')[0])
  return recentArticleIndexes(pageFieldValue(bodies.value,f),ids).includes(index)
- }));if(block&&(!seriesPart.value||block.id!==active.value?.id))await selectBlock(block.id);const part=seriesPart.value&&issue.documentId==='data-kitchenSeries'&&sectionForSeriesField(issue.path);if(part)await chooseLocation(part.id);if(issue.documentId===headerId&&desktopCatalogueFields.includes(issue.path))await openCatalogueEditor();if(props.id==='knowledge'&&!active.value?.secondary&&isSystemCabinetDocument(issue.documentId)){const field=systemCabinetFields.value.find((f:any)=>f.documentId===issue.documentId&&(issue.path===f.path||issue.path.startsWith(f.path+'.')));await openSystemCabinet('knowledge:'+(field?.formGroup||'系統櫃材質重點'));if(issue.path.startsWith('articleSections.')){await nextTick();await nextTick();systemCabinetEditor.value?.openPath(issue.path)}}
+ }));if(block&&(!seriesPart.value||block.id!==active.value?.id))await selectBlock(block.id);const part=seriesPart.value&&issue.documentId==='data-kitchenSeries'&&sectionForSeriesField(issue.path);if(part)await chooseLocation(part.id);if(issue.documentId===headerId&&desktopCatalogueFields.includes(issue.path))await openCatalogueEditor();if(issue.documentId===headerId&&headerSeriesFields.includes(issue.path)){const query=headerSeriesEditorTarget({...route.query,field:issue.path,submenu:undefined},bodies.value[headerId]);if(query)await router.replace({query})}if(props.id==='knowledge'&&!active.value?.secondary&&isSystemCabinetDocument(issue.documentId)){const field=systemCabinetFields.value.find((f:any)=>f.documentId===issue.documentId&&(issue.path===f.path||issue.path.startsWith(f.path+'.')));await openSystemCabinet('knowledge:'+(field?.formGroup||'系統櫃材質重點'));if(issue.path.startsWith('articleSections.')){await nextTick();await nextTick();systemCabinetEditor.value?.openPath(issue.path)}}
  if(homeStoreField.value&&issue.documentId===HOME_STORES_ID&&issue.path.startsWith('stores.')){const store=bodies.value[HOME_STORES_ID]?.stores?.[Number(issue.path.split('.')[1])];if(store)selectStoreRegion(store.region)}
  if(regionField.value&&issue.documentId===regionField.value.documentId&&issue.path.startsWith('regionCities.'))selectStoreRegion(issue.path.split('.')[1])
  await nextTick();await nextTick();const input=formRoot.value?.querySelector<HTMLElement>('[aria-invalid=true]');for(let p=input?.parentElement;p;p=p.parentElement)if(p instanceof HTMLDetailsElement)p.open=true;input?.focus()}

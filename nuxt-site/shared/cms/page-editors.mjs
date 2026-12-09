@@ -1,4 +1,5 @@
 import {auxiliaryFieldLabel} from './auxiliary-labels.mjs'
+import {headerDocument,headerSeriesFields} from './header-submenus.mjs'
 import {newsCategoryDocument,newsOverviewEntry} from './news-categories.mjs'
 import {builderSeriesDocument,builderSeriesHeadingFields,builderSeriesHeading,builderCommonField} from './builder-common.mjs'
 import {builderBrandCards,builderBrandHeadingDocument,isBuilderBrandHeading,builderBrandHeadings} from './builder-brands.mjs'
@@ -269,7 +270,7 @@ export function pageBlocks(p,documents){
    if(s.hidden||Object.hasOwn(s,'fixed'))return
    if(d.id==='data-productBrands'&&!path.startsWith('PRODUCT_BRANDS.'+p.brand))return
    const previous=fieldGroup(p,d.id,path,s),displaySettings=previous==='顯示與搜尋設定',related=p.id==='knowledge'&&d.id===knowledgeRelatedDocument&&isKnowledgeRelatedField(path)
-   const positionName=positionGroup(p.id,d.id,path)||previous
+   const positionName=p.id==='menu'&&d.id===headerDocument&&headerSeriesFields.includes(path)?'左側主導覽':positionGroup(p.id,d.id,path)||previous
    const systemArticle=p.id==='knowledge'&&isSystemCabinetDocument(d.id)
    const formGroup=displaySettings?undefined:systemArticle?positionName
     :p.id===storeCasesPageId&&d.id===storeDetailsResource?Object.keys(storeCaseSharedSections).find(group=>storeCaseSharedSections[group].paths.includes(path))
