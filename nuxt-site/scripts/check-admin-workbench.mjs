@@ -1444,22 +1444,26 @@ const previewField=builderCatalogueCards.fields.find(f=>f.path==='copy.previewBu
  console.log('PASS activity article management: single owner, exact sidebar order, filtered list preview, preserved legacy item/create/search links, no redirect loops or other-category changes')
 }
 
-{
- const page=pageEditors.find(p=>p.id==='news-latest'),blocks=workbenchBlocks(page.id,pageBlocks(page,docs)),list=blocks.find(b=>b.name==='最新消息列表'),manager=blocks.find(b=>b.name==='文章管理'),source=docs.find(d=>d.id==='news-articles'),snapshot=JSON.stringify(source.body),bodies=Object.fromEntries(docs.map(d=>[d.id,d.body]));
- assert.equal(manager.id,'news-latest:文章管理');assert.equal(manager.kind,'cards');assert.equal(manager.fields.filter(f=>f.documentId==='news-articles'&&f.path==='items').length,1);
+for(const plan of [
+ {id:'news-latest',manager:'文章管理',list:'最新消息列表',category:'latest',old:['最新消息列表','消息文章管理','消息管理','消息列表','文章報名圖片提示']},
+ {id:'news-video',manager:'影音管理',list:'媒體影音列表',category:'video',old:['媒體影音列表','消息列表','文章管理']},
+]){
+ const page=pageEditors.find(p=>p.id===plan.id),blocks=workbenchBlocks(page.id,pageBlocks(page,docs)),list=blocks.find(b=>b.name===plan.list),manager=blocks.find(b=>b.name===plan.manager),source=docs.find(d=>d.id==='news-articles'),snapshot=JSON.stringify(source.body),bodies=Object.fromEntries(docs.map(d=>[d.id,d.body]));
+ assert.equal(manager.id,page.id+':'+plan.manager);
+ assert.deepEqual(blocks.filter(b=>!b.secondary).map(b=>b.name),['主視覺標題',page.id==='news-latest'?'麵包屑編輯設定':'麵包屑導覽設定',plan.list,plan.manager,'頁面共用設定']);assert.equal(manager.kind,'cards');assert.equal(manager.fields.filter(f=>f.documentId==='news-articles'&&f.path==='items').length,1);
  assert(!list.fields.some(f=>f.documentId==='news-articles'));
- const expected=publicContent('data-news',source.body).newsArticles.filter(a=>a.category==='latest').slice(0,3),scene=pagePositionContent(list,bodies);
- assert.deepEqual(scene.items.map(i=>i.title),expected.map(a=>a.title));assert.deepEqual(scene.items.map(i=>i.image),expected.map(a=>a.cover));assert(scene.items.every(i=>i.value.category==='latest'));
+ const expected=publicContent('data-news',source.body).newsArticles.filter(a=>a.category===plan.category).slice(0,3),scene=pagePositionContent(list,bodies);
+ assert.deepEqual(scene.items.map(i=>i.title),expected.map(a=>a.title));assert.deepEqual(scene.items.map(i=>i.image),expected.map(a=>a.cover));assert(scene.items.every(i=>i.value.category===plan.category));
  assert.equal(blockThumbnail(list,bodies),expected[0].cover);
- const scope='news-articles:items',query={sitePage:page.id,section:'news',list:scope,item:'franchise-seminar-2026',field:'items.0.detail.sections.0',q:'招商',legacy:'news-articles'},old=['最新消息列表','消息文章管理','消息管理','消息列表','文章報名圖片提示'];
+ const scope='news-articles:items',query={sitePage:page.id,section:'news',list:scope,item:'franchise-seminar-2026',field:'items.0.detail.sections.0',q:'招商',legacy:'news-articles'},old=plan.old;
  for(const name of old){const link=newsArticleRedirect({...query,block:page.id+':'+name});assert.equal(link.query.block,manager.id);assert.equal(link.query.legacy,undefined);for(const key of ['sitePage','section','list','item','field','q'])assert.equal(link.query[key],query[key]);assert.equal(newsArticleRedirect(link.query),undefined)}
  const create=newsArticleRedirect({sitePage:page.id,block:list.id,create:scope});assert.equal(create.query.block,manager.id);assert.equal(create.query.create,scope);
  assert.equal(newsArticleRedirect({sitePage:page.id,field:'items.2.summary.title'}).query.block,manager.id);
- for(const q of [{sitePage:page.id,block:list.id},{sitePage:page.id,block:manager.id,list:scope},{sitePage:page.id,block:page.id+':頁面共用設定',list:scope},{sitePage:'news-video',list:scope},{sitePage:'toString',list:scope},{sitePage:'__proto__',list:scope}])assert.equal(newsArticleRedirect(q),undefined);
+ for(const q of [{sitePage:page.id,block:list.id},{sitePage:page.id,block:manager.id,list:scope},{sitePage:page.id,block:page.id+':頁面共用設定',list:scope},{sitePage:'news-video',block:'news-video:頁面共用設定',list:scope},{sitePage:'toString',list:scope},{sitePage:'__proto__',list:scope}])assert.equal(newsArticleRedirect(q),undefined);
  assert.equal(pageTaskLink([{id:page.id,blocks}],page.id,scope,true).query.block,manager.id);
- const edited=structuredClone(source.body),article=edited.items.find(a=>a.summary.category==='latest');article.summary.title+=' 測試';checkPageBody(page,source.id,source.body,edited,source.schema);
+ const edited=structuredClone(source.body),article=edited.items.find(a=>a.summary.category===plan.category);article.summary.title+=' 測試';checkPageBody(page,source.id,source.body,edited,source.schema);
  const forbidden=structuredClone(source.body);forbidden.items.find(a=>a.summary.category==='activities').summary.title+=' 測試';assert.throws(()=>checkPageBody(page,source.id,source.body,forbidden,source.schema),/其他分類/);
  const diff=pageChanges(blocks,docs,bodies,{...bodies,[source.id]:edited});assert(diff.length>0);assert(diff.every(c=>c.blockId===manager.id));
  assert.equal(JSON.stringify(source.body),snapshot);
- console.log('PASS latest article manager: single owner, sidebar order, original category data, list preview, scoped writes, redirects, preserved query parameters and canonical create links');
+ console.log('PASS '+plan.id+' manager: single owner, sidebar order, original category data, list preview, scoped writes, redirects, preserved query parameters and canonical create links');
 }

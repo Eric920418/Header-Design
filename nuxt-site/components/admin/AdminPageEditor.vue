@@ -52,7 +52,8 @@ const franchisePartnersCommon=computed(()=>active.value?.kind==='franchise-partn
 const franchiseAdvantagesCommon=computed(()=>active.value?.kind==='franchise-advantages')
 const franchiseMarketingCommon=computed(()=>active.value?.kind==='franchise-marketing')
 const franchiseSupportCommon=computed(()=>active.value?.kind==='franchise-support')
-const newsCategoryList=computed(()=>['news-activities:優惠活動列表','news-latest:最新消息列表'].includes(active.value?.id||''))
+const newsCategoryList=computed(()=>['news-activities:優惠活動列表','news-latest:最新消息列表','news-video:媒體影音列表'].includes(active.value?.id||''))
+const newsManagerTitle=computed(()=>props.id==='news-video'?'影音管理':'文章管理')
 const newsArticleList=computed(()=>newsRecent.value||franchiseNews.value||active.value?.kind==='news-overview')
 const regionField=computed(()=>active.value?.fields.find((field:any)=>field.documentId==='data-storeCases'&&field.path==='regionCities'))
 const regionNames=Object.keys(storeRegionCities),storeRegion=ref(regionNames[0]!),regionLabelId=useId()
@@ -495,8 +496,8 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
    <p v-if="caseManagement" class="cms-case-scope">這裡管理「設計靈感」的案例清單。先選來源，再選案例查看右側位置。</p>
    <p v-if="franchiseNews" class="cms-case-scope">按「編輯文章」修改標題、封面、摘要或內文。更新後，「優惠消息」也會使用修改後的文章。</p>
    <section v-if="newsCategoryList" class="cms-activity-list-guide">
-    <p class="cms-field-help">這裡查看官網列表及列表設定。文章封面、標題、日期與內文請到「文章管理」編輯。</p>
-    <button type="button" class="cms-button" @click="selectBlock(props.id+':文章管理')">前往文章管理</button>
+    <p class="cms-field-help">這裡查看官網列表及列表設定。文章封面、標題、日期與內文請到「{{ newsManagerTitle }}」編輯。</p>
+    <button type="button" class="cms-button" @click="selectBlock(props.id+':'+newsManagerTitle)">前往{{ newsManagerTitle }}</button>
    </section>
    <fieldset v-if="homeOneSettings.length" :disabled="busy" class="cms-edit-form cms-home-one-images">
     <legend>區塊圖片</legend>

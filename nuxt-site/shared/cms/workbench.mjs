@@ -164,7 +164,7 @@ export function pagePositionContent(block,bodies,presentation={},selected,focuse
  const texts=fields.filter(f=>typeof f.value==='string'&&!f.schema.format&&!f.schema.enum&&!f.schema.advanced).map(f=>({path:f.path,label:f.label,value:f.value,...(f.schema.sharedSetting||f.schema.linkCaption?{role:previewFieldRole(f)}:{})}))
  const knowledgeFocusedArray=page==='knowledge'?fields.find(f=>f.documentId!=='knowledge-articles'&&f.schema.type==='array'&&focusedPath?.startsWith(f.path+'.')):undefined
  const knowledgeArray=knowledgeFocusedArray||(page==='knowledge'?fields.find(f=>f.documentId==='data-kitchenSystemCabinet'&&f.schema.type==='array'):undefined)
- const categoryList=({'news-activities:優惠活動列表':'activities','news-latest:最新消息列表':'latest'})[block?.id]
+ const categoryList=({'news-activities:優惠活動列表':'activities','news-latest:最新消息列表':'latest','news-video:媒體影音列表':'video'})[block?.id]
  const categoryItems=categoryList?publicContent('data-news',bodies['news-articles']||{items:[]}).newsArticles.filter(article=>article.category===categoryList).slice(0,3).map(article=>({title:article.title,image:article.cover,value:article})):null
  const arrays=(knowledgeArray?[knowledgeArray]:fields).filter(f=>f.schema.type==='array'&&!f.schema.newsOverview).flatMap(f=>(f.value||[]).map((v,i)=>({v,i})).filter(({v})=>!f.schema.rowFilter||valueAt(v,f.schema.rowFilter.path)===f.schema.rowFilter.value).filter(({i},index)=>knowledgeFocusedArray?i===Number(focusedPath.slice(f.path.length+1).split('.')[0]):index<3).map(({v,i},index)=>({title:itemCaption(v,knowledgeArray?i:index,f.schema),image:itemThumbnail(v,f.schema,presentation.rows?.[f.documentId]?.[v?.id]),value:v})))
  const recentField=fields.find(f=>f.schema.recentArticleIds)
