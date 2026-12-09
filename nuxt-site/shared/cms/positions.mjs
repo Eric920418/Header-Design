@@ -137,7 +137,7 @@ const componentCopyGroups={
  'view-components-SiteHeader':[
   ['左側主導覽',{field1:'前往頁面',text2:'型錄按鈕文字'}],['品牌系列選單設定',{text3:'區塊英文標籤',text4:'第一組系列標題',text5:'系列英文標籤',text6:'第二組系列標題',text7:'開放系列提示',text8:'尚未開放提示'}],
   ['桌機品牌標誌',{field9:'標誌前往頁面',field10:'品牌標誌圖片',field11:'圖片說明'}],['手機品牌標誌',{field12:'標誌前往頁面',field13:'品牌標誌圖片',field14:'圖片說明'}],
-  ['手機選單文字',{text15:'總覽連結文字',text16:'系列分類名稱',text17:'未開放提示',text18:'未開放項目後的文字',field19:'型錄前往頁面',text20:'型錄連結文字',text21:'搜尋按鈕名稱'}],
+  ['手機選單文字',{text15:'總覽連結文字',text16:'系列分類名稱',text17:'未開放提示',text18:'未開放項目後的文字',field19:'型錄前往頁面',text20:'型錄連結文字',text21:readingField('站內搜尋','搜尋欄位辨識名稱')}],
  ],
  'view-components-SiteFooter':[
   ['網站地圖與隱私權入口',{text1:'網站地圖按鈕文字',field2:'隱私權前往頁面',text3:'隱私權連結文字'}],['數位展板與社群連結',{field4:'數位展板前往頁面',field5:'數位展板圖示',field7:'YouTube 前往頁面',field8:'YouTube 圖示'}],

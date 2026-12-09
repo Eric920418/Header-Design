@@ -209,10 +209,10 @@ console.log('PASS news overview breadcrumb order, editable optional labels, orig
 for(const[key,f]of Object.entries(franchiseAdvantageHeadingFields))assert.deepEqual(fieldImpacts({documentId:franchiseAdvantagesDocument,path:'copy.'+key}),[{label:'加盟介紹 → 專業品牌實力',href:'/franchising/intro#'+f.anchor}])
 assert.equal(fieldImpacts({documentId:'data-franchise',path:'franchiseAdvantages.3.image',rowId:'stable-card'})[0].href,'/franchising/intro#franchise-advantage-stable-card-image')
 
-assert.equal(auxiliarySettingsTitle('案例篩選列'),'案例篩選區說明（畫面不顯示）')
-assert.equal(auxiliarySettingsTitle('搜尋結果'),'搜尋結果筆數說明（畫面不顯示）')
+assert.equal(auxiliarySettingsTitle('案例篩選列'),'案例篩選區無障礙設定（進階）')
+assert.equal(auxiliarySettingsTitle('搜尋結果'),'搜尋結果筆數無障礙設定（進階）')
 assert.equal(auxiliarySettingsTitle('圖片',true),'圖片說明（替代文字）')
-assert.match(auxiliarySettingsHelp('搜尋結果'),/語音輔助工具.*案例筆數/)
+assert.match(auxiliarySettingsHelp('搜尋結果'),/使用者裝置上的螢幕閱讀器.*案例筆數/)
 assert.match(imageDescriptionHelp,/不會修改圖片上的文字/)
 for(const label of['圖片朗讀文字','型錄區塊名稱（僅供朗讀）','區塊朗讀名稱','影片播放名稱（輔助閱讀）'])assert.equal(auxiliaryFieldLabel(auxiliaryFieldLabel(label)),auxiliaryFieldLabel(label))
 const inspirationAux=blocks.filter(b=>b.id.startsWith('inspiration:')).flatMap(b=>b.fields).filter(f=>f.schema.readingGroup)
@@ -249,3 +249,36 @@ const locationPreview=await readFile(new URL('components/admin/AdminPagePosition
 assert(locationPreview.includes('data-material-row')&&locationPreview.includes('tableRowFocus'))
 assert(locationPreview.includes('Google 等搜尋引擎的結果示意')&&locationPreview.includes('data-search-title'))
 console.log('PASS all-page field locations, exact brand anchors, table rows beyond first three, backend-only labels, preserved legacy values and search-engine distinction')
+
+// Verify the actual public markup before retaining hidden accessibility settings.
+{
+ const audited=[
+  ['view-pages-about-introduce','copy.text5','pages/about/introduce.vue'],
+  ['view-pages-builders-index','copy.text24','pages/builders/index.vue'],
+  ['view-pages-builders-sakura-kitchen','copy.text3','pages/builders/sakura-kitchen.vue'],
+  ['view-pages-builders-catalogues','copy.text2','pages/builders/catalogues.vue'],
+  ['view-pages-catalogues-catalog','copy.text2','pages/catalogues/catalog.vue'],
+  ['view-pages-catalogues-kitchenware-catalog','copy.text2','pages/catalogues/kitchenware-catalog.vue'],
+  ...['text2','text3','text4','text6','text7'].map(key=>['view-pages-design-inspiration-index','copy.'+key,'pages/design-inspiration/index.vue']),
+  ['view-pages-gallery-index','copy.text2','pages/gallery/index.vue'],
+  ['view-pages-knowledge-design-systemcabinet','copy.text5','pages/knowledge/design/systemcabinet.vue'],
+  ...['activities','latest','video'].map(category=>['view-pages-news-'+category+'-index','copy.text2','pages/news/'+category+'/index.vue']),
+  ['view-pages-news-index','copy.text2','pages/news/index.vue'],
+  ['view-components-SiteHeader','copy.text21','components/SiteHeader.vue'],
+ ];
+ assert.equal(audited.length,18);
+ const original=JSON.stringify(seed);
+ for(const[id,path,file]of audited){
+  const doc=seed.find(d=>d.id===id),schema=editingSchema(documentSchema(id,doc.schema),id),field=path.split('.').reduce((s,key)=>s.fields[key],schema);assert(field&&!field.hidden,id+':'+path);
+  const source=await readFile(new URL('../'+file,import.meta.url),'utf8'),nodes=[...source.matchAll(/<(h[1-6]|label|p|caption)\b([^>]*)>([\s\S]*?)<\/\1>/g)].filter(m=>m[3].includes('cmsCopy.'+path));
+  assert(nodes.length,id+':'+path+' must have an actual public use');
+  assert(nodes.every(m=>m[1]==='caption'?source.includes('.knowledge-material-table caption {')&&source.includes('clip: rect(0 0 0 0)'):/class="[^"]*sr-only/.test(m[2])),id+':'+path+' must remain visually hidden');
+  assert(!/語音輔助工具/.test(field.help||''));
+ }
+ const header=editingSchema(seed.find(d=>d.id==='view-components-SiteHeader').schema,'view-components-SiteHeader').fields.copy.fields.text21;
+ assert.equal(header.label,'搜尋欄位辨識名稱');assert.equal(header.readingGroup,'站內搜尋');assert(header.advanced);
+ for(const fields of Object.values(copyFields))for(const field of Object.values(fields))assert(!/語音輔助工具/.test(field.help||''));
+ for(const group of ['總覽頁文章列表','最新消息清單','優惠活動清單','媒體影音清單','案例篩選列','搜尋結果','型錄區塊','站內搜尋']){assert(auxiliarySettingsTitle(group).includes('無障礙設定（進階）'));assert(auxiliarySettingsHelp(group).includes('使用者裝置上的螢幕閱讀器'))}
+ assert.equal(JSON.stringify(seed),original);
+ console.log('PASS 18 real hidden headings, form labels, live counts and table captions; clear screen-reader descriptions, advanced search label and unchanged source data');
+}

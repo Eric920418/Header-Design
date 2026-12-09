@@ -734,7 +734,7 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
    </div>
    <p v-if="!['franchise-marketing','franchise-invitation','franchise-support','franchise-application','franchise-download-document'].includes(scene.kind)&&scene.destination&&(scene.fixedAction||highlighted(scene.destination.path))" class="cms-scene-a11y">前往頁面 <span>{{ destinationTitle }}</span></p>
    <dl v-if="scene.auxiliary.some((f:any)=>highlighted(f.path))" class="cms-scene-details"><template v-for="field in scene.auxiliary.filter((f:any)=>highlighted(f.path))" :key="field.path"><dt>輔助工具使用的說明（官網畫面不顯示）</dt><dd>{{ field.value }}</dd></template></dl>
-   <p v-if="!['breadcrumb','page-breadcrumb','case-header','case-breadcrumb','news-shared','inactive','filter'].includes(scene.kind)&&!scene.fixedAction&&!scene.displaySettings.length&&!scene.image&&!scene.items.length&&!scene.texts.length&&!scene.details.length" class="cms-scene-a11y">{{ scene.auxiliary.length?'選取說明欄位，可查看語音輔助工具使用的文字；官網畫面不會顯示。':'此位置目前沒有可顯示的內容。' }}</p>
+   <p v-if="!['breadcrumb','page-breadcrumb','case-header','case-breadcrumb','news-shared','inactive','filter'].includes(scene.kind)&&!scene.fixedAction&&!scene.displaySettings.length&&!scene.image&&!scene.items.length&&!scene.texts.length&&!scene.details.length" class="cms-scene-a11y">{{ scene.auxiliary.length?'這是供使用者裝置上的螢幕閱讀器讀取的無障礙標籤，一般畫面不顯示。':'此位置目前沒有可顯示的內容。' }}</p>
   </section>
  </div>
 </template>

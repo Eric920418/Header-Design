@@ -6,8 +6,8 @@ export function auxiliaryFieldLabel(label=''){
 export function auxiliarySettingsTitle(group,image=false){
  if(image)return imageDescriptionTitle
  const name=group==='案例篩選列'?'案例篩選區':group==='搜尋結果'?'搜尋結果筆數':group
- return name+'說明（畫面不顯示）'
+ return name+'無障礙設定（進階）'
 }
 export function auxiliarySettingsHelp(group){
- return group==='搜尋結果'?'設定語音輔助工具向視障使用者說明符合條件的案例筆數。一般畫面不會顯示；通常保留原文即可。':'這些說明幫助視障使用者透過語音輔助工具辨識'+group+'。一般畫面不會顯示；通常保留原文即可。'
+ return group==='搜尋結果'?'供使用者裝置上的螢幕閱讀器宣告篩選後的案例筆數。一般畫面不顯示，通常保留原文即可。':'供使用者裝置上的螢幕閱讀器辨識「'+group+'」的隱藏標題或欄位名稱。一般畫面不顯示，通常保留原文即可。'
 }
