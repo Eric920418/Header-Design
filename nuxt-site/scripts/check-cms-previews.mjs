@@ -44,6 +44,18 @@ try{
  await assert.rejects(()=>readDraftPreview(secondToken,user.id,sampleId),expired)
  assert.equal((await query('SELECT COUNT(*) n FROM cms.PreviewSessions WHERE userId=@userId',{userId:user.id})).recordset[0].n,40)
  console.log('PASS: author isolation, immutable snapshots, expiry, invalid tokens and the per-user limit')
+ let concurrentReads=0
+ await Promise.all(Array.from({length:4},async()=>{
+  for(let i=0;i<12;i++){
+   const current=await createDraftPreview(user.id,input)
+   await Promise.all(Array.from({length:3},async()=>{
+    assert.deepEqual(await readDraftPreview(current,user.id,sampleId),publicContent(sampleId,sample))
+    concurrentReads++
+   }))
+  }
+ }))
+ assert.equal(concurrentReads,144)
+ console.log('PASS: 48 concurrent snapshot creations and 144 reads finish without deadlocks')
  for(const w of workspaces){
   const documents=w.ids.map(id=>{const row=rows.find(d=>d.id===id);assert(row,`Missing document ${id}`);return{id,revision:row.revision,body:JSON.parse(row.body)}})
   const result=await changeWorkspace(w.id,{action:'preview',documents},user)

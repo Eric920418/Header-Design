@@ -1,3 +1,4 @@
+import {inlinePreviewTarget} from '~/shared/cms/inline-preview.mjs'
 export default defineNuxtPlugin(nuxtApp=>{
  const route=useRoute(),router=useRouter()
  const bodies=useState<Record<string,any>>('cms-unsaved-preview',()=>({}))
@@ -11,7 +12,24 @@ export default defineNuxtPlugin(nuxtApp=>{
  const ready=()=>{if(route.query.cmsPreview){if(pageError.value)reportError(pageError.value);else send('sakura:ready')}}
  let applying=false,queued:MessageEvent|null=null,activeToken=''
  const receive=async(event:MessageEvent)=>{
-  if(event.origin!==location.origin||event.source!==window.parent||window.parent===window||!route.query.cmsPreview||event.data?.type!=='sakura:preview')return
+  if(event.origin!==location.origin||event.source!==window.parent||window.parent===window||!route.query.cmsPreview)return
+  if(event.data?.type==='sakura:locate'&&route.query.cmsInspector==='1'){
+   try{
+    const url=new URL(inlinePreviewTarget(event.data.href),location.origin)
+    await router.replace({path:url.pathname,query:{...Object.fromEntries(url.searchParams),cmsPreview:route.query.cmsPreview,cmsDraft:route.query.cmsDraft,cmsInspector:'1'},hash:url.hash})
+    await nextTick();await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))
+    const target=url.hash?document.getElementById(decodeURIComponent(url.hash.slice(1))):null
+    if(target){
+     for(const element of [target,...target.querySelectorAll<HTMLElement>('.ev')])element.setAttribute('data-reveal-direct','')
+     for(let ancestor=target.parentElement;ancestor;ancestor=ancestor.parentElement)if(ancestor.classList.contains('ev'))ancestor.setAttribute('data-reveal-direct','')
+     const header=Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-header-height'))||0
+     window.scrollTo({top:target.getBoundingClientRect().top+window.scrollY-header,behavior:'instant'})
+    }
+    send('sakura:located',{requestId:event.data.requestId,found:Boolean(target)||!url.hash})
+   }catch(e:any){reportError(e)}
+   return
+  }
+  if(event.data?.type!=='sakura:preview')return
   if(applying){queued=event;return}
   applying=true
   try{

@@ -6,11 +6,13 @@ const {data:workspaces}=useNuxtData<any[]>('cms-workspaces')
 const searchSettings=computed(()=>props.block?.fields?.some((f:any)=>['cmsSettings','seo'].includes(f.path)))
 const footerSocial=computed(()=>props.block?.id==='footer:數位展板與社群連結')
 const productBrand=computed(()=>/^products-(sakura|svago|teka):品牌介紹$/.test(props.block?.id||'')&&!props.linkTarget)
+const live=inject<any>('cms-live-position-preview',null)
+const actualPreview=computed(()=>live&&!searchSettings.value&&!props.linkTarget?.unused&&props.block?.kind!=='inactive')
 const targetName=computed(()=>props.linkTarget?.destinationTitle||destinationName(props.linkTarget?.effective,destinationGroups(sitePages.value||[],workspaces.value||[])))
 </script>
 <template>
  <section class="cms-position" aria-label="官網位置示意">
-  <header><h2>{{ searchSettings?'頁面顯示與搜尋引擎預覽':'官網位置預覽' }}</h2><span class="cms-position-badge">{{ searchSettings?'設定示意':'局部預覽' }}</span></header>
+  <header><h2>{{ searchSettings?'頁面顯示與搜尋引擎預覽':'官網位置預覽' }}</h2><span class="cms-position-badge">{{ searchSettings?'設定示意':actualPreview?'實際官網':'局部預覽' }}</span></header>
   <div class="cms-position-trail">{{ pageTitle }}<template v-if="(block?.displayName||block?.name)&&block.name!==pageTitle"><span aria-hidden="true"> › </span>{{ block.displayName||block.name }}</template><template v-if="selected"> › {{ selected.caption }}</template></div>
   <section v-if="linkTarget&&!footerSocial" class="cms-link-target" aria-label="正在設定的官網連結" :data-link-path="linkTarget.path" :data-shared-path="sharedTarget?.path">
    <h3>{{ sharedTarget?.label||linkTarget.label }}</h3>
@@ -28,7 +30,8 @@ const targetName=computed(()=>props.linkTarget?.destinationTitle||destinationNam
    <small>{{ sharedTarget.scope }}</small><p v-if="sharedTarget.note" role="status" data-shared-inactive>{{ sharedTarget.note }}</p>
   </section>
   <p v-if="block?.fieldLocation?.note" class="cms-field-help" role="status" data-field-location-note>{{ block.fieldLocation.note }}</p>
-  <template v-if="!linkTarget?.unused">
+  <AdminLivePositionPreview v-if="actualPreview&&live.enabled.value" :page-id="live.pageId.value" :documents="live.documents.value" :href="live.href.value" :slide="live.slide.value" />
+  <template v-else-if="!actualPreview&&!linkTarget?.unused">
   <AdminFooterSocialPreview v-if="footerSocial" :copy="bodies['view-components-SiteFooter']?.copy" :focused-field="focusedField" />
   <AdminPrivacyTermsPreview v-else-if="block?.kind==='privacy-terms'" :body="bodies['view-pages-privacy']" :selected="selected" :focused-field="focusedField" />
   <AdminStoreCaseContentPreview v-else-if="selected&&['store-case-story','store-case-carousel','store-case-links'].includes(block?.kind)" :item="selected.value" :block="block" :path="'storeCases.'+selected.index" :copy="bodies['view-pages-gallery-slug-']?.copy" :focused-field="focusedField" />
@@ -39,6 +42,6 @@ const targetName=computed(()=>props.linkTarget?.destinationTitle||destinationNam
   <AdminInspirationPreview v-else-if="block?.preview?.startsWith('inspiration-')" :kind="block.preview" :bodies="bodies" :presentation="presentation" :selected="selected" :focused-field="focusedField" />
   <AdminPagePositionPreview v-else :block="block" :bodies="bodies" :selected="selected" :page-title="pageTitle" :presentation="presentation" :focused-field="focusedField" />
   </template>
-  <p class="cms-position-note">{{ searchSettings?'這是搜尋引擎結果示意；官網頁面請按「預覽效果」查看。':'完整畫面請按「預覽效果」。' }}</p>
+  <p class="cms-position-note">{{ searchSettings?'這是搜尋引擎結果示意；官網頁面請按「預覽效果」查看。':actualPreview?'可在預覽內捲動查看；放大檢查請按「預覽效果」。':'完整畫面請按「預覽效果」。' }}</p>
  </section>
 </template>
