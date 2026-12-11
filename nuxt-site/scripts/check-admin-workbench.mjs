@@ -31,7 +31,8 @@ import {normalizeVideos,validate} from '../server/cms/content.mjs'
 import {readableError,workspaceSummariesFromRows} from '../server/cms/workspaces.mjs'
 import {editingSchema} from '../shared/cms/presentation.mjs'
 import {compareNewsDates,franchiseNewsIds,publicContent} from '../shared/cms/public-content.mjs'
-import {builderCatalogueBreadcrumb,franchiseDownloadBreadcrumb,serviceBreadcrumb,storeBreadcrumb,storeCaseBreadcrumb} from '../shared/cms/page-breadcrumbs.mjs'
+import {activityBreadcrumb,builderCatalogueBreadcrumb,franchiseDownloadBreadcrumb,serviceBreadcrumb,storeBreadcrumb,storeCaseBreadcrumb} from '../shared/cms/page-breadcrumbs.mjs'
+import {activityHeroPosition} from '../shared/cms/workbench.mjs'
 import {builderCatalogueNoticeAnchor,builderCatalogueNoticeFields,builderCatalogueNotice,builderCataloguePreviewText,builderCataloguePreviewPlaceholder} from '../shared/cms/builder-catalogue.mjs'
 import {remainingHomeHeadings,homeRemainingHeading,effectiveHomeHeadingBody} from '../shared/cms/home-headings.mjs'
 import {caseSources,caseSourceDisplayLabel,caseManagementRows,filterCaseManagement,storeCaseManagementLink,caseManagementReturn} from '../shared/cms/case-management.mjs'
@@ -741,7 +742,7 @@ const activities=workbenchBlocks('news-activities',pageBlocks(pageEditors.find(p
 const activityBlocks=workbenchBlocks('news-activities',pageBlocks(pageEditors.find(p=>p.id==='news-activities'),docs)),activityManager=activityBlocks.find(b=>b.name==='文章管理')
 assert(activityManager.aliases.includes('news-activities:活動管理'))
 assert(activityManager.aliases.includes('news-activities:消息列表'))
-assert.deepEqual(activityBlocks.filter(b=>!b.secondary).map(b=>b.name),['主視覺標題','麵包屑導覽設定','優惠活動列表','文章管理','頁面共用設定'])
+assert.deepEqual(activityBlocks.filter(b=>!b.secondary).map(b=>b.name),['主視覺標題','麵包屑編輯設定','優惠活動列表','文章管理','頁面共用設定'])
 assert(!activities.fields.some(f=>f.documentId==='news-articles'))
 assert.equal(activityBlocks.flatMap(b=>b.fields).filter(f=>f.documentId==='news-articles'&&f.path==='items').length,1)
 assert.equal(activities.href,'/news/activities#activity-list-title')
@@ -814,6 +815,38 @@ assert.deepEqual(serviceBlocks.map(b=>b.name),['主視覺標題','麵包屑編�
  assert.deepEqual(document.body,before)
 }
 {
+ const page=pageEditors.find(p=>p.id==='news-activities'),blocks=workbenchBlocks(page.id,pageBlocks(page,docs))
+ const trail=blocks.find(b=>b.name==='麵包屑編輯設定'),hero=blocks.find(b=>b.name==='主視覺標題')
+ const document=docs.find(d=>d.id==='view-pages-news-activities-index'),article=docs.find(d=>d.id==='view-pages-news-activities-slug-')
+ assert.deepEqual(trail.fields.map(f=>[f.documentId,f.path,f.label]),[[document.id,'copy.breadcrumbHome','首頁連結文字'],[document.id,'copy.breadcrumbList','優惠活動目前位置文字']])
+ assert.equal(trail.kind,'page-breadcrumb');assert.equal(trail.href,'/news/activities#activity-breadcrumb')
+ for(const alias of ['麵包屑導覽設定','文章最上方與返回導覽'])assert(trail.aliases.includes(page.id+':'+alias))
+ assert.deepEqual(hero.fields.map(f=>[f.documentId,f.path,f.label]),[[document.id,'copy.text1','列表主視覺標題'],[article.id,'copy.text1','文章內頁主視覺標題']])
+ assert.equal(blocks.flatMap(b=>b.fields).filter(f=>f.documentId===article.id&&f.path==='copy.text1').length,1)
+ assert.deepEqual(activityBreadcrumb(),{breadcrumbHome:'首頁',breadcrumbList:'優惠活動'})
+ assert.deepEqual(activityBreadcrumb({breadcrumbHome:' ',breadcrumbList:''}),activityBreadcrumb())
+ assert.deepEqual(activityBreadcrumb({breadcrumbHome:' 品牌首頁 ',breadcrumbList:' 期間限定 '}),{breadcrumbHome:'品牌首頁',breadcrumbList:'期間限定'})
+ const before=structuredClone(document.body),after={...before,copy:{...before.copy,breadcrumbHome:'品牌首頁',breadcrumbList:'期間限定'}}
+ checkPageBody(page,document.id,before,after,document.schema);validate(after,document.schema)
+ const changes=pageChanges(blocks,[document],{[document.id]:before},{[document.id]:after})
+ assert.deepEqual(changes.map(c=>c.path),['copy.breadcrumbHome','copy.breadcrumbList'])
+ assert(changes.every(c=>c.blockId===trail.id&&c.impacts.length===1&&c.impacts[0].href===trail.href))
+ assert.equal(after.copy.text1,before.copy.text1);assert(!Object.hasOwn(before.copy,'breadcrumbHome'))
+ const blank={...before,copy:{...before.copy,breadcrumbHome:'',breadcrumbList:' '}}
+ assert(!hasPageChanges(blocks,{[document.id]:before},{[document.id]:blank}))
+ const presentation={detailPath:'/news/activities/example'}
+ assert.equal(activityHeroPosition(hero,presentation).previewPage,'/news/activities#activity-page-title')
+ assert.deepEqual(activityHeroPosition(hero,presentation).fields.map(f=>f.documentId),[document.id])
+ const articleHero=activityHeroPosition(hero,presentation,article.id)
+ assert.equal(articleHero.previewPage,'/news/activities/example#article-breadcrumb')
+ assert.deepEqual(articleHero.fields.map(f=>f.documentId),[article.id])
+ assert.equal(activityHeroPosition(hero,{},article.id).previewPage,'/news/activities#activity-page-title')
+ assert.equal(activityHeroPosition(trail,presentation),undefined)
+ assert.equal(activityHeroPosition({...hero,id:'news-video:主視覺標題'},presentation),undefined)
+ assert.deepEqual(document.body,before)
+ console.log('PASS activity breadcrumb: two real fields, list-only impacts, immutable defaults, legacy aliases and independent list/article headline preview')
+}
+{
  let breadcrumbCount=0
  for(const page of pageEditors)for(const block of pageBlocks(page,docs))for(const field of block.fields.filter(field=>/^copy\.breadcrumb[A-Z]/.test(field.path))){
   const doc=docs.find(doc=>doc.id===field.documentId),before=structuredClone(doc.body),key=field.path.slice(5)
@@ -838,8 +871,8 @@ assert.deepEqual(serviceBlocks.map(b=>b.name),['主視覺標題','麵包屑編�
   assert.equal(JSON.stringify(before),snapshot,'Reading blank fields must not backfill original content')
   breadcrumbCount++
  }
- assert.equal(breadcrumbCount,30)
- console.log('PASS all 30 breadcrumb fields: visibly blank when unset, no placeholder fallback or phantom edits, preserved saved overrides, legal explicit reset and immutable source data')
+ assert.equal(breadcrumbCount,32)
+ console.log('PASS all 32 breadcrumb fields: visibly blank when unset, no placeholder fallback or phantom edits, preserved saved overrides, legal explicit reset and immutable source data')
 }
 for(const [name,oldName,anchor,field] of [
  ['服務流程','服務流程與介紹','service-intro-title','serviceSteps'],
@@ -917,7 +950,7 @@ assert.equal(JSON.stringify(previewBodies),faqBodies)
 assert(builderScene.heading.some(f=>f.value==='目前輸入的建商標題'))
 assert(!builderScene.bodyText.some(f=>f.path==='copy.field7'))
 assert(builderScene.auxiliary.some(f=>f.path==='copy.field7'&&f.value===previewBodies['view-pages-builders-index'].copy.field7))
-for(const category of ['latest','activities','video']){
+for(const category of ['latest','video']){
  const id='news-'+category,blocks=workbenchBlocks(id,pageBlocks(pageEditors.find(p=>p.id===id),docs))
  const articleBlock=blocks[1]
  assert.equal(articleBlock.name,category==='latest'?'麵包屑編輯設定':'麵包屑導覽設定')

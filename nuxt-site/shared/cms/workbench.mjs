@@ -138,6 +138,12 @@ export function homeHeroPosition(bodies,selected){
  const styles=bodies['view-components-home-HomeStyleMarquee']
  return{slide,copy:hero.copy||{},styles:styles?.cmsSettings?.visible===false?[]:styles?.styles||[],index,pan:index%2===0?'-4%':'4%'}
 }
+export function activityHeroPosition(block,presentation={},focusedDocument=''){
+ if(block?.id!=='news-activities:主視覺標題')return
+ const article=focusedDocument==='view-pages-news-activities-slug-'
+ const documentId=article?'view-pages-news-activities-slug-':'view-pages-news-activities-index'
+ return {...block,fields:block.fields.filter(f=>f.documentId===documentId),previewPage:article&&presentation.detailPath?presentation.detailPath+'#article-breadcrumb':'/news/activities#activity-page-title'}
+}
 export function newsBreadcrumbPosition(block,bodies,presentation={}){
  const latest=block?.id?.startsWith('news-latest:')
  const category=block?.id?.split(':')[0]?.replace('news-','')

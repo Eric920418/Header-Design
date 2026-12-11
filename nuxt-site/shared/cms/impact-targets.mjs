@@ -181,6 +181,7 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
   return [target('廚房裝修指南列表 → 位置導覽','/knowledge#knowledge-breadcrumb'),target('廚房裝修指南所有文章 → 位置導覽','/knowledge/design/systemcabinet#knowledge-breadcrumb')]
  if(documentId==='view-pages-gallery-slug-'&&(path==='copy.heroTitle'||path.startsWith('copy.breadcrumb')))return[target('所有門市案例內頁 → 頁首標題與位置導覽',(context.caseDetailRoute||'/gallery/case10')+(path==='copy.heroTitle'?'#store-case-hero':'#store-case-breadcrumb'))]
  if(documentId==='view-pages-news-index'&&path.startsWith('copy.breadcrumb'))return[target('優惠消息總覽 → 位置導覽','/news#news-breadcrumb')]
+ if(documentId==='view-pages-news-activities-index'&&path.startsWith('copy.breadcrumb'))return[target('優惠活動列表 → 位置導覽','/news/activities#activity-breadcrumb')]
  if(documentId==='view-pages-gallery-index'&&path.startsWith('copy.breadcrumb'))return[target('案例門市列表 → 位置導覽','/gallery#gallery-breadcrumb')]
  if(documentId==='view-pages-service-process'&&path.startsWith('copy.breadcrumb'))return[target('服務流程 → 主視覺標題下方的位置導覽','/service-process#service-breadcrumb')]
  if(documentId==='view-pages-privacy'&&(/^(sections|numbers)(?:\.|$)/.test(path)||path==='copy.field1'||/^copy\.text[234]$/.test(path)||path.startsWith('copy.breadcrumb')))return[target(path==='copy.field1'?'隱私權政策 → 主視覺':path.startsWith('copy.breadcrumb')?'隱私權政策 → 麵包屑':'隱私權政策 → 隱私權條款','/privacy'+(path==='copy.field1'?'#privacy-hero':path.startsWith('copy.breadcrumb')?'#privacy-breadcrumb':/^copy\.text[34]$/.test(path)?'#privacy-revision':'#privacy-terms'))]

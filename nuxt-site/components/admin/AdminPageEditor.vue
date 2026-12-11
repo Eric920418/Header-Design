@@ -16,7 +16,7 @@ import {fieldLocationTarget} from '~/shared/cms/field-locations.mjs'
 import {auxiliarySettingsTitle,auxiliarySettingsHelp} from '~/shared/cms/auxiliary-labels.mjs'
 import {imageReadingHelp,resourceGuide} from '~/shared/cms/presentation.mjs'
 import {pageChanges,changeImpacts,blockImpacts,pageMedia,hasPageChanges,itemPublication} from '~/shared/cms/changes.mjs'
-import {workbenchBlocks,pagePositionContent,itemWebsitePath,itemKey,recentArticleIndexes,updateFranchiseMarqueeImage,franchiseSupportImage,updateFranchiseFaqDestination} from '~/shared/cms/workbench.mjs'
+import {workbenchBlocks,pagePositionContent,itemWebsitePath,itemKey,recentArticleIndexes,updateFranchiseMarqueeImage,franchiseSupportImage,updateFranchiseFaqDestination,activityHeroPosition} from '~/shared/cms/workbench.mjs'
 import {franchiseDownloadActions,franchiseDownloadSettings,franchiseMarqueeDocument,franchiseMarqueeRows,storeCaseSharedSections,storeCaseSharedPosition} from '~/shared/cms/positions.mjs'
 import {FRANCHISE_FAQ_DISPLAY_LIMIT} from '~/data/franchise'
 import {knowledgeArticleFocus,knowledgeArticlePath,knowledgeArticleSections,knowledgeSharedSections,isSystemCabinetDocument,legacyKnowledgeSection} from '~/shared/cms/knowledge-editor.mjs'
@@ -130,6 +130,8 @@ const knowledgeSection=computed(()=>legacyKnowledgeSection(route.query.block))
 const basePositionBlock=computed(()=>{
  const original=storeCaseContentPosition(active.value,workbench.selection.value,focusedField.value,bodies.value['data-storeCases']?.storeCases)
  const block=original?.displayName?{...original,name:original.displayName}:original
+ const activityHero=activityHeroPosition(block,pageData.value?.positionPresentation,focusedDocument.value)
+ if(activityHero)return activityHero
  if(knowledgeArticles.value&&focusedDocument.value===knowledgeListDocument&&isKnowledgeListSelection(focusedField.value))return {...block,name:'廚房裝修指南列表頁',kind:'knowledge-list',previewPage:'/knowledge#kitchen-guide-heading'}
  if(knowledgeRelated.value)return {...block,previewPage:knowledgeRelatedHref}
  if(newsOverviewSettings.value&&focusedField.value.startsWith('newsOverviewEntry'))return {...block,previewPage:(pageData.value?.positionPresentation?.overviewEntryPath||'/news/latest')+'#article-header-categories'}

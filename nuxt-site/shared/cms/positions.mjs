@@ -112,14 +112,14 @@ const copyGroups={
   ['最新文章',{text4:'最新文章區標題'}],
  ],
  'news-latest-index':[['主視覺標題',{text1:'主視覺標題'}],['最新消息列表',{text2:readingField('最新消息清單','清單名稱')}]],
- 'news-activities-index':[['主視覺標題',{text1:'主視覺標題'}],['優惠活動列表',{text2:readingField('優惠活動清單','清單名稱')}]],
+ 'news-activities-index':[['主視覺標題',{text1:'列表主視覺標題'}],['麵包屑編輯設定',{breadcrumbHome:'首頁連結文字',breadcrumbList:'優惠活動目前位置文字'}],['優惠活動列表',{text2:readingField('優惠活動清單','清單名稱')}]],
  'news-video-index':[['主視覺標題',{text1:'主視覺標題'}],['媒體影音列表',{text2:readingField('媒體影音清單','清單名稱')}]],
  'news-latest-slug-':[
   ['麵包屑編輯設定',{text1:'文章頁首英文標題'}],
   ['頁面共用設定',{field2:'優惠消息前往頁面',text3:'優惠消息連結文字',field4:'最新消息前往頁面',text5:'最新消息連結文字',field7:'優惠活動前往頁面',text8:'優惠活動連結文字',field9:'最新消息前往頁面',text10:'最新消息連結文字',field11:'媒體影音前往頁面',text12:'媒體影音連結文字'}],
  ],
  'news-activities-slug-':[
-  ['麵包屑導覽設定',{text1:'內頁英文標題'}],
+  ['主視覺標題',{text1:'文章內頁主視覺標題'}],
   ['頁面共用設定',{field2:'優惠消息前往頁面',text3:'優惠消息連結文字',field4:'優惠活動前往頁面',text5:'優惠活動連結文字',field6:'優惠活動前往頁面',text7:'優惠活動連結文字',field8:'最新消息前往頁面',text9:'最新消息連結文字',field10:'媒體影音前往頁面',text11:'媒體影音連結文字'}],
  ],
  'news-video-slug-':[
@@ -235,8 +235,10 @@ export const pagePositions={
   ['activities','優惠活動列表','文章管理','優惠活動','activity'],
   ['video','媒體影音列表','影音管理','影片','video'],
  ].map(([category,list,manager,label,prefix])=>['news-'+category,{hero:commonHero,sections:[
-  section('主視覺標題','列表最上方的大標題','hero',prefix+'-page-title'),
-  {...section('麵包屑導覽設定','文章頁首的英文標題','breadcrumb'),aliases:['news-'+category+':文章最上方與返回導覽']},
+  section('主視覺標題',category==='activities'?'列表與文章內頁的大標題':'列表最上方的大標題','hero',prefix+'-page-title'),
+  category==='activities'
+   ? {...section('麵包屑編輯設定','優惠活動列表主視覺下方的位置導覽文字','page-breadcrumb','activity-breadcrumb'),aliases:['news-activities:麵包屑導覽設定','news-activities:文章最上方與返回導覽'],help:'只調整優惠活動列表的導覽文字；首頁連結仍返回首頁，中間的優惠消息連結及文章內頁導覽維持原設定。'}
+   : {...section('麵包屑導覽設定','文章頁首的英文標題','breadcrumb'),aliases:['news-'+category+':文章最上方與返回導覽']},
   section(list,'列表預覽與清單設定','cards',prefix+'-list-title'),
   {...section(manager,'新增、搜尋與編輯'+label+'文章','cards',prefix+'-list-title'),aliases:category==='activities'?['news-activities:活動管理','news-activities:消息列表']:['news-video:消息列表','news-video:文章管理']},
   {...section('頁面共用設定','文章上方分類標籤與底部分類導覽的按鈕文字及連結','news-shared'),aliases:['news-'+category+':文章旁的分類選單']},

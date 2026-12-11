@@ -37,6 +37,10 @@ const newsLabels = {
   breadcrumbHome: inspirationLabels.breadcrumbHome,
   breadcrumbList: { fallback: '優惠消息', label: '優惠消息目前位置文字' },
 }
+const activityLabels = {
+  breadcrumbHome: inspirationLabels.breadcrumbHome,
+  breadcrumbList: { fallback: '優惠活動', label: '優惠活動目前位置文字' },
+}
 const privacyLabels={breadcrumbHome:inspirationLabels.breadcrumbHome,breadcrumbList:{fallback:'隱私權政策',label:'隱私權政策目前位置文字'}}
 
 const latestNewsLabels = {
@@ -65,6 +69,7 @@ const breadcrumbDefinitions = {
   'view-pages-catalogues-kitchenware-catalog': seriesCatalogueLabels,
   'view-pages-catalogues-catalog': productCatalogueLabels,
   'view-pages-news-index': newsLabels,
+  'view-pages-news-activities-index': activityLabels,
   'view-pages-news-latest-index': latestNewsLabels,
   'view-pages-franchising-download': franchiseDownloadLabels,
   'view-pages-builders-catalogues': builderCatalogueLabels,
@@ -95,6 +100,7 @@ export const serviceBreadcrumb = (copy = {}) => breadcrumb(copy, serviceLabels)
 export const seriesCatalogueBreadcrumb = (copy = {}) => breadcrumb(copy, seriesCatalogueLabels)
 export const productCatalogueBreadcrumb = (copy = {}) => breadcrumb(copy, productCatalogueLabels)
 export const newsBreadcrumb = (copy = {}) => breadcrumb(copy, newsLabels)
+export const activityBreadcrumb = (copy = {}) => breadcrumb(copy, activityLabels)
 export const latestNewsBreadcrumb = (copy = {}) => breadcrumb(copy, latestNewsLabels)
 export const franchiseDownloadBreadcrumb = (copy = {}) => breadcrumb(copy, franchiseDownloadLabels)
 export const builderCatalogueBreadcrumb = (copy = {}) => breadcrumb(copy, builderCatalogueLabels)

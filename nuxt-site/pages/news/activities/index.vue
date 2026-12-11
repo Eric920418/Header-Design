@@ -1,5 +1,7 @@
 <script setup lang="ts">
 const cmsCopy = await useCmsResource('view-pages-news-activities-index', {"copy":{"text1":"Promotions","text2":"優惠活動文章列表"},"cmsSettings":{"visible":true,"seoTitle":"","seoDescription":""}})
+import { activityBreadcrumb } from '~/shared/cms/page-breadcrumbs.mjs'
+const breadcrumb = computed(() => activityBreadcrumb(cmsCopy.copy))
 
 import { newsArticles as cmsSeed_newsArticles } from '~/data/news'
 const { newsArticles } = await useCmsResource('data-news', { newsArticles: cmsSeed_newsArticles })
@@ -25,8 +27,8 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
       <div class="antra-activity-breadcrumb__overlay" aria-hidden="true" />
       <div class="antra-activity-breadcrumb__inner" v-reveal="{ anim: 'opalMoveUp' }">
         <h1 id="activity-page-title">{{ cmsCopy.copy.text1 }}</h1>
-        <nav aria-label="麵包屑" class="antra-activity-breadcrumb__trail">
-          <InternalSmartBreadcrumb :fallback='[{ label: "首頁", to: "/" }, { label: "優惠消息", to: "/news" }, { label: "優惠活動" }]' v-slot="{ items, follow }">
+        <nav id="activity-breadcrumb" aria-label="麵包屑" class="antra-activity-breadcrumb__trail">
+          <InternalSmartBreadcrumb :fallback="[{ label: breadcrumb.breadcrumbHome, to: '/' }, { label: '優惠消息', to: '/news' }, { label: breadcrumb.breadcrumbList }]" v-slot="{ items, follow }">
             <template v-for="(item, index) in items" :key="index">
               <span v-if="index" aria-hidden="true">/</span>
               <NuxtLink v-if="item.to" :to="item.to" :aria-current="index === items.length - 1 ? 'page' : undefined" @click.capture="follow($event, item)">{{ item.label }}</NuxtLink>

@@ -14,7 +14,7 @@ import {caseLibrary} from './case-library.mjs'
 import {pagePositions,positionImage} from '../../shared/cms/positions.mjs'
 import {firstImage} from '../../shared/cms/workflow.mjs'
 import {pageSearchItems,publishReview,hasPageChanges,sameContent} from '../../shared/cms/changes.mjs'
-import {workbenchBlocks} from '../../shared/cms/workbench.mjs'
+import {workbenchBlocks,activityHeroPosition} from '../../shared/cms/workbench.mjs'
 import {kitchenHeroStory} from '../../shared/cms/kitchen-series-hero.mjs'
 import {knowledgeListArticles} from '../../shared/cms/knowledge-list-heading.mjs'
 
@@ -133,6 +133,8 @@ export async function readPageEditor(id){
    const href=example?.slug?`/gallery/${encodeURIComponent(example.slug)}#${example.anchor}`:position.detailPath
    return {...b,href:href||'/gallery'}
   }
+  const activityHero=activityHeroPosition(b,position)
+  if(activityHero)return {...b,href:activityHero.previewPage}
   if(p.id!=='knowledge'&&position.detailPath&&b.fields.some(f=>/-slug-$/.test(f.documentId))){
    const anchor=p.category?(b.kind==='breadcrumb'?'#article-breadcrumb':['navigation','news-shared'].includes(b.kind)?'#article-categories':''):''
    return{...b,href:position.detailPath+anchor}
