@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#cms-static-assets": "./server/cms/static-assets.mjs"
+  },
   "scripts": {
     "db:init": "node --env-file=../.env.design-db.local scripts/design-db.mjs init",
     "db:import": "node --env-file=../.env.design-db.local scripts/design-db.mjs import",

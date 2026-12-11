@@ -1,7 +1,6 @@
-import {access} from 'node:fs/promises'
+import {loadStaticAssetPaths} from '#cms-static-assets'
 import {isDeepStrictEqual} from 'node:util'
 import { documentSchema } from '../../shared/cms/document-schema.mjs'
-import {resolve,sep} from 'node:path'
 import { query, transaction, randomUUID, fail, audit } from './database.mjs'
 import { HOME_GALLERY_ID } from '../../shared/cms/gallery-cases.mjs'
 import { HOME_STORES_ID, storeLocationIssue } from '../../shared/cms/store-location.mjs'
@@ -10,6 +9,8 @@ import {contentAliases,publicContent} from '../../shared/cms/public-content.mjs'
 import {articleTableIssue} from '../../shared/cms/article-tables.mjs'
 import {systemCabinetSectionIssue} from '../../shared/cms/system-cabinet-sections.mjs'
 import {validateEditorialLinks} from './editorial-links.mjs'
+import {editingSchema} from '../../shared/cms/presentation.mjs'
+import {rowName} from '../../shared/cms/workflow.mjs'
 export {contentAliases}
 export function safeLink(value) {
  if(typeof value!=='string'||value.length>2000||/[\u0000-\u001f\\]/.test(value)) return false
@@ -55,24 +56,53 @@ export function validate(value,schema,path='內容') {
  }
  if(Object.hasOwn(schema,'fixed')&&value!==schema.fixed)fail(400,`${path} 為固定版型設定`)
 }
-async function publicationMedia(value,schema,path='內容'){
+export function readableError(error,id,schema,body){
+ if(!error.statusCode||error.statusCode>=500||error.fieldErrors?.length)return error
+ const match=error.message.match(/^內容((?:\.[\w-]+|\[\d+\])*)/)
+ if(match?.[1]){
+  const path=match[1].replace(/\[(\d+)\]/g,(_,i)=>'.'+(Number(i)-1)).slice(1),parts=path.split('.');let s=schema,value=body
+  const labels=parts.map(p=>{value=value?.[p];if(/^\d+$/.test(p)){s=s?.item;return value&&typeof value==='object'?rowName(value,Number(p)):`第 ${Number(p)+1} 項`}s=s?.fields?.[p];return s?.label||'內容'})
+  error.message=error.message.replace(match[0],labels.join(' › '));error.fieldErrors=[{documentId:id,path,message:error.message}]
+ }
+ return error
+}
+function* mediaFields(value,schema,path='內容'){
  if(value===undefined||value===null)return
- if(schema.type==='object'){for(const[k,s]of Object.entries(schema.fields))await publicationMedia(value[k],s,`${path}.${k}`);return}
- if(schema.type==='array'){for(const v of value)await publicationMedia(v,schema.item,path);return}
- if(schema.format!=='media'||!value)return
- if(value.startsWith('/media/'))return
- if(value.startsWith('/')){
-  const relative=decodeURIComponent(value.split(/[?#]/)[0]).slice(1),roots=[resolve(process.cwd(),'../public'),resolve(process.cwd(),'.output/public'),resolve(process.cwd(),'public')]
-  let found=false;for(const root of roots){const file=resolve(root,relative);if(file.startsWith(root+sep)){try{await access(file);found=true;break}catch{}}}
-  if(!found)fail(400,`${path}：找不到網站素材 ${value}`)
+ if(schema.type==='object'){
+  for(const [key,field] of Object.entries(schema.fields))yield* mediaFields(value[key],field,`${path}.${key}`)
+ }else if(schema.type==='array'){
+  for(const [index,item] of value.entries())yield* mediaFields(item,schema.item,`${path}[${index+1}]`)
+ }else if(schema.format==='media'&&value){
+  yield {value,path}
  }
 }
+
+function mediaError(id,body,schema,path,message){
+ const error=Object.assign(new Error(path?`${path}：${message}`:message),{statusCode:400})
+ throw path?readableError(error,id,editingSchema(schema,id),body):error
+}
+
+export async function validatePublicationMedia(id,body,schema){
+ const staticPaths=await loadStaticAssetPaths()
+ for(const {value,path} of mediaFields(body,schema)){
+  if(!value.startsWith('/')||value.startsWith('/media/'))continue
+  const pathname=decodeURIComponent(value.split(/[?#]/,1)[0])
+  if(!staticPaths.has(pathname))mediaError(id,body,schema,path,`找不到網站素材 ${value}`)
+ }
+}
+
+function managedMediaError(id,body,schema,mediaId,originUrl,message){
+ const reference='/media/'+mediaId.toLowerCase()
+ const field=Array.from(mediaFields(body,schema)).find(({value})=>value===originUrl||value.toLowerCase().includes(reference))
+ mediaError(id,body,schema,field?.path,message)
+}
+
 export function mediaIds(body){return [...new Set([...JSON.stringify(body).matchAll(/\/media\/([a-f0-9-]{36})/gi)].map(m=>m[1]))]}
-async function version(tx,doc,body,actor){
+async function version(tx,doc,body,schema,actor){
  const id=randomUUID();await query('INSERT cms.Versions(id,documentId,body,actor) VALUES(@id,@documentId,@body,@actor)',{id,documentId:doc.id,body:JSON.stringify(body),actor},tx)
  const ids=mediaIds(body);const existing=(await query('SELECT id,originUrl FROM cms.Media WHERE originUrl IS NOT NULL',{},tx)).recordset;for(const m of existing)if(JSON.stringify(body).includes(JSON.stringify(m.originUrl)))ids.push(m.id)
  for(const mediaId of new Set(ids)){
- const m=(await query('SELECT archived FROM cms.Media WHERE id=@id',{id:mediaId},tx)).recordset[0];if(!m||m.archived)fail(400,'內容引用不存在或已封存的素材')
+ const m=(await query('SELECT archived FROM cms.Media WHERE id=@id',{id:mediaId},tx)).recordset[0];if(!m||m.archived)managedMediaError(doc.id,body,schema,mediaId,existing.find(asset=>asset.id===mediaId)?.originUrl,'內容引用不存在或已封存的素材')
  await query('INSERT cms.MediaRefs(mediaId,versionId) VALUES(@mediaId,@id)',{mediaId,id},tx)
  }return id
 }
@@ -120,7 +150,7 @@ export async function changeDocument(id,input,user,connection){
  }
 
  if(published){const previous=JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:published},tx)).recordset[0].body);checkIdentities(previous,body,schema)}
- draft=await version(tx,d,body,user.id)
+ draft=await version(tx,d,body,schema,user.id)
  }else if(input.action==='publish'){
  if(!draft)fail(400,'請先儲存草稿');const body=JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:draft},tx)).recordset[0].body);await validateEditorialLinks(d.id,body,tx);validate(body,schema)
  if(d.id===HOME_STORES_ID){const issue=storeLocationIssue(body,true);if(issue)fail(400,issue)}
@@ -129,9 +159,9 @@ export async function changeDocument(id,input,user,connection){
  if(d.id==='custom-cases')for(const i of body.items){if(!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(i.id)||!i.title.trim()||!i.cover||!i.images.length||i.images.some(x=>!safeLink(x)||!x)||!i.form.trim()||!i.style.trim())fail(400,'案例需要有效識別碼、標題、封面、圖片、型式與風格')}
  if(d.id==='knowledge-articles')for(const i of body.items){if(!i.summary.title.trim()||!i.summary.cover||!i.summary.publishedAt|| (i.slug!=='systemcabinet'&&(!i.detail.cover?.src||!i.detail.sections?.length)))fail(400,'知識文章需要標題、封面、發布日期與內文')}
  if(d.id==='news-articles')for(const i of body.items){if(!i.summary.title.trim()||!i.summary.cover||(!i.detail.sections?.length&&!i.detail.paragraphs?.length&&i.summary.category!=='video')||!/^\d{4}-\d{2}-\d{2}/.test(i.summary.publishedAt))fail(400,'文章需要標題、封面與有效日期');if(i.summary.category==='video'&&!/^[A-Za-z0-9_-]{11}$/.test(i.detail.videoId||''))fail(400,'影音文章需要 YouTube 影片 ID')}
- await publicationMedia(body,schema)
+ await validatePublicationMedia(d.id,body,schema)
  // Validate every local media reference again at publication time.
- for(const mid of mediaIds(body)){const m=(await query('SELECT archived FROM cms.Media WHERE id=@id',{id:mid},tx)).recordset[0];if(!m||m.archived)fail(400,'發布內容包含不存在或封存素材')}
+ for(const mid of mediaIds(body)){const m=(await query('SELECT archived FROM cms.Media WHERE id=@id',{id:mid},tx)).recordset[0];if(!m||m.archived)managedMediaError(d.id,body,schema,mid,undefined,'發布內容包含不存在或封存素材')}
  published=draft
  }else published=null
  await query('UPDATE cms.Documents SET draftId=@draft,publishedId=@published,revision=revision+1,updatedAt=SYSUTCDATETIME() WHERE id=@id',{id,draft,published},tx)

@@ -1,9 +1,9 @@
 import {workspaceNames} from '../../shared/cms/navigation.mjs'
 import { documentSchema } from '../../shared/cms/document-schema.mjs'
 import {query,transaction,fail} from './database.mjs'
-import {getDocument,changeDocument,validate,normalizeVideos} from './content.mjs'
+import {getDocument,changeDocument,validate,normalizeVideos,readableError} from './content.mjs'
 import {editingSchema,resourceGuide} from '../../shared/cms/presentation.mjs'
-import {workspaceFor,workspaces,firstImage,changedItems,rowName} from '../../shared/cms/workflow.mjs'
+import {workspaceFor,workspaces,firstImage,changedItems} from '../../shared/cms/workflow.mjs'
 import {createDraftPreview} from './previews.mjs'
 import {validateEditorialLinks} from './editorial-links.mjs'
 import {sameContent} from '../../shared/cms/changes.mjs'
@@ -14,16 +14,7 @@ export function workspaceInput(key,input){
  if(!input||!['preview','save','publish','unpublish'].includes(input.action)||!Array.isArray(input.documents)||input.documents.length!==w.ids.length||new Set(input.documents.map(d=>d?.id)).size!==w.ids.length||input.documents.some(d=>!d||!w.ids.includes(d.id)||!Number.isSafeInteger(d.revision)))fail(400,'修改範圍不完整，請重新開啟此區塊；輸入仍保留在畫面上')
  return w
 }
-export function readableError(error,id,schema,body){
- if(!error.statusCode||error.statusCode>=500)return error
- const match=error.message.match(/^內容((?:\.[\w-]+|\[\d+\])*)/)
- if(match?.[1]){
-  const path=match[1].replace(/\[(\d+)\]/g,(_,i)=>'.'+(Number(i)-1)).slice(1),parts=path.split('.');let s=schema,value=body
-  const labels=parts.map(p=>{value=value?.[p];if(/^\d+$/.test(p)){s=s?.item;return value&&typeof value==='object'?rowName(value,Number(p)):`第 ${Number(p)+1} 項`}s=s?.fields?.[p];return s?.label||'內容'})
-  error.message=error.message.replace(match[0],labels.join(' › '));error.fieldErrors=[{documentId:id,path,message:error.message}]
- }
- return error
-}
+export {readableError}
 export function workspaceSummariesFromRows(rows){
  const published=Object.fromEntries(rows.filter(d=>d.publishedBody).map(d=>[d.id,JSON.parse(d.publishedBody)]))
  return workspaceNames(workspaces,published).map(w=>{const docs=w.ids.map(id=>rows.find(d=>d.id===id)).filter(Boolean);return{...w,thumbnail:docs.map(d=>d.body?firstImage(JSON.parse(d.body)):'').find(Boolean)||'',updatedAt:docs.map(d=>d.updatedAt).sort((a,b)=>new Date(b)-new Date(a))[0],pending:docs.some(d=>!sameContent(d.body?JSON.parse(d.body):null,d.publishedBody?JSON.parse(d.publishedBody):null)),published:docs.some(d=>d.publishedId),missing:docs.length!==w.ids.length}})

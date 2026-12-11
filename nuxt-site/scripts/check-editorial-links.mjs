@@ -12,7 +12,7 @@ import {checkPageBody,changePageEditor} from '../server/cms/page-editors.mjs'
 import {changeWorkspace} from '../server/cms/workspaces.mjs'
 import {publicContent} from '../shared/cms/public-content.mjs'
 import {query,transaction,database,digest,passwordHash} from '../server/cms/database.mjs'
-import {getDocument,changeDocument} from '../server/cms/content.mjs'
+import {getDocument,changeDocument,validatePublicationMedia} from '../server/cms/content.mjs'
 const seed=JSON.parse(await readFile(new URL('../shared/cms/seed.json',import.meta.url),'utf8'))
 for(const id of ['news-articles','knowledge-articles']){
  const document=seed.find(d=>d.id===id),before=structuredClone(document.data),article={...structuredClone(before.items.find(row=>row.slug!=='systemcabinet')),id:randomUUID(),slug:'custom-article_2026'}
@@ -37,6 +37,29 @@ for(const id of ['news-articles','knowledge-articles']){
   assert.match(articleUrlIssue(id,next,moved,next).message,/分類/)
  }
 }
+const news=seed.find(d=>d.id==='news-articles'),newsSchema=documentSchema(news.id,news.schema)
+const oldNews=news.data.items.find(row=>row.slug==='2026-franchise-seminar')
+const alternateCover='/section-4/news/latest-franchise-expo-2025.jpg'
+const newNews={...structuredClone(oldNews),slug:'qa-static-asset',summary:{...oldNews.summary,title:'新增消息素材驗收',cover:alternateCover+'?check=1#image'}}
+const withOldNews={items:[newNews,structuredClone(oldNews)]}
+await validatePublicationMedia(news.id,withOldNews,newsSchema)
+const missingCover='/section-4/news/nonexistent-publication-check.jpg'
+withOldNews.items[1].summary.cover=missingCover
+await assert.rejects(()=>validatePublicationMedia(news.id,withOldNews,newsSchema),error=>{
+ assert.equal(error.statusCode,400)
+ assert.deepEqual(error.fieldErrors,[{documentId:news.id,path:'items.1.summary.cover',message:error.message}])
+ for(const part of [oldNews.summary.title,'列表卡片圖片',missingCover])assert(error.message.includes(part),error.message)
+ return true
+})
+withOldNews.items[1].summary.cover=oldNews.summary.cover
+newNews.detail.cover.src=missingCover
+await assert.rejects(()=>validatePublicationMedia(news.id,withOldNews,newsSchema),error=>{
+ assert.equal(error.fieldErrors?.[0]?.path,'items.0.detail.cover.src')
+ for(const part of [newNews.summary.title,'文章頂部圖片',missingCover])assert(error.message.includes(part),error.message)
+ return true
+})
+console.log('PASS static asset validation, query and fragment, existing/new article names and exact media fields')
+
 const published=Object.fromEntries(seed.map(d=>[d.id,structuredClone(d.data)])),newSeries={...structuredClone(published['data-kitchenSeries'].KITCHEN_SERIES_PAGES[0]),slug:'new-without-card',name:'已發布但沒有卡片的系列'}
 assert(!published['data-kitchenStyles'].KITCHEN_STYLES.some(row=>row.route==='/home-style/'+newSeries.slug))
 assert(!seriesPageLinks(published['data-kitchenSeries']).some(row=>row.href==='/home-style/'+newSeries.slug))
@@ -61,6 +84,12 @@ if(process.argv.includes('--database')){
    for(const [id,pageId]of [['news-articles','news-latest'],['knowledge-articles','knowledge']]){
     console.log('CHECK '+pageId+' draft workflow')
     const page=pageEditor(pageId),input=await payload(page,tx),document=input.documents.find(d=>d.id===id),article={...structuredClone(document.body.items.find(row=>row.slug!=='systemcabinet')),id:randomUUID(),slug:'qa-before-'+randomUUID().slice(0,8)},index=document.body.items.length
+    const originalArticles=structuredClone(document.body.items)
+    if(id===news.id){
+     article.enabled=true
+     article.summary.title='新增消息素材交易驗收'
+     article.summary.cover=alternateCover
+    }
     document.body.items.push(article)
     await changePageEditor(pageId,input,user,tx)
     console.log('CHECK '+pageId+' initial preview accepted')
@@ -72,10 +101,32 @@ if(process.argv.includes('--database')){
     const saved=await payload(page,tx),row=saved.documents.find(d=>d.id===id).body.items[index];row.slug='qa-renamed-'+randomUUID().slice(0,8)
     await changeWorkspace(workspaceFor(id).id,{action:'preview',documents:[saved.documents.find(d=>d.id===id)]},user,tx)
     await changePageEditor(pageId,{...saved,action:'save'},user,tx)
-    const toPublish=await payload(page,tx)
+    let toPublish=await payload(page,tx)
+    if(id===news.id){
+     const publishedId=(await getDocument(id,tx)).publishedId
+     toPublish.documents.find(d=>d.id===id).body.items[index].summary.cover=missingCover
+     await changePageEditor(pageId,{...toPublish,action:'save'},user,tx)
+     const invalidDraft=await payload(page,tx)
+     await assert.rejects(()=>changePageEditor(pageId,{...invalidDraft,action:'publish'},user,tx),error=>{
+      assert(invalid(id,`items.${index}.summary.cover`,/列表卡片圖片/)(error))
+      assert(error.message.includes(article.summary.title))
+      assert(error.message.includes(missingCover))
+      return true
+     })
+     assert.equal((await getDocument(id,tx)).publishedId,publishedId)
+     toPublish=await payload(page,tx)
+     toPublish.documents.find(d=>d.id===id).body.items[index].summary.cover=alternateCover
+    }
     await changePageEditor(pageId,{...toPublish,action:'publish'},user,tx)
     console.log('CHECK '+pageId+' renamed draft published')
     const live=await payload(page,tx),body=live.documents.find(d=>d.id===id).body
+    if(id===news.id){
+     const document=await getDocument(id,tx)
+     const publicBody=JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:document.publishedId},tx)).recordset[0].body)
+     assert.deepEqual(publicBody.items.slice(0,index),originalArticles,'Existing articles and their image references remain identical')
+     assert.equal(publicContent('data-news',publicBody).newsArticles.find(i=>i.id===article.id)?.cover,alternateCover)
+     assert(publicContent('data-latestArticles',publicBody).latestArticleDetails.some(i=>i.id===article.id&&i.slug===row.slug))
+    }
     const links=id==='news-articles'?publicContent('data-news',body).newsArticles.map(row=>row.legacyPath):publicContent('data-kitchenGuides',body).KITCHEN_GUIDE_ARTICLES.map(row=>row.detailRoute)
     assert(links.includes(articleUrlPrefix(id,row)+row.slug),'The public projection must use the final custom slug')
     const changed=structuredClone(body);changed.items[index].slug='qa-cannot-rename'

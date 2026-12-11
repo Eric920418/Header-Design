@@ -1,4 +1,6 @@
 import tailwindcss from '@tailwindcss/vite'
+import { fileURLToPath } from 'node:url'
+import { listStaticAssetPaths } from './server/cms/static-assets.mjs'
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-08-11',
@@ -58,6 +60,18 @@ export default defineNuxtConfig({
     strict: true,
   },
   nitro: {
+    hooks: {
+      'build:before'(nitro) {
+        const publicDir = nitro.options.dev
+          ? fileURLToPath(new URL('../public/', import.meta.url))
+          : nitro.options.output.publicDir
+        // Nitro loads the virtual module after Nuxt copies the public files.
+        nitro.options.virtual['#cms-static-assets'] = async () => {
+          const paths = await listStaticAssetPaths(publicDir)
+          return `const paths = new Set(${JSON.stringify(paths)}); export const loadStaticAssetPaths = () => paths;`
+        }
+      },
+    },
     // 文件導覽須取得目前版本，避免 CMS 與預覽持續使用已失效的程式檔。
     vercel: { skewProtection: false },
     // 共用純 JS 驗證必須內嵌，避免 dev external 相對路徑指向工作區外。
