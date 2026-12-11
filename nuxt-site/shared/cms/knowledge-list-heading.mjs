@@ -15,13 +15,46 @@ export function knowledgeListArticles(articles=[],ids){
  return [...new Set(Array.isArray(ids)?ids:[])].flatMap(id=>available.has(id)?[available.get(id)]:[])
 }
 
-export function withKnowledgeListArticleIds(body,ids,original=body,articles=[]){
+export function withKnowledgeListArticleIds(body,ids,original=body,articles=[],forceExplicit=false){
  const next={...body}
- if(JSON.stringify(ids)===JSON.stringify(knowledgeListArticleIds(original,articles))){
+ if(!forceExplicit&&JSON.stringify(ids)===JSON.stringify(knowledgeListArticleIds(original,articles))){
   if(Object.hasOwn(original,'listArticleIds'))next.listArticleIds=[...original.listArticleIds]
   else delete next.listArticleIds
  }else next.listArticleIds=[...ids]
  return next
+}
+
+// Keep one ordered selection in the list document; article checkboxes never change publication.
+export function toggleKnowledgeListArticle(ids,id,checked,originalIds=[]){
+ if(!checked)return ids.filter(value=>value!==id)
+ return originalIds.includes(id)?restoreKnowledgeListArticle(ids,originalIds,id):[...new Set([...ids,id])]
+}
+export function featureKnowledgeListArticle(ids,id){
+ return ids.includes(id)?[id,...ids.filter(value=>value!==id)]:[...ids]
+}
+export function restoreKnowledgeListArticle(ids,originalIds,id){
+ if(ids.includes(id)===originalIds.includes(id))return [...ids]
+ if(!originalIds.includes(id))return ids.filter(value=>value!==id)
+ const next=[...ids],following=originalIds.slice(originalIds.indexOf(id)+1).find(value=>next.includes(value))
+ const previous=originalIds.slice(0,originalIds.indexOf(id)).reverse().find(value=>next.includes(value))
+ next.splice(following?next.indexOf(following):previous?next.indexOf(previous)+1:next.length,0,id)
+ return next
+}
+export function hasNewKnowledgeArticles(items=[],originalItems=[]){
+ const original=new Set(originalItems.map(item=>item.id))
+ return items.some(item=>!original.has(item.id))
+}
+/** @param {{originalBody?:any,originalItems?:any[],articles?:any[]}} options */
+export function withKnowledgeListItems(body,previousItems,nextItems,options={}){
+ const {originalBody=body,originalItems=previousItems,articles=[]}=options
+ const previous=new Set(previousItems.map(item=>item.id)),next=new Set(nextItems.map(item=>item.id))
+ if(previous.size===next.size&&[...previous].every(id=>next.has(id)))return body
+ const ids=knowledgeListArticleIds(body,articles).filter(id=>!previous.has(id)||next.has(id))
+ return withKnowledgeListArticleIds(body,ids,originalBody,articles,hasNewKnowledgeArticles(nextItems,originalItems))
+}
+export function knowledgeListLayout(articles=[],ids){
+ const selected=knowledgeListArticles(articles,ids)
+ return {featured:selected[0],sidebar:selected.slice(1)}
 }
 
 export function knowledgeListSelectionChanges(previous,next,articles=[]){

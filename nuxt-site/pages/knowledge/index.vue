@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {knowledgeListSearchDefaults} from '~/shared/cms/search-settings.mjs'
-import {knowledgeListHeading,knowledgeListArticles} from '~/shared/cms/knowledge-list-heading.mjs'
+import {knowledgeListHeading,knowledgeListLayout} from '~/shared/cms/knowledge-list-heading.mjs'
 const cmsCopy = await useCmsResource('view-pages-knowledge-index', {"copy":{"text1":"Kitchen Knowledge","text2":" Take A Look At ","text3":"Our Latest Blog","text4":" & Articles. "},listArticleIds:undefined as string[]|undefined,"cmsSettings":{"visible":true,"seoTitle":"","seoDescription":""}})
 import { knowledgeBreadcrumb } from '~/shared/cms/page-breadcrumbs.mjs'
 const breadcrumbs = knowledgeBreadcrumb(cmsCopy.copy)
@@ -10,8 +10,9 @@ import { KITCHEN_GUIDE_ARTICLES as cmsSeed_KITCHEN_GUIDE_ARTICLES } from '~/data
 const { KITCHEN_GUIDE_ARTICLES } = await useCmsResource('data-kitchenGuides', { KITCHEN_GUIDE_ARTICLES: cmsSeed_KITCHEN_GUIDE_ARTICLES })
 
 
-const listedArticles = computed(() => knowledgeListArticles(KITCHEN_GUIDE_ARTICLES,cmsCopy.listArticleIds))
-const featuredArticle = computed(() => listedArticles.value[0])
+const listLayout = computed(() => knowledgeListLayout(KITCHEN_GUIDE_ARTICLES,cmsCopy.listArticleIds))
+const featuredArticle = computed(() => listLayout.value.featured)
+const sidebarArticles = computed(() => listLayout.value.sidebar)
 
 useSeoMeta({
   title: knowledgeListSearchDefaults.title,
@@ -69,7 +70,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           </article>
 
           <div v-reveal="{ anim: 'opalMoveUp', delay: 100 }" class="kitchen-guide-list">
-            <article v-for="article in listedArticles" :key="article.id" class="kitchen-guide-list-item">
+            <article v-for="article in sidebarArticles" :key="article.id" class="kitchen-guide-list-item">
               <NuxtLink :to="article.detailRoute ?? article.legacyUrl" class="kitchen-guide-list-item__image-link" :aria-label="`閱讀文章：${article.title}`">
                 <InternalGuideImage :src="article.cover" :alt="`${article.title}文章封面`" class="kitchen-guide-list-item__image" />
               </NuxtLink>

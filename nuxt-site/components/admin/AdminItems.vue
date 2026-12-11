@@ -119,7 +119,7 @@ watch(()=>route.query.create,async target=>{if(!workbench||props.schema.source||
      <td><button type="button" class="cms-button cms-item-edit" :aria-label="'編輯'+caption(r)" @click="choose(r,true)">編輯</button></td>
     </tr></tbody></table>
     <div v-else-if="!caseTable" class="cms-item-list">
-     <div v-for="r in visible" :key="r.key" class="cms-item-row" :class="{'is-selected':selected===r.key&&(!workbench||workbench.focused.value===scope)}" :data-row-key="r.key">
+     <div v-for="r in visible" :key="r.key" class="cms-item-row" :class="{'is-selected':selected===r.key&&(!workbench||workbench.focused.value===scope),'has-row-settings':!!$slots['row-settings']}" :data-row-key="r.key">
       <button type="button" class="cms-item-open" :aria-pressed="workbench?selected===r.key&&workbench.focused.value===scope:undefined" @click="choose(r)">
        <AdminThumbnail :src="thumbnail(r)" :alt="caption(r)+'縮圖'" :contain="/標誌|標識|圖示/.test(label)" />
        <span>{{ caption(r) }}
@@ -131,6 +131,7 @@ watch(()=>route.query.create,async target=>{if(!workbench||props.schema.source||
        <small v-if="!schema.newsOverview&&typeof r.value?.enabled==='boolean'">{{ publication(r).label }}</small>
       </button>
       <button v-if="workbench" type="button" class="cms-button cms-item-edit" :aria-label="(schema.newsOverview?'編輯文章：':'編輯')+caption(r)" @click="choose(r,true)">{{ schema.newsOverview?'編輯文章':'編輯' }}</button>
+      <div v-if="$slots['row-settings']" class="cms-item-row-settings"><slot name="row-settings" :row="r" /></div>
      </div>
     </div>
     <div v-if="caseTable&&!rows.length" class="cms-case-empty">

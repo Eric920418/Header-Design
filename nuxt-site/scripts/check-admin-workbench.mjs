@@ -1,7 +1,7 @@
 import {systemCabinetDocument,systemCabinetSections,systemCabinetSectionTitle,withSystemCabinetSections} from '../shared/cms/system-cabinet-sections.mjs'
 import {newsCategoryDocument,newsOverviewEntry,effectiveNewsOverviewBody} from '../shared/cms/news-categories.mjs'
 import {knowledgeRelatedDocument,knowledgeRelatedBlock,knowledgeRelatedHref,knowledgeRelatedFields,knowledgeRelatedHeading,knowledgeRelatedArticles,effectiveKnowledgeRelatedBody} from '../shared/cms/knowledge-related.mjs'
-import {knowledgeListDocument,knowledgeListBlock,knowledgeListFields,knowledgeListHeading,knowledgeListSchema,knowledgeListEnglishTitle,withKnowledgeListEnglishTitle,knowledgeListArticleIds,knowledgeListArticles,withKnowledgeListArticleIds,knowledgeListSelectionPath} from '../shared/cms/knowledge-list-heading.mjs'
+import {knowledgeListDocument,knowledgeListBlock,knowledgeListFields,knowledgeListHeading,knowledgeListSchema,knowledgeListEnglishTitle,withKnowledgeListEnglishTitle,knowledgeListArticleIds,knowledgeListArticles,withKnowledgeListArticleIds,knowledgeListSelectionPath,toggleKnowledgeListArticle,featureKnowledgeListArticle,restoreKnowledgeListArticle,withKnowledgeListItems,hasNewKnowledgeArticles,knowledgeListLayout} from '../shared/cms/knowledge-list-heading.mjs'
 import {knowledgeItemContent,knowledgeArticleFocus} from '../shared/cms/knowledge-editor.mjs'
 import {fieldLocationTarget} from '../shared/cms/field-locations.mjs'
 import {builderBrandCards,builderBrandAnchor,effectiveBuilderBrandsBody,updateBuilderBrandCards,builderBrandHeadingFields,builderBrandHeadings,builderBrandTitleParts,builderBrandHeadingAnchor} from '../shared/cms/builder-brands.mjs'
@@ -283,32 +283,71 @@ const knowledgeListing=docs.find(d=>d.id==='view-pages-knowledge-index')
 }
 
 {
+ const originalBody={copy:{title:'unchanged'}},articles=[{id:'a',title:'文章 A'},{id:'b',title:'文章 B'},{id:'c',title:'文章 C'}],items=articles.map(a=>({...a,enabled:true})),snapshot=JSON.stringify({originalBody,articles,items})
+ assert.deepEqual(toggleKnowledgeListArticle(['a','c'],'b',true),['a','c','b'])
+ assert.deepEqual(toggleKnowledgeListArticle(['a','b'],'b',true),['a','b'])
+ assert.deepEqual(toggleKnowledgeListArticle(['a','b'],'a',false),['b'])
+ assert.deepEqual(toggleKnowledgeListArticle(['a','c'],'b',true,['a','b','c']),['a','b','c'],'Restoring an existing checkbox restores its former list position')
+ assert.deepEqual(toggleKnowledgeListArticle(['b','c'],'a',true,['a','b','c']),['a','b','c'],'Restoring the original feature cannot silently move it to the sidebar')
+ assert.deepEqual(featureKnowledgeListArticle(['a','b','c'],'c'),['c','a','b'])
+ assert.deepEqual(featureKnowledgeListArticle(['a','b'],'unknown'),['a','b'])
+ assert.deepEqual(restoreKnowledgeListArticle(['c','a'],['a','b','c'],'b'),['b','c','a'],'Restore this membership without reverting other rows’ order')
+ assert.deepEqual(restoreKnowledgeListArticle(['a','b'],['a'],'b'),['a'])
+ assert.deepEqual(restoreKnowledgeListArticle(['b','a'],['a','b'],'a'),['b','a'],'Cancelling an article cannot undo list ordering')
+ const legacyDrafts=[...articles,{id:'old-draft',title:'既有草稿'}]
+ assert(knowledgeListArticleIds({},legacyDrafts).includes('old-draft'),'Legacy unset selections preserve existing drafts’ implicit opt-in')
+ assert.deepEqual(withKnowledgeListArticleIds({},['a','b','c'],{},legacyDrafts).listArticleIds,['a','b','c'],'Unchecking an existing draft creates an explicit exclusion before publish')
+ const added=[...items,{id:'draft',title:'新草稿',enabled:true}]
+ const frozen=withKnowledgeListItems(originalBody,items,added,{articles,originalBody,originalItems:items})
+ assert.deepEqual(frozen.listArticleIds,['a','b','c'],'A new article must not become automatically selected on publish')
+ assert.equal(hasNewKnowledgeArticles(added,items),true)
+ const picked=withKnowledgeListArticleIds(frozen,['a','b','c','draft'],originalBody,articles,true)
+ assert.deepEqual(picked.listArticleIds,['a','b','c','draft'])
+ const deselected=withKnowledgeListArticleIds(picked,['a','b','c'],originalBody,articles,true)
+ assert.deepEqual(deselected.listArticleIds,['a','b','c'],'Keep explicit defaults while a new unchecked draft exists')
+ assert.deepEqual(withKnowledgeListItems(picked,added,items,{articles,originalBody,originalItems:items}),originalBody,'Cancelling the new article restores the absent legacy selection exactly')
+ assert.equal(withKnowledgeListItems(originalBody,items,items.map(i=>({...i,title:'changed'})),{articles}),originalBody,'Ordinary edits do not create a selection')
+ assert.deepEqual(withKnowledgeListItems({listArticleIds:['a','b','missing']},items,items.filter(i=>i.id!=='b'),{articles}).listArticleIds,['a','missing'])
+ const curated={listArticleIds:['c','a']};assert.deepEqual(withKnowledgeListItems(curated,items,added,{articles,originalBody:curated,originalItems:items}),curated)
+ assert.deepEqual(knowledgeListLayout(articles,['c','a','missing']),{featured:articles[2],sidebar:[articles[0]]})
+ assert.deepEqual(knowledgeListLayout(articles,[]),{featured:undefined,sidebar:[]})
+ assert.deepEqual(knowledgeListLayout(articles,['a']),{featured:articles[0],sidebar:[]})
+ assert.equal(JSON.stringify({originalBody,articles,items}),snapshot)
+ for(const path of ['../pages/knowledge/index.vue','../components/admin/AdminKnowledgeListPreview.vue'])assert((await readFile(new URL(path,import.meta.url),'utf8')).includes('knowledgeListLayout'))
+ console.log('PASS article/list selection: single source, new draft opt-in, exact cancellation, orphan preservation, immutable publication data and featured excluded from sidebar')
+}
+
+{
  const component=await readFile(new URL('../components/admin/AdminKnowledgeListArticles.vue',import.meta.url),'utf8')
  const model=reactive({modelValue:undefined,articles:Array.from({length:8},(_,i)=>({id:'guide-'+i,title:'文章 '+i})),documentId:knowledgeListDocument,path:knowledgeListSelectionPath}),original=JSON.stringify(model.articles),issues=ref([])
  let emissions=0
- const context={ref,computed,watch,knowledgeListArticleIds,knowledgeListArticles,useId:()=> 'knowledge-list-test',inject:()=>issues,defineProps:()=>model,defineEmits:()=>((_event,value)=>{emissions++;model.modelValue=value})}
+ const context={ref,computed,watch,knowledgeListArticleIds,featureKnowledgeListArticle,useId:()=> 'knowledge-list-test',inject:()=>issues,defineProps:()=>model,defineEmits:()=>((_event,value)=>{emissions++;model.modelValue=value})}
  const scope=effectScope()
  try{
-  const script=component.match(/<script setup[^>]*>([\s\S]*?)<\/script>/)[1].replace(/^import .*$/gm,'')+'\nthis.ui={ids,filtered,pages,page,search,toggle,move,rows,fieldError};'
+  const script=component.match(/<script setup[^>]*>([\s\S]*?)<\/script>/)[1].replace(/^import .*$/gm,'')+'\nthis.ui={ids,filtered,pages,page,search,feature,move,rows,fieldError,removeUnavailable,featuredId};'
   scope.run(()=>runInNewContext(ts.transpileModule(script,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,context))
   const ui=context.ui
   assert.equal(emissions,0);assert.equal(ui.ids.value.length,8);assert.equal(ui.pages.value,2)
-  model.articles=[...model.articles,{id:'new-published',title:'新發布文章'}];assert.equal(ui.ids.value.length,9,'An unset selection must include newly published candidates')
-  model.modelValue=['guide-0'];assert.equal(ui.ids.value.length,1,'A curated selection must not automatically include newly published articles')
-  model.modelValue=undefined;model.articles=model.articles.slice(0,8)
-  ui.toggle('guide-7',false);assert.equal(ui.ids.value.length,7);assert(!ui.ids.value.includes('guide-7'))
-  ui.toggle('guide-7',true);assert.equal(ui.ids.value.join(','),model.articles.map(a=>a.id).join(','))
-  ui.move('guide-2',-1);assert.equal(ui.ids.value.slice(0,3).join(','),'guide-0,guide-2,guide-1')
+  model.modelValue=['guide-0','guide-2','guide-7'];assert.equal(ui.rows.value.length,3,'Only checked articles appear in list settings')
+  ui.feature('guide-7');assert.equal(ui.ids.value.join(','),'guide-7,guide-0,guide-2')
+  ui.move('guide-2',-1);assert.equal(ui.ids.value.join(','),'guide-7,guide-2,guide-0','Reorder the sidebar without changing the featured article')
+  const calls=emissions;ui.move('guide-2',-1);ui.move('guide-7',1);ui.feature('guide-1');assert.equal(emissions,calls)
   ui.page.value=2;ui.search.value='文章 7';await nextTick();assert.equal(ui.filtered.value.length,1);assert.equal(ui.page.value,1)
-  const calls=emissions;ui.move('guide-2',1);assert.equal(emissions,calls,'Filtered rows must not reorder hidden selections')
-  ui.toggle('guide-7',false);assert.equal(ui.ids.value.length,7,'Selecting while searching must preserve every other row')
+  ui.move('guide-2',1);ui.feature('guide-0');assert.equal(emissions,calls,'Filtered results cannot reorder hidden selections')
   ui.search.value='沒有這篇';await nextTick();assert.equal(ui.filtered.value.length,0);assert.equal(ui.pages.value,1)
-  model.modelValue=['missing','guide-0'];assert.equal(ui.rows.value[0].article,undefined);assert(ui.rows.value[0].title.includes('未發布'))
+  ui.search.value='';model.modelValue=['missing','guide-0'];assert.equal(ui.rows.value[0].article,undefined);assert.equal(ui.featuredId.value,'guide-0')
+  ui.removeUnavailable('missing');assert.equal(ui.ids.value.join(','),'guide-0');ui.removeUnavailable('guide-0');assert.equal(ui.ids.value.join(','),'guide-0')
+  model.modelValue=[];assert.equal(ui.rows.value.length,0)
+  model.modelValue=['guide-0'];model.articles[0].enabled=false;assert.equal(ui.featuredId.value,undefined)
+  const beforeDisabled=emissions;ui.feature('guide-0');assert.equal(emissions,beforeDisabled)
+  delete model.articles[0].enabled
   issues.value=[{documentId:knowledgeListDocument,path:knowledgeListSelectionPath,message:'完整清單錯誤'},{documentId:knowledgeListDocument,path:knowledgeListSelectionPath+'.0',message:'完整文章錯誤'},{documentId:'other',path:knowledgeListSelectionPath,message:'別頁錯誤'}]
-  assert.equal(ui.fieldError.value,'完整清單錯誤；完整文章錯誤')
-  assert.equal(JSON.stringify(model.articles),original)
+  assert.equal(ui.fieldError.value,'完整清單錯誤；完整文章錯誤');assert.equal(JSON.stringify(model.articles),original)
  }finally{scope.stop()}
- console.log('PASS actual article-selector component: no initial emit, checkbox/order, search/page clamping, preserved hidden selections, unavailable references and complete scoped errors')
+ assert(!component.includes('type="checkbox"'))
+ const editor=await readFile(new URL('../components/admin/AdminPageEditor.vue',import.meta.url),'utf8')
+ assert(editor.includes('#row-settings="{row}"'));assert(editor.includes('@cancel-related="restoreKnowledgeArticle"'))
+ console.log('PASS selected-article layout editor: no initial emit, featured/remaining order separation, selected-only rows, search bounds, unavailable states and complete errors')
 }
 
 {

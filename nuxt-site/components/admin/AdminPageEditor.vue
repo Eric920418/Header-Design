@@ -31,7 +31,7 @@ import {productCatalogueDocument,productCatalogueTitle} from '~/shared/cms/produ
 import {focusedSharedSetting,newsSharedGroups,newsSharedGroup} from '~/shared/cms/shared-settings.mjs'
 import {focusedLinkSetting,linkSettingLocation} from '~/shared/cms/link-settings.mjs'
 import {knowledgeRelatedBlock,knowledgeRelatedHref,knowledgeRelatedArticles} from '~/shared/cms/knowledge-related.mjs'
-import {knowledgeListDocument,knowledgeListSelectionPath,knowledgeListEnglishTitle,withKnowledgeListEnglishTitle,withKnowledgeListArticleIds,knowledgeListArticles} from '~/shared/cms/knowledge-list-heading.mjs'
+import {knowledgeListDocument,knowledgeListSelectionPath,knowledgeListEnglishTitle,withKnowledgeListEnglishTitle,withKnowledgeListArticleIds,knowledgeListArticles,knowledgeListArticleIds,toggleKnowledgeListArticle,restoreKnowledgeListArticle,withKnowledgeListItems,hasNewKnowledgeArticles,isKnowledgeListSelection} from '~/shared/cms/knowledge-list-heading.mjs'
 import {systemCabinetDocument,systemCabinetSectionsPath,systemCabinetSections,withSystemCabinetSections} from '~/shared/cms/system-cabinet-sections.mjs'
 import {publicContent} from '~/shared/cms/public-content.mjs'
 const props=defineProps<{id:string}>()
@@ -43,6 +43,28 @@ const knowledgeListAvailableArticles=computed<any[]>(()=>{
  const document=docs.value.find(d=>d.id==='knowledge-articles')
  return document?publicContent('data-kitchenGuides',document.publishedBody||{items:[]}).KITCHEN_GUIDE_ARTICLES:pageData.value?.positionPresentation?.knowledgeListArticles||[]
 })
+const knowledgeListDefaultArticles=computed<any[]>(()=>{
+ const items=baseline.value['knowledge-articles']?.items
+ return items?items.map((item:any)=>({...item.summary,id:item.id})):knowledgeListAvailableArticles.value
+})
+const knowledgeListIds=computed<string[]>(()=>knowledgeListArticleIds(bodies.value[knowledgeListDocument],knowledgeListDefaultArticles.value))
+const originalKnowledgeListIds=computed<string[]>(()=>knowledgeListArticleIds(baseline.value[knowledgeListDocument],knowledgeListDefaultArticles.value))
+const knowledgeListSelected=computed(()=>new Set(knowledgeListIds.value))
+const knowledgeListCandidates=computed(()=>{
+ const published=new Set(knowledgeListAvailableArticles.value.map(article=>article.id))
+ return (bodies.value['knowledge-articles']?.items||[]).map((item:any)=>({...item.summary,id:item.id,enabled:item.enabled,published:published.has(item.id)}))
+})
+function toggleKnowledgeArticle(id:string,checked:boolean){updateKnowledgeListArticles(toggleKnowledgeListArticle(knowledgeListIds.value,id,checked,originalKnowledgeListIds.value))}
+function updateKnowledgeArticleItems(items:any[]){
+ const previous=bodies.value['knowledge-articles']?.items||[]
+ const list=withKnowledgeListItems(bodies.value[knowledgeListDocument],previous,items,{originalBody:baseline.value[knowledgeListDocument],originalItems:baseline.value['knowledge-articles']?.items||[],articles:knowledgeListDefaultArticles.value})
+ bodies.value={...bodies.value,[knowledgeListDocument]:list,'knowledge-articles':{...bodies.value['knowledge-articles'],items}}
+}
+function knowledgeArticleChanged(item:any){return systemCabinetChanged(item)||knowledgeListSelected.value.has(item.id)!==originalKnowledgeListIds.value.includes(item.id)}
+function restoreKnowledgeArticle(item:any){
+ if(item.slug==='systemcabinet')restoreSystemCabinet()
+ updateKnowledgeListArticles(restoreKnowledgeListArticle(knowledgeListIds.value,originalKnowledgeListIds.value,item.id))
+}
 const blocks=computed<any[]>(()=>{const named=namedPages.value?.find(p=>p.id===props.id);return workbenchBlocks(props.id,(pageData.value?.blocks||[]).map((b:any)=>({...b,name:named?.blocks.find((n:any)=>n.id===b.id)?.name||b.name})),pageData.value?.positionPresentation?.recentArticles||[])})
 const active=computed(()=>blocks.value.find(b=>b.aliases.includes(route.query.block))||blocks.value[0])
 const privacyTerms=computed(()=>active.value?.id==='privacy:隱私權條款')
@@ -108,6 +130,7 @@ const knowledgeSection=computed(()=>legacyKnowledgeSection(route.query.block))
 const basePositionBlock=computed(()=>{
  const original=storeCaseContentPosition(active.value,workbench.selection.value,focusedField.value,bodies.value['data-storeCases']?.storeCases)
  const block=original?.displayName?{...original,name:original.displayName}:original
+ if(knowledgeArticles.value&&focusedDocument.value===knowledgeListDocument&&isKnowledgeListSelection(focusedField.value))return {...block,name:'廚房裝修指南列表頁',kind:'knowledge-list',previewPage:'/knowledge#kitchen-guide-heading'}
  if(knowledgeRelated.value)return {...block,previewPage:knowledgeRelatedHref}
  if(newsOverviewSettings.value&&focusedField.value.startsWith('newsOverviewEntry'))return {...block,previewPage:(pageData.value?.positionPresentation?.overviewEntryPath||'/news/latest')+'#article-header-categories'}
  const location=fieldLocationTarget(focusedDocument.value,focusedField.value,bodies.value)
@@ -278,7 +301,7 @@ function updateKnowledgeListEnglishTitle(value:string){
  bodies.value={...bodies.value,[knowledgeListDocument]:{...body,copy:withKnowledgeListEnglishTitle(body.copy,value,baseline.value[knowledgeListDocument].copy)}}
 }
 function updateKnowledgeListArticles(ids:string[]){
- bodies.value={...bodies.value,[knowledgeListDocument]:withKnowledgeListArticleIds(bodies.value[knowledgeListDocument],ids,baseline.value[knowledgeListDocument],knowledgeListAvailableArticles.value)}
+ bodies.value={...bodies.value,[knowledgeListDocument]:withKnowledgeListArticleIds(bodies.value[knowledgeListDocument],ids,baseline.value[knowledgeListDocument],knowledgeListDefaultArticles.value,hasNewKnowledgeArticles(bodies.value['knowledge-articles']?.items||[],baseline.value['knowledge-articles']?.items||[]))}
 }
 const sharedFormGroups=computed(()=>{
  const groups=sharedStoreCases.value?storeCaseSharedSections:sharedNews.value?newsSharedGroups:sharedKnowledge.value?knowledgeSharedSections:inspirationSharedGroups
@@ -386,7 +409,9 @@ const activeDocs=computed(()=>docs.value.filter(d=>visibleFields.value.some((f:a
 const unpublishDocuments=computed(()=>docs.value.filter(d=>d.publishedId&&(!pageData.value?.unpublishIds||pageData.value.unpublishIds.includes(d.id))))
 const impacts=computed(()=>{
  const block=storeCaseContentPosition(active.value,workbench.selection.value,focusedField.value)
- const changes=pending.value?pageChanges(blocks.value,activeDocs.value,Object.fromEntries(activeDocs.value.map(d=>[d.id,d.publishedBody??d.body])),bodies.value,impactContext.value):changeDetails.value
+ const impactDocs=knowledgeArticles.value?docs.value:activeDocs.value
+ const changes=pending.value?pageChanges(blocks.value,impactDocs,Object.fromEntries(impactDocs.map(d=>[d.id,d.publishedBody??d.body])),bodies.value,impactContext.value):changeDetails.value
+ if(knowledgeArticles.value&&changes.length&&changes.every((change:any)=>change.documentId===knowledgeListDocument&&isKnowledgeListSelection(change.path)))return changeImpacts(changes)
  if(franchiseFaq.value){
   const related=changes.filter((change:{blockId?:string;documentId:string;path:string})=>change.blockId===block.id||visibleFields.value.some((f:any)=>f.documentId===change.documentId&&f.path===change.path))
   return related.length?changeImpacts(related):blockImpacts({...block,fields:visibleFields.value},[],impactContext.value)
@@ -563,13 +588,16 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
    </div><div v-else-if="seriesPart&&f.path==='KITCHEN_SERIES_PAGES'" class="cms-block-field">
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" :series-part="seriesPart.id" @update:model-value="update(f,$event)" />
    </div><div v-else-if="knowledgeArticles&&f.documentId==='knowledge-articles'" class="cms-block-field">
-    <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" :has-related-changes="systemCabinetChanged" @update:model-value="update(f,$event)" @cancel-related="restoreSystemCabinet">
+    <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" :has-related-changes="knowledgeArticleChanged" @update:model-value="updateKnowledgeArticleItems($event)" @cancel-related="restoreKnowledgeArticle">
+     <template #row-settings="{row}"><AdminKnowledgeArticleSelection :checked="knowledgeListSelected.has(row.value.id)" :title="row.value.summary.title" @update:checked="toggleKnowledgeArticle(row.value.id,$event)" /></template>
      <template #item-actions="{row}"><button v-if="row.value.slug==='systemcabinet'" type="button" class="cms-button" @click="focusSystemCabinet()">跳到文章內容</button></template>
      <template #article-content="{row}">
       <AdminSystemCabinetSections v-if="row.value.slug==='systemcabinet'&&systemCabinetSectionsField" :ref="setSystemCabinetEditor" :body="bodies[systemCabinetDocument]" :schema="systemCabinetSectionsField.schema" :bodies="bodies" :groups="systemCabinetGroups" :open-group="knowledgeSection" @update:model-value="updateSystemCabinetSections" @update:field="update" @section-focus="selectSystemCabinetSection" />
       <AdminFields v-else :model-value="row.value.detail.sections" :schema="{...f.schema.item.fields.detail.fields.sections,label:'文章內文',newItemLabel:'段落'}" :document-id="f.documentId" :path="`${f.path}.${row.index}.detail.sections`" @update:model-value="update(f,pageFieldValue(bodies,f).map((item:any,index:number)=>index===row.index?{...item,detail:{...item.detail,sections:$event}}:item))" />
      </template>
      <template #item-settings="{row}">
+      <AdminKnowledgeArticleSelection :checked="knowledgeListSelected.has(row.value.id)" :title="row.value.summary.title" @update:checked="toggleKnowledgeArticle(row.value.id,$event)" />
+      <p class="cms-field-help">勾選只控制列表頁露出；文章須啟用並更新官網後才會顯示。主打與順序請至「廚房裝修指南列表頁」設定。</p>
       <details v-if="row.value.slug==='systemcabinet'" class="cms-secondary" data-position-group="系統櫃文章返回按鈕" :open="knowledgeSection==='系統櫃文章返回按鈕'">
        <summary>文章上方的返回連結</summary>
        <AdminFields v-for="field in systemCabinetGroups.find(group=>group.key==='系統櫃文章返回按鈕')?.fields||[]" :key="field.path" :model-value="pageFieldValue(bodies,field)" :schema="field.schema" :document-id="field.documentId" :path="field.path" @update:model-value="update(field,$event)" />
@@ -590,7 +618,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
      </template>
     </AdminItems>
    </div><div v-else-if="active?.kind==='knowledge-list'&&f.documentId===knowledgeListDocument&&f.path===knowledgeListSelectionPath" class="cms-block-field">
-    <AdminKnowledgeListArticles :model-value="pageFieldValue(bodies,f)" :articles="knowledgeListAvailableArticles" :document-id="f.documentId" :path="f.path" :article-editor="relatedArticleEditor" @update:model-value="updateKnowledgeListArticles" />
+    <AdminKnowledgeListArticles :model-value="pageFieldValue(bodies,f)" :articles="knowledgeListCandidates" :default-articles="knowledgeListDefaultArticles" :document-id="f.documentId" :path="f.path" :article-manager="pageEditorLink('knowledge',route.query,'knowledge:文章管理')" :article-editor="relatedArticleEditor" @update:model-value="updateKnowledgeListArticles" />
    </div><div v-else-if="f===homeStoreField" class="cms-block-field cms-home-store-manager">
     <div class="cms-field cms-region-picker"><label :for="regionLabelId">區域</label><select :id="regionLabelId" :value="storeRegion" @change="changeStoreRegion"><option v-for="region in regionNames" :key="region" :value="region">{{ region }}</option></select></div>
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="homeStoreSchema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />

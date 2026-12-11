@@ -1365,3 +1365,7 @@
 
 .cms .cms-table-insert-tools{flex-wrap:wrap;}
 .cms .cms-table-insert-tools>strong{flex-basis:100%;}
+
+/* Article list membership remains independent from article publication. */
+.cms .cms-item-row.has-row-settings{flex-wrap:wrap;}
+.cms .cms-item-row-settings{flex:0 0 100%;padding:0 8px 9px;min-width:0;}
