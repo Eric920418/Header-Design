@@ -5,6 +5,7 @@ import {getDocument,changeDocument,validate,normalizeVideos} from './content.mjs
 import {editingSchema,resourceGuide} from '../../shared/cms/presentation.mjs'
 import {workspaceFor,workspaces,firstImage,changedItems,rowName} from '../../shared/cms/workflow.mjs'
 import {createDraftPreview} from './previews.mjs'
+import {validateEditorialLinks} from './editorial-links.mjs'
 import {sameContent} from '../../shared/cms/changes.mjs'
 
 export function workspaceInput(key,input){
@@ -49,6 +50,7 @@ export async function changeDocumentGroup(w,input,user,connection,checkScope){
    try{
     const versions=(await query('SELECT id,body FROM cms.Versions WHERE id=@draft OR id=@published',{draft:d.draftId,published:d.publishedId},tx)).recordset
     const previous=versions.find(v=>v.id===d.draftId),published=versions.find(v=>v.id===d.publishedId)
+    if(input.action==='preview')await validateEditorialLinks(d.id,item.body,tx)
     if(checkScope)await checkScope(d,previous?JSON.parse(previous.body):{},item.body,validationSchema,tx)
     const body=normalizeVideos(structuredClone(item.body),validationSchema);validate(body,validationSchema)
     let state={revision:d.revision,draftId:d.draftId,publishedId:d.publishedId}

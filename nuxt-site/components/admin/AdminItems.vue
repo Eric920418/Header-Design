@@ -2,6 +2,7 @@
 import {valueAt,pageFieldValue} from '~/shared/cms/page-editors.mjs'
 import {itemKey,itemCaption,itemThumbnail,freshArticleValue,articleDateLabel,recentArticleIndexes} from '~/shared/cms/workbench.mjs'
 import {newStoreId} from '~/shared/cms/store-location.mjs'
+import {articleUrlPrefix,articleUrlLocked} from '~/shared/cms/article-urls.mjs'
 import {seriesEditorSchema,seriesEditorSection} from '~/shared/cms/series-editor.mjs'
 import {sameContent,itemPublication} from '~/shared/cms/changes.mjs'
 import {compareNewsDates} from '~/shared/cms/public-content.mjs'
@@ -38,6 +39,7 @@ const active=computed(()=>(props.schema.homeStoreRegion&&workbench?.editing.valu
 const editing=computed(()=>active.value&&(!workbench||workbench.editing.value===scope.value))
 const itemSchema=computed(()=>{
  const s=JSON.parse(JSON.stringify(props.schema.item))
+ if(s.fields?.slug?.articleSlug){const document=workbench?.documents?.value.find((d:any)=>d.id===props.documentId);Object.assign(s.fields.slug,{articlePrefix:articleUrlPrefix(props.documentId,active.value?.value),readOnly:document?articleUrlLocked(document.publishedBody,active.value?.value):true})}
  if(props.schema.editor==='article-sections'&&s.fields?.table)s.fields={heading:s.fields.heading,table:s.fields.table,...s.fields}
  if(props.documentId==='view-components-SiteHeader'&&props.path==='leftNav'&&active.value?.value.seriesMega&&s.fields?.children)s.fields.children={...s.fields.children,editor:'design-submenus',originalItems:tracking.value?.saved[active.value.key]?.children||[]}
  if(props.documentId==='view-components-SiteHeader'&&/^leftNav\.\d+\.children$/.test(props.path||'')&&s.fields?.displayLabel)s.fields.displayLabel.hidden=true

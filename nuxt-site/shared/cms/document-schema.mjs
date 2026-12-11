@@ -27,10 +27,11 @@ import { systemCabinetSectionsSchema } from './system-cabinet-sections.mjs'
 import {headerSubmenuSchema} from './header-submenus.mjs'
 import {articleTablesSchema} from './article-tables.mjs'
 import {newsOverviewSchema} from './news-categories.mjs'
+import {articleUrlSchema} from './article-urls.mjs'
 
 export function documentSchema(id, schema) {
   for (const extend of [builderCommonSchema,builderBrandsSchema,homeHeroSchema, homeGallerySchema, builderSeriesSchema, kitchenSeriesHeroSchema, customCasesSchema, homeHeadingSchema, pageDestinationSchema, breadcrumbSchema, builderStrengthsSchema, builderHomeOneSchema, builderAppointmentSchema, builderCatalogueSchema, productCatalogueSchema, serviceHeadingSchema, franchisePartnersSchema, franchiseAdvantagesSchema, franchiseInvitationSchema, franchiseMarketingSchema, franchiseSupportSchema, franchiseFaqSchema, franchiseNewsSchema]) {
     schema = extend(id, schema)
   }
-  return headerSubmenuSchema(id,articleTablesSchema(id,systemCabinetSectionsSchema(id,newsOverviewSchema(id,knowledgeRelatedSchema(id,knowledgeListSchema(id,schema))))))
+  return articleUrlSchema(id,headerSubmenuSchema(id,articleTablesSchema(id,systemCabinetSectionsSchema(id,newsOverviewSchema(id,knowledgeRelatedSchema(id,knowledgeListSchema(id,schema)))))))
 }

@@ -1,4 +1,5 @@
 import {headerSubmenuSchema} from './header-submenus.mjs'
+import {articleUrlSchema} from './article-urls.mjs'
 import {articleTablesSchema} from './article-tables.mjs'
 import {fieldLocationPresentation} from './field-locations.mjs'
 import {isRetiredNewsCategoryField,newsOverviewSchema} from './news-categories.mjs'
@@ -174,6 +175,7 @@ const contentFieldOrder={
 }
 
 export function fieldPresentation(resourceId,path,schema={}){
+ if(schema.articleSlug)return{label:'自訂文章網址'}
  const normalized=path.replace(/^\./,'').replace(/\.\d+(?=\.|$)/g,'.*'),key=normalized.split('.').at(-1)
  if(['knowledge-articles','news-articles'].includes(resourceId)&&/^items\.\*\.detail\.sections\.\*\.table(?:\.|$)/.test(normalized))return{label:schema.label||'表格列'}
  if(resourceId==='site-visuals'&&normalized==='images.asset_98d304fd')return{hidden:true}
@@ -312,6 +314,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  return{label:'內容欄位',help:'此欄位尚未提供位置說明，請先確認對應範圍。',unmapped:true}
 }
 export function editingSchema(schema,resourceId,path=''){
+ if(!path)schema=articleUrlSchema(resourceId,schema)
  if(!path)schema=headerSubmenuSchema(resourceId,articleTablesSchema(resourceId,schema))
  if(!path)schema=newsOverviewSchema(resourceId,schema)
  if(!path)schema=builderCommonSchema(resourceId,builderBrandsSchema(resourceId,franchiseNewsSchema(resourceId,franchiseFaqSchema(resourceId,franchiseSupportSchema(resourceId,franchiseMarketingSchema(resourceId,franchiseInvitationSchema(resourceId,franchiseAdvantagesSchema(resourceId,franchisePartnersSchema(resourceId,serviceHeadingSchema(resourceId,pageDestinationSchema(resourceId,homeHeadingSchema(resourceId,homeGallerySchema(resourceId,homeHeroSchema(resourceId,schema))))))))))))))
@@ -348,7 +351,8 @@ export function editingSchema(schema,resourceId,path=''){
  if(resourceId==='data-builders'&&['builderProjectCards','builderPartners'].includes(path)||resourceId==='data-franchise'&&path==='franchiseProcessSteps')result.hidden=true
  if(path==='sitemapGroups.*.links.*')result.itemLabels=['頁尾網站地圖項目文字','頁尾網站地圖項目連結']
  if(path.split('.').at(-1)==='imageLayout'||path.split('.').at(-1)==='logoClass'&&!(resourceId==='view-components-home-HomeServices'&&path==='services.*.logoClass'))result.hidden=true
- if(['id','articleId','slug','code'].includes(path.split('.').at(-1))&&schema.format!=='youtube')result.hidden=true
+ if(['id','articleId','slug','code'].includes(path.split('.').at(-1))&&schema.format!=='youtube'&&!schema.articleSlug)result.hidden=true
+ if(resourceId==='data-kitchenStyles'&&path==='KITCHEN_STYLES.*.route')result.destinationScope='series'
  const imageAlt=['alt','imageAlt'].includes(path.split('.').at(-1))&&!(resourceId===HOME_SERVICES_ID&&path==='services.*.alt')
  if(imageAlt||/替代文字/.test(copyFields[resourceId]?.[path]?.label||'')){
   const description=auxiliaryFieldLabel(result.label.replace(/^.*?・/,''))

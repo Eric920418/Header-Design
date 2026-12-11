@@ -9,6 +9,7 @@ import { caseLibrary, validateGalleryCases } from './case-library.mjs'
 import {contentAliases,publicContent} from '../../shared/cms/public-content.mjs'
 import {articleTableIssue} from '../../shared/cms/article-tables.mjs'
 import {systemCabinetSectionIssue} from '../../shared/cms/system-cabinet-sections.mjs'
+import {validateEditorialLinks} from './editorial-links.mjs'
 export {contentAliases}
 export function safeLink(value) {
  if(typeof value!=='string'||value.length>2000||/[\u0000-\u001f\\]/.test(value)) return false
@@ -105,6 +106,7 @@ export async function changeDocument(id,input,user,connection){
  if(input.action==='save'||input.action==='restore'){
  let body=input.body
  if(input.action==='restore'){const v=(await query('SELECT body FROM cms.Versions WHERE id=@version AND documentId=@id',{version:input.version,id},tx)).recordset[0];if(!v)fail(404,'版本不存在');body=JSON.parse(v.body)}
+ await validateEditorialLinks(d.id,body,tx)
  body=normalizeVideos(body,schema);validate(body,schema)
  if(d.id==='data-builders'&&input.action==='save'){
   const previous=draft?JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:draft},tx)).recordset[0].body):{}
@@ -120,7 +122,7 @@ export async function changeDocument(id,input,user,connection){
  if(published){const previous=JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:published},tx)).recordset[0].body);checkIdentities(previous,body,schema)}
  draft=await version(tx,d,body,user.id)
  }else if(input.action==='publish'){
- if(!draft)fail(400,'請先儲存草稿');const body=JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:draft},tx)).recordset[0].body);validate(body,schema)
+ if(!draft)fail(400,'請先儲存草稿');const body=JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:draft},tx)).recordset[0].body);await validateEditorialLinks(d.id,body,tx);validate(body,schema)
  if(d.id===HOME_STORES_ID){const issue=storeLocationIssue(body,true);if(issue)fail(400,issue)}
  if(d.id==='view-components-home-HomeHero'&&body.slides.some(i=>!i.image.trim()))fail(400,'每張輪播都需要桌機圖片；手機圖片可留空以沿用桌機圖')
  if(d.id===HOME_GALLERY_ID)validateGalleryCases(body.cases,await caseLibrary(tx))

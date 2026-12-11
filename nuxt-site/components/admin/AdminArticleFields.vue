@@ -4,12 +4,12 @@ import {updateArticleField} from '~/shared/cms/workbench.mjs'
 const props=defineProps<{modelValue:any;schema:any;documentId?:string;path?:string}>()
 const emit=defineEmits<{'update:modelValue':[value:any]}>()
 const video=computed(()=>props.modelValue.summary?.category==='video')
-const main=computed(()=>['summary.title','summary.publishedAt','summary.cover','summary.excerpt',...(video.value?['detail.videoId','detail.paragraphs','detail.sections']:['detail.sections'])])
+const main=computed(()=>['summary.title','slug','summary.publishedAt','summary.cover','summary.excerpt',...(video.value?['detail.videoId','detail.paragraphs','detail.sections']:['detail.sections'])])
 const extra=computed(()=>[
  'detail.cover',...(video.value?[]:['detail.paragraphs','detail.videoId']),
  ...Object.keys(props.schema.fields.detail?.fields||{}).filter(k=>!['cover','sections','paragraphs','videoId'].includes(k)).map(k=>'detail.'+k),
  ...Object.keys(props.schema.fields.summary?.fields||{}).filter(k=>!['title','publishedAt','cover','excerpt','category'].includes(k)).map(k=>'summary.'+k),
- ...Object.keys(props.schema.fields).filter(k=>!['summary','detail','enabled'].includes(k))
+ ...Object.keys(props.schema.fields).filter(k=>!['summary','detail','enabled','slug'].includes(k))
 ].filter(p=>field(p)))
 function field(path:string){let s=props.schema;for(const key of path.split('.')){if(s?.hidden)return null;s=s?.fields?.[key]}if(!s||s.hidden||Object.hasOwn(s,'fixed'))return null;return {...s,...(path==='detail.sections'?{label:video.value?'圖文補充內容':'文章內文',newItemLabel:'段落'}:path==='detail.paragraphs'?{label:video.value?'影片介紹文字':'文章開頭文字',newItemLabel:'文字'}:path==='detail.cover'?{help:'可使用不同於列表卡片的圖片；未另外選擇時沿用列表圖片。'}:{})}}
 function update(path:string,value:any){emit('update:modelValue',updateArticleField(props.modelValue,path,value))}

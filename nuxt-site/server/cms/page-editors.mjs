@@ -7,6 +7,7 @@ import {resourceGuide} from '../../shared/cms/presentation.mjs'
 import {orderNewsPages} from '../../shared/cms/navigation.mjs'
 import {publicContent} from '../../shared/cms/public-content.mjs'
 import {createDraftPreview} from './previews.mjs'
+import {validateEditorialLinks} from './editorial-links.mjs'
 import {pageEditors,pageEditor,pageBlocks,pageSummary,valueAt,withValue,storeCasesPageId} from '../../shared/cms/page-editors.mjs'
 import {editingSchema} from '../../shared/cms/presentation.mjs'
 import {caseLibrary} from './case-library.mjs'
@@ -143,7 +144,7 @@ export async function readPageEditor(id){
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 function editable(previous,next,schema,newItem=false){
  if(equal(previous,next))return
- if(!newItem&&(schema.hidden||schema.readOnly||schema.identity||Object.hasOwn(schema,'fixed')))fail(400,'這項內容的固定資料不可從此位置修改；目前輸入仍保留。')
+ if(!newItem&&(schema.hidden||schema.readOnly||schema.identity&&!schema.articleSlug||Object.hasOwn(schema,'fixed')))fail(400,'這項內容的固定資料不可從此位置修改；目前輸入仍保留。')
  if(schema.fields&&next&&Object.keys(next).some(k=>!Object.hasOwn(schema.fields,k)))fail(400,'修改包含不支援的欄位；目前輸入仍保留。')
  if(schema.fields)for(const[k,s]of Object.entries(schema.fields)){
   const managed=schema.editor==='hero-images'&&['image','mobileImage','desktopFocusX','desktopFocusY','mobileFocusX','mobileFocusY'].includes(k)||schema.editor==='store-location'&&['region','city'].includes(k)
@@ -190,6 +191,7 @@ export async function changePageEditor(id,input,user,connection){
    const d=rows.find(d=>d.id===item.id);if(!d)fail(404,'此內容已不存在')
    if(d.revision!==item.revision)fail(409,'有人已修改本頁內容。你的輸入仍保留，請查看最新內容後再調整。')
    const schema=editorSchema(d),previous=d.body?JSON.parse(d.body):{}
+   await validateEditorialLinks(d.id,item.body,connection)
    try{checkPageBody(p,d.id,d.id.startsWith('catalog-')?await alignSource(d.id,previous,connection):previous,item.body,schema);const body=normalizeVideos(structuredClone(item.body),schema);validate(body,schema);return{id:d.id,revision:d.revision,body,title:resourceGuide(d.id).tabTitle||resourceGuide(d.id).location[0],changes:changedItems(d.publishedBody?JSON.parse(d.publishedBody):null,body,editingSchema(schema,d.id))}}catch(e){throw readableError(e,d.id,editingSchema(schema,d.id),item.body)}
   }))
   const stored=await Promise.all(rows.map(async d=>{let body=JSON.parse(d.body||'{}'),publishedBody=d.publishedBody?JSON.parse(d.publishedBody):null;if(d.id.startsWith('catalog-')){body=await alignSource(d.id,body,connection);if(publishedBody)publishedBody=await alignSource(d.id,publishedBody,connection)}return{id:d.id,schema:editorSchema(d),body,publishedBody}})),blocks=pageBlocks(p,stored)

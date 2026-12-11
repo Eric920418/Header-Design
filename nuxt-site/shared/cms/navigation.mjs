@@ -67,6 +67,7 @@ const entries=[
 export const nameBindings=Object.fromEntries([...home.map(([id,name,purpose,fields])=>['view-components-home-'+id,{section:'home',name,purpose,fields}]),...entries.map(([id,section,name,purpose,route])=>[id,{section,name,purpose,route}])])
 const text=value=>typeof value==='string'?value.replace(/\s+/g,' ').trim():''
 const pathname=value=>typeof value==='string'?value.split(/[?#]/)[0]:''
+export function seriesPageLinks(body){return(body?.KITCHEN_SERIES_PAGES||[]).filter(page=>text(page.slug)&&text(page.name)).map(page=>({href:'/home-style/'+encodeURIComponent(page.slug),title:text(page.name)}))}
 function links(item){return[...(item.children||[]),...(item.mega||[]),item]}
 export function sectionNames(published={}){
  const header=published['view-components-SiteHeader']||{},nav=[...(header.leftNav||[]),...(header.rightNav||[])]
@@ -91,7 +92,7 @@ export function workspaceNames(workspaces,published={}){
    .filter(article=>article.enabled&&['latest','activities','video'].includes(article.summary?.category)&&text(article.slug)&&text(article.summary?.title))
    .map(article=>({href:'/news/'+article.summary.category+'/'+encodeURIComponent(article.slug),title:({latest:'最新消息文章',activities:'優惠活動文章',video:'媒體影音文章'})[article.summary.category]+'｜'+text(article.summary.title)})))
   if(w.id==='data-productBrands')pageLinks=[]
-  if(b.route==='series')pageLinks=(published['data-kitchenStyles']?.KITCHEN_STYLES||[]).map(s=>({href:s.route||'/home-style/'+s.slug,title:text(s.zh)||text(s.en)}))
+  if(b.route==='series')pageLinks=seriesPageLinks(published['data-kitchenSeries'])
   return{...w,pageLinks,section:b.section,sectionTitle,sectionOrder:sections.find(s=>s.key===b.section)?.order??-1,pageTitle,purpose:b.purpose,title:pageTitle+'｜'+b.purpose,location:[sectionTitle,pageTitle,b.purpose],searchTerms:[w.title,b.name,b.purpose,sectionTitle,pageTitle,...w.ids].join(' ')}
  })
 }
@@ -155,10 +156,10 @@ export function destinationGroups(pages=[],workspaces=[],scope=''){
    .flatMap(page=>[page,...sectionLinks(page.href)]).concat(section.key==='news'?(workspaces.find(w=>w.id==='news-articles')?.pageLinks||[]).filter(link=>/^\/news\/(latest|activities|video)\//.test(link.href)):[])),
  }))
  const series=workspaces.find(w=>w.id==='data-kitchenSeries')
- const seriesLinks=unique([...(series?.pageLinks||[]),...pages.filter(page=>page.id==='series')])
+ const seriesLinks=unique(series?.pageLinks||[])
  sections.splice(sections.findIndex(section=>section.key==='design'),0,{key:'series',label:series?.pageTitle||'品牌系列',links:seriesLinks})
  if(pages.some(page=>page.href==='/'))sections.unshift({key:'home',label:'首頁',links:unique(sectionLinks('/'))})
- const scoped=scope==='news-categories'?sections.map(group=>({...group,links:group.links.filter(link=>['/news','/news/activities','/news/latest','/news/video'].includes(link.href))})):sections
+ const scoped=scope==='series'?sections.filter(group=>group.key==='series'):scope==='news-categories'?sections.map(group=>({...group,links:group.links.filter(link=>['/news','/news/activities','/news/latest','/news/video'].includes(link.href))})):sections
  return scoped.filter(group=>group.links.length)
 }
 
