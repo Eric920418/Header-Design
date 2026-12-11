@@ -104,6 +104,20 @@ assert.deepEqual(series.filter(b=>!b.secondary).map(b=>b.name),['品牌系列內
 assert(series[0].aliases.includes('series:系列內頁'))
 const seriesSchema=series[0].fields.find(field=>field.path==='KITCHEN_SERIES_PAGES').schema.item
 const sections=seriesEditorSections.map(part=>seriesEditorSchema(seriesSchema,part.id))
+const seriesDocument=docs.find(d=>d.id==='data-kitchenSeries'),seriesBefore=JSON.stringify(seriesDocument.body)
+for(const pageSchema of [seriesSchema,editingSchema(seriesDocument.schema,seriesDocument.id).fields.AI_KITCHEN_PAGE]){
+ const slides=pageSchema.fields.heroSlides
+ assert.equal(slides.label,'主視覺輪播圖片')
+ assert.equal(slides.item.label,'圖片檔案')
+ for(const page of seriesDocument.body.KITCHEN_SERIES_PAGES){
+  for(const [index,image] of page.heroSlides.entries()){
+   assert.equal(itemCaption(image,index,slides),'圖片 '+(index+1),page.name+' carousel must not use the file path as its heading')
+   assert.equal(itemThumbnail(image,slides),image,page.name+' carousel must retain its thumbnail')
+   assert.equal(slides.item.format,'media',page.name+' carousel must offer the image picker')
+  }
+ }
+}
+assert.equal(JSON.stringify(seriesDocument.body),seriesBefore,'Carousel editor metadata must preserve images, order and stories')
 assert.deepEqual(seriesEditorSections.map(part=>part.name),['主視覺輪播','探索廚房美學','套系與特色','板材顏色選擇','廚房電器推薦','風格廚房實例'])
 assert.deepEqual(sections.flatMap(section=>Object.keys(section.fields).filter(key=>key!=='buttonDestinations')).sort(),
  Object.keys(seriesSchema.fields).filter(key=>key!=='buttonDestinations'&&!seriesSchema.fields[key].hidden).sort())

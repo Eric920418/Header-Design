@@ -9,7 +9,11 @@ export function kitchenSeriesHeroSchema(id, schema) {
     subtitle:{type:'string',label:'中文標題'},
     paragraphs:{type:'array',min:1,item:{type:'string'},template:'',label:'說明段落'},
   }}
-  const extend = page => ({...page,fields:{...page.fields,heroStories:{type:'array',min:0,item:story,template:{image:'',title:'',subtitle:'',paragraphs:['']},label:'輪播圖文配對'}}})
+  const extend = page => ({...page,fields:{...page.fields,
+    // Inferred string arrays lose the image format. Use the media editor for every series.
+    heroSlides:{...page.fields.heroSlides,item:{...page.fields.heroSlides.item,format:'media'}},
+    heroStories:{type:'array',min:0,item:story,template:{image:'',title:'',subtitle:'',paragraphs:['']},label:'輪播圖文配對'},
+  }})
   const pages = schema.fields.KITCHEN_SERIES_PAGES
   return {...schema,fields:{...schema.fields,
     AI_KITCHEN_PAGE:extend(schema.fields.AI_KITCHEN_PAGE),
