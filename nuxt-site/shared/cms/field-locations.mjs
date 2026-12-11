@@ -25,7 +25,9 @@ const fields={
  'view-pages-franchising-download:brochurePages.*.image':['PDF 頁面預覽圖片','加盟資料下載頁中，PDF 各頁的預覽圖片。'],
  'view-pages-builders-index:services.*.label':['舊版服務標語（目前未顯示）','保留舊值；官網目前只顯示服務標題與說明。'],
  'view-pages-builders-index:services.*.eyebrow':['舊版服務英文標籤（目前未顯示）','保留舊值；官網目前只顯示服務標題與說明。'],
- 'view-pages-builders-sakura-kitchen:series.*.image':['品牌系列卡片圖片','建商 SAKURA KITCHEN 頁面下方的品牌系列卡片。'],
+ 'view-pages-builders-sakura-kitchen:series.*.name':['系列中文名稱','建商 SAKURA KITCHEN 頁面下方的品牌系列卡片標題。'],
+ 'view-pages-builders-sakura-kitchen:series.*.image':['系列卡片圖卡','建商 SAKURA KITCHEN 頁面下方的品牌系列卡片。'],
+ 'view-pages-builders-sakura-kitchen:series.*.subtitle':['系列英文名稱','建商 SAKURA KITCHEN 頁面下方的品牌系列卡片英文標題。'],
  'view-components-SiteHeader:leftNav.*.mega.*.image':['桌機展開選單品牌圖片','桌機導覽列「廚房產品」展開選單中的品牌圖片。'],
 }
 export function fieldLocationPresentation(id,path){

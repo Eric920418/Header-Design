@@ -174,6 +174,7 @@ export function placeDestinations(fields, keyOf, afterOf) {
 // Optional titles can appear late in inferred schemas; editor order follows the rendered content.
 const contentFieldOrder={
  [productCatalogueDocument+':copy']:Object.keys(productCareFields),
+ 'view-pages-builders-sakura-kitchen:copy':['field2','field5','field7','text3'],
  'data-productCatalogues:PRODUCT_CARE_CATEGORIES.*.questions.*.details.*':['title','body'],
  'data-storeCases:storeCases.*.article.*':['title','paragraphs'],
 }
@@ -365,11 +366,17 @@ export function editingSchema(schema,resourceId,path=''){
  if(['id','articleId','slug','code'].includes(path.split('.').at(-1))&&schema.format!=='youtube'&&!schema.articleSlug)result.hidden=true
  if(resourceId==='data-kitchenStyles'&&path==='KITCHEN_STYLES.*.route')result.destinationScope='series'
  const imageAlt=['alt','imageAlt'].includes(path.split('.').at(-1))&&!(resourceId===HOME_SERVICES_ID&&path==='services.*.alt')
- if(imageAlt||/替代文字/.test(copyFields[resourceId]?.[path]?.label||'')){
-  const description=auxiliaryFieldLabel(result.label.replace(/^.*?・/,''))
-  const label=imageAlt?imageDescriptionTitle:/替代文字/.test(description)?description:description+'（替代文字）'
+ const imageDescription=imageAlt||/替代文字/.test(copyFields[resourceId]?.[path]?.label||'')
+ if(imageDescription){
+  result.imageReading=true
   result.positionLegacyLabel ||= result.label
-  Object.assign(result,readingField('圖片',label),{imageReading:true})
+  const position=positionField(resourceId,path)
+  if(position?.readingGroup)Object.assign(result,readingField(position.readingGroup,position.label))
+  else {
+   const description=auxiliaryFieldLabel(result.label.replace(/^.*?・/,''))
+   const label=imageAlt?imageDescriptionTitle:/替代文字/.test(description)?description:description+'（替代文字）'
+   Object.assign(result,readingField('圖片',label))
+  }
  }
  if(resourceId==='site-visuals'&&['images.asset_10b5a86c','images.asset_daa09d8d','serviceVideoCover'].includes(path))Object.assign(result,{...(path==='serviceVideoCover'?{label:'影片封面'}:{}),mediaButtonLabel:'更換影片封面',mediaPickerTitle:'選擇影片封面'})
  if(resourceId==='view-components-home-HomeWhatWeDo'&&path==='copy.field10')Object.assign(result,{advanced:false,inlineReading:true,inlineAfter:'site-visuals:images.asset_10b5a86c',inlineHelp:true,help:videoCoverDescriptionHelp})
@@ -379,7 +386,8 @@ export function editingSchema(schema,resourceId,path=''){
  if(schema.format==='youtube')result.label='YouTube 影片連結'
  if(result.label){const label=auxiliaryFieldLabel(headingFieldLabel(result.label));if(label!==result.label){result.positionLegacyLabel ||= result.label;result.label=label}}
  if(resourceId==='site-visuals'&&path==='brandVideoId')Object.assign(result,{label:'YouTube 影片連結',advanced:true,disclosureTitle:'首頁舊版影片（保留資料）',help:'目前首頁使用影片檔案；此欄保留舊設定，不會取代目前播放的影片。'})
- if(result.type==='string'&&!result.format&&/名稱|標題|英文標籤|按鈕|日期/.test(result.label))result.singleLine=true
+ if(result.imageReading&&result.readingGroup!=='圖片')result.singleLine=false
+ else if(result.type==='string'&&!result.format&&/名稱|標題|英文標籤|按鈕|日期/.test(result.label))result.singleLine=true
  if(path==='copy')result.hidden=Object.values(result.fields||{}).every(f=>f.hidden)
  return result
 }

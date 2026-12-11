@@ -357,12 +357,13 @@ async function openCatalogueEditor(){
  await router.replace({query:{...route.query,block:'menu:左側主導覽',list,item}})
 }
 const settingGroups=computed(()=>{
- const groups=new Map<string,{title:string;readingGroup?:string;imageReading?:boolean;formGroup?:string;fields:any[]}>()
+ const groups=new Map<string,{title:string;readingGroup?:string;genericImageGroup:boolean;formGroup?:string;fields:any[]}>()
  for(const field of visibleFields.value){
   if(!field.schema.advanced||systemCabinetFields.value.includes(field))continue
   const {readingGroup,imageReading}=field.schema
   const key=readingGroup||field.documentId+':'+field.path
-  if(!groups.has(key))groups.set(key,{title:readingGroup||imageReading?auxiliarySettingsTitle(readingGroup,!!imageReading):field.schema.disclosureTitle||field.label,readingGroup,imageReading,formGroup:field.formGroup,fields:[]})
+  const genericImageGroup=!!imageReading&&(!readingGroup||readingGroup==='圖片')
+  if(!groups.has(key))groups.set(key,{title:readingGroup||imageReading?auxiliarySettingsTitle(readingGroup,genericImageGroup):field.schema.disclosureTitle||field.label,readingGroup,genericImageGroup,formGroup:field.formGroup,fields:[]})
   groups.get(key)!.fields.push(field)
  }
  return Array.from(groups.values())
@@ -762,9 +763,9 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     </details>
    </template>
    <p v-if="active?.help" class="cms-field-help cms-position-help">{{ active.help }}</p>
-   <details v-for="group in settingGroups" :key="active.id+group.title" :open="!group.readingGroup&&!group.imageReading&&!collections.length&&!commonFields.length" class="cms-secondary cms-purpose-settings" :data-position-group="group.formGroup">
+   <details v-for="group in settingGroups" :key="active.id+group.title" :open="!group.readingGroup&&!group.genericImageGroup&&!collections.length&&!commonFields.length" class="cms-secondary cms-purpose-settings" :data-position-group="group.formGroup">
     <summary>{{ group.title }}</summary>
-    <p v-if="group.imageReading" class="cms-field-help">{{ imageReadingHelp }}</p>
+    <p v-if="group.genericImageGroup" class="cms-field-help">{{ imageReadingHelp }}</p>
     <p v-else-if="group.readingGroup" class="cms-field-help">{{ auxiliarySettingsHelp(group.readingGroup) }}</p>
     <fieldset :disabled="busy" class="cms-edit-form"><div v-for="f in group.fields" :key="f.documentId+':'+f.path"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div></fieldset>
    </details>

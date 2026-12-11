@@ -10,6 +10,7 @@ import {knowledgeRelatedFields,knowledgeRelatedHref} from './knowledge-related.m
 
 const view=id=>'view-pages-'+id
 export const readingField=(readingGroup,label=readingGroup+'名稱')=>({readingGroup,label:({區塊名稱:readingGroup+'區域辨識名稱',頁面名稱:'品牌頁首區域辨識名稱',清單名稱:readingGroup+'辨識名稱',篩選區塊名稱:readingGroup+'區域辨識名稱',表格說明:readingGroup+'輔助說明'})[label]||label,advanced:true,help:''})
+const imageReadingField=(group,label)=>({...readingField(group,label),singleLine:false})
 export const storeCaseSharedSections={
  '上方到店預約':{title:'上方到店預約',kind:'store-booking',anchor:'case-booking',paths:['copy.field1','copy.text2'],aliases:['預約按鈕','門市內頁預約按鈕'],help:'案例規格上方的到店預約按鈕。下方按鈕文字同時用於兩處，目的地各自設定。'},
  '門市資訊旁到店預約':{title:'門市資訊旁到店預約',kind:'store-contact-booking',anchor:'case-store-booking',paths:['copy.storeBookingDestination'],aliases:[],help:'門市資訊標題旁的到店預約按鈕；沿用既有連結時保留原免費丈量預約頁。'},
@@ -60,9 +61,14 @@ const copyGroups={
   ['品牌館資訊與預約',{text33:'區塊英文標籤',text38:'品牌館資訊標題',text39:'預約方式說明',text40:'表單介紹文字',text41:'地址欄位名稱',text42:'營業時間欄位名稱'}],
  ],
  'builders-sakura-kitchen':[
-  ['主視覺標題',{field1:'主圖片',field2:'主圖片說明',text3:readingField('頁首','頁面名稱'),field4:'英文品牌標誌',field5:'英文標誌說明',field6:'中文品牌標誌',field7:'中文標誌說明',text8:'介紹文字',field9:'預約按鈕前往頁面',text10:'預約按鈕第一行',text11:'預約按鈕第二行'}],
-  ['品牌承諾導覽卡片',{field12:'導覽連結位置',field13:'卡片圖片',field14:'卡片圖片說明',text15:'卡片標題',text16:'卡片說明文字',text17:'導覽連結文字'}],
-  ['品牌優勢',{text18:'區塊中文主標題（第一段）',text19:'區塊中文主標題（第二段）',text20:'介紹文字第一段',text21:'介紹文字第二段',field22:'區塊圖片',field23:'圖片說明',field24:'預約按鈕前往頁面',text25:'預約按鈕文字'}],
+  ['主視覺標題',{
+   field1:'主圖片',field2:imageReadingField('主視覺','主圖片辨識名稱'),text3:readingField('主視覺','頁面名稱'),
+   field4:'英文品牌標誌',field5:imageReadingField('主視覺','英文品牌標誌辨識名稱'),
+   field6:'中文品牌標誌',field7:imageReadingField('主視覺','中文品牌標誌辨識名稱'),
+   text8:'介紹文字',field9:'預約按鈕前往頁面',text10:'預約按鈕第一行',text11:'預約按鈕第二行',
+  }],
+  ['品牌承諾導覽卡片',{field12:'導覽連結位置',field13:'卡片圖片',field14:imageReadingField('品牌承諾導覽卡片','卡片圖片辨識名稱'),text15:'卡片標題',text16:'卡片說明文字',text17:'導覽連結文字'}],
+  ['品牌優勢',{text18:'區塊中文主標題（第一段）',text19:'區塊中文主標題（第二段）',text20:'介紹文字第一段',text21:'介紹文字第二段',field22:'區塊圖片',field23:imageReadingField('品牌優勢','品牌優勢圖片辨識名稱'),field24:'預約按鈕前往頁面',text25:'預約按鈕文字'}],
   ['品牌系列',{seriesChineseTitle:'區塊中文主標題',seriesEnglishTitleFirst:'區塊英文主標題（第一段）',seriesEnglishTitleSecond:'區塊英文主標題（第二段）',text26:'區塊英文標籤',text29:'介紹文字',field30:'預約按鈕前往頁面',text31:'預約按鈕文字'}],
  ],
  'builders-catalogues':[['主視覺標題',{text1:'主視覺標題'}],['型錄管理',{text2:readingField('型錄區塊','型錄區塊名稱（畫面不顯示）'),text3:'下載按鈕文字'}]],
@@ -148,7 +154,7 @@ const componentCopyGroups={
 const fields=new Map()
 for(const [id,groups]of [...Object.entries(copyGroups).map(([id,g])=>[view(id),g]),...Object.entries(componentCopyGroups)])for(const[name,items]of groups)for(const[key,item]of Object.entries(items)){
  const field=typeof item==='string'?{label:item}:item
- fields.set(id+':copy.'+key,{name,...field,label:headingFieldLabel(field.label),singleLine:!/(介紹|說明|文字第一段|文字第二段|連結前|連結後|結語)/.test(field.label)})
+ fields.set(id+':copy.'+key,{name,...field,label:headingFieldLabel(field.label),singleLine:field.singleLine??!/(介紹|說明|文字第一段|文字第二段|連結前|連結後|結語)/.test(field.label)})
 }
 export const positionField=(id,path)=>fields.get(id+':'+path)
 

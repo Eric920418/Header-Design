@@ -80,10 +80,26 @@ for(const [key,section] of [['asset_7692def0','共用主視覺背景'],['asset_4
 }
 assert.equal(JSON.stringify(visualSource),visualBefore,'Editor changes must preserve stored schema and image values')
 console.log('PASS shared hero image destinations, fixed decorations, scoped banner and video cover editing, and preserved original data')
+const builderReadingGroups={
+ '主視覺標題':{group:'主視覺',fields:{field2:'主圖片辨識名稱',field5:'英文品牌標誌辨識名稱',field7:'中文品牌標誌辨識名稱',text3:'品牌頁首區域辨識名稱'}},
+ '品牌承諾導覽卡片':{group:'品牌承諾導覽卡片',fields:{field14:'卡片圖片辨識名稱'}},
+ '品牌優勢':{group:'品牌優勢',fields:{field23:'品牌優勢圖片辨識名稱'}},
+}
+const builderReadingLabels={}
+for(const [block,{group,fields}] of Object.entries(builderReadingGroups)){
+ const controls=blocks.find(b=>b.id==='builder-series:'+block).fields.filter(f=>f.schema.readingGroup)
+ assert.deepEqual(controls.map(f=>[f.path,f.label]),Object.entries(fields).map(([key,label])=>['copy.'+key,label]))
+ assert(controls.every(f=>f.schema.advanced&&f.schema.readingGroup===group))
+ assert.equal(auxiliarySettingsTitle(group),group+'無障礙設定（進階）')
+ assert.match(auxiliarySettingsHelp(group),/螢幕閱讀器.*無法載入/)
+ for(const field of controls)builderReadingLabels[field.path]=field.label
+}
 for(const field of blocks.flatMap(block=>block.fields)){
  if(!/替代文字/.test(copyFields[field.documentId]?.[field.path]?.label||''))continue
  assert(field.schema.imageReading&&(field.schema.advanced||field.schema.inlineReading),field.documentId+':'+field.path)
- assert.match(field.label,/替代文字/)
+ const label=field.documentId==='view-pages-builders-sakura-kitchen'&&builderReadingLabels[field.path]
+ if(label)assert.equal(field.label,label)
+ else assert.match(field.label,/替代文字/)
  assert.match(field.searchTerms,/圖片說明/)
 }
 const pavilionFields=blocks.find(block=>block.id==='builders:品牌館資訊與預約').fields.find(f=>f.path==='brandPavilions').schema.item.fields

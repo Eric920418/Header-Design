@@ -16,5 +16,7 @@ export function auxiliarySettingsTitle(group,image=false){
  return groupName(group)+'無障礙設定（進階）'
 }
 export function auxiliarySettingsHelp(group){
+ if(group==='主視覺')return '供使用者裝置上的螢幕閱讀器辨識「主視覺」的主圖片、品牌標誌與頁首區域。頁首區域辨識名稱不會顯示在畫面上。圖片或標誌無法載入時，會使用各自的辨識文字。通常保留原文即可。'
+ if(group==='品牌承諾導覽卡片'||group==='品牌優勢')return '供使用者裝置上的螢幕閱讀器辨識「'+group+'」的圖片。圖片無法載入時也會使用這段文字，通常保留原文即可。'
  return group==='搜尋結果'?'供使用者裝置上的螢幕閱讀器宣告篩選後的案例筆數。一般畫面不顯示，通常保留原文即可。':'供使用者裝置上的螢幕閱讀器辨識「'+groupName(group)+'」的'+(group==='板材比較表'?'輔助說明':'隱藏標題或欄位名稱')+'。一般畫面不顯示，通常保留原文即可。'
 }
