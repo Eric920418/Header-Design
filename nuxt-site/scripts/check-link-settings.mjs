@@ -38,7 +38,7 @@ for(const category of ['activities','video']){
 }
 
 const news=structuredClone(bodies);news['news-articles']={items:[{slug:'example',summary:{category:'latest'},detail:{sections:[{links:[{label:'文章連結',url:'/knowledge'}]}]}}]}
-const article=focusedLinkSetting(block('news-latest:最新消息列表'),news,null,'items.0.detail.sections.0.links.0.url')
+const article=focusedLinkSetting(block('news-latest:文章管理'),news,null,'items.0.detail.sections.0.links.0.url')
 assert.equal(article.caption,'文章連結');assert.equal(article.raw,'/knowledge');assert.equal(linkSettingLocation(article,{},news,'/news/latest'),'/news/latest/example#cms-article-links-1')
 const duplicate={fields:[{documentId:'view-pages-gallery-slug-',path:'copy.field1',schema:{destination:true}},{documentId:'view-pages-knowledge-design-slug-',path:'copy.field1',schema:{destination:true}}]}
 assert.equal(focusedLinkSetting(duplicate,bodies,null,'copy.field1','view-pages-knowledge-design-slug-').documentId,'view-pages-knowledge-design-slug-')

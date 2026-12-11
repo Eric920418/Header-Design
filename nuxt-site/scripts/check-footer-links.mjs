@@ -7,7 +7,7 @@ import {pageChanges} from '../shared/cms/changes.mjs'
 import {validate,safeLink} from '../server/cms/content.mjs'
 import {checkPageBody} from '../server/cms/page-editors.mjs'
 const doc=JSON.parse(await readFile(new URL('../shared/cms/seed.json',import.meta.url))).find(d=>d.id==='view-components-SiteFooter'),before=JSON.stringify(doc),schema=editingSchema(doc.schema,doc.id),page=pageEditor('footer'),blocks=pageBlocks(page,[doc]),block=blocks.find(b=>b.id==='footer:數位展板與社群連結')
-assert.equal(Object.entries(linkSettings).flatMap(([id,fields])=>Object.entries(fields).filter(([,field])=>field.directUrl).map(([path])=>id+':'+path)).length,2)
+assert.equal(Object.values(linkSettings[doc.id]).filter(field=>field.directUrl).length,2)
 for(const [key,label]of [['field4','數位展板連結'],['field7','YouTube 社群連結']]){
  const path='copy.'+key,field=schema.fields.copy.fields[key]
  assert.equal(field.label,label);assert.equal(field.directUrl,true);assert.equal(field.format,'url');assert.equal(field.destination,true)

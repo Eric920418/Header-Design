@@ -15,7 +15,8 @@ export const linkSettings={
  'view-components-home-HomeWhatWeDo':copy({field8:link('品牌承諾介紹按鈕連結','brand-promise','copy.text9')}),
  'data-kitchenSeries':{
   'KITCHEN_SERIES_PAGES.*.suites.*.links.*.url':link('套系特色文字連結','series-suites','KITCHEN_SERIES_PAGES.*.suites.*.links.*.label'),
-  'KITCHEN_SERIES_PAGES.*.equipment.*.route':link('推薦廚房電器卡片連結','equipment-heading','KITCHEN_SERIES_PAGES.*.equipment.*.name'),
+  'KITCHEN_SERIES_PAGES.*.equipment.*.route':link('產品介紹頁網址','equipment-heading','KITCHEN_SERIES_PAGES.*.equipment.*.name',{directUrl:true}),
+  'AI_KITCHEN_PAGE.equipment.*.route':link('產品介紹頁網址','equipment-heading','AI_KITCHEN_PAGE.equipment.*.name',{directUrl:true}),
   'KITCHEN_SERIES_PAGES.*.cases.*.url':link('風格廚房實例卡片連結','cases-heading','KITCHEN_SERIES_PAGES.*.cases.*.title'),
   'KITCHEN_SERIES_PAGES.*.buttonDestinations.catalogue':link('主視覺「品牌系列型錄」按鈕連結','ai-kitchen-hero-title','',{button:'品牌系列型錄',automatic:'series-catalogue'}),
   'KITCHEN_SERIES_PAGES.*.buttonDestinations.explore':link('主視覺「探索設計案例」按鈕連結','ai-kitchen-hero-title','',{button:'探索設計案例',fallback:'/design-inspiration'}),
