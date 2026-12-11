@@ -181,6 +181,7 @@ const contentFieldOrder={
 export function fieldPresentation(resourceId,path,schema={}){
  if(schema.articleSlug)return{label:'自訂文章網址'}
  const normalized=path.replace(/^\./,'').replace(/\.\d+(?=\.|$)/g,'.*'),key=normalized.split('.').at(-1)
+ if(resourceId==='data-storeCases'&&normalized==='storeCases.*.address')return{label:'門市地址'}
  if(['knowledge-articles','news-articles'].includes(resourceId)&&/^items\.\*\.detail\.sections\.\*\.table(?:\.|$)/.test(normalized))return{label:schema.label||'表格列'}
  if(resourceId==='site-visuals'&&fixedVisualImages.has(normalized))return{hidden:true}
  if(isRetiredNewsCategoryField(resourceId,normalized))return{hidden:true}
