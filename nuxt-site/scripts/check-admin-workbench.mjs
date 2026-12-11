@@ -31,7 +31,7 @@ import {normalizeVideos,validate} from '../server/cms/content.mjs'
 import {readableError,workspaceSummariesFromRows} from '../server/cms/workspaces.mjs'
 import {editingSchema} from '../shared/cms/presentation.mjs'
 import {compareNewsDates,franchiseNewsIds,publicContent} from '../shared/cms/public-content.mjs'
-import {activityBreadcrumb,builderCatalogueBreadcrumb,franchiseDownloadBreadcrumb,latestNewsBreadcrumb,serviceBreadcrumb,storeBreadcrumb,storeCaseBreadcrumb} from '../shared/cms/page-breadcrumbs.mjs'
+import {activityBreadcrumb,builderCatalogueBreadcrumb,franchiseDownloadBreadcrumb,latestNewsBreadcrumb,serviceBreadcrumb,storeBreadcrumb,storeCaseBreadcrumb,videoBreadcrumb} from '../shared/cms/page-breadcrumbs.mjs'
 import {newsHeroPosition} from '../shared/cms/workbench.mjs'
 import {builderCatalogueNoticeAnchor,builderCatalogueNoticeFields,builderCatalogueNotice,builderCataloguePreviewText,builderCataloguePreviewPlaceholder} from '../shared/cms/builder-catalogue.mjs'
 import {remainingHomeHeadings,homeRemainingHeading,effectiveHomeHeadingBody} from '../shared/cms/home-headings.mjs'
@@ -842,9 +842,39 @@ assert.deepEqual(serviceBlocks.map(b=>b.name),['主視覺標題','麵包屑編�
  assert.deepEqual(articleHero.fields.map(f=>f.documentId),[article.id])
  assert.equal(newsHeroPosition(hero,{},article.id).previewPage,'/news/activities#activity-page-title')
  assert.equal(newsHeroPosition(trail,presentation),undefined)
- assert.equal(newsHeroPosition({...hero,id:'news-video:主視覺標題'},presentation),undefined)
+ assert.equal(newsHeroPosition({...hero,id:'news-unknown:主視覺標題'},presentation),undefined)
  assert.deepEqual(document.body,before)
  console.log('PASS activity breadcrumb: two real fields, list-only impacts, immutable defaults, legacy aliases and independent list/article headline preview')
+}
+{
+ const page=pageEditors.find(p=>p.id==='news-video'),blocks=workbenchBlocks(page.id,pageBlocks(page,docs))
+ const trail=blocks.find(b=>b.name==='麵包屑編輯設定'),hero=blocks.find(b=>b.name==='主視覺標題')
+ const document=docs.find(d=>d.id==='view-pages-news-video-index'),article=docs.find(d=>d.id==='view-pages-news-video-slug-')
+ assert.equal(trail.kind,'page-breadcrumb');assert.equal(trail.href,'/news/video#video-breadcrumb')
+ assert.deepEqual(trail.fields.map(f=>[f.documentId,f.path,f.label]),[[document.id,'copy.breadcrumbHome','首頁連結文字'],[document.id,'copy.breadcrumbList','媒體影音目前位置文字']])
+ for(const alias of ['麵包屑導覽設定','文章最上方與返回導覽'])assert(trail.aliases.includes(page.id+':'+alias))
+ assert.deepEqual(hero.fields.map(f=>[f.documentId,f.path,f.label]),[[document.id,'copy.text1','列表主視覺標題'],[article.id,'copy.text1','文章內頁主視覺標題']])
+ assert.equal(blocks.flatMap(b=>b.fields).filter(f=>f.documentId===article.id&&f.path==='copy.text1').length,1)
+ assert.deepEqual(videoBreadcrumb(),{breadcrumbHome:'首頁',breadcrumbList:'媒體影音'})
+ assert.deepEqual(videoBreadcrumb({breadcrumbHome:' ',breadcrumbList:''}),videoBreadcrumb())
+ assert.deepEqual(videoBreadcrumb({breadcrumbHome:' 品牌首頁 ',breadcrumbList:' 影音專區 '}),{breadcrumbHome:'品牌首頁',breadcrumbList:'影音專區'})
+ const before=structuredClone(document.body),after={...before,copy:{...before.copy,breadcrumbHome:'品牌首頁',breadcrumbList:'影音專區'}}
+ checkPageBody(page,document.id,before,after,document.schema);validate(after,document.schema)
+ const changes=pageChanges(blocks,[document],{[document.id]:before},{[document.id]:after})
+ assert.deepEqual(changes.map(c=>c.path),['copy.breadcrumbHome','copy.breadcrumbList'])
+ assert(changes.every(c=>c.blockId===trail.id&&c.impacts.length===1&&c.impacts[0].href===trail.href))
+ assert.equal(after.copy.text1,before.copy.text1)
+ const blank={...before,copy:{...before.copy,breadcrumbHome:'',breadcrumbList:' '}}
+ assert(!hasPageChanges(blocks,{[document.id]:before},{[document.id]:blank}))
+ const presentation={detailPath:'/news/video/example'}
+ assert.equal(newsHeroPosition(hero,presentation).previewPage,'/news/video#video-page-title')
+ assert.deepEqual(newsHeroPosition(hero,presentation).fields.map(f=>f.documentId),[document.id])
+ const detail=newsHeroPosition(hero,presentation,article.id)
+ assert.equal(detail.previewPage,'/news/video/example#article-breadcrumb');assert.deepEqual(detail.fields.map(f=>f.documentId),[article.id])
+ assert.equal(newsHeroPosition(hero,{},article.id).previewPage,'/news/video#video-page-title')
+ assert.equal(newsHeroPosition(trail,presentation),undefined)
+ assert.deepEqual(document.body,before)
+ console.log('PASS media breadcrumb: two real fields, list-only impacts, preserved values/aliases, blank reset and independent list/article headline preview')
 }
 {
  const page=pageEditors.find(p=>p.id==='news-latest'),blocks=workbenchBlocks(page.id,pageBlocks(page,docs))
@@ -903,8 +933,8 @@ assert.deepEqual(serviceBlocks.map(b=>b.name),['主視覺標題','麵包屑編�
   assert.equal(JSON.stringify(before),snapshot,'Reading blank fields must not backfill original content')
   breadcrumbCount++
  }
- assert.equal(breadcrumbCount,32)
- console.log('PASS all 32 breadcrumb fields: visibly blank when unset, no placeholder fallback or phantom edits, preserved saved overrides, legal explicit reset and immutable source data')
+ assert.equal(breadcrumbCount,34)
+ console.log('PASS all 34 breadcrumb fields: visibly blank when unset, no placeholder fallback or phantom edits, preserved saved overrides, legal explicit reset and immutable source data')
 }
 for(const [name,oldName,anchor,field] of [
  ['服務流程','服務流程與介紹','service-intro-title','serviceSteps'],
@@ -985,8 +1015,8 @@ assert(builderScene.auxiliary.some(f=>f.path==='copy.field7'&&f.value===previewB
 for(const category of ['video']){
  const id='news-'+category,blocks=workbenchBlocks(id,pageBlocks(pageEditors.find(p=>p.id===id),docs))
  const articleBlock=blocks[1]
- assert.equal(articleBlock.name,category==='latest'?'麵包屑編輯設定':'麵包屑導覽設定')
- assert.equal(articleBlock.kind,'breadcrumb')
+ assert.equal(articleBlock.name,'麵包屑編輯設定')
+ assert.equal(articleBlock.kind,'page-breadcrumb')
  assert(articleBlock.aliases.includes(id+':文章最上方與返回導覽'))
  const copy=previewBodies['view-pages-'+id+'-slug-'].copy
  const sample={title:'已公開文章',image:'/actual-cover.webp'},background='/article-background.webp'
@@ -1638,7 +1668,7 @@ for(const plan of [
 ]){
  const page=pageEditors.find(p=>p.id===plan.id),blocks=workbenchBlocks(page.id,pageBlocks(page,docs)),list=blocks.find(b=>b.name===plan.list),manager=blocks.find(b=>b.name===plan.manager),source=docs.find(d=>d.id==='news-articles'),snapshot=JSON.stringify(source.body),bodies=Object.fromEntries(docs.map(d=>[d.id,d.body]));
  assert.equal(manager.id,page.id+':'+plan.manager);
- assert.deepEqual(blocks.filter(b=>!b.secondary).map(b=>b.name),['主視覺標題',page.id==='news-latest'?'麵包屑編輯設定':'麵包屑導覽設定',plan.list,plan.manager,'頁面共用設定']);assert.equal(manager.kind,'cards');assert.equal(manager.fields.filter(f=>f.documentId==='news-articles'&&f.path==='items').length,1);
+ assert.deepEqual(blocks.filter(b=>!b.secondary).map(b=>b.name),['主視覺標題','麵包屑編輯設定',plan.list,plan.manager,'頁面共用設定']);assert.equal(manager.kind,'cards');assert.equal(manager.fields.filter(f=>f.documentId==='news-articles'&&f.path==='items').length,1);
  assert(!list.fields.some(f=>f.documentId==='news-articles'));
  const expected=publicContent('data-news',source.body).newsArticles.filter(a=>a.category===plan.category).slice(0,3),scene=pagePositionContent(list,bodies);
  assert.deepEqual(scene.items.map(i=>i.title),expected.map(a=>a.title));assert.deepEqual(scene.items.map(i=>i.image),expected.map(a=>a.cover));assert(scene.items.every(i=>i.value.category===plan.category));
