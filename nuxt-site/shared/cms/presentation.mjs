@@ -380,6 +380,7 @@ export function editingSchema(schema,resourceId,path=''){
    Object.assign(result,readingField('圖片',label))
   }
  }
+ if(resourceId==='data-franchise'&&/^franchiseAdvantages\.(?:\*|\d+)\.imageAlt$/.test(path))Object.assign(result,{label:'卡片圖片替代文字',advanced:false,inlineReading:true,inlineHelp:true,help:'請簡短描述卡片圖片內容，供螢幕閱讀器使用；圖片無法載入時也會使用。'})
  if(resourceId==='site-visuals'&&['images.asset_10b5a86c','images.asset_daa09d8d','serviceVideoCover'].includes(path))Object.assign(result,{...(path==='serviceVideoCover'?{label:'影片封面'}:{}),mediaButtonLabel:'更換影片封面',mediaPickerTitle:'選擇影片封面'})
  if(resourceId==='view-components-home-HomeWhatWeDo'&&path==='copy.field10')Object.assign(result,{advanced:false,inlineReading:true,inlineAfter:'site-visuals:images.asset_10b5a86c',inlineHelp:true,help:videoCoverDescriptionHelp})
  if(resourceId==='view-pages-service-process'&&path==='copy.field7')Object.assign(result,{label:'影片封面替代文字',advanced:false,inlineReading:true,inlineAfter:'site-visuals:serviceVideoCover',inlineHelp:true,help:videoCoverDescriptionHelp})
