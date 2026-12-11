@@ -277,6 +277,14 @@ export function pageBlocks(p,documents){
   const add=(path,s)=>{
    if(s.hidden||Object.hasOwn(s,'fixed'))return
    if(d.id==='data-productBrands'&&!path.startsWith('PRODUCT_BRANDS.'+p.brand))return
+   if(p.id==='builders'&&d.id==='data-brandPavilions'&&path==='brandPavilions'){
+    const fields=s.item.fields
+    s={...s,item:{...s.item,fields:{
+     ...fields,
+     address:{...fields.address,label:'品牌館地址'},
+     alt:{...fields.alt,label:'品牌館照片辨識名稱',readingGroup:'品牌館照片'},
+    }}}
+   }
    const previous=fieldGroup(p,d.id,path,s),displaySettings=previous==='顯示與搜尋設定',related=p.id==='knowledge'&&d.id===knowledgeRelatedDocument&&isKnowledgeRelatedField(path)
    const positionName=p.id==='menu'&&d.id===headerDocument&&headerSeriesFields.includes(path)?'左側主導覽':positionGroup(p.id,d.id,path)||previous
    const systemArticle=p.id==='knowledge'&&isSystemCabinetDocument(d.id)

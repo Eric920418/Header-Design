@@ -21,7 +21,7 @@ export const builderHomeOneImages = [
 
 const fields = Object.fromEntries(builderHomeOneImages.flatMap(image => [
   ['copy.' + image.imageKey, { label: image.label, format: 'media', image }],
-  ['copy.' + image.altKey, { label: image.label + '說明（替代文字）', image }],
+  ['copy.' + image.altKey, { label: image.label + '辨識名稱', image }],
 ]))
 
 export const builderHomeOneField = path => Object.hasOwn(fields, path) ? fields[path] : undefined
@@ -35,7 +35,7 @@ export function builderHomeOneSchema(id, schema) {
   if (id !== builderHomeOneDocument) return schema
   const copy = schema.fields.copy
   const imageFields = Object.fromEntries(Object.entries(fields).map(([path, { label, format }]) => [
-    path.slice(5), { type: 'string', label, ...(format ? { format } : { advanced: true, readingGroup: '圖片', imageReading: true }) },
+    path.slice(5), { type: 'string', label, ...(format ? { format } : { advanced: true, readingGroup: 'HOME IN ONE', imageReading: true }) },
   ]))
   return { ...schema, fields: { ...schema.fields, copy: { ...copy, fields: { ...copy.fields, ...imageFields } } } }
 }

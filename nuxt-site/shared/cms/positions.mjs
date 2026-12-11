@@ -57,7 +57,7 @@ const copyGroups={
  'builders-index':[
   ['主視覺標題',{text1:'區塊英文標籤',text2:'區塊中文主標題（第一段）',text3:'區塊中文主標題（第二段）',text5:'預約按鈕文字',field6:'主圖片',field7:'圖片說明'}],
   ['廚房品牌介紹',{brandEnglishLabel:'區塊英文標籤',brandEnglishTitleFirst:'區塊英文主標題（第一段）',brandEnglishTitleSecond:'區塊英文主標題（第二段）',text9:'區塊中文主標題',text11:'介紹文字',field12:'品牌空間圖片說明',field13:'品牌標誌說明',field14:'即將推出圖片說明',text15:'即將推出文字第一行',text16:'即將推出文字第二行'}],
-  ['SAKURA iCare',{text24:readingField('iCare 區塊','區塊辨識名稱'),field28:'iCare 服務說明圖片',field29:'iCare 圖片說明'}],
+  ['SAKURA iCare',{text24:readingField('SAKURA iCare','iCare 區塊辨識名稱'),field28:'iCare 服務說明圖片',field29:imageReadingField('SAKURA iCare','iCare 圖片辨識名稱')}],
   ['品牌館資訊與預約',{text33:'區塊英文標籤',text38:'品牌館資訊標題',text39:'預約方式說明',text40:'表單介紹文字',text41:'地址欄位名稱',text42:'營業時間欄位名稱'}],
  ],
  'builders-sakura-kitchen':[

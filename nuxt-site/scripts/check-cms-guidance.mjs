@@ -94,18 +94,37 @@ for(const [block,{group,fields}] of Object.entries(builderReadingGroups)){
  assert.match(auxiliarySettingsHelp(group),/螢幕閱讀器.*無法載入/)
  for(const field of controls)builderReadingLabels[field.path]=field.label
 }
+const builderIndexReadingGroups={
+ 'SAKURA iCare':{'copy.text24':'iCare 區塊辨識名稱','copy.field29':'iCare 圖片辨識名稱'},
+ 'HOME IN ONE':{'copy.homeOneBannerAlt':'HOME IN ONE 橫幅辨識名稱','copy.homeOneServicesAlt':'三項服務合圖辨識名稱'},
+}
+const builderIndexPage=pageEditor('builders')
+const builderIndexBlocks=pageBlocks(builderIndexPage,seed.filter(d=>builderIndexPage.ids.includes(d.id)).map(d=>({...d,schema:documentSchema(d.id,d.schema)})))
+for(const [group,labels] of Object.entries(builderIndexReadingGroups)){
+ const fields=builderIndexBlocks.find(b=>b.id==='builders:'+group).fields.filter(f=>f.schema.readingGroup)
+ assert.deepEqual(fields.map(f=>[f.path,f.label]),Object.entries(labels))
+ assert(fields.every(f=>f.schema.advanced&&f.schema.readingGroup===group))
+ assert.match(auxiliarySettingsHelp(group),/螢幕閱讀器.*無法載入/)
+}
 for(const field of blocks.flatMap(block=>block.fields)){
  if(!/替代文字/.test(copyFields[field.documentId]?.[field.path]?.label||''))continue
  assert(field.schema.imageReading&&(field.schema.advanced||field.schema.inlineReading),field.documentId+':'+field.path)
- const label=field.documentId==='view-pages-builders-sakura-kitchen'&&builderReadingLabels[field.path]
+ const label=field.documentId==='view-pages-builders-sakura-kitchen'?builderReadingLabels[field.path]
+  :field.documentId==='view-pages-builders-index'&&builderIndexReadingGroups['SAKURA iCare'][field.path]
  if(label)assert.equal(field.label,label)
  else assert.match(field.label,/替代文字/)
  assert.match(field.searchTerms,/圖片說明/)
 }
 const pavilionFields=blocks.find(block=>block.id==='builders:品牌館資訊與預約').fields.find(f=>f.path==='brandPavilions').schema.item.fields
 assert(pavilionFields.alt.imageReading)
-assert.equal(pavilionFields.alt.label,imageDescriptionTitle)
+assert.equal(pavilionFields.alt.label,'品牌館照片辨識名稱')
+assert.equal(pavilionFields.alt.readingGroup,'品牌館照片')
+assert.equal(pavilionFields.address.label,'品牌館地址')
 assert(!pavilionFields.address.imageReading)
+assert.match(auxiliarySettingsHelp(pavilionFields.alt.readingGroup),/螢幕閱讀器.*無法載入/)
+const publicPavilionEditor=blocks.find(block=>block.id==='pavilions:品牌館地址與時間').fields.find(f=>f.path==='brandPavilions').schema.item.fields
+assert.equal(publicPavilionEditor.address.label,'地址')
+assert.equal(publicPavilionEditor.alt.label,imageDescriptionTitle)
 assert(blocks.find(block=>block.id==='builders:品牌館資訊與預約').fields.some(f=>f.path==='copy.text39'&&!f.schema.advanced),'Visible booking copy stays in the main form')
 const heroFields=blocks.find(block=>block.id==='home:主視覺輪播').fields.filter(f=>f.path.startsWith('copy.')&&!f.schema.advanced)
 assert.deepEqual(heroFields.slice(0,6).map(f=>f.path),['copy.text6','copy.text7','copy.text8','copy.text9','copy.field5','copy.text10'])

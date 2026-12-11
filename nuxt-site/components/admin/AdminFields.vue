@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {fixedDestinationName} from '~/shared/cms/link-settings.mjs'
-import {imageDescriptionTitle} from '~/shared/cms/auxiliary-labels.mjs'
+import {auxiliarySettingsTitle,auxiliarySettingsHelp} from '~/shared/cms/auxiliary-labels.mjs'
 import {imageReadingHelp} from '~/shared/cms/presentation.mjs'
 
 const props=defineProps<{modelValue:any;schema:any;label?:string;path?:string;documentId?:string;errorPaths?:string[];hideLabel?:boolean}>()
@@ -10,7 +10,17 @@ const fieldError=computed(()=>errors.value?.filter((e:any)=>e.documentId===props
 const describedby=computed(()=>[props.schema.inlineHelp&&props.schema.help?hintId+'-help':'',fieldError.value?hintId:''].filter(Boolean).join(' ')||undefined)
 const fields=computed(()=>Object.entries(props.schema.fields||{}).filter(([,s]:any)=>!Object.hasOwn(s,'fixed')&&!s.hidden) as [string,any][])
 const contentFields=computed(()=>fields.value.filter(([,field])=>!field.imageReading||field.inlineReading))
-const imageReadingFields=computed(()=>fields.value.filter(([,field])=>field.imageReading&&!field.inlineReading))
+const imageReadingGroups=computed(()=>{
+ const groups=new Map<string,[string,any][]>()
+ for(const entry of fields.value){
+  const [,field]=entry
+  if(!field.imageReading||field.inlineReading)continue
+  const group=field.readingGroup||'圖片'
+  if(!groups.has(group))groups.set(group,[])
+  groups.get(group)!.push(entry)
+ }
+ return [...groups]
+})
 const asset=computed(()=>props.schema.format==='media'||['pdfUrl','brochureUrl','FRANCHISE_BROCHURE_URL'].includes(props.label||''))
 const pdf=computed(()=>['pdfUrl','brochureUrl'].includes(props.label||'')||/PDF|型錄檔案/.test(title.value))
 function set(key:string,value:any){
@@ -33,9 +43,9 @@ function set(key:string,value:any){
    <AdminFields v-else :model-value="modelValue?.[key]" :schema="field" :document-id="documentId" :label="key" :path="`${path?path+'.':''}${key}`" @update:model-value="set(key,$event)" />
   </template>
   <AdminHeroImages v-if="schema.editor==='hero-images'" :model-value="modelValue" :style="{'--hero-pan-x': Number(path?.split('.').at(-1)) % 2 === 1 ? '4%' : '-4%'}" @update:model-value="emit('update:modelValue',$event)" />
-  <details v-if="imageReadingFields.length" class="cms-secondary cms-image-reading">
-   <summary>{{ imageDescriptionTitle }}</summary>
-   <p class="cms-field-help">{{ imageReadingHelp }}</p>
+  <details v-for="[group,imageReadingFields] in imageReadingGroups" :key="group" class="cms-secondary cms-image-reading">
+   <summary>{{ auxiliarySettingsTitle(group,group==='圖片') }}</summary>
+   <p class="cms-field-help">{{ group==='圖片'?imageReadingHelp:auxiliarySettingsHelp(group) }}</p>
    <AdminFields v-for="[key,field] in imageReadingFields" :key="key" :model-value="modelValue?.[key]" :schema="field" :document-id="documentId" :label="key" :path="`${path?path+'.':''}${key}`" @update:model-value="set(key,$event)" />
   </details>
  </fieldset>

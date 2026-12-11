@@ -1,6 +1,7 @@
 import {headingLabels} from './heading-labels.mjs'
 import {builderStrengthsFields} from './builder-strengths.mjs'
 import {builderAppointmentHeadingFields} from './builder-appointment.mjs'
+import {builderHomeOneField} from './builder-home-one.mjs'
 export const builderIndexDocument='view-pages-builders-index'
 export const builderSeriesDocument='view-pages-builders-sakura-kitchen'
 export const builderCataloguesDocument='view-pages-builders-catalogues'
@@ -24,7 +25,7 @@ add(builderIndexDocument,'主視覺設定',[
 ])
 add(builderIndexDocument,'智能整合',Object.entries(builderStrengthsFields).map(([key,f],i)=>['copy.'+key,f.label,['builders-strengths-label','builders-strengths-chinese-title','builders-strengths-english-first','builders-strengths-english-second','builders-strengths-introduction'][i],['英文標籤','中文主標題','英文主標題第一行','英文主標題第二行','標題下方的介紹'][i]]))
 add(builderIndexDocument,'HOME IN ONE',[
- ['copy.homeOneBanner','HOME IN ONE 橫幅','builders-home-one','三項服務上方的橫幅'],['copy.homeOneBannerAlt','HOME IN ONE 橫幅說明（替代文字）','builders-home-one','橫幅的替代文字'],['copy.homeOneServicesImage','三項服務合圖','builder-dedicated-services-image','三項服務上方的合圖'],['copy.homeOneServicesAlt','三項服務合圖說明（替代文字）','builder-dedicated-services-image','合圖的替代文字'],
+ ['copy.homeOneBanner','HOME IN ONE 橫幅','builders-home-one','三項服務上方的橫幅'],['copy.homeOneBannerAlt',builderHomeOneField('copy.homeOneBannerAlt').label,'builders-home-one','橫幅的替代文字'],['copy.homeOneServicesImage','三項服務合圖','builder-dedicated-services-image','三項服務上方的合圖'],['copy.homeOneServicesAlt',builderHomeOneField('copy.homeOneServicesAlt').label,'builder-dedicated-services-image','合圖的替代文字'],
 ])
 add(builderIndexDocument,'SAKURA iCare',[
  ['copy.field28','iCare 服務說明圖片','builders-icare-image','完整服務說明圖片'],['copy.field29','iCare 圖片說明','builders-icare-image','服務說明圖片的替代文字'],['copy.text24','iCare 區塊辨識名稱','builders-icare','螢幕閱讀器使用的區塊名稱，不是可見主標題'],
