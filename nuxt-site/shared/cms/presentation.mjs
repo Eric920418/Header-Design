@@ -241,6 +241,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId==='view-pages-about-introduce'&&normalized==='copy.field10')return{label:'圖片放大方式',hidden:true,readOnly:true}
  if(resourceId==='view-pages-franchising-intro'&&['copy.field21','copy.field25'].includes(normalized))return{label:'輪播重複圖片文字',hidden:true,readOnly:true}
  if(resourceId==='site-visuals'&&normalized==='images.asset_1795db00')return{label:'總部支援背景圖片'}
+ if(resourceId==='data-franchise'&&/^franchiseTestimonials\.\*\.(name|portrait|quote)$/.test(normalized))return{label:{name:'加盟夥伴姓名',portrait:'加盟夥伴照片',quote:'加盟經驗分享'}[key],...(key==='name'?{singleLine:true}:{})}
  if(resourceId==='data-franchise'&&/^franchiseSupportHighlights\.\*\.(heading|emphasis|description)$/.test(normalized))return franchiseSupportFields[key]
  if(resourceId==='data-franchise'&&normalized==='franchiseMarketingStories.*.excerpt')return{label:'文章摘要（官網輪播未顯示）',help:'保留原內容；此欄位不會顯示在品牌信賴輪播。'}
  if(resourceId==='data-franchise'&&normalized==='franchiseMarketingStories')return{label:'文章清單',searchLabel:'搜尋文章標題',newItemLabel:'文章'}
