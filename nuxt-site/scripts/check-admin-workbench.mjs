@@ -1,4 +1,4 @@
-import {systemCabinetDocument,systemCabinetSections,systemCabinetSectionTitle,withSystemCabinetSections} from '../shared/cms/system-cabinet-sections.mjs'
+import {systemCabinetDocument,systemCabinetSectionsPath,systemCabinetSections,systemCabinetSectionDefinition,systemCabinetSectionTitle,withSystemCabinetSections} from '../shared/cms/system-cabinet-sections.mjs'
 import {newsCategoryDocument,newsOverviewEntry,effectiveNewsOverviewBody} from '../shared/cms/news-categories.mjs'
 import {knowledgeRelatedDocument,knowledgeRelatedBlock,knowledgeRelatedHref,knowledgeRelatedFields,knowledgeRelatedHeading,knowledgeRelatedArticles,effectiveKnowledgeRelatedBody} from '../shared/cms/knowledge-related.mjs'
 import {knowledgeListDocument,knowledgeListBlock,knowledgeListFields,knowledgeListHeading,knowledgeListSchema,knowledgeListEnglishTitle,withKnowledgeListEnglishTitle,knowledgeListArticleIds,knowledgeListArticles,withKnowledgeListArticleIds,knowledgeListSelectionPath,toggleKnowledgeListArticle,featureKnowledgeListArticle,restoreKnowledgeListArticle,withKnowledgeListItems,hasNewKnowledgeArticles,knowledgeListLayout} from '../shared/cms/knowledge-list-heading.mjs'
@@ -1524,6 +1524,33 @@ const previewField=builderCatalogueCards.fields.find(f=>f.path==='copy.previewBu
  assert.throws(()=>validate({...body,articleSections:[{...custom,content:{paragraphs:['x'.repeat(30001)]}}]},doc.schema),/最多 30000 字/)
  assert.equal(JSON.stringify(body),snapshot);assert.deepEqual(next.copy,body.copy);assert.deepEqual(next.designStyleLinks,body.designStyleLinks)
  console.log('PASS system-cabinet sections: unchanged legacy references, true order impact, empty/add/remove, exact unset restoration, complete content validation and no copied source data')
+}
+
+{
+ const source=await readFile(new URL('../components/admin/AdminSystemCabinetSections.vue',import.meta.url),'utf8'),body=structuredClone(docs.find(d=>d.id===systemCabinetDocument).body),snapshot=JSON.stringify(body)
+ const props=reactive({body,schema:{},bodies:{},groups:[{key:'系統櫃材質重點',fields:[{documentId:systemCabinetDocument,path:'copy.text3'},{documentId:'data-kitchenSystemCabinet',path:'systemCabinetImportance'}]},{key:'系統櫃板材比較',fields:[{documentId:systemCabinetDocument,path:'copy.text4'}]}],openGroup:undefined}),state=ref({}),issues=ref([]),events=[]
+ const context={ref,computed,watch,nextTick,systemCabinetDocument,systemCabinetSectionsPath,systemCabinetSections,systemCabinetSectionDefinition,useId:()=> 'system-content-test',inject:name=>name==='cms-field-errors'?issues:state,defineProps:()=>props,defineEmits:()=>((event,value)=>events.push({event,value})),defineExpose:()=>{}}
+ const scope=effectScope()
+ try{
+  const script=source.match(/<script setup[^>]*>([\s\S]*?)<\/script>/)[1].replace(/^import .*$/gm,'')+'\nthis.ui={expanded,open,openPath,rows,error,hasContentError};'
+  scope.run(()=>runInNewContext(ts.transpileModule(script,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,context))
+  const ui=context.ui,key=systemCabinetDocument+':'+systemCabinetSectionsPath
+  assert.equal(ui.expanded.value,false);assert.equal(events.length,0);assert.equal(state.value[key],undefined,'Normal article editing cannot preselect a section')
+  ui.open();await nextTick();assert.equal(ui.expanded.value,true);assert.equal(state.value[key],undefined,'The article-content shortcut opens the list without jumping into its first paragraph')
+  ui.open('系統櫃材質重點');await nextTick();assert.equal(state.value[key],'system-cabinet-importance');assert(events.some(e=>e.event==='section-focus'&&e.value.path==='copy.text3'))
+  ui.expanded.value=false;ui.open();await nextTick();assert.equal(state.value[key],'system-cabinet-importance','Reopening keeps the selected paragraph')
+  ui.openPath('articleSections.1.content.heading');await nextTick();assert.equal(ui.expanded.value,true);assert.equal(state.value[key],'system-cabinet-materials')
+  ui.expanded.value=false;ui.openPath('articleSections.99.content.heading');assert.equal(ui.expanded.value,false)
+  issues.value=[{documentId:'knowledge-articles',path:'items.0.summary.title',message:'其他欄位'}];await nextTick();assert.equal(ui.expanded.value,false,'Unrelated article errors do not open content')
+  issues.value=[{documentId:'data-kitchenSystemCabinet',path:'systemCabinetImportance.0.title',message:'段落錯誤'}];await nextTick();assert.equal(ui.expanded.value,true,'Legacy source field errors reveal the content disclosure')
+  issues.value=[];await nextTick();ui.expanded.value=false
+  issues.value=[{documentId:systemCabinetDocument,path:'articleSections.0.content.heading',message:'完整內文錯誤'}];await nextTick();assert.equal(ui.expanded.value,true);assert.equal(ui.error.value,'完整內文錯誤')
+  issues.value=[];await nextTick();ui.expanded.value=false;props.openGroup='系統櫃板材比較';await nextTick();assert.equal(ui.expanded.value,true);assert.equal(state.value[key],'system-cabinet-materials')
+  assert.equal(events.filter(e=>e.event==='update:modelValue'||e.event==='update:field').length,0,'Opening, closing, navigation and validation cannot write content')
+  assert.equal(JSON.stringify(props.body),snapshot)
+ }finally{scope.stop()}
+ assert(source.includes('<summary>文章內文 '));assert(source.includes('<AdminItems hide-heading'))
+ console.log('PASS actual system content disclosure: default closed, list-first shortcut, explicit/legacy paragraph navigation, preserved selection, scoped visible errors and zero content writes')
 }
 
 {
