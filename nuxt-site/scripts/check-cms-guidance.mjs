@@ -106,11 +106,26 @@ for(const [group,labels] of Object.entries(builderIndexReadingGroups)){
  assert(fields.every(f=>f.schema.advanced&&f.schema.readingGroup===group))
  assert.match(auxiliarySettingsHelp(group),/螢幕閱讀器.*無法載入/)
 }
+const franchiseImageLabels=new Map()
+for(const [group,path,label,subject] of [
+ ['加盟資料下載入口','copy.field54','封面圖片辨識名稱','封面圖片'],
+ ['加盟流程與辦法','copy.field45','流程圖辨識名稱','流程圖內容'],
+]){
+ const fields=blocks.find(b=>b.id==='franchise:'+group).fields.filter(f=>f.schema.readingGroup)
+ assert.deepEqual(fields.map(f=>[f.path,f.label]),[[path,label]])
+ const [field]=fields
+ assert.equal(field.schema.readingGroup,group)
+ assert.equal(field.schema.singleLine,false)
+ assert.equal(auxiliarySettingsTitle(group),group+'無障礙設定（進階）')
+ assert(auxiliarySettingsHelp(group).startsWith('供使用者裝置上的螢幕閱讀器辨識「'+group+'」的'+subject+'。'))
+ assert.match(auxiliarySettingsHelp(group),/圖片無法載入/)
+ franchiseImageLabels.set(field,label)
+}
 for(const field of blocks.flatMap(block=>block.fields)){
  if(!/替代文字/.test(copyFields[field.documentId]?.[field.path]?.label||''))continue
  assert(field.schema.imageReading&&(field.schema.advanced||field.schema.inlineReading),field.documentId+':'+field.path)
- const label=field.documentId==='view-pages-builders-sakura-kitchen'?builderReadingLabels[field.path]
-  :field.documentId==='view-pages-builders-index'&&builderIndexReadingGroups['SAKURA iCare'][field.path]
+ const label=franchiseImageLabels.get(field)??(field.documentId==='view-pages-builders-sakura-kitchen'?builderReadingLabels[field.path]
+  :field.documentId==='view-pages-builders-index'&&builderIndexReadingGroups['SAKURA iCare'][field.path])
  if(label)assert.equal(field.label,label)
  else assert.match(field.label,/替代文字/)
  assert.match(field.searchTerms,/圖片說明/)

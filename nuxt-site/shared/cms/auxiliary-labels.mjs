@@ -17,6 +17,8 @@ export function auxiliarySettingsTitle(group,image=false){
 }
 const imageSubjects={
  '加盟介紹輪播圖':'上下排圖片',
+ '加盟資料下載入口':'封面圖片',
+ '加盟流程與辦法':'流程圖內容',
  '品牌承諾導覽卡片':'圖片',
  '品牌優勢':'圖片',
  '品牌館照片':'內容',

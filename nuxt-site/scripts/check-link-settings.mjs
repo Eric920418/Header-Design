@@ -51,7 +51,7 @@ for(const[path,documentId,anchor]of [['copy.field12','view-pages-franchising-int
  const original=path.startsWith('copy.')?bodies[documentId].copy[path.slice(5)]:bodies[documentId][path]
  assert.equal(target.raw,original)
  assert.equal(linkSettingLocation(target,franchise,bodies,'/franchising/intro'),'/franchising/intro#'+anchor)
- assert(target.label.includes(path==='copy.field12'?'第二個按鈕':'第一個按鈕'))
+ assert.equal(target.label,'按鈕連結')
  assert.equal(target.caption,bodies['view-pages-franchising-intro'].copy[path==='copy.field12'?'text13':'text9'])
 }
 const legacy=focusedLinkSetting(franchise,bodies,null,'FRANCHISE_OFFICIAL_FORM_URL','data-franchise')
@@ -59,8 +59,11 @@ assert(legacy.unused);assert.equal(legacy.effective,'');assert.equal(legacy.raw,
 console.log('PASS distinct franchise hero button anchors, unchanged destinations and unused legacy URL retained')
 
 const invitationAlias=workbenchBlocks('franchise',pageBlocks(pageEditors.find(p=>p.id==='franchise'),seed)).find(b=>b.id==='franchise:加盟邀請')
+assert.equal(invitationAlias.fields.find(f=>f.path==='copy.text36').schema.label,'申請加盟按鈕文字')
+assert.equal(invitationAlias.fields.find(f=>f.path==='FRANCHISE_FORM_URL').schema.label,'申請加盟按鈕共用連結')
 for(const[path,documentId]of [['FRANCHISE_FORM_URL','data-franchise'],['copy.text36','view-pages-franchising-intro']]){
  const target=focusedLinkSetting(invitationAlias,bodies,null,path,documentId)
+ assert.equal(target.label,'申請加盟按鈕共用連結')
  assert.equal(target.documentId,'data-franchise');assert.equal(target.raw,bodies['data-franchise'].FRANCHISE_FORM_URL);assert.equal(target.caption,bodies['view-pages-franchising-intro'].copy.text36)
  assert.equal(linkSettingLocation(target,invitationAlias,bodies,'/franchising/intro'),'/franchising/intro#franchise-invitation-action');assert(target.shared)
 }

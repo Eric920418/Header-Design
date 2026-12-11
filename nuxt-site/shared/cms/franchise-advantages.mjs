@@ -1,5 +1,6 @@
 import {headingLabels} from './heading-labels.mjs'
 export const franchiseAdvantagesDocument='view-pages-franchising-intro'
+export const franchiseAdvantageNumberTextLabel='卡片編號後的文字'
 export const franchiseAdvantageHeadingFields={
  text26:{label:headingLabels.englishLabel,fallback:'Franchise Advantages',anchor:'franchise-advantages-label'},
  advantagesChineseTitle:{label:headingLabels.chineseTitle,fallback:'專業品牌實力',anchor:'franchise-advantages-chinese-title'},

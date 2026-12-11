@@ -1422,7 +1422,7 @@ for(const[key,field]of Object.entries(franchiseAdvantageHeadingFields)){
  const changes=pageChanges(franchise,[advantagesDoc],{[advantagesDoc.id]:advantagesDoc.body},{[advantagesDoc.id]:edited});assert.equal(changes.length,1);assert.equal(changes[0].path,f.path)
  assert.equal(franchiseAdvantageAnchor(f.path),field.anchor);assert.equal(franchiseAdvantagesHeading(edited.copy)[key],'自訂品牌實力標題')
 }
-assert.equal(advantagesBlock.fields.find(f=>f.path==='copy.text31').label,'優勢卡片編號後的文字')
+assert.equal(advantagesBlock.fields.find(f=>f.path==='copy.text31').label,'卡片編號後的文字')
 const originalCards=previewBodies['data-franchise'].franchiseAdvantages
 assert.equal(originalCards.length,6)
 for(const[index,row]of originalCards.entries())for(const[part,suffix]of [['image','image'],['title','title'],['summary','summary'],['features.0.label','feature-0']])assert.equal(franchiseAdvantageAnchor('franchiseAdvantages.'+index+'.'+part,{index,value:row},originalCards),'franchise-advantage-'+row.id+'-'+suffix)

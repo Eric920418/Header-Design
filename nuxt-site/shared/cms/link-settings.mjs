@@ -5,6 +5,7 @@ import {galleryCaseRoute} from './gallery-cases.mjs'
 const link=(label,anchor='',caption='',extra={})=>({label,anchor,caption,...extra})
 const categoryLink=(label,anchor,caption)=>link(label,anchor,caption,{destinationScope:'news-categories'})
 const copy=(fields)=>Object.fromEntries(Object.entries(fields).map(([key,setting])=>['copy.'+key,setting]))
+export const franchiseInvitationLinkLabel='申請加盟按鈕共用連結'
 export const linkSettings={
  'view-components-home-HomeHero':{...copy({field5:link('主視覺圓形探索按鈕連結','hero-title','copy.text9')}),'slides.*.route':link('首頁輪播圖片連結','hero-title','slides.*.title')},
  'data-kitchenStyles':{'KITCHEN_STYLES.*.route':link('品牌系列卡片連結','kitchen-series','KITCHEN_STYLES.*.zh',{conditional:'available-series'})},
@@ -97,7 +98,7 @@ export function linkCaptionPresentation(id,path,label){
   'view-pages-builders-index:copy.text5':'預約按鈕文字',
   'view-pages-franchising-intro:copy.text9':'按鈕文字',
   'view-pages-franchising-intro:copy.text13':'按鈕文字',
-  'view-pages-franchising-intro:copy.text36':'加盟邀請申請按鈕文字',
+  'view-pages-franchising-intro:copy.text36':'申請加盟按鈕文字',
   'view-pages-builders-sakura-kitchen:copy.text10':'按鈕文字（第一行）',
   'view-pages-builders-sakura-kitchen:copy.text11':'按鈕文字（第二行）',
   'view-pages-builders-sakura-kitchen:copy.text25':'預約按鈕文字',
@@ -128,7 +129,7 @@ export function focusedLinkSetting(block,bodies,selected,path='',documentId=''){
   }
  }
  if(!setting)return
- if(block?.id==='franchise:加盟邀請'&&targetDocument==='data-franchise'&&targetPath==='FRANCHISE_FORM_URL')setting={...setting,label:'加盟邀請按鈕共用連結',anchor:'franchise-invitation-action',caption:'copy.text36',captionDocument:'view-pages-franchising-intro'}
+ if(block?.id==='franchise:加盟邀請'&&targetDocument==='data-franchise'&&targetPath==='FRANCHISE_FORM_URL')setting={...setting,label:franchiseInvitationLinkLabel,anchor:'franchise-invitation-action',caption:'copy.text36',captionDocument:'view-pages-franchising-intro'}
  const body=effectiveBuilderBrandsBody(targetDocument,bodies[targetDocument]),editedCaption=targetDocument!==root.documentId?at(bodies[root.documentId],path):''
  const raw=at(body,targetPath),prefix=targetPath.match(/^[^.]+\.\d+/)?.[0],item=prefix?at(body,prefix):undefined
  let effective=raw||setting.fallback||'',state=raw?'目前設定':'沿用官網原本連結',note=setting.note||''

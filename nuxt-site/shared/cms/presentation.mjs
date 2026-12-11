@@ -11,7 +11,7 @@ import {franchiseFaqSchema,franchiseFaqDocument,franchiseFaqHeadingFields} from 
 import {franchiseSupportSchema,franchiseSupportFields} from './franchise-support.mjs'
 import {franchiseMarketingSchema,franchiseMarketingDocument,franchiseMarketingHeadingFields} from './franchise-marketing.mjs'
 import {franchiseInvitationSchema,franchiseInvitationDocument,franchiseInvitationTitleField} from './franchise-invitation.mjs'
-import {franchiseAdvantagesSchema,franchiseAdvantagesDocument,franchiseAdvantageHeadingFields} from './franchise-advantages.mjs'
+import {franchiseAdvantagesSchema,franchiseAdvantagesDocument,franchiseAdvantageHeadingFields,franchiseAdvantageNumberTextLabel} from './franchise-advantages.mjs'
 import {franchisePartnersSchema,franchisePartnersDocument,franchisePartnerHeadingFields} from './franchise-partners.mjs'
 import {serviceHeadingDocument,serviceHeadingFields,serviceHeadingSchema} from './service-headings.mjs'
 import {knowledgeListDocument,isKnowledgeListHeading,isKnowledgeListSelection} from './knowledge-list-heading.mjs'
@@ -223,7 +223,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId===franchiseMarketingDocument&&normalized.startsWith('copy.')&&Object.hasOwn(franchiseMarketingHeadingFields,key))return{label:franchiseMarketingHeadingFields[key].label,singleLine:true}
  if(resourceId===franchiseInvitationDocument&&normalized==='copy.'+franchiseInvitationTitleField)return{label:'區塊英文主標題',singleLine:true}
  if(resourceId===franchiseAdvantagesDocument&&normalized.startsWith('copy.')&&Object.hasOwn(franchiseAdvantageHeadingFields,key))return{label:franchiseAdvantageHeadingFields[key].label,singleLine:true}
- if(resourceId===franchiseAdvantagesDocument&&normalized==='copy.text31')return{label:'優勢卡片編號後的文字',help:'顯示在六張優勢卡片的編號後方，例如「01 · SAKURA」，不是左側的大型組別數字。'}
+ if(resourceId===franchiseAdvantagesDocument&&normalized==='copy.text31')return{label:franchiseAdvantageNumberTextLabel,help:'顯示在六張優勢卡片的編號後方，例如「01 · SAKURA」，不是左側的大型組別數字。'}
  if(resourceId===franchisePartnersDocument&&normalized.startsWith('copy.')&&Object.hasOwn(franchisePartnerHeadingFields,key))return{label:franchisePartnerHeadingFields[key].label,singleLine:true}
  if(resourceId===franchisePartnersDocument&&normalized==='copy.field17')return{hidden:true}
  if(resourceId==='site-visuals'&&normalized==='franchiseVideoId')return{label:'YouTube 影片（網址或影片 ID）',help:'此區塊共用一支影片；下方人物分享不會改變這支影片。可輸入 YouTube 網址或影片 ID。'}

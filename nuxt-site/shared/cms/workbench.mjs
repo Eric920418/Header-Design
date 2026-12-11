@@ -7,6 +7,7 @@ import {blockThumbnail,pageFieldValue,valueAt,withValue,desktopCatalogueFields,u
 import {decoratePosition,franchiseMarqueeRows,franchiseSupportImageFallback,franchiseSupportImagePath,pagePositions,positionImage} from './positions.mjs'
 import {builderHomeOneDocument,builderHomeOneImage,builderHomeOneImages} from './builder-home-one.mjs'
 import {systemCabinetSectionTitle} from './system-cabinet-sections.mjs'
+import {franchiseInvitationLinkLabel} from './link-settings.mjs'
 
 const home=[
  ['主視覺輪播','首頁輪播圖片','首頁圖片、標題與連結','hero'],
@@ -35,7 +36,7 @@ export function workbenchBlocks(page,blocks,recentArticles){
  }
  if(page==='franchise'){
   const invitation=result.find(block=>block.id==='franchise:加盟邀請'),source=result.find(block=>block.id==='franchise:主視覺標題')?.fields.find(f=>f.documentId==='data-franchise'&&f.path==='FRANCHISE_FORM_URL')
-  if(invitation&&source&&!invitation.fields.some(f=>f.documentId===source.documentId&&f.path===source.path))invitation.fields.push({...source,aliasOf:'franchise:主視覺標題',label:'加盟邀請按鈕共用連結',schema:{...source.schema,label:'加盟邀請按鈕共用連結',destinationAfter:'view-pages-franchising-intro:copy.text36',help:'與主視覺申請按鈕共用同一網址；修改此處會同步變更。總部支援未另設連結時也會沿用。'}})
+  if(invitation&&source&&!invitation.fields.some(f=>f.documentId===source.documentId&&f.path===source.path))invitation.fields.push({...source,aliasOf:'franchise:主視覺標題',label:franchiseInvitationLinkLabel,schema:{...source.schema,label:franchiseInvitationLinkLabel,destinationAfter:'view-pages-franchising-intro:copy.text36',help:'與主視覺申請按鈕共用同一網址；修改此處會同步變更。總部支援未另設連結時也會沿用。'}})
  }
  if(page==='franchise'){
   const invitation=result.find(block=>block.id==='franchise:加盟邀請'),order=['copy.text32','copy.invitationEnglishTitle','copy.text35','copy.text36','FRANCHISE_FORM_URL']

@@ -6,7 +6,7 @@ import {builderBrandHeadingDocument,builderBrandHeadingFields} from './builder-b
 import {franchiseNewsDocument,franchiseNewsHeadingFields} from './franchise-news-headings.mjs'
 import {franchiseFaqDocument,franchiseFaqHeadingFields} from './franchise-faq.mjs'
 import {franchiseMarketingDocument,franchiseMarketingHeadingFields} from './franchise-marketing.mjs'
-import {franchiseAdvantagesDocument,franchiseAdvantageHeadingFields,isFranchiseAdvantageHeading} from './franchise-advantages.mjs'
+import {franchiseAdvantagesDocument,franchiseAdvantageHeadingFields,franchiseAdvantageNumberTextLabel,isFranchiseAdvantageHeading} from './franchise-advantages.mjs'
 import {franchisePartnersDocument,franchisePartnerHeadingFields,isFranchisePartnerHeading} from './franchise-partners.mjs'
 // Presentation only: preserve original values, document paths, defaults and destinations.
 const sharedSettingsTitles={'home:主視覺輪播':'共用文字與按鈕','home:品牌系列':'本區塊共用設定','home:廚房產品':'本區塊共用設定','home:設計案例':'本區塊共用設定','home:全台門市據點':'本區塊共用設定','series-catalogue:型錄管理':'型錄卡片共用按鈕'}
@@ -39,7 +39,7 @@ const specific={
  [franchiseMarketingDocument+':copy.text42']:'介紹文字',
  ...Object.fromEntries(Object.entries(franchiseAdvantageHeadingFields).map(([key,f])=>[franchiseAdvantagesDocument+':copy.'+key,f.label])),
  [franchiseAdvantagesDocument+':copy.text30']:'介紹文字',
- [franchiseAdvantagesDocument+':copy.text31']:'優勢卡片編號後的文字',
+ [franchiseAdvantagesDocument+':copy.text31']:franchiseAdvantageNumberTextLabel,
  ...Object.fromEntries(Object.entries(franchisePartnerHeadingFields).map(([key,field])=>[franchisePartnersDocument+':copy.'+key,field.label])),
  [franchisePartnersDocument+':copy.field17']:'影片名稱',
  ...Object.fromEntries([['latest',[8,10,12]],['activities',[7,9,11]],['video',[7,9,11]]].flatMap(([category,indexes])=>indexes.map((index,i)=>['view-pages-news-'+category+'-slug-:copy.text'+index,['優惠活動','最新消息','媒體影音'][i]+'按鈕文字']))),
