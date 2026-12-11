@@ -21,7 +21,7 @@ import {ref,reactive,computed,watch,nextTick,effectScope} from 'vue'
 import {pageEditors,pageBlocks,searchResultLink,activityArticleRedirect,newsArticleRedirect,seriesCardRedirect} from '../shared/cms/page-editors.mjs'
 import {checkPageBody,editorSchema} from '../server/cms/page-editors.mjs'
 import {workbenchBlocks,itemKey,itemCaption,itemThumbnail,positionContent,freshArticleValue,thumbnailPlaceholder,inspirationPosition,pagePositionContent,newsBreadcrumbPosition,homeHeroPosition,itemWebsitePath,articleDateLabel,updateArticleField,recentArticleIndexes,updateFranchiseMarqueeImage,updateFranchiseFaqDestination} from '../shared/cms/workbench.mjs'
-import {seriesEditorSections,seriesEditorSchema,sectionForSeriesField} from '../shared/cms/series-editor.mjs'
+import {seriesEditorSections,seriesEditorSchema,sectionForSeriesField,seriesIntroText,seriesIntroParagraphs} from '../shared/cms/series-editor.mjs'
 import {pagePositions,storeCaseSharedSections,storeCaseSharedGroup,storeCaseSharedPosition} from '../shared/cms/positions.mjs'
 import {firstImage} from '../shared/cms/workflow.mjs'
 import {blockThumbnail} from '../shared/cms/page-editors.mjs'
@@ -118,6 +118,49 @@ for(const pageSchema of [seriesSchema,editingSchema(seriesDocument.schema,series
  }
 }
 assert.equal(JSON.stringify(seriesDocument.body),seriesBefore,'Carousel editor metadata must preserve images, order and stories')
+for(const root of [seriesSchema,editingSchema(seriesDocument.schema,seriesDocument.id).fields.AI_KITCHEN_PAGE]){
+ assert.equal(root.fields.intro.hideLegend,true)
+ assert.equal(root.fields.intro.fields.paragraphs.label,'介紹文字')
+ assert.equal(root.fields.intro.fields.paragraphs.editor,'paragraph-text')
+}
+for(const [index,page] of seriesDocument.body.KITCHEN_SERIES_PAGES.entries()){
+ const paragraphs=page.intro.paragraphs,text=seriesIntroText(paragraphs)
+ assert.equal(text,paragraphs.join('\n'),page.name+' must display every paragraph in its original order')
+ assert.equal(seriesIntroParagraphs(text,paragraphs),paragraphs,'Opening or unchanged input must retain the exact original array')
+ const changed=withValue(seriesDocument.body,`KITCHEN_SERIES_PAGES.${index}.intro.paragraphs`,seriesIntroParagraphs(text+'\n 新增段落 ',paragraphs))
+ assert.deepEqual(changed.KITCHEN_SERIES_PAGES[index].intro.paragraphs,[...paragraphs,' 新增段落 '])
+ validate(changed,seriesDocument.schema)
+ const restored=withValue(changed,`KITCHEN_SERIES_PAGES.${index}.intro.paragraphs`,paragraphs)
+ assert.deepEqual(restored,seriesDocument.body,'Only the selected introduction may change')
+}
+assert.deepEqual(seriesIntroParagraphs(' 前段 \r\n\r\n後段\n'),[' 前段 ','','後段',''])
+const embeddedIntro=['原有\n段內換行','第二段']
+assert.equal(seriesIntroParagraphs(seriesIntroText(embeddedIntro),embeddedIntro),embeddedIntro)
+{
+ const source=await readFile(new URL('../components/admin/AdminParagraphText.vue',import.meta.url),'utf8')
+ const script=source.match(/<script setup[^>]*>([\s\S]*?)<\/script>/)[1].replace(/^import .*$/gm,'')
+ const props=reactive({modelValue:['第一段','第二段'],label:'介紹文字'}),events=[],lifecycle={}
+ let resizeCallback,observed,disconnected=false
+ const context={ref,computed,watch,nextTick,seriesIntroText,seriesIntroParagraphs,defineProps:()=>props,defineEmits:()=>((name,value)=>{events.push({name,value});props.modelValue=value}),onMounted:fn=>lifecycle.mount=fn,onBeforeUnmount:fn=>lifecycle.unmount=fn,ResizeObserver:class{constructor(fn){resizeCallback=fn}observe(el){observed=el}disconnect(){disconnected=true}}}
+ const scope=effectScope()
+ scope.run(()=>runInNewContext(ts.transpileModule(script+'\nthis.ui={input,text,update};',{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,context))
+ const element={style:{},scrollHeight:280,offsetHeight:302,clientHeight:300}
+ context.ui.input.value=element;lifecycle.mount()
+ assert.equal(events.length,0,'Mounting the multiline editor must not emit or write content')
+ assert.equal(context.ui.text.value,'第一段\n第二段');assert.equal(element.style.height,'282px');assert.equal(observed,context.ui.input.value)
+ context.ui.update({target:{value:' 改寫 \n\n第二段\n'}});await nextTick()
+ assert.deepEqual(Array.from(props.modelValue),[' 改寫 ','','第二段',''])
+ props.modelValue=['還原第一段','還原第二段'];await nextTick()
+ assert.equal(context.ui.text.value,'還原第一段\n還原第二段','Cancellation must refresh the complete textarea')
+ element.scrollHeight=560;resizeCallback([{contentRect:{width:300}}]);assert.equal(element.style.height,'562px','Narrower columns must expand the textarea')
+ lifecycle.unmount();scope.stop();assert(disconnected,'Resize observation must stop when the editor unmounts')
+ const fieldsSource=await readFile(new URL('../components/admin/AdminFields.vue',import.meta.url),'utf8'),fieldsScript=fieldsSource.match(/<script setup[^>]*>([\s\S]*?)<\/script>/)[1].replace(/^import .*$/gm,'')
+ const path='KITCHEN_SERIES_PAGES.0.intro.paragraphs',issues=ref([{documentId:'data-kitchenSeries',path:path+'.1',message:'第二段最多 30000 字'}]),fieldContext={computed,ref,useId:()=> 'intro-error',inject:()=>issues,defineProps:()=>({schema:{editor:'paragraph-text'},documentId:'data-kitchenSeries',path}),defineEmits:()=>()=>{}}
+ runInNewContext(ts.transpileModule(fieldsScript+'\nthis.error=fieldError;this.describedby=describedby;',{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,fieldContext)
+ assert.equal(fieldContext.error.value,'第二段最多 30000 字');assert.equal(fieldContext.describedby.value,'intro-error')
+}
+assert.equal(JSON.stringify(seriesDocument.body),seriesBefore,'Introduction editing must not mutate source data')
+console.log('PASS series introductions: all ten complete texts, exact paragraphs/whitespace, no initial writes, scoped edit/restore, auto height and nested field errors')
 assert.deepEqual(seriesEditorSections.map(part=>part.name),['主視覺輪播','探索廚房美學','套系與特色','板材顏色選擇','廚房電器推薦','風格廚房實例'])
 assert.deepEqual(sections.flatMap(section=>Object.keys(section.fields).filter(key=>key!=='buttonDestinations')).sort(),
  Object.keys(seriesSchema.fields).filter(key=>key!=='buttonDestinations'&&!seriesSchema.fields[key].hidden).sort())

@@ -6,7 +6,7 @@ import {imageReadingHelp} from '~/shared/cms/presentation.mjs'
 const props=defineProps<{modelValue:any;schema:any;label?:string;path?:string;documentId?:string;errorPaths?:string[];hideLabel?:boolean}>()
 const emit=defineEmits<{'update:modelValue':[value:any]}>()
 const picker=ref(false),title=computed(()=>props.schema.label||'內容項目'),hintId=useId(),errors=inject<any>('cms-field-errors',ref([]))
-const fieldError=computed(()=>errors.value?.filter((e:any)=>e.documentId===props.documentId&&[(props.path||'').replace(/^\./,''),...props.errorPaths||[]].includes(e.path)).map((e:any)=>e.message).join('；'))
+const fieldError=computed(()=>errors.value?.filter((e:any)=>e.documentId===props.documentId&&([(props.path||'').replace(/^\./,''),...props.errorPaths||[]].includes(e.path)||props.schema.editor==='paragraph-text'&&e.path.startsWith(props.path+'.'))).map((e:any)=>e.message).join('；'))
 const describedby=computed(()=>[props.schema.inlineHelp&&props.schema.help?hintId+'-help':'',fieldError.value?hintId:''].filter(Boolean).join(' ')||undefined)
 const fields=computed(()=>Object.entries(props.schema.fields||{}).filter(([,s]:any)=>!Object.hasOwn(s,'fixed')&&!s.hidden) as [string,any][])
 const contentFields=computed(()=>fields.value.filter(([,field])=>!field.imageReading||field.inlineReading))
@@ -23,7 +23,7 @@ function set(key:string,value:any){
  <div class="cms-field-node" :data-cms-document="documentId" :data-cms-path="path">
  <AdminArticleTable v-if="schema.editor==='article-table'||schema.editor==='material-table'" :model-value="modelValue" :document-id="documentId" :path="path" :legacy="schema.editor==='material-table'" @update:model-value="emit('update:modelValue',$event)" />
  <fieldset v-else-if="schema.type==='object'" class="cms-fields">
-  <legend v-if="label">{{ title }}</legend>
+  <legend v-if="label&&!schema.hideLegend">{{ title }}</legend>
   <AdminStoreLocation v-if="schema.editor==='store-location'" :model-value="modelValue" @update:model-value="emit('update:modelValue',$event)" />
   <template v-for="[key,field] in contentFields" :key="key">
    <details v-if="key==='cmsSettings'||key==='seo'" class="cms-secondary">
@@ -41,6 +41,7 @@ function set(key:string,value:any){
  </fieldset>
  <AdminHomeCases v-else-if="schema.editor==='home-cases'" :model-value="modelValue" :schema="schema" :document-id="documentId" :path="path" :label="title" :invalid="!!fieldError" @update:model-value="emit('update:modelValue',$event)" />
  <AdminNavigationChildren v-else-if="schema.editor==='design-submenus'" :model-value="modelValue||[]" :schema="schema" :document-id="documentId" :path="path" @update:model-value="emit('update:modelValue',$event)" />
+ <AdminParagraphText v-else-if="schema.editor==='paragraph-text'" :model-value="modelValue||[]" :label="title" :readonly="schema.readOnly" :invalid="!!fieldError" :describedby="describedby" @update:model-value="emit('update:modelValue',$event)" />
  <AdminItems v-else-if="schema.type==='array'" :model-value="modelValue||[]" :schema="schema" :document-id="documentId" :path="path" @update:model-value="emit('update:modelValue',$event)" />
  <AdminArticleUrl v-else-if="schema.articleSlug" :model-value="modelValue||''" :prefix="schema.articlePrefix" :readonly="schema.readOnly" :invalid="!!fieldError" :describedby="fieldError?hintId:undefined" @update:model-value="emit('update:modelValue',$event)" />
  <div v-else-if="schema.fixedDestination" class="cms-field" role="group" :aria-label="title" :aria-describedby="fieldError?hintId:undefined" tabindex="0"><strong>{{ title }}</strong><p>{{ fixedDestinationName(schema,modelValue) }}</p></div>

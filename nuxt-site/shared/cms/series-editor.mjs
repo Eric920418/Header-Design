@@ -31,3 +31,11 @@ export function sectionForSeriesField(path) {
   const [, key, button] = match
   return seriesEditorSections.find(section => section.fields.includes(key) || key === 'buttonDestinations' && section.buttons.includes(button))
 }
+
+export function seriesIntroText(paragraphs = []) {
+  return paragraphs.join('\n')
+}
+
+export function seriesIntroParagraphs(text, original = []) {
+  return text === seriesIntroText(original) ? original : text.split(/\r\n|\r|\n/)
+}
