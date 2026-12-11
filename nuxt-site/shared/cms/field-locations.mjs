@@ -18,7 +18,7 @@ const fields={
  'data-brandAdvantage:brandFamilies.*.image':['家庭情境圖片','品牌優勢頁「家庭情境」區塊的照片。'],
  'data-brandAdvantage:brandBenefits.*.image':['品牌優勢卡片圖片','品牌優勢頁各項優勢圖文使用的照片。'],
  'data-brandPavilions:brandPavilions.*.image':['品牌館照片','品牌館介紹與建商專區中，對應館別使用的照片。'],
- 'data-franchise:franchiseAdvantages.*.image':['加盟優勢卡片圖片','加盟介紹「專業品牌實力」中的優勢卡片圖片。'],
+ 'data-franchise:franchiseAdvantages.*.image':['卡片圖片','加盟介紹「專業品牌實力」中的優勢卡片圖片。'],
  'data-franchise:franchiseAdvantages.*.features.*.label':['優勢圖示下方文字','加盟優勢卡片中，各重點圖示下方的文字。'],
  'data-franchise:franchiseMarketingStories.*.image':['品牌信賴案例圖片','加盟介紹「品牌信賴」輪播中的案例照片。'],
  'view-pages-franchising-download:brochurePages.*.label':['預覽頁辨識名稱（後台清單用）','只用來辨識後台的預覽頁；官網圖片下方顯示的是頁碼。'],
