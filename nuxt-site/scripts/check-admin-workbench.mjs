@@ -31,8 +31,8 @@ import {normalizeVideos,validate} from '../server/cms/content.mjs'
 import {readableError,workspaceSummariesFromRows} from '../server/cms/workspaces.mjs'
 import {editingSchema} from '../shared/cms/presentation.mjs'
 import {compareNewsDates,franchiseNewsIds,publicContent} from '../shared/cms/public-content.mjs'
-import {activityBreadcrumb,builderCatalogueBreadcrumb,franchiseDownloadBreadcrumb,serviceBreadcrumb,storeBreadcrumb,storeCaseBreadcrumb} from '../shared/cms/page-breadcrumbs.mjs'
-import {activityHeroPosition} from '../shared/cms/workbench.mjs'
+import {activityBreadcrumb,builderCatalogueBreadcrumb,franchiseDownloadBreadcrumb,latestNewsBreadcrumb,serviceBreadcrumb,storeBreadcrumb,storeCaseBreadcrumb} from '../shared/cms/page-breadcrumbs.mjs'
+import {newsHeroPosition} from '../shared/cms/workbench.mjs'
 import {builderCatalogueNoticeAnchor,builderCatalogueNoticeFields,builderCatalogueNotice,builderCataloguePreviewText,builderCataloguePreviewPlaceholder} from '../shared/cms/builder-catalogue.mjs'
 import {remainingHomeHeadings,homeRemainingHeading,effectiveHomeHeadingBody} from '../shared/cms/home-headings.mjs'
 import {caseSources,caseSourceDisplayLabel,caseManagementRows,filterCaseManagement,storeCaseManagementLink,caseManagementReturn} from '../shared/cms/case-management.mjs'
@@ -835,16 +835,48 @@ assert.deepEqual(serviceBlocks.map(b=>b.name),['主視覺標題','麵包屑編�
  const blank={...before,copy:{...before.copy,breadcrumbHome:'',breadcrumbList:' '}}
  assert(!hasPageChanges(blocks,{[document.id]:before},{[document.id]:blank}))
  const presentation={detailPath:'/news/activities/example'}
- assert.equal(activityHeroPosition(hero,presentation).previewPage,'/news/activities#activity-page-title')
- assert.deepEqual(activityHeroPosition(hero,presentation).fields.map(f=>f.documentId),[document.id])
- const articleHero=activityHeroPosition(hero,presentation,article.id)
+ assert.equal(newsHeroPosition(hero,presentation).previewPage,'/news/activities#activity-page-title')
+ assert.deepEqual(newsHeroPosition(hero,presentation).fields.map(f=>f.documentId),[document.id])
+ const articleHero=newsHeroPosition(hero,presentation,article.id)
  assert.equal(articleHero.previewPage,'/news/activities/example#article-breadcrumb')
  assert.deepEqual(articleHero.fields.map(f=>f.documentId),[article.id])
- assert.equal(activityHeroPosition(hero,{},article.id).previewPage,'/news/activities#activity-page-title')
- assert.equal(activityHeroPosition(trail,presentation),undefined)
- assert.equal(activityHeroPosition({...hero,id:'news-video:主視覺標題'},presentation),undefined)
+ assert.equal(newsHeroPosition(hero,{},article.id).previewPage,'/news/activities#activity-page-title')
+ assert.equal(newsHeroPosition(trail,presentation),undefined)
+ assert.equal(newsHeroPosition({...hero,id:'news-video:主視覺標題'},presentation),undefined)
  assert.deepEqual(document.body,before)
  console.log('PASS activity breadcrumb: two real fields, list-only impacts, immutable defaults, legacy aliases and independent list/article headline preview')
+}
+{
+ const page=pageEditors.find(p=>p.id==='news-latest'),blocks=workbenchBlocks(page.id,pageBlocks(page,docs))
+ const trail=blocks.find(b=>b.name==='麵包屑編輯設定'),hero=blocks.find(b=>b.name==='主視覺標題')
+ const document=docs.find(d=>d.id==='view-pages-news-latest-index'),article=docs.find(d=>d.id==='view-pages-news-latest-slug-')
+ assert.equal(trail.kind,'page-breadcrumb');assert.equal(trail.href,'/news/latest#latest-breadcrumb')
+ assert.deepEqual(trail.fields.filter(f=>!f.schema.advanced).map(f=>[f.path,f.label]),[['copy.breadcrumbHome','首頁連結文字'],['copy.breadcrumbList','最新消息目前位置文字']])
+ const parent=trail.fields.find(f=>f.path==='copy.breadcrumbParent')
+ assert.equal(parent.schema.advanced,true);assert.equal(parent.schema.disclosureTitle,'上層導覽文字（進階）');assert.equal(parent.schema.inlineHelp,true)
+ assert.deepEqual(hero.fields.map(f=>[f.documentId,f.path,f.label]),[[document.id,'copy.text1','列表主視覺標題'],[article.id,'copy.text1','文章內頁主視覺標題']])
+ assert.equal(blocks.flatMap(b=>b.fields).filter(f=>f.documentId===article.id&&f.path==='copy.text1').length,1)
+ for(const alias of ['文章最上方與返回導覽','麵包屑導覽設定'])assert(trail.aliases.includes(page.id+':'+alias))
+ const original=structuredClone(document.body),before={...original,copy:{...original.copy,breadcrumbParent:'原上層消息'}}
+ const after={...before,copy:{...before.copy,breadcrumbHome:'品牌首頁',breadcrumbList:'品牌新訊'}}
+ checkPageBody(page,document.id,before,after,document.schema);validate(after,document.schema)
+ assert.equal(after.copy.breadcrumbParent,'原上層消息');assert.equal(after.copy.text1,original.copy.text1)
+ assert.deepEqual(latestNewsBreadcrumb(after.copy),{breadcrumbHome:'品牌首頁',breadcrumbParent:'原上層消息',breadcrumbList:'品牌新訊'})
+ const changes=pageChanges(blocks,[document],{[document.id]:before},{[document.id]:after})
+ assert.deepEqual(changes.map(c=>c.path),['copy.breadcrumbHome','copy.breadcrumbList'])
+ assert(changes.every(c=>c.blockId===trail.id&&c.impacts.length===2&&c.impacts[0].href===trail.href))
+ const cleared={...before,copy:{...before.copy,breadcrumbHome:'',breadcrumbList:' '}}
+ assert.deepEqual(latestNewsBreadcrumb(cleared.copy),{breadcrumbHome:'首頁',breadcrumbParent:'原上層消息',breadcrumbList:'最新消息'})
+ assert(!hasPageChanges(blocks,{[document.id]:before},{[document.id]:cleared}))
+ const presentation={detailPath:'/news/latest/example'}
+ assert.equal(newsHeroPosition(hero,presentation).previewPage,'/news/latest#latest-page-title')
+ assert.deepEqual(newsHeroPosition(hero,presentation).fields.map(f=>f.documentId),[document.id])
+ const detail=newsHeroPosition(hero,presentation,article.id)
+ assert.equal(detail.previewPage,'/news/latest/example#article-breadcrumb');assert.deepEqual(detail.fields.map(f=>f.documentId),[article.id])
+ assert.equal(newsHeroPosition(hero,{},article.id).previewPage,'/news/latest#latest-page-title')
+ assert.equal(newsHeroPosition(trail,presentation),undefined)
+ assert.deepEqual(document.body,original)
+ console.log('PASS latest-news breadcrumb: two primary fields, preserved advanced parent and shared list/detail behavior, unchanged values, legacy aliases and independent hero preview')
 }
 {
  let breadcrumbCount=0
@@ -950,7 +982,7 @@ assert.equal(JSON.stringify(previewBodies),faqBodies)
 assert(builderScene.heading.some(f=>f.value==='目前輸入的建商標題'))
 assert(!builderScene.bodyText.some(f=>f.path==='copy.field7'))
 assert(builderScene.auxiliary.some(f=>f.path==='copy.field7'&&f.value===previewBodies['view-pages-builders-index'].copy.field7))
-for(const category of ['latest','video']){
+for(const category of ['video']){
  const id='news-'+category,blocks=workbenchBlocks(id,pageBlocks(pageEditors.find(p=>p.id===id),docs))
  const articleBlock=blocks[1]
  assert.equal(articleBlock.name,category==='latest'?'麵包屑編輯設定':'麵包屑導覽設定')

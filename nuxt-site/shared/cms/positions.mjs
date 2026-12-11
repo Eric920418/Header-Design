@@ -111,11 +111,11 @@ const copyGroups={
   ['頁面共用設定',{text3:'總覽側欄標題'}],
   ['最新文章',{text4:'最新文章區標題'}],
  ],
- 'news-latest-index':[['主視覺標題',{text1:'主視覺標題'}],['最新消息列表',{text2:readingField('最新消息清單','清單名稱')}]],
+ 'news-latest-index':[['主視覺標題',{text1:'列表主視覺標題'}],['最新消息列表',{text2:readingField('最新消息清單','清單名稱')}]],
  'news-activities-index':[['主視覺標題',{text1:'列表主視覺標題'}],['麵包屑編輯設定',{breadcrumbHome:'首頁連結文字',breadcrumbList:'優惠活動目前位置文字'}],['優惠活動列表',{text2:readingField('優惠活動清單','清單名稱')}]],
  'news-video-index':[['主視覺標題',{text1:'主視覺標題'}],['媒體影音列表',{text2:readingField('媒體影音清單','清單名稱')}]],
  'news-latest-slug-':[
-  ['麵包屑編輯設定',{text1:'文章頁首英文標題'}],
+  ['主視覺標題',{text1:'文章內頁主視覺標題'}],
   ['頁面共用設定',{field2:'優惠消息前往頁面',text3:'優惠消息連結文字',field4:'最新消息前往頁面',text5:'最新消息連結文字',field7:'優惠活動前往頁面',text8:'優惠活動連結文字',field9:'最新消息前往頁面',text10:'最新消息連結文字',field11:'媒體影音前往頁面',text12:'媒體影音連結文字'}],
  ],
  'news-activities-slug-':[
@@ -225,8 +225,8 @@ export const pagePositions={
   {...section('頁面共用設定','總覽側欄標題與全消息頁共用的分類標籤','navigation','news-tags-title'),aliases:['news:最新消息分類標籤','news:消息分類選單'],help:'三個消息分類標籤共用於總覽側欄、分類列表上方與文章底部；文章上方依該篇文章的分類使用對應標籤。'},
  ]},
  'news-latest':{hero:commonHero,sections:[
-  section('主視覺標題','列表最上方的大標題','hero','latest-page-title'),
-  {...section('麵包屑編輯設定','列表與文章頁首的位置導覽','breadcrumb'),aliases:['news-latest:文章最上方與返回導覽','news-latest:麵包屑導覽設定']},
+  section('主視覺標題','列表與文章內頁的大標題','hero','latest-page-title'),
+  {...section('麵包屑編輯設定','列表與文章內頁共用的位置導覽文字','page-breadcrumb','latest-breadcrumb'),aliases:['news-latest:文章最上方與返回導覽','news-latest:麵包屑導覽設定'],help:'首頁連結文字與目前位置文字由最新消息列表及文章內頁共用；上層優惠消息文字保留在進階設定，原連結維持不變。'},
   section('最新消息列表','列表預覽與清單設定','cards','latest-list-title'),
   {...section('文章管理','新增、搜尋與編輯最新消息文章','cards','latest-list-title'),aliases:['news-latest:消息文章管理','news-latest:消息管理','news-latest:消息列表','news-latest:文章報名圖片提示']},
   {...section('頁面共用設定','每篇文章共用的分類連結','news-shared'),aliases:['news-latest:文章旁的分類選單']},

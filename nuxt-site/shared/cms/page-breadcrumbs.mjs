@@ -45,8 +45,8 @@ const privacyLabels={breadcrumbHome:inspirationLabels.breadcrumbHome,breadcrumbL
 
 const latestNewsLabels = {
   breadcrumbHome: inspirationLabels.breadcrumbHome,
-  breadcrumbParent: { fallback: '優惠消息', label: '優惠消息連結文字' },
-  breadcrumbList: { fallback: '最新消息', label: '最新消息分類名稱' },
+  breadcrumbParent: { fallback: '優惠消息', label: '上層優惠消息連結文字' },
+  breadcrumbList: { fallback: '最新消息', label: '最新消息目前位置文字' },
 }
 const franchiseDownloadLabels = {
   breadcrumbHome: inspirationLabels.breadcrumbHome,

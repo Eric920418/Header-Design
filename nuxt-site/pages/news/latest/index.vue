@@ -4,7 +4,7 @@ const cmsCopy = await useCmsResource('view-pages-news-latest-index', {"copy":{"t
 import { newsArticles as cmsSeed_newsArticles } from '~/data/news'
 import { latestNewsBreadcrumb } from '~/shared/cms/page-breadcrumbs.mjs'
 const { newsArticles } = await useCmsResource('data-news', { newsArticles: cmsSeed_newsArticles })
-const breadcrumb = latestNewsBreadcrumb(cmsCopy.copy)
+const breadcrumb = computed(() => latestNewsBreadcrumb(cmsCopy.copy))
 
 const latestArticles = computed(() => newsArticles.filter(article => article.category === 'latest'))
 const { currentPage, totalPages, paginatedItems: paginatedArticles } = useListPagination(latestArticles)

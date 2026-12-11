@@ -8,7 +8,7 @@ import { latestNewsBreadcrumb } from '~/shared/cms/page-breadcrumbs.mjs'
 const { latestArticleDetails } = await useCmsResource('data-latestArticles', { latestArticleDetails: cmsSeed_latestArticleDetails })
 const { newsArticles } = await useCmsResource('data-news', { newsArticles: cmsSeed_newsArticles })
 const listCopy = await useCmsResource('view-pages-news-latest-index', {copy:{},cmsSettings:{visible:true}})
-const breadcrumb = latestNewsBreadcrumb(listCopy.copy)
+const breadcrumb = computed(() => latestNewsBreadcrumb(listCopy.copy))
 
 
 const {categories:newsCategories,overviewEntry} = await useNewsNavigation()

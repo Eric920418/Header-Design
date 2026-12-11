@@ -374,6 +374,7 @@ export function editingSchema(schema,resourceId,path=''){
  if(resourceId==='site-visuals'&&['images.asset_10b5a86c','images.asset_daa09d8d','serviceVideoCover'].includes(path))Object.assign(result,{...(path==='serviceVideoCover'?{label:'影片封面'}:{}),mediaButtonLabel:'更換影片封面',mediaPickerTitle:'選擇影片封面'})
  if(resourceId==='view-components-home-HomeWhatWeDo'&&path==='copy.field10')Object.assign(result,{advanced:false,inlineReading:true,inlineAfter:'site-visuals:images.asset_10b5a86c',inlineHelp:true,help:videoCoverDescriptionHelp})
  if(resourceId==='view-pages-service-process'&&path==='copy.field7')Object.assign(result,{label:'影片封面替代文字',advanced:false,inlineReading:true,inlineAfter:'site-visuals:serviceVideoCover',inlineHelp:true,help:videoCoverDescriptionHelp})
+ if(resourceId==='view-pages-news-latest-index'&&path==='copy.breadcrumbParent')Object.assign(result,{advanced:true,disclosureTitle:'上層導覽文字（進階）',inlineHelp:true,help:'列表與文章麵包屑中間的優惠消息文字；留空沿用「優惠消息」，連結仍返回 /news。'})
  if(result.readingGroup&&!result.imageReading)result.label=auxiliarySettingsFieldLabel(result.readingGroup,result.label)
  if(schema.format==='youtube')result.label='YouTube 影片連結'
  if(result.label){const label=auxiliaryFieldLabel(headingFieldLabel(result.label));if(label!==result.label){result.positionLegacyLabel ||= result.label;result.label=label}}
