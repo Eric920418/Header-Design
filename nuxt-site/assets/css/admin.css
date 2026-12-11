@@ -364,7 +364,6 @@
 .cms .cms-checkbox input {width:18px;height:18px;accent-color:var(--cms-gold);}
 .cms .cms-history {margin-top:16px;padding:16px;}
 .cms .cms-history summary {cursor:pointer;}
-.cms .cms-history-row {display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--cms-line);}
 .cms .cms-editor-meta {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;}
 .cms .cms-live-mobile {max-width:390px;}
 .cms .cms-home-tabs {gap:6px;margin-bottom:18px;}
@@ -372,7 +371,7 @@
 .cms .cms-inbox-detail {display:grid;grid-template-columns:110px 1fr;gap:10px;overflow-wrap:anywhere;}
 .cms .cms-inbox-detail dt {color:var(--cms-muted);}
 .cms .cms-sidebar .cms-profile + .cms-visit {margin-top:0;padding-block:12px;}
-@media(max-width:600px){.cms .cms-resource-form{padding:12px}.cms .cms-resource-row{flex-wrap:wrap}.cms .cms-field :is(input,textarea){font-size:16px}.cms .cms-heading .cms-actions{flex-wrap:wrap}.cms .cms-history-row{flex-wrap:wrap}}
+@media(max-width:600px){.cms .cms-resource-form{padding:12px}.cms .cms-resource-row{flex-wrap:wrap}.cms .cms-field :is(input,textarea){font-size:16px}.cms .cms-heading .cms-actions{flex-wrap:wrap}}
 
 .cms .cms-sidebar > .cms-button {color:var(--cms-ink);}
 

@@ -11,7 +11,7 @@ import {franchiseInvitationAnchor} from '~/shared/cms/franchise-invitation.mjs'
 import {franchiseAdvantageAnchor,isFranchiseAdvantageHeading} from '~/shared/cms/franchise-advantages.mjs'
 import {franchisePartnerAnchor,isFranchisePartnerHeading} from '~/shared/cms/franchise-partners.mjs'
 import {valueAt,withValue,pageFieldValue,pageEditorLink,storeCasesPageId,desktopCatalogueFields,usesDesktopCatalogue,inspirationSharedGroups} from '~/shared/cms/page-editors.mjs'
-import {cmsDate,firstImage} from '~/shared/cms/workflow.mjs'
+import {firstImage} from '~/shared/cms/workflow.mjs'
 import {fieldLocationTarget} from '~/shared/cms/field-locations.mjs'
 import {auxiliarySettingsTitle,auxiliarySettingsHelp} from '~/shared/cms/auxiliary-labels.mjs'
 import {imageReadingHelp,resourceGuide} from '~/shared/cms/presentation.mjs'
@@ -383,7 +383,6 @@ const status=computed(()=>dirty.value?`尚未儲存 · ${changeDetails.value.len
 const shared=computed(()=>changeImpacts(changeDetails.value).filter(i=>i.href.split('#')[0]!==pageData.value?.href.split('#')[0]||/全站|所有官網頁面/.test(i.label)))
 const returnLink=computed(()=>{const cases=props.id===storeCasesPageId&&caseManagementReturn(route.query);if(cases)return cases;const {sitePage,block,edit,part,seriesPart,legacy,field,item,list,submenu,create,returnPath,returnSection,...query}=route.query;if(typeof returnSection==='string')query.section=returnSection;return{path:returnPath==='/admin/content'?'/admin/content':props.id==='home'?'/admin':'/admin/content',query}})
 const activeDocs=computed(()=>docs.value.filter(d=>visibleFields.value.some((f:any)=>f.documentId===d.id)))
-const historyDocs=computed(()=>activeDocs.value.filter(d=>!franchiseNews.value||d.id!=='news-articles'))
 const unpublishDocuments=computed(()=>docs.value.filter(d=>d.publishedId&&(!pageData.value?.unpublishIds||pageData.value.unpublishIds.includes(d.id))))
 const impacts=computed(()=>{
  const block=storeCaseContentPosition(active.value,workbench.selection.value,focusedField.value)
@@ -477,7 +476,6 @@ function unpublish(){
  confirmation.value={impacts:changeImpacts(unpublishDocuments.value.map(d=>({documentId:d.id,path:''})),impactContext.value)}
  confirming.value=true
 }
-async function restore(d:any,version:string){if(dirty.value){error.value='請先儲存本頁修改，再取回以前的內容。';return}if(!window.confirm('這會將同份資料的完整舊版另存為草稿，可能包含其他區塊；官網不會立即改變。確定繼續？'))return;busy.value=true;try{await api('documents/'+d.id,{method:'POST',body:{action:'restore',revision:d.revision,version}});await load();notice.value='已取回以前的內容，確認後再更新官網。'}catch(e){error.value=message(e)}finally{busy.value=false}}
 function beforeUnload(e:BeforeUnloadEvent){if(dirty.value){e.preventDefault();e.returnValue=''}}
 watch(()=>props.id,load,{immediate:true})
 onMounted(()=>{window.addEventListener('beforeunload',beforeUnload);window.addEventListener('message',receive)})
@@ -741,7 +739,6 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
    </details>
    <details class="cms-secondary"><summary>影響頁面（{{ impacts.length }}）</summary><ul v-if="impacts.length"><li v-for="i in impacts" :key="i.href+i.label"><a :href="i.href" target="_blank" rel="noopener noreferrer">{{ i.label }} ↗</a></li></ul><p v-else class="cms-field-help">這些設定目前沒有官網顯示位置。</p></details>
    <details v-if="session?.role==='admin'" class="cms-secondary"><summary>其他操作</summary><button type="button" class="cms-button" :disabled="busy||dirty||!unpublishDocuments.length" @click="unpublish">暫停本頁內容</button></details>
-   <details class="cms-secondary"><summary>過去的修改</summary><p v-if="franchiseNews" class="cms-field-help">文章版本可從<NuxtLink :to="pageEditorLink('news',route.query,'news:優惠消息列表')">「優惠消息」</NuxtLink>查看。</p><section v-for="d in historyDocs" :key="d.id"><h3>{{ resourceGuide(d.id)?.tabTitle||resourceGuide(d.id)?.location[0] }}</h3><div v-for="v in d.versions" :key="v.id" class="cms-history-row"><span>{{ cmsDate(v.createdAt) }} · {{ v.actor||'初始內容' }}</span><button v-if="session?.role==='admin'" type="button" class="cms-button" :disabled="busy||dirty" @click="restore(d,v.id)">取回這份內容</button></div></section></details>
   </div>
   <aside class="cms-inspector cms-panel" :class="{'is-editing':!!workbench.editing.value}" aria-label="位置示意與編輯"><AdminPositionPreview v-if="!workbench.editing.value" :block="positionBlock" :bodies="bodies" :selected="positionSelection" :page-title="title" :presentation="positionPresentation" :focused-field="focusedField" :link-target="focusedLink" :shared-target="sharedFocus" /><div id="cms-item-editor" /></aside>
  </div>
