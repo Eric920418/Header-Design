@@ -337,7 +337,7 @@ export function editingSchema(schema,resourceId,path=''){
  if(resourceId==='data-builders'&&path==='BUILDER_APPOINTMENT_HASH')result.destinationAfter='view-pages-builders-index:copy.text5'
  if(resourceId==='data-franchise'&&path==='FRANCHISE_FORM_URL'){
   result.destinationAfter='view-pages-franchising-intro:copy.text9'
-  result.help='加盟介紹頁的申請按鈕共用此目的地。'
+  result.help='與「加盟邀請」共用此連結；總部支援未另設連結時也會沿用。修改後會同步影響這些按鈕。'
  }
  if(result.destinationAfter||(schema.format==='url'&&!fileUrlFields.has(resourceId+':'+path))){
   if(!result.destinationAfter&&result.label&&!genericDestinationLabel.test(result.label))result.help ||= result.label.replace(/(?:前往頁面|連結|網址)$/,'')

@@ -16,7 +16,7 @@ import {fieldLocationTarget} from '~/shared/cms/field-locations.mjs'
 import {auxiliarySettingsTitle,auxiliarySettingsHelp} from '~/shared/cms/auxiliary-labels.mjs'
 import {imageReadingHelp,resourceGuide} from '~/shared/cms/presentation.mjs'
 import {pageChanges,changeImpacts,blockImpacts,pageMedia,hasPageChanges,itemPublication} from '~/shared/cms/changes.mjs'
-import {workbenchBlocks,pagePositionContent,itemWebsitePath,itemKey,recentArticleIndexes,updateFranchiseMarqueeImage,franchiseSupportImage,updateFranchiseFaqDestination,newsHeroPosition} from '~/shared/cms/workbench.mjs'
+import {franchiseHeroGroups,workbenchBlocks,pagePositionContent,itemWebsitePath,itemKey,recentArticleIndexes,updateFranchiseMarqueeImage,franchiseSupportImage,updateFranchiseFaqDestination,newsHeroPosition} from '~/shared/cms/workbench.mjs'
 import {franchiseDownloadActions,franchiseDownloadSettings,franchiseMarqueeDocument,franchiseMarqueeRows,storeCaseSharedSections,storeCaseSharedPosition} from '~/shared/cms/positions.mjs'
 import {FRANCHISE_FAQ_DISPLAY_LIMIT} from '~/data/franchise'
 import {knowledgeArticleFocus,knowledgeArticlePath,knowledgeArticleSections,knowledgeSharedSections,isSystemCabinetDocument,legacyKnowledgeSection} from '~/shared/cms/knowledge-editor.mjs'
@@ -288,6 +288,7 @@ const partnerSettings=computed(()=>builderCommonGroups(active.value,commonFields
 const brochureSettings=computed(()=>franchiseDownloadCommon.value?commonFields.value.filter(f=>franchiseDownloadActions.includes(f.path)):[])
 const downloadSettings=computed(()=>franchiseDownloadCommon.value?franchiseDownloadSettings.map(group=>({...group,fields:commonFields.value.filter(f=>group.fields.includes(f.path))})):[])
 const mainFields=computed(()=>commonFields.value.filter(f=>!brochureSettings.value.includes(f)&&!downloadSettings.value.some(group=>group.fields.includes(f))))
+const franchiseHeroSettings=computed(()=>franchiseHeroGroups(active.value,mainFields.value))
 const mainSectionSettings=computed(()=>!active.value?.secondary&&mainFields.value.some(f=>sectionHeadingLabel(f.schema.sharedSetting?.sourceLabel||f.label)))
 const homeSingleCommon=computed(()=>props.id==='home'&&!collections.value.length&&mainSectionSettings.value)
 const homeStoreEnglishFirstParts=computed<any[]>(()=>homeStoreField.value?commonFields.value.filter(f=>f.documentId===HOME_STORES_ID&&['copy.englishTitleFirst','copy.englishTitleSecond'].includes(f.path)):[])
@@ -731,6 +732,14 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     </div>
     <AdminFields :key="cityListPath" :model-value="pageFieldValue(bodies,regionField)?.[storeRegion]" :schema="regionField.schema.fields[storeRegion]" :document-id="regionField.documentId" :path="cityListPath" @update:model-value="update(regionField,{...pageFieldValue(bodies,regionField),[storeRegion]:$event})" />
    </fieldset>
+   <template v-else-if="franchiseHeroSettings.length">
+    <section v-for="group in franchiseHeroSettings" :key="group.id" class="cms-franchise-hero-settings" :data-position-group="group.id">
+     <h3 v-if="group.title">{{ group.title }}</h3>
+     <fieldset :disabled="busy" class="cms-edit-form">
+      <AdminFields v-for="f in group.fields" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.path==='FRANCHISE_FORM_URL'?{...f.schema,inlineHelp:true}:f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
+     </fieldset>
+    </section>
+   </template>
    <template v-else-if="!collections.length&&!homeSingleCommon">
     <fieldset :disabled="busy" class="cms-edit-form" :class="{'cms-franchise-download-fields':brochureSettings.length}">
      <legend v-if="mainSectionSettings&&!franchiseDownloadCommon">本區塊共用設定</legend>

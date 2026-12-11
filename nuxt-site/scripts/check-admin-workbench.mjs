@@ -20,7 +20,7 @@ import ts from 'typescript'
 import {ref,reactive,computed,watch,nextTick,effectScope} from 'vue'
 import {pageEditors,pageBlocks,searchResultLink,activityArticleRedirect,newsArticleRedirect,seriesCardRedirect} from '../shared/cms/page-editors.mjs'
 import {checkPageBody,editorSchema} from '../server/cms/page-editors.mjs'
-import {workbenchBlocks,itemKey,itemCaption,itemThumbnail,positionContent,freshArticleValue,thumbnailPlaceholder,inspirationPosition,pagePositionContent,newsBreadcrumbPosition,homeHeroPosition,itemWebsitePath,articleDateLabel,updateArticleField,recentArticleIndexes,updateFranchiseMarqueeImage,updateFranchiseFaqDestination} from '../shared/cms/workbench.mjs'
+import {franchiseHeroGroups,workbenchBlocks,itemKey,itemCaption,itemThumbnail,positionContent,freshArticleValue,thumbnailPlaceholder,inspirationPosition,pagePositionContent,newsBreadcrumbPosition,homeHeroPosition,itemWebsitePath,articleDateLabel,updateArticleField,recentArticleIndexes,updateFranchiseMarqueeImage,updateFranchiseFaqDestination} from '../shared/cms/workbench.mjs'
 import {seriesEditorSections,seriesEditorSchema,sectionForSeriesField,seriesIntroText,seriesIntroParagraphs} from '../shared/cms/series-editor.mjs'
 import {pagePositions,storeCaseSharedSections,storeCaseSharedGroup,storeCaseSharedPosition} from '../shared/cms/positions.mjs'
 import {firstImage} from '../shared/cms/workflow.mjs'
@@ -1444,6 +1444,23 @@ assert.equal(pageChanges(franchise,[invitationDoc],{[invitationDoc.id]:invitatio
 assert.equal(pageChanges(franchise,[invitationDoc],{[invitationDoc.id]:invitationDoc.body},{[invitationDoc.id]:effectiveFranchiseInvitationBody(invitationDoc.id,invitationDoc.body)}).length,0)
 assert.equal(franchiseInvitationHeading({...invitationDoc.body.copy,invitationEnglishTitle:''}).title,'')
 const alias=invitation.fields.find(f=>f.aliasOf);assert.equal(alias.documentId,'data-franchise');assert.equal(alias.path,'FRANCHISE_FORM_URL');assert(alias.schema.help.includes('同步'))
+{
+const hero=franchise.find(block=>block.id==='franchise:主視覺標題')
+const heroSnapshot=JSON.stringify(hero),heroFields=hero.fields.filter(field=>!field.schema.advanced)
+const heroGroups=franchiseHeroGroups(hero,heroFields)
+assert.deepEqual(heroGroups.map(group=>group.id),['franchise-hero-copy','franchise-hero-apply','franchise-hero-seminar','franchise-hero-store-image'])
+assert.deepEqual(heroGroups.slice(1,3).map(group=>group.title),['申請加盟按鈕文字與連結','加盟說明會按鈕文字與連結'])
+assert.deepEqual(heroGroups.slice(1,3).map(group=>group.fields.map(field=>field.path)),[['copy.text9','FRANCHISE_FORM_URL'],['copy.text13','copy.field12']])
+assert.deepEqual(heroGroups.slice(1,3).map(group=>group.fields.map(field=>field.label)),[['按鈕文字','按鈕連結'],['按鈕文字','按鈕連結']])
+assert.deepEqual(hero.fields.filter(field=>['copy.text7','copy.text8'].includes(field.path)).map(field=>field.label),['介紹文字（第一段）','介紹文字（第二段）'])
+assert.deepEqual(new Set(heroGroups.flatMap(group=>group.fields)),new Set(heroFields),'Grouping must keep every original field exactly once')
+assert.equal(heroGroups.flatMap(group=>group.fields).length,heroFields.length)
+assert.deepEqual(franchiseHeroGroups(invitation,invitation.fields),[],'Other franchise blocks keep their existing form')
+assert.deepEqual(franchiseHeroGroups(hero,[]),[])
+assert.deepEqual(franchiseHeroGroups(hero,[heroFields.find(field=>field.path==='copy.field12')])[0].fields.map(field=>field.path),['copy.field12'],'Older partial schemas retain the remaining destination')
+assert(hero.fields.find(field=>field.path==='FRANCHISE_FORM_URL').schema.help.includes('總部支援'))
+assert.equal(JSON.stringify(hero),heroSnapshot,'Form grouping cannot mutate field schemas or values')
+}
 const changedForm={...formDoc.body,FRANCHISE_FORM_URL:'/franchising/form?source=invitation'};checkPageBody(partnerPage,formDoc.id,formDoc.body,changedForm,formDoc.schema)
 const sharedChanges=pageChanges(franchise,[formDoc],{[formDoc.id]:formDoc.body},{[formDoc.id]:changedForm});assert.equal(sharedChanges.length,1);assert.equal(sharedChanges[0].path,'FRANCHISE_FORM_URL')
 assert.equal(franchiseInvitationAnchor('FRANCHISE_FORM_URL'),'franchise-invitation-action');assert.equal(JSON.stringify(docs),invitationSnapshot)

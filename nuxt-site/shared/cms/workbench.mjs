@@ -49,6 +49,19 @@ export function workbenchBlocks(page,blocks,recentArticles){
  }
  return result.map(block=>clarifySharedBlock(page,block))
 }
+// Keep each hero action beside its own destination without moving stored values.
+export function franchiseHeroGroups(block,fields=[]){
+ if(block?.id!=='franchise:主視覺標題')return []
+ const copy='view-pages-franchising-intro',key=f=>f.documentId+':'+f.path
+ const apply=[copy+':copy.text9','data-franchise:FRANCHISE_FORM_URL'],seminar=[copy+':copy.text13',copy+':copy.field12']
+ const media=[copy+':copy.field10',copy+':copy.field11'],actions=[...apply,...seminar]
+ return [
+  {id:'franchise-hero-copy',title:'',fields:fields.filter(f=>![...actions,...media].includes(key(f)))},
+  {id:'franchise-hero-apply',title:'申請加盟按鈕文字與連結',fields:apply.flatMap(k=>fields.filter(f=>key(f)===k))},
+  {id:'franchise-hero-seminar',title:'加盟說明會按鈕文字與連結',fields:seminar.flatMap(k=>fields.filter(f=>key(f)===k))},
+  {id:'franchise-hero-store-image',title:'',fields:fields.filter(f=>media.includes(key(f)))},
+ ].filter(group=>group.fields.length)
+}
 /**
  * @param {{id: string | number}[] | undefined} items
  * @param {(string | number)[]} ids

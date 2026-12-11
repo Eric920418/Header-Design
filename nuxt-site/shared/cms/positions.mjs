@@ -78,7 +78,7 @@ const copyGroups={
  ],
  'catalogues-kitchenware-catalog':[['主視覺標題',{text1:'主視覺標題'}],['型錄管理',{text2:readingField('型錄區塊','型錄區塊名稱（畫面不顯示）'),text3:'預覽按鈕文字',text4:'下載按鈕文字'}]],
  'franchising-intro':[
-  ['主視覺標題',{field1:'背景圖片',field2:'背景圖片說明',text3:'區塊英文標籤',text4:'區塊中文主標題（第一段）',text5:'區塊中文主標題（第二段）',text7:'介紹文字第一段',text8:'介紹文字第二段',text9:'申請加盟按鈕文字',field10:'門市大圖',field11:'門市圖片說明',field12:'說明會前往頁面',text13:'說明會按鈕文字'}],
+  ['主視覺標題',{field1:'背景圖片',field2:'背景圖片說明',text3:'區塊英文標籤',text4:'區塊中文主標題（第一段）',text5:'區塊中文主標題（第二段）',text7:'介紹文字（第一段）',text8:'介紹文字（第二段）',text9:'按鈕文字',field10:'門市大圖',field11:'門市圖片說明',field12:'說明會前往頁面',text13:'說明會按鈕文字'}],
   ['加盟夥伴真實分享',{partnersEnglishLabel:'區塊英文標籤',partnersChineseTitle:'區塊中文主標題',partnersEnglishTitleFirst:'區塊英文主標題（第一段）',partnersEnglishTitleSecond:'區塊英文主標題（第二段）',field17:'影片辨識名稱（無障礙使用）'}],['加盟介紹輪播圖',{field18:franchiseMarqueeRows[0].label,field19:'上排圖片說明（替代文字）',field20:'上排接續圖片（桌機）',field22:franchiseMarqueeRows[1].label,field23:'下排圖片說明（替代文字）',field24:'下排接續圖片（桌機）'}],
   ['專業品牌實力',{text26:'區塊英文標籤',advantagesChineseTitle:'區塊中文主標題',advantagesEnglishTitleFirst:'區塊英文主標題（第一段）',advantagesEnglishTitleSecond:'區塊英文主標題（第二段）',text30:'介紹文字',text31:'優勢卡片編號後的文字'}],
   ['加盟邀請',{text32:'區塊英文標籤',invitationEnglishTitle:'區塊英文主標題',text35:'介紹文字',text36:'按鈕文字'}],
