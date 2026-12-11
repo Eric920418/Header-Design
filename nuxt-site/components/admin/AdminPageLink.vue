@@ -26,7 +26,7 @@ function updateUrl(event:Event){
 </script>
 <template>
  <div class="cms-field" :role="directUrl?'group':undefined" :aria-label="directUrl?label:undefined">
-  <template v-if="directUrl"><strong>{{ label }}</strong><label>連結網址<input type="text" inputmode="url" :value="modelValue" :readonly="props.readonly" :aria-invalid="invalid" :aria-describedby="describedby" placeholder="https://…" @input="updateUrl" /></label></template>
+  <template v-if="directUrl"><label>{{ label }}<input type="text" inputmode="url" :value="modelValue" :readonly="props.readonly" :aria-invalid="invalid" :aria-describedby="describedby" placeholder="https://…" @input="updateUrl" /></label></template>
   <label v-else-if="props.readonly">{{ label }}<input :value="modelValue" readonly :aria-describedby="describedby" /></label>
   <label v-else>{{ label }}
    <select :aria-invalid="invalid" :aria-describedby="describedby" :value="custom?'custom':selected" @change="choose">

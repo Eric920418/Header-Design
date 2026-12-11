@@ -2,7 +2,7 @@ const fields={
  'view-components-home-HomeGallery:cases.*.image':['首頁案例卡片圖片','顯示在首頁「設計案例」輪播卡片。'],
  'data-kitchenSeries:KITCHEN_SERIES_PAGES.*.finishes.*.image':['門板色卡圖片','品牌系列內頁「板材顏色選擇」的色卡。'],
  'data-kitchenSeries:KITCHEN_SERIES_PAGES.*.equipment.*.image':['推薦廚電圖片','品牌系列內頁「廚房電器推薦」的商品圖片。'],
- 'data-kitchenSeries:KITCHEN_SERIES_PAGES.*.cases.*.image':['風格廚房案例圖片','品牌系列內頁「風格廚房實例」的案例卡片。'],
+ 'data-kitchenSeries:KITCHEN_SERIES_PAGES.*.cases.*.image':['案例圖片','品牌系列內頁「風格廚房實例」的案例卡片。'],
  'data-kitchenSystemCabinet:systemCabinetMaterials.columns':['板材種類（表格上方）','由左至右排列各板材名稱；下方比較內容依相同順序對應。'],
  'data-kitchenSystemCabinet:systemCabinetMaterials.columns.*':['板材名稱（表格上方）','顯示於比較表上方，例如塑合板、木芯板。'],
  'data-kitchenSystemCabinet:systemCabinetMaterials.rows':['比較項目（表格各列）','各列比較基材、優點、缺點或用途。'],
