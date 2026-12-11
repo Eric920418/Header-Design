@@ -3,7 +3,7 @@ import {articleUrlSchema} from './article-urls.mjs'
 import {articleTablesSchema} from './article-tables.mjs'
 import {fieldLocationPresentation} from './field-locations.mjs'
 import {isRetiredNewsCategoryField,newsOverviewSchema} from './news-categories.mjs'
-import {auxiliaryFieldLabel,imageDescriptionTitle,imageDescriptionHelp} from './auxiliary-labels.mjs'
+import {auxiliaryFieldLabel,auxiliarySettingsFieldLabel,imageDescriptionTitle,imageDescriptionHelp,videoCoverDescriptionHelp} from './auxiliary-labels.mjs'
 import {builderCommonSchema,builderCommonField} from './builder-common.mjs'
 import {builderBrandsSchema,builderBrandHeadingDocument,builderBrandHeadingFields,isBuilderBrandHeading} from './builder-brands.mjs'
 import {franchiseNewsSchema,franchiseNewsDocument,franchiseNewsHeadingFields} from './franchise-news-headings.mjs'
@@ -360,6 +360,9 @@ export function editingSchema(schema,resourceId,path=''){
   result.positionLegacyLabel ||= result.label
   Object.assign(result,readingField('圖片',label),{imageReading:true})
  }
+ if(resourceId==='site-visuals'&&path==='images.asset_10b5a86c')Object.assign(result,{mediaButtonLabel:'更換影片封面',mediaPickerTitle:'選擇影片封面'})
+ if(resourceId==='view-components-home-HomeWhatWeDo'&&path==='copy.field10')Object.assign(result,{advanced:false,inlineReading:true,inlineAfter:'site-visuals:images.asset_10b5a86c',inlineHelp:true,help:videoCoverDescriptionHelp})
+ if(result.readingGroup&&!result.imageReading)result.label=auxiliarySettingsFieldLabel(result.readingGroup,result.label)
  if(schema.format==='youtube')result.label='YouTube 影片連結'
  if(result.label){const label=auxiliaryFieldLabel(headingFieldLabel(result.label));if(label!==result.label){result.positionLegacyLabel ||= result.label;result.label=label}}
  if(resourceId==='site-visuals'&&path==='brandVideoId')Object.assign(result,{label:'YouTube 影片連結',advanced:true,disclosureTitle:'首頁舊版影片（保留資料）',help:'目前首頁使用影片檔案；此欄保留舊設定，不會取代目前播放的影片。'})
