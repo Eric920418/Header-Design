@@ -16,6 +16,7 @@ export function auxiliarySettingsTitle(group,image=false){
  return groupName(group)+'無障礙設定（進階）'
 }
 const imageSubjects={
+ '加盟介紹輪播圖':'上下排圖片',
  '品牌承諾導覽卡片':'圖片',
  '品牌優勢':'圖片',
  '品牌館照片':'內容',
