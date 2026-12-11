@@ -4,6 +4,7 @@ import {builderCommonField} from './builder-common.mjs'
 import {builderBrandHeadingDocument,isBuilderBrandHeading,builderBrandHeadingAnchor} from './builder-brands.mjs'
 import {franchiseNewsDocument,isFranchiseNewsHeading,franchiseNewsAnchor} from './franchise-news-headings.mjs'
 import {franchiseFaqDocument,isFranchiseFaqHeading,franchiseFaqAnchor} from './franchise-faq.mjs'
+import {franchiseInvitationImagePath} from './positions.mjs'
 import {franchiseSupportAnchor} from './franchise-support.mjs'
 import {franchiseMarketingDocument,isFranchiseMarketingHeading,franchiseMarketingAnchor} from './franchise-marketing.mjs'
 import {franchiseInvitationDocument,franchiseInvitationAnchor} from './franchise-invitation.mjs'
@@ -43,14 +44,18 @@ const visuals = {
  'images.asset_d0922f9d': [franchise, builders],
  'images.asset_82b9dd3e': [franchise, target('加盟申請', '/franchising/form'), target('加盟資料下載', '/franchising/download')],
  'images.asset_38bb39f2': [franchise],
- 'images.asset_b3dcb152': [franchise],
+ [franchiseInvitationImagePath]: [target('加盟介紹 → 加盟邀請橫幅背景', '/franchising/intro#franchise-conversion-title')],
  'images.asset_1795db00': [target('加盟介紹 → 總部支援背景','/franchising/intro#franchise-support')],
  'images.asset_98d304fd': [target('一般廚房知識文章 → 頁首背景', '/knowledge/design/kitchen-outlet-planning')],
- 'images.asset_44761f00': [target('服務流程 → 頁首背景', '/service-process'), target('最新消息內頁 → 頁首背景', '/news/latest')],
+ 'images.asset_44761f00': [
+  target('服務流程 → 頁首背景', '/service-process#service-page-title'),
+  target('關於我們 → 頁首背景', '/about/introduce#about-us-page-title'),
+  target('最新消息內頁 → 頁首背景', resourceGuide('view-pages-news-latest-slug-').href.split('#')[0]+'#article-breadcrumb'),
+ ],
  'images.asset_9b0c0f62': [target('所有官網頁面 → 頁尾背景', '/#footer-navigation')],
  'images.asset_73c853de': [target('首頁 → 廚房產品背景', '/#services-heading')],
- 'images.asset_809f4bbe': [target('品牌優勢 → 頁首背景', '/about/advantage')],
- 'images.asset_daa09d8d': [pavilion],
+ 'images.asset_809f4bbe': [target('品牌優勢 → 桌機頁首背景', '/about/advantage#brand-h8-title')],
+ 'images.asset_daa09d8d': [target('集團品牌館 → 影片播放卡片封面', '/about/exhibition#pavilion-hero-title')],
 }
 
 export function fieldImpacts({ documentId, path = '', category, slug, rowId, blockHref }, context = {}, previous, next) {

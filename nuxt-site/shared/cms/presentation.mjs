@@ -49,7 +49,7 @@ const guides={
  'news-articles':{title:'消息、活動與影音文章',location:['優惠消息','文章列表與內頁','標題、封面與內文'],href:'/news',visual:'article',summary:'同一篇文章的列表資訊與內文在此一起管理。加盟頁只引用指定的加盟文章。',impacts:[target('優惠消息總覽 → 文章列表','/news'),target('最新消息 → 列表及全部文章內頁','/news/latest'),target('優惠活動 → 列表及全部活動內頁','/news/activities'),target('媒體影音 → 列表及全部影片內頁','/news/video'),target('加盟介紹 → 指定的最新加盟消息','/franchising/intro#franchise-news')],related:['view-pages-news-index','view-pages-news-latest-index','view-pages-news-activities-index','view-pages-news-video-index']},
  'knowledge-articles':{title:'廚房知識文章',location:['廚房裝修指南','文章列表與內頁','標題、封面與內文'],href:'/knowledge',visual:'article',summary:'管理知識文章列表資訊與一般文章內文。系統櫃的詳細內文使用專題編輯入口。',impacts:[target('廚房裝修指南 → 全部文章卡片','/knowledge'),target('知識文章內頁 → 文章資訊、內文與相關文章','/knowledge/design/kitchen-outlet-planning'),target('系統櫃專題 → 文章標題、摘要與相關文章','/knowledge/design/systemcabinet')],related:['data-kitchenSystemCabinet','view-pages-knowledge-index','view-pages-knowledge-design-slug-']},
  'custom-cases':{title:'自建設計案例',location:['設計案例','設計靈感','新增案例與內文'],href:'/design-inspiration',visual:'article',summary:'新增獨立設計案例，管理圖片、說明、型式與風格；會與來源案例一起出現在搜尋結果。',impacts:[target('設計靈感 → 案例列表、篩選與搜尋','/design-inspiration'),target('設計靈感 → 自建案例內頁','/design-inspiration')],related:['view-pages-design-inspiration-index','view-pages-design-inspiration-id-']},
- 'site-visuals':{title:'全站共用背景與影片',location:['全站設定','共用視覺素材','背景圖片與影片'],href:'/#brand-promise',visual:'page',summary:'共用背景可能被多個頁面使用，替換前請確認下列範圍；各頁獨立圖片仍在對應項目中編輯。',impacts:[target('首頁 → 品牌承諾影片封面與影片','/#brand-promise'),target('服務流程 → 品牌影片','/service-process'),target('集團品牌館 → 主視覺品牌影片','/about/exhibition'),target('加盟介紹 → 加盟影片與背景裝飾','/franchising/intro'),target('消息、案例、知識、型錄及商品頁 → 共用主視覺背景','/news'),target('建商、加盟及品牌優勢頁 → 共用背景圖片','/builders')],related:['view-components-home-HomeWhatWeDo','view-pages-service-process','view-pages-franchising-intro']},
+ 'site-visuals':{title:'全站共用背景與影片',location:['全站設定','共用視覺素材','背景圖片與影片'],href:'/#brand-promise',visual:'page',summary:'共用背景可能被多個頁面使用，替換前請確認下列範圍；各頁獨立圖片仍在對應項目中編輯。',impacts:[target('首頁 → 品牌承諾影片封面與影片','/#brand-promise'),target('服務流程 → 品牌影片','/service-process'),target('集團品牌館 → 主視覺品牌影片','/about/exhibition'),target('加盟介紹 → 加盟影片與區塊背景','/franchising/intro'),target('消息、案例、知識、型錄及商品頁 → 共用主視覺背景','/news'),target('關於我們 → 台中品牌館頁首背景','/about/introduce#about-us-page-title'),target('品牌優勢 → 桌機頁首背景','/about/advantage#brand-h8-title')],related:['view-components-home-HomeWhatWeDo','view-pages-service-process','view-pages-franchising-intro']},
 }
 
 const home=[
@@ -124,7 +124,11 @@ const labels={
  FRANCHISE_FORM_URL:'站內加盟申請連結',FRANCHISE_OFFICIAL_FORM_URL:'原官網加盟申請連結',FRANCHISE_BROCHURE_URL:'加盟型錄 PDF 連結',BUILDER_APPOINTMENT_HASH:'建商預約區連結',brandHistory:'品牌沿革',brandValues:'品牌承諾內容',brandIdentities:'品牌識別圖片',brandFamilies:'家庭情境圖文',brandBenefits:'品牌優勢圖文',brandAdvantageFaqGroups:'品牌優勢常見問題',brandPavilions:'品牌館資料',pavilionNotice:'品牌館注意事項',serviceSteps:'服務步驟',faqGroups:'常見問題分類',franchiseAdvantages:'加盟優勢圖文',franchiseTestimonials:'加盟夥伴分享',franchiseMarketingStories:'品牌行銷案例',franchiseProcessSteps:'加盟流程',franchiseQualifications:'加盟資格與條件',franchiseSupportHighlights:'總部支援內容',franchiseFaqItems:'加盟常見問題',builderPartners:'合作夥伴標誌',builderProjectCards:'建商合作案例',systemCabinetImportance:'系統櫃材質重點',systemCabinetMaterials:'材質比較表',systemCabinetSelectionSteps:'材質挑選步驟',systemCabinetCaseStudies:'系統櫃推薦案例',sakura:'櫻花品牌介紹',svago:'義大利 SVAGO 品牌介紹',teka:'德國 TEKA 品牌介紹',
  北部:'北部縣市',中部:'中部縣市',南部:'南部縣市',東部:'東部縣市',離島:'離島縣市',
 }
-const assetLabels={asset_7692def0:'多頁共用・松竹門市主視覺背景',asset_7a7fece6:'加盟／建商・建築裝飾背景',asset_39582b0b:'加盟／建商・圖文區裝飾背景',asset_18ed1982:'建商・實力區裝飾背景',asset_52e702e4:'加盟／建商・服務區裝飾背景',asset_d0922f9d:'加盟／建商・聯繫區裝飾背景',asset_82b9dd3e:'加盟・介紹與申請區背景',asset_38bb39f2:'品牌承諾・設計線稿背景',asset_b3dcb152:'加盟・轉換區廚房背景',asset_1795db00:'加盟・總部支援區背景',asset_98d304fd:'知識文章・麵包屑背景',asset_44761f00:'服務流程・品牌館主視覺背景',asset_9b0c0f62:'全站・廚房裝飾背景',asset_73c853de:'廚電品牌・區塊背景',asset_809f4bbe:'品牌優勢・情境背景',asset_daa09d8d:'品牌館・影片封面背景',asset_10b5a86c:'首頁品牌承諾・影片封面'}
+const assetLabels={asset_7692def0:'松竹門市主視覺背景',asset_7a7fece6:'加盟／建商・建築裝飾背景',asset_39582b0b:'加盟／建商・圖文區裝飾背景',asset_18ed1982:'建商・實力區裝飾背景',asset_52e702e4:'加盟／建商・服務區裝飾背景',asset_d0922f9d:'加盟／建商・聯繫區裝飾背景',asset_82b9dd3e:'加盟・介紹與申請區背景',asset_38bb39f2:'品牌承諾・設計線稿背景',asset_b3dcb152:'加盟邀請橫幅背景',asset_1795db00:'加盟・總部支援區背景',asset_98d304fd:'知識文章・麵包屑背景',asset_44761f00:'台中品牌館主視覺背景',asset_9b0c0f62:'全站・廚房裝飾背景',asset_73c853de:'廚電品牌・區塊背景',asset_809f4bbe:'品牌優勢桌機頁首背景',asset_daa09d8d:'品牌館影片封面',asset_10b5a86c:'首頁品牌承諾・影片封面'}
+const fixedVisualImages=new Set([
+ 'asset_7a7fece6','asset_39582b0b','asset_18ed1982','asset_52e702e4','asset_d0922f9d',
+ 'asset_82b9dd3e','asset_38bb39f2','asset_98d304fd','asset_9b0c0f62','asset_73c853de',
+].map(key=>'images.'+key))
 const inspirationCopy={
  text1:{label:'主視覺標題'},text2:readingField('案例篩選列','篩選區塊名稱'),
  text3:readingField('案例篩選列','型式選單名稱'),text4:readingField('案例篩選列','風格選單名稱'),text5:{label:'篩選按鈕文字'},
@@ -178,7 +182,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(schema.articleSlug)return{label:'自訂文章網址'}
  const normalized=path.replace(/^\./,'').replace(/\.\d+(?=\.|$)/g,'.*'),key=normalized.split('.').at(-1)
  if(['knowledge-articles','news-articles'].includes(resourceId)&&/^items\.\*\.detail\.sections\.\*\.table(?:\.|$)/.test(normalized))return{label:schema.label||'表格列'}
- if(resourceId==='site-visuals'&&normalized==='images.asset_98d304fd')return{hidden:true}
+ if(resourceId==='site-visuals'&&fixedVisualImages.has(normalized))return{hidden:true}
  if(isRetiredNewsCategoryField(resourceId,normalized))return{hidden:true}
  if(resourceId==='view-pages-news-index'&&normalized.startsWith('newsOverviewEntry'))return{label:schema.label,singleLine:schema.singleLine}
  const located=fieldLocationPresentation(resourceId,normalized);if(located)return located
@@ -366,7 +370,7 @@ export function editingSchema(schema,resourceId,path=''){
   result.positionLegacyLabel ||= result.label
   Object.assign(result,readingField('圖片',label),{imageReading:true})
  }
- if(resourceId==='site-visuals'&&path==='images.asset_10b5a86c')Object.assign(result,{mediaButtonLabel:'更換影片封面',mediaPickerTitle:'選擇影片封面'})
+ if(resourceId==='site-visuals'&&['images.asset_10b5a86c','images.asset_daa09d8d'].includes(path))Object.assign(result,{mediaButtonLabel:'更換影片封面',mediaPickerTitle:'選擇影片封面'})
  if(resourceId==='view-components-home-HomeWhatWeDo'&&path==='copy.field10')Object.assign(result,{advanced:false,inlineReading:true,inlineAfter:'site-visuals:images.asset_10b5a86c',inlineHelp:true,help:videoCoverDescriptionHelp})
  if(result.readingGroup&&!result.imageReading)result.label=auxiliarySettingsFieldLabel(result.readingGroup,result.label)
  if(schema.format==='youtube')result.label='YouTube 影片連結'

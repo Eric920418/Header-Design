@@ -13,8 +13,9 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {resourceGuide,resourceSearchText,editingSchema,homeResources} from '../shared/cms/presentation.mjs'
 import {HOME_PROJECT_ID,HOME_SERVICES_ID,HOME_PROMISE_ID,homeProjectHeading,homeServicesHeading,remainingHomeHeadings} from '../shared/cms/home-headings.mjs'
-import {pageBlocks,pageEditors} from '../shared/cms/page-editors.mjs'
+import {pageBlocks,pageEditor,pageEditors} from '../shared/cms/page-editors.mjs'
 import copyFields from '../shared/cms/presentation-copy.json' with {type:'json'}
+import {checkPageBody} from '../server/cms/page-editors.mjs'
 import {documentSchema} from '../shared/cms/document-schema.mjs'
 import {newsBreadcrumb} from '../shared/cms/page-breadcrumbs.mjs'
 import {fieldImpacts} from '../shared/cms/impact-targets.mjs'
@@ -45,13 +46,43 @@ assert.deepEqual(['text2','text3','field4','text5'].map(key=>galleryCopy.fields[
 assert.equal(Object.keys(galleryCopy.fields)[Object.keys(galleryCopy.fields).indexOf('text5')+1],'field4')
 const blocks=pageEditors.flatMap(page=>pageBlocks(page,seed))
 const visualSource=seed.find(d=>d.id==='site-visuals'),visualBefore=JSON.stringify(visualSource)
-assert(editingSchema(visualSource.schema,'site-visuals').fields.images.fields.asset_98d304fd.hidden,'Retired breadcrumb background must not be editable')
-assert(!blocks.some(b=>b.fields.some(f=>f.documentId==='site-visuals'&&f.path==='images.asset_98d304fd')),'Retired background must not appear in editor fields or position previews')
-assert.deepEqual(blocks.find(b=>b.id==='visuals:品牌與服務背景').fields.map(f=>f.path),['images.asset_44761f00','images.asset_9b0c0f62','images.asset_73c853de','images.asset_809f4bbe','images.asset_daa09d8d'],'Keep the other five backgrounds in their original order')
-assert.equal(JSON.stringify(visualSource),visualBefore,'Retiring an editor field must preserve the stored schema and original image value')
+const visualsPage=pageEditor('visuals'),franchisePage=pageEditor('franchise')
+const visualsBlocks=pageBlocks(visualsPage,seed),visualEditSchema=editingSchema(visualSource.schema,'site-visuals')
+assert.deepEqual(visualsBlocks.map(b=>b.name),['共用主視覺背景','首頁品牌影片','加盟夥伴影片','品牌館影片','服務介紹影片'])
+const rootFields=visualsBlocks[0].fields
+assert.deepEqual(rootFields.map(f=>[f.path,f.schema.sharedSetting.href]),[
+ ['images.asset_7692def0','/news#news-page-title'],
+ ['images.asset_44761f00','/service-process#service-page-title'],
+ ['images.asset_809f4bbe','/about/advantage#brand-h8-title'],
+])
+assert.equal(visualsBlocks[0].href,'/news#news-page-title')
+assert.match(rootFields[1].schema.help,/關於我們.*服務流程.*最新消息文章內頁/)
+assert.match(rootFields[2].schema.help,/桌機/)
+assert.deepEqual(blocks.find(b=>b.id==='service:主視覺標題').heroEditing.block,visualsBlocks[0].id)
+assert.deepEqual(fieldImpacts({documentId:visualSource.id,path:'images.asset_44761f00'}).map(target=>target.href),[
+ '/service-process#service-page-title','/about/introduce#about-us-page-title','/news/latest/kaohsiung_opening#article-breadcrumb',
+])
+const visualSchema=documentSchema(visualSource.id,visualSource.schema)
+const updateImage=key=>({...visualSource.data,images:{...visualSource.data.images,[key]:'/example-test-image.webp'}})
+for(const key of ['asset_7a7fece6','asset_39582b0b','asset_18ed1982','asset_52e702e4','asset_d0922f9d','asset_82b9dd3e','asset_38bb39f2','asset_98d304fd','asset_9b0c0f62','asset_73c853de']){
+ assert(visualEditSchema.fields.images.fields[key].hidden,key)
+ assert(!blocks.some(b=>b.fields.some(f=>f.documentId===visualSource.id&&f.path==='images.'+key)),key)
+ assert.throws(()=>checkPageBody(visualsPage,visualSource.id,visualSource.data,updateImage(key),visualSchema),/頁面以外/)
+}
+for(const [key,section] of [['asset_b3dcb152','加盟邀請'],['asset_1795db00','總部支援']]){
+ assert(blocks.find(b=>b.id==='franchise:'+section).fields.some(f=>f.documentId===visualSource.id&&f.path==='images.'+key))
+ assert.doesNotThrow(()=>checkPageBody(franchisePage,visualSource.id,visualSource.data,updateImage(key),visualSchema))
+ assert.throws(()=>checkPageBody(visualsPage,visualSource.id,visualSource.data,updateImage(key),visualSchema),/頁面以外/)
+}
+for(const [key,section] of [['asset_7692def0','共用主視覺背景'],['asset_44761f00','共用主視覺背景'],['asset_809f4bbe','共用主視覺背景'],['asset_daa09d8d','品牌館影片']]){
+ assert(visualsBlocks.find(b=>b.name===section).fields.some(f=>f.path==='images.'+key))
+ assert.doesNotThrow(()=>checkPageBody(visualsPage,visualSource.id,visualSource.data,updateImage(key),visualSchema))
+}
+assert.equal(JSON.stringify(visualSource),visualBefore,'Editor changes must preserve stored schema and image values')
+console.log('PASS shared hero image destinations, fixed decorations, scoped banner and video cover editing, and preserved original data')
 for(const field of blocks.flatMap(block=>block.fields)){
  if(!/替代文字/.test(copyFields[field.documentId]?.[field.path]?.label||''))continue
- assert(field.schema.imageReading&&field.schema.advanced,field.documentId+':'+field.path)
+ assert(field.schema.imageReading&&(field.schema.advanced||field.schema.inlineReading),field.documentId+':'+field.path)
  assert.match(field.label,/替代文字/)
  assert.match(field.searchTerms,/圖片說明/)
 }

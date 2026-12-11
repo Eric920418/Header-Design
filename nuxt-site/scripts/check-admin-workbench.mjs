@@ -1338,7 +1338,7 @@ assert.equal(JSON.stringify(docs),advantagesSnapshot)
 console.log('PASS four canonical advantage heading labels, preserved original fallbacks, isolated valid edits, six stable card locations, shared metadata and unchanged source')
 
 const invitation=franchise.find(b=>b.id==='franchise:加盟邀請'),invitationDoc=docs.find(d=>d.id==='view-pages-franchising-intro'),formDoc=docs.find(d=>d.id==='data-franchise'),invitationSnapshot=JSON.stringify(docs)
-assert.deepEqual(invitation.fields.filter(f=>!f.schema.advanced).map(f=>f.path),['copy.text32','copy.invitationEnglishTitle','copy.text35','copy.text36','FRANCHISE_FORM_URL'],'Invitation controls must follow the actual banner order')
+assert.deepEqual(invitation.fields.filter(f=>!f.schema.advanced).map(f=>f.path),['copy.text32','copy.invitationEnglishTitle','copy.text35','copy.text36','FRANCHISE_FORM_URL','images.asset_b3dcb152'],'Invitation controls keep the original banner order and include the background image')
 assert.equal(invitation.kind,'franchise-invitation');assert(!invitation.fields.some(f=>['copy.text33','copy.text34'].includes(f.path)))
 const unified=invitation.fields.find(f=>f.path==='copy.invitationEnglishTitle');assert.equal(unified.label,'區塊英文主標題')
 assert.equal(pageFieldValue(previewBodies,unified),invitationDoc.body.copy.text33+invitationDoc.body.copy.text34)

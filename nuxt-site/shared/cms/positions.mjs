@@ -36,6 +36,7 @@ export const franchiseDownloadSettings=[
  {name:'頁面底部返回按鈕',help:'頁面最下方的返回按鈕文字與去向',fields:['copy.text23','copy.field22'],anchor:'franchise-download-back'},
 ]
 export const franchiseSupportImagePath='images.asset_1795db00'
+export const franchiseInvitationImagePath='images.asset_b3dcb152'
 export const franchiseSupportImageFallback='/section-6/franchise/hero-store.jpg'
 export const franchiseMarqueeRows=[
  {label:'上排輪播圖片',image:'copy.field18',alt:'copy.field19',loop:'copy.field20'},
@@ -154,6 +155,21 @@ export const positionField=(id,path)=>fields.get(id+':'+path)
 const section=(name,hint,kind='text',anchor='',image)=>({name,hint,kind,anchor,image})
 const commonHero=['site-visuals','images.asset_7692def0']
 const taichungHero=['site-visuals','images.asset_44761f00']
+const pavilionVideoCover='images.asset_daa09d8d'
+const sharedHeroBackground='共用主視覺背景'
+export const sharedHeroImages={
+ 'images.asset_7692def0':{href:'/news#news-page-title',location:'消息、案例、知識與型錄頁首',scope:'優惠消息、優惠活動、最新消息列表、媒體影音、設計靈感、案例門市、門市案例、廚房裝修指南與系統櫃專題、品牌系列型錄、廚房商品型錄、建商專區型錄及廚電商品頁'},
+ 'images.asset_44761f00':{href:'/service-process#service-page-title',location:'頁首背景',scope:'關於我們、服務流程與最新消息文章內頁共用'},
+ 'images.asset_809f4bbe':{href:'/about/advantage#brand-h8-title',location:'品牌優勢 → 頁首背景',scope:'此背景顯示於桌機版'},
+}
+const visualVideoGroups={
+ 'images.asset_10b5a86c':'首頁品牌影片',
+ brandVideoId:'首頁品牌影片',brandVideoSrc:'首頁品牌影片',
+ franchiseVideoId:'加盟夥伴影片',pavilionVideoId:'品牌館影片',
+ [pavilionVideoCover]:'品牌館影片',
+ serviceVideoSrc:'服務介紹影片',serviceVideoCover:'服務介紹影片',
+}
+export const sharedVisualFields=[...Object.keys(sharedHeroImages),...Object.keys(visualVideoGroups)]
 export const pagePositions={
  home:{hero:['view-components-home-HomeHero','slides.0.image'],sections:[section('首頁輪播圖片','首頁圖片、標題與連結','hero','hero-title'),section('品牌系列','首頁系列卡片與區塊介紹','cards','kitchen-series'),section('設計風格圖片','風格圖示、廚房圖片與連結','cards','home-styles'),section('廚房產品','品牌產品圖片與介紹','cards','services-heading'),section('集團品牌標誌','品牌標誌與前往頁面','logos','brand-logos'),section('設計案例','首頁輪播案例與更多按鈕','cards','gallery-heading'),section('品牌承諾','品牌介紹、影片封面與連結','home-promise','brand-promise',['site-visuals','images.asset_10b5a86c']),section('全台門市據點','門市地圖、聯絡資料與查詢','map','contact')]},
  series:{hero:['data-kitchenSeries','KITCHEN_SERIES_PAGES.0.heroSlides'],sections:[
@@ -225,14 +241,14 @@ export const pagePositions={
   {...section(manager,'新增、搜尋與編輯'+label+'文章','cards',prefix+'-list-title'),aliases:category==='activities'?['news-activities:活動管理','news-activities:消息列表']:['news-video:消息列表','news-video:文章管理']},
   {...section('頁面共用設定','文章上方分類標籤與底部分類導覽的按鈕文字及連結','news-shared'),aliases:['news-'+category+':文章旁的分類選單']},
  ]}])),
- about:{hero:'/section-5/brand-pavilion/pavilion-taichung.jpg',sections:[section('品牌歷程','年份、沿革照片與品牌故事','timeline','about-services-title'),section('品牌承諾','介紹內容與情境圖片','cards','about-values-title'),section('專屬品牌識別','品牌銘板與識別圖片','logos','about-identity-title')]},
+ about:{hero:taichungHero,sections:[section('品牌歷程','年份、沿革照片與品牌故事','timeline','about-services-title'),section('品牌承諾','介紹內容與情境圖片','cards','about-values-title'),section('專屬品牌識別','品牌銘板與識別圖片','logos','about-identity-title')]},
  advantage:{hero:'/section-5/brand-advantage/banner.jpg',sections:[section('家庭情境','家庭情境照片、標題與介紹','cards','brand-family-title'),section('品牌優勢','優勢內容與對應圖片','cards'),section('品牌優勢問答','頁面下方的品牌常見問題','faq','brand-advantage-faq-title')]},
  pavilions:{hero:'/section-5/brand-pavilion/banner.jpg',sections:[section('品牌館影片','頁面最上方的品牌影片','video','pavilion-hero-title'),section('品牌館空間介紹','空間介紹與左右兩張照片','cards','pavilion-fundamentals-title'),section('品牌館地址與時間','館別照片、聯絡資訊與預約按鈕','stores','pavilion-gallery-title'),section('參觀注意事項','頁面下方的注意事項','article','pavilion-styles-title')]},
  franchise:{hero:[franchiseMarqueeDocument,'copy.field1'],sections:[
   {...section('主視覺標題','加盟介紹、門市大圖與申請入口','hero','franchise-page-title'),aliases:['franchise:頁面最上方']},
   section('加盟夥伴真實分享','區塊標題、共用影片與人物分享','franchise-partners','franchise-story-title'),
   {...section('加盟介紹輪播圖','更換官網上下兩排的循環照片','franchise-marquee','franchise-intro-marquee'),aliases:['franchise:品牌成果圖片']},
-  section('專業品牌實力','區塊標題、介紹與六項優勢卡片','franchise-advantages','franchise-advantage-title'),section('加盟邀請','橫幅標題、介紹與共用加盟按鈕','franchise-invitation','franchise-conversion-title',['site-visuals','images.asset_b3dcb152']),
+  section('專業品牌實力','區塊標題、介紹與六項優勢卡片','franchise-advantages','franchise-advantage-title'),section('加盟邀請','橫幅背景、標題、介紹與共用加盟按鈕','franchise-invitation','franchise-conversion-title',['site-visuals',franchiseInvitationImagePath]),
   {...section('品牌信賴','區塊標題、介紹與文章清單','franchise-marketing','franchise-marketing-title'),aliases:['franchise:品牌信賴與行銷']},
   section('加盟流程與辦法','七步驟流程圖與圖片說明','steps','franchise-process-title'),section('加盟資格與條件','資格條件與申請準備','text'),section('總部支援','支援項目、背景圖片與申請按鈕','franchise-support','franchise-support',['site-visuals',franchiseSupportImagePath]),{...section('了解加盟資訊','加盟問答與旁邊的資料封面','franchise-faq','franchise-faq-title',[franchiseMarqueeDocument,'copy.field53']),aliases:['franchise:加盟常見問題']},{...section('加盟資料下載入口','加盟介紹問答旁的封面、標題與連結','catalogue','franchise-faq-title'),aliases:['franchise:加盟資料下載']},section('最新加盟資訊','編輯官網此區的文章、小標及查看更多按鈕','franchise-news','franchise-news-title')]},
  'franchise-form':{hero:['site-visuals','images.asset_82b9dd3e'],sections:[
@@ -271,7 +287,13 @@ export const pagePositions={
   section('手機選單文字','手機選單的分類與提示','navigation'),
  ]},
  footer:{sections:[section('網站地圖與隱私權入口','頁尾網站地圖與隱私權連結','footer'),section('數位展板與社群連結','頁尾右側的外部連結與圖示','footer'),section('版權與品牌標誌','頁尾底部版權與品牌標誌','footer')]},
- visuals:{sections:[section('共用主視覺背景','多個列表頁使用的背景圖片','hero'),section('加盟與建商背景','加盟與建商頁的裝飾背景','cards'),section('品牌與服務背景','品牌介紹、服務與知識頁背景','cards'),section('首頁品牌影片','首頁品牌承諾的影片與封面','video'),section('加盟夥伴影片','加盟頁分享影片','video'),section('品牌館影片','集團品牌館的影片','video'),section('服務介紹影片','服務流程的影片與封面','video')]},
+ visuals:{sections:[
+  {...section(sharedHeroBackground,'列表頁及指定內容頁的頁首背景','hero','',commonHero),href:sharedHeroImages[commonHero[1]].href},
+  section('首頁品牌影片','首頁品牌承諾的影片與封面','video'),
+  section('加盟夥伴影片','加盟頁分享影片','video'),
+  {...section('品牌館影片','集團品牌館的影片與播放卡片封面','video','',['site-visuals',pavilionVideoCover]),href:'/about/exhibition#pavilion-hero-title'},
+  section('服務介紹影片','服務流程的影片與封面','video'),
+ ]},
  privacy:{hero:'/services/h6-bg-2.jpg',sections:[section('主視覺設定','隱私權頁首的英文標題','hero','privacy-hero'),section('麵包屑編輯設定','頁首的首頁與目前位置文字','page-breadcrumb','privacy-breadcrumb'),{...section('隱私權條款','頁面標題、修訂日期、公司署名與條款內容','privacy-terms','privacy-terms'),aliases:['privacy:頁面標題與修訂日期']}]},
 }
 
@@ -301,8 +323,8 @@ export function positionGroup(page,id,path){
  if(id==='site-visuals'){
   if(page==='service')return '品牌影片'
   if(page==='pavilions')return '品牌館影片'
-  if(page==='franchise')return path===franchiseSupportImagePath?'總部支援':'加盟夥伴真實分享'
-  if(page==='visuals')return path.startsWith('images.')?(/asset_(?:7a7fece6|39582b0b|18ed1982|52e702e4|d0922f9d|82b9dd3e|b3dcb152|1795db00|38bb39f2)$/.test(path)?'加盟與建商背景':path.endsWith('asset_7692def0')?'共用主視覺背景':path.endsWith('asset_10b5a86c')?'首頁品牌影片':'品牌與服務背景'):({brandVideoId:'首頁品牌影片',brandVideoSrc:'首頁品牌影片',franchiseVideoId:'加盟夥伴影片',pavilionVideoId:'品牌館影片',serviceVideoSrc:'服務介紹影片',serviceVideoCover:'服務介紹影片'})[path]
+  if(page==='franchise')return path===franchiseSupportImagePath?'總部支援':path===franchiseInvitationImagePath?'加盟邀請':'加盟夥伴真實分享'
+  if(page==='visuals')return Object.hasOwn(sharedHeroImages,path)?sharedHeroBackground:visualVideoGroups[path]
  }
  if(page==='builders'&&(id==='data-brandPavilions'||id===builderAppointmentDocument&&isBuilderAppointmentHeading(path)))return '品牌館資訊與預約'
  if(page==='builders'&&id===builderStrengthsDocument&&(path==='strengths'||isBuilderStrengthsCopy(path)))return '智能整合'
@@ -337,18 +359,12 @@ export function positionImage(reference,bodies){
  return Array.isArray(reference)?reference[1].split('.').reduce((value,key)=>value?.[key],bodies[reference[0]]):reference||''
 }
 
-export const sharedHeroImageScopes={
- 'images.asset_7692def0':'優惠消息、優惠活動、最新消息列表、媒體影音、設計靈感、案例門市、門市案例、廚房裝修指南與系統櫃專題、品牌系列型錄、廚房商品型錄、建商專區型錄及廚電商品頁。',
- 'images.asset_44761f00':'服務流程、最新消息文章內頁。',
-}
-// Editor guidance only: keep all source fields, image sharing and legacy block IDs.
 export function heroImageGuidance(block){
  if(!block?.id?.endsWith(':主視覺標題'))return
  const page=block.id.split(':')[0],reference=page==='inspiration'?commonHero:pagePositions[page]?.hero
  if(!Array.isArray(reference))return
  const [documentId,path]=reference,own=block.fields.some(f=>f.documentId===documentId&&f.path===path)
  if(own)return {mode:'page',documentId,path,title:'主視覺設定',description:'這裡可修改本頁主視覺的圖片與文字。只改文字時不必更換圖片；未更換會保留原圖。',scope:'圖片只影響本頁主視覺。'}
- if(documentId!=='site-visuals')return
- const service=path==='images.asset_44761f00'
- return {mode:'shared',documentId,path,title:'主視覺設定',description:'這裡修改本頁標題。背景圖片由多個頁面共用，請從下方入口更換；只改標題時不必換圖。',scope:sharedHeroImageScopes[path],block:service?'visuals:品牌與服務背景':'visuals:共用主視覺背景'}
+ if(documentId!=='site-visuals'||!Object.hasOwn(sharedHeroImages,path))return
+ return {mode:'shared',documentId,path,title:'主視覺設定',description:'這裡修改本頁標題。背景圖片請從下方的共用設定更換；只改標題時不必換圖。',scope:sharedHeroImages[path].scope+'。',block:'visuals:'+sharedHeroBackground}
 }

@@ -23,7 +23,7 @@ import {builderCatalogueDocument,builderCatalogueNoticeFields,isBuilderCatalogue
 import {productCatalogueDocument,productCatalogueFields} from './product-catalogue.mjs'
 import {workspaceFor,firstImage} from './workflow.mjs'
 import {editingSchema,resourceGuide,homeResources,placeDestinations} from './presentation.mjs'
-import {positionGroup,positionField,pagePositions,decoratePosition,heroImageGuidance,sharedHeroImageScopes,franchiseSupportImagePath,storeCaseSharedSections,storeCaseSharedGroup} from './positions.mjs'
+import {positionGroup,positionField,pagePositions,decoratePosition,heroImageGuidance,sharedVisualFields,franchiseInvitationImagePath,franchiseSupportImagePath,storeCaseSharedSections,storeCaseSharedGroup} from './positions.mjs'
 import {franchiseNewsIds,publicContent} from './public-content.mjs'
 
 const view=id=>'view-pages-'+id
@@ -51,7 +51,7 @@ export const pageEditors=[
  page('about','brand','關於我們',[view('about-introduce')],{href:'/about/introduce'}),
  page('advantage','brand','品牌優勢',[view('about-advantage')],{href:'/about/advantage'}),
  page('pavilions','brand','櫻花集團品牌館',[view('about-exhibition')],{href:'/about/exhibition',extra:['site-visuals'],scopes:{'site-visuals':['pavilionVideoId']}}),
- page('franchise','franchise','加盟介紹',[view('franchising-intro')],{href:'/franchising/intro',extra:['site-visuals','news-articles'],scopes:{'site-visuals':['franchiseVideoId',franchiseSupportImagePath],'news-articles':['items']}}),
+ page('franchise','franchise','加盟介紹',[view('franchising-intro')],{href:'/franchising/intro',extra:['site-visuals','news-articles'],scopes:{'site-visuals':['franchiseVideoId',franchiseSupportImagePath,franchiseInvitationImagePath],'news-articles':['items']}}),
  page('franchise-form','franchise','加盟申請表單',[view('franchising-form')],{href:'/franchising/form'}),
  page('franchise-download','franchise','加盟資料下載',[view('franchising-download')],{href:'/franchising/download',extra:['data-franchise'],scopes:{'data-franchise':['FRANCHISE_BROCHURE_URL']}}),
  page('builders','builders','建商專區首頁',[view('builders-index')],{href:'/builders',extra:['data-brandPavilions'],scopes:{'data-brandPavilions':['brandPavilions']}}),
@@ -59,7 +59,7 @@ export const pageEditors=[
  page('builder-catalogues','builders','建商專區型錄',[view('builders-catalogues')],{href:'/builders/catalogues'}),
  page('menu','shared','網站選單',['view-components-SiteHeader'],{href:'/'}),
  page('footer','shared','網站頁尾',['view-components-SiteFooter'],{href:'/#footer-navigation'}),
- page('visuals','shared','共用背景與影片',['site-visuals'],{href:'/'}),
+ page('visuals','shared','共用背景與影片',['site-visuals'],{href:'/',scopes:{'site-visuals':sharedVisualFields}}),
  page('privacy','shared','隱私權政策',[view('privacy')],{href:'/privacy'}),
 ].map(p=>{
  const ids=[...new Set([...p.ids,...p.extra||[]])]
@@ -294,12 +294,11 @@ export function pageBlocks(p,documents){
    const cleanLabel=auxiliaryFieldLabel((s.destination||s.imageReading||s.readingGroup||s.linkCaption||builderCommonField(d.id,path)?s.label:location?.label)||(displaySettings?(resourceGuide(d.id)?.tabTitle||resourceGuide(d.id)?.location[0]||p.name)+'的顯示與搜尋設定':(s.label||'內容').replace(/^.*?・/,'')))
    const labels=s=>[s.label||'',s.positionLegacyLabel||'',s.readingGroup?'朗讀 輔助閱讀 螢幕閱讀器':'',s.imageReading?'圖片說明 圖片替代文字':'',...(s.destination?[s.help]:[]),...Object.values(s.fields||{}).flatMap(labels),...(s.item?labels(s.item):[])]
    const newsList=d.id==='news-articles'&&(p.id==='franchise'?{newsOverview:true,rowIds:franchiseNewsIds}:p.category?{rowFilter:{path:'summary.category',value:p.category},newCategory:p.category,...(p.id==='news-latest'?{newsOverview:true}:{})}:{newsOverview:true,newCategory:'latest'})
-   block.fields.push({documentId:d.id,path,label:cleanLabel,...(formGroup?{formGroup}:{}),searchTerms:labels(s).join(' '),schema:{...s,label:cleanLabel,...(d.id===builderCatalogueDocument&&path==='copy.previewButtonText'?{placeholder:builderCataloguePreviewPlaceholder(d.body||d.data)}:{}),...(d.id==='site-visuals'&&sharedHeroImageScopes[path]?{help:[s.help,'更換共用圖片會影響：'+sharedHeroImageScopes[path]+' 不需要更換時，保留原圖即可。'].filter(Boolean).join(' ')}:{}),...(location?{singleLine:location.singleLine}:{}),...(location?.readingGroup?{advanced:true,readingGroup:location.readingGroup,help:location.help}:{}),...newsList}})
+   block.fields.push({documentId:d.id,path,label:cleanLabel,...(formGroup?{formGroup}:{}),searchTerms:labels(s).join(' '),schema:{...s,label:cleanLabel,...(d.id===builderCatalogueDocument&&path==='copy.previewButtonText'?{placeholder:builderCataloguePreviewPlaceholder(d.body||d.data)}:{}),...(location?{singleLine:location.singleLine}:{}),...(location?.readingGroup?{advanced:true,readingGroup:location.readingGroup,help:location.help}:{}),...newsList}})
   }
   if(p.scopes?.[d.id]){for(const path of p.scopes[d.id]){const s=path.split('.').reduce((s,key)=>s?.fields?.[key],schema);if(s)add(path,s)}continue}
   for(const[key,s]of Object.entries(schema.fields||{})){
    if(key==='copy')for(const[k,v]of Object.entries(s.fields||{}))add('copy.'+k,v)
-   else if(p.id==='visuals'&&key==='images')for(const[k,v]of Object.entries(s.fields||{}))add('images.'+k,v)
    else if(d.id==='data-productBrands')for(const[k,v]of Object.entries(s.fields?.[p.brand]?.fields||{}))add(key+'.'+p.brand+'.'+k,v)
    else add(key,s)
   }
