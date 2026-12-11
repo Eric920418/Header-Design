@@ -182,6 +182,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(isRetiredNewsCategoryField(resourceId,normalized))return{hidden:true}
  if(resourceId==='view-pages-news-index'&&normalized.startsWith('newsOverviewEntry'))return{label:schema.label,singleLine:schema.singleLine}
  const located=fieldLocationPresentation(resourceId,normalized);if(located)return located
+ if(resourceId==='data-kitchenSystemCabinet'&&normalized==='systemCabinetImportance')return{label:'段落文字'}
  if(resourceId==='view-pages-knowledge-design-systemcabinet'&&normalized.startsWith('articleSections'))return{label:schema.label}
  if(resourceId===knowledgeListDocument&&isKnowledgeListSelection(normalized))return{label:schema.label}
  if(resourceId===knowledgeListDocument&&isKnowledgeListHeading(normalized))return{label:schema.label,singleLine:schema.singleLine}
