@@ -275,6 +275,7 @@ const catalogueFields=computed(()=>active.value?.id==='menu:左側主導覽'&&ca
  ?active.value.fields.filter((f:any)=>desktopCatalogueFields.includes(f.path)):[])
 const seriesMenuFields=computed<any[]>(()=>active.value?.id==='menu:左側主導覽'?active.value.fields.filter((field:any)=>headerSeriesFields.includes(field.path)):[])
 provide('cms-header-series-settings',{fields:seriesMenuFields,value:(field:any)=>pageFieldValue(bodies.value,field),update:(field:any,value:any)=>update(field,value)})
+provide('cms-header-series-cards',computed(()=>pageData.value?.positionPresentation?.seriesCards))
 watch([()=>route.query,()=>bodies.value[headerId]?.leftNav],()=>{if(props.id!=='menu')return;const query=headerSeriesEditorTarget(route.query,bodies.value[headerId]);if(query)void router.replace({query})},{immediate:true})
 const commonFields=computed<any[]>(()=>{
  const body=bodies.value[franchiseMarqueeDocument]

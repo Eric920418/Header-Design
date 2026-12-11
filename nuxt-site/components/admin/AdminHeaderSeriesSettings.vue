@@ -12,7 +12,7 @@ function value(field:any){return props.sharedName!==undefined&&headerSeriesTitle
 <template>
  <section v-if="settings" class="cms-header-series-settings" aria-label="品牌系列選單設定">
   <h4>品牌系列選單設定</h4>
-  <p class="cms-field-help">所有品牌系列皆已開放。此處設定選單文字；系列圖片與內容請至「品牌系列」管理。</p>
+  <p class="cms-field-help">此處設定選單標題。可從「品牌圖文選單」逐張開啟共用卡片並編輯圖片、文字與連結。</p>
   <div v-if="sharedName!==undefined" class="cms-field-help"><p>桌機與手機標題共用上方的子選單名稱。</p><button type="button" class="cms-button" @click="emit('use-original-titles')">改用各位置標題</button></div>
   <AdminFields v-for="field in visible" :key="field.path" :model-value="value(field)" :schema="{...field.schema,label:titles[field.path],readOnly:sharedName!==undefined&&headerSeriesTitleFields.includes(field.path)}" :document-id="field.documentId" :path="field.path" @update:model-value="settings.update(field,$event)" />
   <details class="cms-secondary"><summary>歷史提示文字（目前未使用）</summary><p class="cms-field-help">目前所有系列皆已開放，以下舊提示保留原值，不顯示於官網。</p><AdminFields v-for="field in history" :key="field.path" :model-value="settings.value(field)" :schema="{...field.schema,readOnly:true}" :document-id="field.documentId" :path="field.path" /></details>

@@ -41,6 +41,10 @@ function set(key:string,value:any){
  </fieldset>
  <AdminHomeCases v-else-if="schema.editor==='home-cases'" :model-value="modelValue" :schema="schema" :document-id="documentId" :path="path" :label="title" :invalid="!!fieldError" @update:model-value="emit('update:modelValue',$event)" />
  <AdminNavigationChildren v-else-if="schema.editor==='design-submenus'" :model-value="modelValue||[]" :schema="schema" :document-id="documentId" :path="path" @update:model-value="emit('update:modelValue',$event)" />
+ <template v-else-if="schema.editor==='header-series-cards'">
+  <AdminHeaderSeriesCards />
+  <AdminItems v-if="modelValue?.length" :model-value="modelValue" :schema="{...schema,label:'自訂品牌圖文選單'}" :document-id="documentId" :path="path" @update:model-value="emit('update:modelValue',$event)" />
+ </template>
  <AdminParagraphText v-else-if="schema.editor==='paragraph-text'" :model-value="modelValue||[]" :label="title" :readonly="schema.readOnly" :invalid="!!fieldError" :describedby="describedby" @update:model-value="emit('update:modelValue',$event)" />
  <AdminItems v-else-if="schema.type==='array'" :model-value="modelValue||[]" :schema="schema" :document-id="documentId" :path="path" @update:model-value="emit('update:modelValue',$event)" />
  <AdminArticleUrl v-else-if="schema.articleSlug" :model-value="modelValue||''" :prefix="schema.articlePrefix" :readonly="schema.readOnly" :invalid="!!fieldError" :describedby="fieldError?hintId:undefined" @update:model-value="emit('update:modelValue',$event)" />

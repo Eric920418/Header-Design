@@ -5,7 +5,7 @@ import {documentSchema} from '../shared/cms/document-schema.mjs'
 import {editingSchema} from '../shared/cms/presentation.mjs'
 import {validate} from '../server/cms/content.mjs'
 import {checkPageBody} from '../server/cms/page-editors.mjs'
-import {pageEditor,pageBlocks} from '../shared/cms/page-editors.mjs'
+import {pageEditor,pageBlocks,seriesCardEditorLink,seriesCardRedirect} from '../shared/cms/page-editors.mjs'
 import {pageChanges} from '../shared/cms/changes.mjs'
 const doc=JSON.parse(await readFile(new URL('../shared/cms/seed.json',import.meta.url))).find(d=>d.id===headerDocument),snapshot=JSON.stringify(doc),body=doc.data,schema=documentSchema(doc.id,doc.schema),page=pageEditor('menu')
 assert.deepEqual(headerSubmenuSchema(doc.id,schema),schema)
@@ -58,3 +58,13 @@ for(const path of ['copy.text3','copy.text4','copy.text5','copy.text6','copy.tex
 }
 assert.equal(JSON.stringify(doc),snapshot)
 console.log('PASS one series-settings owner, retained source paths, exact redirects with reordered parent, original-title restoration and isolated shared-field writes')
+
+const cardScope='data-kitchenStyles:KITCHEN_STYLES'
+const seriesList=seriesCardEditorLink(undefined,{section:'shared'})
+const card=seriesCardEditorLink('harmony',{section:'shared'})
+assert(!page.ids.includes('data-kitchenStyles'),'Editing the menu must never write shared series drafts')
+assert(pageEditor('home').ids.includes('data-kitchenStyles'))
+assert.deepEqual(seriesList,{path:'/admin/home',query:{section:'shared',returnPath:'/admin/content',sitePage:'home',block:'home:品牌系列'}})
+assert.deepEqual(card,{...seriesList,query:{...seriesList.query,list:cardScope,item:'harmony'}})
+assert.deepEqual(seriesCardRedirect({section:'shared',sitePage:'series',list:cardScope,item:'harmony'}),card)
+console.log('PASS direct links to shared series cards with the homepage as their only editor')

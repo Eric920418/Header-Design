@@ -36,6 +36,14 @@ async function rowPresentation(p){
  }
  return result
 }
+async function menuSeriesCards(){
+ const {recordset:[document]}=await query("SELECT p.body AS published,v.body AS draft FROM cms.Documents d LEFT JOIN cms.Versions p ON p.id=d.publishedId LEFT JOIN cms.Versions v ON v.id=d.draftId WHERE d.id=N'data-kitchenStyles'")
+ const published=JSON.parse(document?.published||'null')?.KITCHEN_STYLES
+ if(!Array.isArray(published))return null
+ const draft=JSON.parse(document?.draft||'null')?.KITCHEN_STYLES||[]
+ const editableSlugs=new Set(draft.map(card=>card.slug))
+ return published.map(({slug,zh,en,image,route,available})=>({slug,zh,en,image,route,available,editable:editableSlugs.has(slug)}))
+}
 async function positionPresentation(p){
  const definition=pagePositions[p.id],ids=[...new Set(['site-visuals',...p.ids,...(p.category?['view-pages-news-index']:[]),...(p.brand?['data-productCatalogues']:[]),...(p.id==='inspiration'?['data-storeCases','custom-cases']:[]),...(definition?.sections||[]).flatMap(s=>Array.isArray(s.image)?[s.image[0]]:[])])]
  const rows=(await query(`SELECT d.id,v.body FROM cms.Documents d JOIN cms.Versions v ON v.id=d.publishedId WHERE d.id IN (${ids.map((_,i)=>'@context'+i).join(',')})`,Object.fromEntries(ids.map((id,i)=>['context'+i,id])))).recordset
@@ -125,7 +133,8 @@ export async function readPageEditor(id){
   const published=d.publishedBody?JSON.parse(d.publishedBody):null,aligned=id.startsWith('catalog-')?await alignSource(id,body):body
   return{id,revision:d.revision,draftId:d.draftId,publishedId:d.publishedId,updatedAt:d.updatedAt,schema:editorSchema(d),body:aligned,publishedBody:published&&id.startsWith('catalog-')?sameContent(body,published)?aligned:await alignSource(id,published):published,versions:history.recordset.filter(v=>v.documentId===id)}
  }))
- const [rowsForDisplay,position]=await Promise.all([rowPresentation(p),positionPresentation(p)]),summary=pageSummary(p,summaries,documents)
+ const [rowsForDisplay,position,seriesCards]=await Promise.all([rowPresentation(p),positionPresentation(p),p.id==='menu'?menuSeriesCards():undefined]),summary=pageSummary(p,summaries,documents)
+ if(p.id==='menu')position.seriesCards=seriesCards
  summary.pending=hasPageChanges(summary.blocks,Object.fromEntries(documents.map(d=>[d.id,d.publishedBody])),Object.fromEntries(documents.map(d=>[d.id,d.body])))
  summary.blocks=summary.blocks.map(b=>{
   if(p.id===storeCasesPageId){

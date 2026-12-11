@@ -91,13 +91,16 @@ export function legacyPageLink(id,query={}){
  const p=legacyPage(id),link=pageEditorLink(p?.id||id,query)
  return{...link,query:{...link.query,legacy:query.part||id,...(query.returnPath?{returnPath:query.returnPath}:{})}}
 }
-export function seriesCardRedirect(query={}){
- const scope='data-kitchenStyles:KITCHEN_STYLES'
- if(query.sitePage!=='series'||!(query.block==='series:首頁與選單系列卡片'||query.legacy==='data-kitchenStyles'||query.list===scope))return
- const {legacy,...params}=query
- const link=pageEditorLink('home',params,'home:品牌系列')
- if(query.list===scope&&typeof query.item==='string')Object.assign(link.query,{list:scope,item:query.item})
+const seriesCardScope='data-kitchenStyles:KITCHEN_STYLES'
+export function seriesCardEditorLink(item,query={}){
+ const link=pageEditorLink('home',query,'home:品牌系列')
+ if(typeof item==='string')Object.assign(link.query,{list:seriesCardScope,item})
  return link
+}
+export function seriesCardRedirect(query={}){
+ if(query.sitePage!=='series'||!(query.block==='series:首頁與選單系列卡片'||query.legacy==='data-kitchenStyles'||query.list===seriesCardScope))return
+ const {legacy,...params}=query
+ return seriesCardEditorLink(query.list===seriesCardScope?query.item:undefined,params)
 }
 export function newsArticleRedirect(query={}){
  const page=query.sitePage,definitions={
