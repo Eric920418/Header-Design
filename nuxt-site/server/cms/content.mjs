@@ -124,7 +124,7 @@ function checkIdentities(previous,next,schema,path='內容'){
  if(schema.type==='object'){for(const [key,field] of Object.entries(schema.fields)){if(field.identity&&previous?.[key]!==undefined&&next?.[key]!==previous[key])fail(400,`${path}.${key} 已發布，不可更改`);if(next?.[key]!==undefined)checkIdentities(previous?.[key],next[key],field,`${path}.${key}`)}}
  else if(schema.type==='array'&&schema.item.type==='object')for(const n of next){const identity=Object.keys(schema.item.fields).find(k=>schema.item.fields[k].identity);const p=identity?previous?.find(x=>x[identity]===n[identity]):undefined;if(p)checkIdentities(p,n,schema.item,path)}
 }
-export async function changeDocument(id,input,user,connection){
+export async function changeDocument(id,input,user,connection,publication){
  if(id.trim().toLowerCase()==='catalog-cases')fail(403,'串接案例請回原系統管理。')
  if(!['save','publish','unpublish','restore'].includes(input.action))fail(400,'未知內容操作')
  if(input.action!=='save'&&user.role!=='admin')fail(403,'僅管理員可發布、下架或還原')
@@ -152,7 +152,12 @@ export async function changeDocument(id,input,user,connection){
  if(published){const previous=JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:published},tx)).recordset[0].body);checkIdentities(previous,body,schema)}
  draft=await version(tx,d,body,schema,user.id)
  }else if(input.action==='publish'){
- if(!draft)fail(400,'請先儲存草稿');const body=JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:draft},tx)).recordset[0].body);await validateEditorialLinks(d.id,body,tx);validate(body,schema)
+ if(!draft)fail(400,'請先儲存草稿')
+ // Only the locked group operation can supply a partial version, never the HTTP payload.
+ const saved=JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:draft},tx)).recordset[0].body)
+ const body=publication??saved
+ await validateEditorialLinks(d.id,body,tx);validate(body,schema)
+ if(publication&&published)checkIdentities(JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:published},tx)).recordset[0].body),body,schema)
  if(d.id===HOME_STORES_ID){const issue=storeLocationIssue(body,true);if(issue)fail(400,issue)}
  if(d.id==='view-components-home-HomeHero'&&body.slides.some(i=>!i.image.trim()))fail(400,'每張輪播都需要桌機圖片；手機圖片可留空以沿用桌機圖')
  if(d.id===HOME_GALLERY_ID)validateGalleryCases(body.cases,await caseLibrary(tx))
@@ -162,7 +167,7 @@ export async function changeDocument(id,input,user,connection){
  await validatePublicationMedia(d.id,body,schema)
  // Validate every local media reference again at publication time.
  for(const mid of mediaIds(body)){const m=(await query('SELECT archived FROM cms.Media WHERE id=@id',{id:mid},tx)).recordset[0];if(!m||m.archived)managedMediaError(d.id,body,schema,mid,undefined,'發布內容包含不存在或封存素材')}
- published=draft
+ published=isDeepStrictEqual(body,saved)?draft:await version(tx,d,body,schema,user.id)
  }else published=null
  await query('UPDATE cms.Documents SET draftId=@draft,publishedId=@published,revision=revision+1,updatedAt=SYSUTCDATETIME() WHERE id=@id',{id,draft,published},tx)
  await audit(user.id,input.action,id,tx);return{revision:d.revision+1,draftId:draft,publishedId:published}

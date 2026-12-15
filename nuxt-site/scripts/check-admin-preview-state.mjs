@@ -86,7 +86,21 @@ await idle.check(false);assert.equal(idleRequests,2);assert.equal(idle.previewOp
 idle.api=async()=>({ok:true});await idle.savePage();assert.match(idle.error.value,/未回傳完整儲存結果/);assert.equal(idle.bodies.value.home.title,'關閉後繼續修改');assert.equal(idle.baseline.value.home.title,'原始內容')
 idle.workbench={rows:ref({'home:slides':{order:['row-1'],saved:{'row-1':{title:'舊值'}}}})};idle.valueAt=valueAt;idle.bodies.value.home.slides=[{title:'新存檔值'}]
 idle.api=async()=>({documents:[{id:'home',revision:2,body:JSON.parse(JSON.stringify(idle.bodies.value.home))}]});assert.equal(await idle.savePage(),true);assert.equal(idle.workbench.rows.value['home:slides'].saved['row-1'].title,'新存檔值');assert.equal(idle.baseline.value.home.slides[0].title,'新存檔值')
-await idle.savePage('publish');assert.deepEqual(JSON.parse(JSON.stringify(idle.docs.value[0].publishedBody)),JSON.parse(JSON.stringify(idle.bodies.value.home)),'Publishing updates the read-only public snapshot');idle.bodies.value.home.title='發布後的另一份草稿';assert.notEqual(idle.docs.value[0].publishedBody.title,idle.bodies.value.home.title);await idle.savePage('unpublish');assert.equal(idle.docs.value[0].publishedBody,null)
+idle.reviewedInput=ref(JSON.stringify(idle.payload('review')))
+idle.selectedChanges=ref(['selected-slide'])
+const liveHome={title:'保留官網標題',slides:[{title:'新存檔值'}]}
+idle.api=async(path,{body})=>{
+ assert.deepEqual([...body.selected],['selected-slide'])
+ return {documents:[{id:'home',revision:3,body:JSON.parse(JSON.stringify(idle.bodies.value.home)),publishedBody:structuredClone(liveHome)}]}
+}
+assert.equal(await idle.savePage('publish'),true)
+assert.deepEqual(JSON.parse(JSON.stringify(idle.docs.value[0].publishedBody)),liveHome,'Use the server public snapshot, never copy pending drafts into it')
+assert.equal(idle.bodies.value.home.title,'關閉後繼續修改')
+idle.bodies.value.home.title='發布後的另一份草稿'
+assert.equal(await idle.savePage('publish'),false)
+assert.match(idle.error.value,/重新確認發布內容/)
+idle.api=async()=>({documents:[{id:'home',revision:4,body:JSON.parse(JSON.stringify(idle.bodies.value.home)),publishedId:null}]})
+await idle.savePage('unpublish');assert.equal(idle.docs.value[0].publishedBody,null)
 console.log('PASS: successful save refreshes each item cancellation baseline; malformed responses preserve previous baselines and input')
 assert.match(pageSource,/<aside v-if="previewOpen"/)
 console.log('PASS: actual page editor is idle until preview is opened, defaults to phone on narrow screens, cancels on close, keeps confirmation separate, and retains input on malformed save responses')

@@ -1,17 +1,19 @@
+import {projectPublication,savedPublication} from './publication.mjs'
+import {pageBlocks} from '../../shared/cms/page-editors.mjs'
 import {workspaceNames} from '../../shared/cms/navigation.mjs'
 import { documentSchema } from '../../shared/cms/document-schema.mjs'
 import {query,transaction,fail} from './database.mjs'
-import {getDocument,changeDocument,validate,normalizeVideos,readableError} from './content.mjs'
+import {alignSource,getDocument,changeDocument,validate,normalizeVideos,readableError} from './content.mjs'
 import {editingSchema,resourceGuide} from '../../shared/cms/presentation.mjs'
 import {workspaceFor,workspaces,firstImage,changedItems} from '../../shared/cms/workflow.mjs'
 import {createDraftPreview} from './previews.mjs'
 import {validateEditorialLinks} from './editorial-links.mjs'
-import {sameContent} from '../../shared/cms/changes.mjs'
+import {sameContent,contentChanges} from '../../shared/cms/changes.mjs'
 
 export function workspaceInput(key,input){
  const w=workspaceFor(key)
  if(!w||w.id!==key)fail(404,'找不到要修改的區塊')
- if(!input||!['preview','save','publish','unpublish'].includes(input.action)||!Array.isArray(input.documents)||input.documents.length!==w.ids.length||new Set(input.documents.map(d=>d?.id)).size!==w.ids.length||input.documents.some(d=>!d||!w.ids.includes(d.id)||!Number.isSafeInteger(d.revision)))fail(400,'修改範圍不完整，請重新開啟此區塊；輸入仍保留在畫面上')
+ if(!input||!['preview','review','save','publish','unpublish'].includes(input.action)||!Array.isArray(input.documents)||input.documents.length!==w.ids.length||new Set(input.documents.map(d=>d?.id)).size!==w.ids.length||input.documents.some(d=>!d||!w.ids.includes(d.id)||!Number.isSafeInteger(d.revision)))fail(400,'修改範圍不完整，請重新開啟此區塊；輸入仍保留在畫面上')
  return w
 }
 export {readableError}
@@ -29,32 +31,71 @@ export async function changeWorkspace(key,input,user,connection){
  return changeDocumentGroup(w,input,user,connection)
 }
 export async function changeDocumentGroup(w,input,user,connection,checkScope){
- if(['publish','unpublish'].includes(input.action)&&user.role!=='admin')fail(403,'只有管理員可以更新官網或暫停顯示')
+ const {action}=input,review=action==='review',publishing=review||action==='publish'
+ if((publishing||action==='unpublish')&&user.role!=='admin')fail(403,'只有管理員可以更新官網或暫停顯示')
+ if(input.selected!==undefined&&!Array.isArray(input.selected))fail(400,'請重新確認發布項目。')
+ const selected=new Set(input.selected||[])
  const run=async tx=>{
-  const result=[]
-  // Stable lock order avoids deadlocks between overlapping page workspaces.
+  const documents=[],options=[]
+  // Lock the entire group in a stable order and recheck every revision before writing.
   for(const item of [...input.documents].sort((a,b)=>a.id.localeCompare(b.id))){
-   const d=input.action==='preview'?await getDocument(item.id,tx):((await query('SELECT * FROM cms.Documents WITH(UPDLOCK,HOLDLOCK) WHERE id=@id',{id:item.id},tx)).recordset[0])
+   const d=action==='preview'||review?await getDocument(item.id,tx):((await query('SELECT * FROM cms.Documents WITH(UPDLOCK,HOLDLOCK) WHERE id=@id',{id:item.id},tx)).recordset[0])
    if(!d)fail(404,'此內容已不存在')
    if(d.revision!==item.revision)fail(409,'有人已修改這個區塊。你的輸入已保留，請先查看最新內容再決定如何調整。')
    const validationSchema=documentSchema(d.id,JSON.parse(d.schemaJson)),schema=editingSchema(validationSchema,d.id)
    try{
     const versions=(await query('SELECT id,body FROM cms.Versions WHERE id=@draft OR id=@published',{draft:d.draftId,published:d.publishedId},tx)).recordset
-    const previous=versions.find(v=>v.id===d.draftId),published=versions.find(v=>v.id===d.publishedId)
-    if(input.action==='preview')await validateEditorialLinks(d.id,item.body,tx)
-    if(checkScope)await checkScope(d,previous?JSON.parse(previous.body):{},item.body,validationSchema,tx)
-    const body=normalizeVideos(structuredClone(item.body),validationSchema);validate(body,validationSchema)
-    let state={revision:d.revision,draftId:d.draftId,publishedId:d.publishedId}
-    if(input.action!=='preview'){
-     if(input.action!=='unpublish'&&JSON.stringify(body)!==previous?.body)state=await changeDocument(d.id,{action:'save',revision:state.revision,body},user,tx)
-     if(input.action==='publish'&&state.draftId!==state.publishedId)state=await changeDocument(d.id,{action:'publish',revision:state.revision},user,tx)
-     if(input.action==='unpublish'&&state.publishedId&&(!w.unpublishIds||w.unpublishIds.includes(d.id)))state=await changeDocument(d.id,{action:'unpublish',revision:state.revision},user,tx)
+    const read=id=>JSON.parse(versions.find(v=>v.id===id)?.body||'null')
+    const original=read(d.draftId)??{},publishedBody=read(d.publishedId)
+    const previous=d.id.startsWith('catalog-')?await alignSource(d.id,original,tx):original
+    const changed=!sameContent(previous,item.body)
+    if(checkScope&&changed)await checkScope(d,previous,item.body,validationSchema,tx)
+    const body=changed?normalizeVideos(structuredClone(item.body),validationSchema):previous
+    if(action==='preview'||changed){
+     await validateEditorialLinks(d.id,body,tx)
+     validate(body,validationSchema)
     }
-    const history=input.action==='preview'?{}:{updatedAt:(await query('SELECT updatedAt FROM cms.Documents WHERE id=@id',{id:d.id},tx)).recordset[0].updatedAt,versions:(await query('SELECT v.id,v.createdAt,u.name AS actor FROM cms.Versions v LEFT JOIN cms.Users u ON u.id=v.actor WHERE documentId=@id ORDER BY createdAt DESC',{id:d.id},tx)).recordset}
-    result.push({id:d.id,...state,...history,body,changes:changedItems(published?JSON.parse(published.body):null,body,schema),title:resourceGuide(d.id).tabTitle||resourceGuide(d.id).title})
+    documents.push({d,previous,body,publishedBody,validationSchema,schema,changed:!sameContent(previous,body)})
    }catch(e){throw readableError(e,d.id,schema,item.body)}
-  }return{documents:result,...(input.action==='preview'?{previewToken:await createDraftPreview(user.id,result,tx)}:{}),impacts:[...new Map(w.ids.flatMap(id=>resourceGuide(id).impacts).map(i=>[i.href+'|'+i.label,i])).values()]}
+  }
+
+  const current=documents.some(doc=>doc.changed)
+  if(current&&selected.size)fail(400,'本次輸入與已儲存草稿請分開發布。')
+  const plans=[],result=[],changes=[]
+  for(const {d,previous,body,publishedBody,validationSchema,schema,changed} of documents){
+   const id=d.id,title=resourceGuide(id).tabTitle||resourceGuide(id).title
+   try{
+    let target=publishedBody
+    if(publishing&&changed){
+     target=projectPublication(publishedBody,previous,body)
+     if(review)changes.push(...contentChanges(publishedBody,target,schema).map(c=>({...c,documentId:id,location:title})))
+    }else if(publishing&&!current&&d.draftId&&(publishedBody||!w.unpublishIds||w.unpublishIds.includes(id))&&!sameContent(publishedBody,body)){
+     const fields=checkScope?pageBlocks(w,[{id,schema:validationSchema}]).flatMap(b=>b.fields):undefined
+     const plan=savedPublication({id,revision:d.revision,publishedBody,body,schema,title},fields,selected)
+     target=plan.target
+     options.push(...plan.options)
+    }
+    const publish=publishing&&!sameContent(target,publishedBody)
+    if(publish&&checkScope&&publishedBody)await checkScope(d,publishedBody,target,validationSchema,tx)
+    plans.push({d,body,changed,publish,target,schema,title})
+   }catch(e){throw readableError(e,id,schema,body)}
+  }
+  if(review)return {current:changes,options,selectSaved:!current}
+  if(action==='publish'&&!current&&(!selected.size||options.filter(o=>selected.has(o.key)).length!==selected.size))fail(400,'請勾選本次要發布的草稿項目，或重新載入後再試。')
+
+  for(const {d,body,changed,publish,target,schema,title} of plans){
+   const id=d.id
+   try{
+    let state={revision:d.revision,draftId:d.draftId,publishedId:d.publishedId}
+    if(changed&&(action==='save'||action==='publish'))state=await changeDocument(id,{action:'save',revision:state.revision,body},user,tx)
+    if(publish)state=await changeDocument(id,{action:'publish',revision:state.revision},user,tx,target)
+    if(action==='unpublish'&&state.publishedId&&(!w.unpublishIds||w.unpublishIds.includes(id)))state=await changeDocument(id,{action:'unpublish',revision:state.revision},user,tx)
+    const history=action==='preview'?{}:{updatedAt:(await query('SELECT updatedAt FROM cms.Documents WHERE id=@id',{id},tx)).recordset[0].updatedAt,versions:(await query('SELECT v.id,v.createdAt,u.name AS actor FROM cms.Versions v LEFT JOIN cms.Users u ON u.id=v.actor WHERE documentId=@id ORDER BY createdAt DESC',{id},tx)).recordset}
+    const live=action==='unpublish'&&!state.publishedId?null:target
+    result.push({id,...state,...history,body,...(action==='publish'?{publishedBody:live}:{}),changes:changedItems(live,body,schema),title})
+   }catch(e){throw readableError(e,id,schema,body)}
+  }
+  return{documents:result,...(action==='preview'?{previewToken:await createDraftPreview(user.id,result,tx)}:{}),impacts:[...new Map(w.ids.flatMap(id=>resourceGuide(id).impacts).map(i=>[i.href+'|'+i.label,i])).values()]}
  }
- // Preview validates and creates only a short-lived snapshot; no versions, refs or audit records.
- return input.action==='preview'?run(connection):connection?run(connection):transaction(run)
+ return action==='preview'||review?run(connection):connection?run(connection):transaction(run)
 }

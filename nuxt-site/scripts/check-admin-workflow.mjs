@@ -12,7 +12,7 @@ import {validate} from '../server/cms/content.mjs'
 import {HOME_PROJECT_ID,HOME_SERVICES_ID,homeProjectHeading,homeServicesHeading,homeStoreEnglishFirstTitle,withHomeStoreEnglishFirstTitle} from '../shared/cms/home-headings.mjs'
 import {hasPageChanges,pageChanges} from '../shared/cms/changes.mjs'
 const seed=JSON.parse(await readFile(new URL('../shared/cms/seed.json',import.meta.url)))
-assert.deepEqual(['copy.field1','copy.text2','copy.text3','copy.text4'].map(path=>fieldPresentation('view-pages-privacy',path).label),['頁面英文標題','條款介紹文字','最後修訂日期','公司名稱'])
+assert.deepEqual(['copy.field1','copy.text2','copy.text3','copy.text4'].map(path=>fieldPresentation('view-pages-privacy',path).label),['主視覺標題','頁面標題','最後修訂日期','公司署名'])
 const pageDocuments=seed.map(d=>({...d,body:d.data,schema:editorSchema({...d,schemaJson:JSON.stringify(d.schema)})}))
 const homePage=pageEditor('home'), headingDoc=pageDocuments.find(d=>d.id===HOME_PROJECT_ID), homeBlocks=pageBlocks(homePage,pageDocuments)
 const headingFields=homeBlocks.find(b=>b.id==='home:品牌系列').fields.filter(f=>f.documentId===HOME_PROJECT_ID)
@@ -262,6 +262,9 @@ if(process.env.CMS_WORKFLOW_DB==='1'){
   const saved=await changeWorkspace(project.id,{...body,action:'save'},user,tx);assert(saved.documents.some(d=>d.draftId!==d.publishedId))
   const savedInput={action:'publish',documents:saved.documents.map(d=>({id:d.id,revision:d.revision,body:d.body}))}
   await assert.rejects(()=>changeWorkspace(project.id,savedInput,{...user,role:'editor'},tx),e=>e.statusCode===403)
+  await assert.rejects(()=>changeWorkspace(project.id,savedInput,user,tx),e=>e.statusCode===400)
+  const choices=await changeWorkspace(project.id,{...savedInput,action:'review'},user,tx)
+  savedInput.selected=choices.options.map(option=>option.key)
   const published=await changeWorkspace(project.id,savedInput,user,tx);assert(published.documents.every(d=>d.draftId===d.publishedId))
   const current={action:'unpublish',documents:published.documents.map(d=>({id:d.id,revision:d.revision,body:d.body}))}
   const hidden=await changeWorkspace(project.id,current,user,tx);assert(hidden.documents.every(d=>d.publishedId===null))
@@ -277,6 +280,8 @@ if(process.env.CMS_WORKFLOW_DB==='1'){
   for(const [id,key,route] of homeLinkCards)assert.equal(homeSaved.documents.find(d=>d.id===id).body[key][0].route,route)
   const publishHome={action:'publish',documents:homeSaved.documents.map(d=>({id:d.id,revision:d.revision,body:d.body}))}
   await assert.rejects(()=>changePageEditor('home',publishHome,{...user,role:'editor'},tx),e=>e.statusCode===403)
+  const review=await changePageEditor('home',{...publishHome,action:'review'},user,tx)
+  publishHome.selected=review.options.map(option=>option.key)
   const homePublished=await changePageEditor('home',publishHome,user,tx);assert(homePublished.documents.every(d=>d.draftId===d.publishedId))
   await assert.rejects(()=>changePageEditor('home',{...homeInput,action:'save'},user,tx),e=>e.statusCode===409)
   const inspirationDocs=[]

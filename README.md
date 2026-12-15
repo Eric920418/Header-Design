@@ -1,3 +1,10 @@
+## 2026-12-15 後台發布範圍與影音案例連結
+
+- 「更新官網」只把目前輸入相對於已儲存草稿的變動套到已發布版本，保留其他頁面、文章及欄位的草稿。沒有新輸入時，須在確認視窗勾選本次要發布的已儲存項目，預設全不選。
+- 尚未刊登的新文章需整篇首次發布。若正在改動既有未刊登文章，先儲存後再勾選該篇。缺少穩定識別且無法安全合併的清單會阻擋發布，避免錯配或覆蓋內容。
+- 影音內頁只有案例網址及按鈕文字皆有內容時才顯示案例按鈕，保留既有網址與文字。無需遷移資料或重發文章。
+- 在 `nuxt-site` 執行 `node scripts/check-publication-isolation.mjs` 驗證欄位合併與清單隔離，搭配 `node scripts/check-admin-preview-state.mjs` 及 `node scripts/check-admin-workflow.mjs` 檢查預覽、公開版本與草稿狀態。
+
 ## 2026-11-13 懸浮服務列免費丈量與拍立配正式連結
 
 - 全站FloatingButtons桌面／手機共用服務列，丈量名稱改免費丈量，新增同尺寸free-measuring.svg及手機版，保留原稿／字級／金灰底差異；拍立配改讀CMS copy.field3，舊空白／非https占位內容使用指定正式網址https://ai.sakura.com.tw/lens/kitchen。另開分頁與安全rel保留。

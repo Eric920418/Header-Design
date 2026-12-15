@@ -497,10 +497,37 @@ watch(previewPath,()=>{if(previewResult.value){needsReload=true;void checkPrevie
 const confirming=ref(false),confirmMode=ref('publish'),confirmation=ref<any>(),validating=ref(false)
 async function save(action='save'){
  if(busy.value)return;busy.value=true;error.value='';notice.value=''
- try{const r=await api('page-editors/'+props.id,{method:'POST',body:payload(action),timeout:20000,retry:0});if(!Array.isArray(r?.documents)||r.documents.length!==docs.value.length||new Set(r.documents.map((d:any)=>d.id)).size!==docs.value.length||r.documents.some((d:any)=>!docs.value.some(x=>x.id===d.id)||!Number.isSafeInteger(d.revision)||!d.body||typeof d.body!=='object'||Array.isArray(d.body)))throw Error('伺服器未回傳完整儲存結果，請確認連線後重試；目前輸入仍保留。');for(const d of r.documents){bodies.value[d.id]=d.body;const saved=docs.value.find(x=>x.id===d.id);Object.assign(saved,d);if(action==='publish')saved.publishedBody=JSON.parse(JSON.stringify(d.body));if(action==='unpublish'&&!d.publishedId)saved.publishedBody=null}baseline.value=JSON.parse(JSON.stringify(bodies.value));for(const [scope,state]of Object.entries(workbench.rows.value)){const [id,...parts]=scope.split(':');const rows=valueAt(baseline.value[id],parts.join(':'))||[];state.saved=Object.fromEntries(state.order.map((key:string,i:number)=>[key,JSON.parse(JSON.stringify(rows[i]??null))]))}confirming.value=false;fieldErrors.value=[];notice.value=action==='publish'?'官網已更新。':action==='unpublish'?'已暫停本頁內容的官網顯示。':pending.value?'本頁修改已儲存，官網尚未更新。':'本頁內容已儲存，與官網相同。';await refreshNuxtData(['cms-pages','cms-workspaces','cms-documents','cms-overview']);return true}catch(e:any){confirming.value=false;error.value=message(e);fieldErrors.value=e.data?.data?.fieldErrors||[];await focusError();return false}finally{busy.value=false}
+ try{
+ if(action==='publish'&&reviewedInput.value!==JSON.stringify(payload('review')))throw Error('輸入已改變，請重新確認發布內容。')
+ const request=action==='publish'?{...payload(action),selected:selectedChanges.value}:payload(action)
+ const r=await api('page-editors/'+props.id,{method:'POST',body:request,timeout:20000,retry:0});if(!Array.isArray(r?.documents)||r.documents.length!==docs.value.length||new Set(r.documents.map((d:any)=>d.id)).size!==docs.value.length||r.documents.some((d:any)=>!docs.value.some(x=>x.id===d.id)||!Number.isSafeInteger(d.revision)||!d.body||typeof d.body!=='object'||Array.isArray(d.body)))throw Error('伺服器未回傳完整儲存結果，請確認連線後重試；目前輸入仍保留。');for(const d of r.documents){bodies.value[d.id]=d.body;const saved=docs.value.find(x=>x.id===d.id);Object.assign(saved,d);if(action==='unpublish'&&!d.publishedId)saved.publishedBody=null}baseline.value=JSON.parse(JSON.stringify(bodies.value));for(const [scope,state]of Object.entries(workbench.rows.value)){const [id,...parts]=scope.split(':');const rows=valueAt(baseline.value[id],parts.join(':'))||[];state.saved=Object.fromEntries(state.order.map((key:string,i:number)=>[key,JSON.parse(JSON.stringify(rows[i]??null))]))}confirming.value=false;fieldErrors.value=[];notice.value=action==='publish'?'官網已更新。':action==='unpublish'?'已暫停本頁內容的官網顯示。':pending.value?'本頁修改已儲存，官網尚未更新。':'本頁內容已儲存，與官網相同。';await refreshNuxtData(['cms-pages','cms-workspaces','cms-documents','cms-overview']);return true}catch(e:any){confirming.value=false;error.value=message(e);fieldErrors.value=e.data?.data?.fieldErrors||[];await focusError();return false}finally{busy.value=false}
 }
 async function requestSave(){if(!shared.value.length)return save();confirmMode.value='save';confirmation.value={current:changeDetails.value,saved:[],impacts:shared.value};confirming.value=true}
-async function confirmPublish(){if(validating.value||busy.value)return;clearTimeout(timer);error.value='';validating.value=true;confirmMode.value='publish';try{const r=await checkPreview(false);if(r){confirmation.value=r.review;confirming.value=true}}finally{validating.value=false}}
+const selectedChanges=ref<string[]>([])
+const confirmationImpacts=computed(()=>{
+ if(confirmMode.value!=='publish')return confirmation.value?.impacts||[]
+ if(!confirmation.value?.selectSaved)return changeImpacts(changeDetails.value,impactContext.value)
+ return changeImpacts(confirmation.value.options.filter((option:any)=>selectedChanges.value.includes(option.key)).flatMap((option:any)=>option.changes),impactContext.value)
+})
+const reviewedInput=ref('')
+async function confirmPublish(){
+ if(busy.value||validating.value)return
+ error.value=''
+ selectedChanges.value=[]
+ validating.value=true;confirmMode.value='publish'
+ try{
+  const snapshot=JSON.stringify(payload('review'))
+  const review=await api('page-editors/'+props.id,{method:'POST',body:payload('review'),timeout:20000,retry:0})
+  if(snapshot!==JSON.stringify(payload('review')))throw Error('輸入已改變，請重新確認發布內容。')
+  reviewedInput.value=snapshot
+  confirmation.value=review
+  confirming.value=true
+ }catch(e:any){
+  error.value=message(e)
+  fieldErrors.value=e.data?.data?.fieldErrors||[]
+  await focusError()
+ }finally{validating.value=false}
+}
 function unpublish(){
  confirmMode.value='unpublish'
  confirmation.value={impacts:changeImpacts(unpublishDocuments.value.map(d=>({documentId:d.id,path:''})),impactContext.value)}
@@ -789,7 +816,10 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
  <AdminDialog :open="positionOpen" title="官網位置示意" @close="positionOpen=false"><AdminPositionPreview :block="positionBlock" :bodies="bodies" :selected="positionSelection" :page-title="title" :presentation="positionPresentation" :focused-field="focusedField" :link-target="focusedLink" :shared-target="sharedFocus" /></AdminDialog>
  <AdminDialog :open="previewOpen" title="預覽效果" wide class="cms-live-preview" @close="closePreview"><aside v-if="previewOpen" class="cms-effect-panel" aria-label="官網效果"><div class="cms-effect-toolbar"><strong>完整官網效果</strong><button type="button" class="cms-button" @click="mobile=!mobile">{{ mobile?'看桌機':'看手機' }}</button><button type="button" class="cms-button" @click="reloadPreview()">重試</button><button type="button" class="cms-button" @click="closePreview">返回修改</button></div><select v-if="choices.length" v-model="previewPath" aria-label="選擇預覽頁面"><option value="">目前頁面</option><option v-for="p in choices" :key="p.path" :value="p.path">{{ p.label }}</option></select><p class="cms-field-help" role="status">{{ previewState }}</p><p v-if="previewError" class="cms-error" role="alert">{{ previewError }} <a v-if="previewResult&&initialToken" :href="previewUrl" target="_blank" rel="noopener noreferrer" class="cms-button">另開效果畫面 ↗</a></p><div class="cms-effect-viewport" :class="{'cms-effect-mobile':mobile}"><iframe v-if="previewResult" :key="initialToken" ref="previewFrame" :style="frameStyle" :src="previewUrl" title="目前輸入的官網效果" @error="failPreview('預覽載入失敗，請重試；目前輸入仍保留。')" /></div></aside></AdminDialog>
  <AdminDialog :open="locationOpen" title="選擇要修改的位置" @close="locationOpen=false"><nav class="cms-block-nav cms-block-picker" aria-label="選擇官網區塊"><button v-for="b in navigationBlocks" :key="b.id" type="button" :aria-current="currentLocation===b.id?'location':undefined" @click="chooseLocation(b.id)"><AdminThumbnail :src="blockPicture(b)" :alt="b.name+'縮圖'" /><span><strong>{{ b.displayName||b.name }}</strong><small>{{ b.hint }}</small><span v-if="modified.some(m=>m.id===b.id)" class="cms-block-unsaved">未儲存</span></span></button></nav></AdminDialog>
- <AdminDialog :open="confirming" :title="confirmMode==='unpublish'?'確認暫停本頁內容':confirmMode==='save'?'確認儲存共用內容':'確認要更新到官網的內容'" wide @close="confirming=false"><p>{{ confirmMode==='unpublish'?(pageData?.unpublishIds?'暫停後，官網將隱藏此頁面。請先確認下方的使用位置。':'這會暫停本頁管理的所有內容。使用共用資料的頁面也可能無法載入。'):confirmMode==='save'?'儲存草稿後，官網不會立即改變。':'以下修改會一起更新到官網，請確認項目與修改前後內容。' }}</p><p v-if="confirmMode!=='unpublish'&&confirmation&&!confirmation.current?.length&&!confirmation.saved?.length" class="cms-notice" role="status">已儲存內容與官網相同；確認後只會同步更新狀態，文字與圖片不會改變。</p><section v-if="confirmation?.current?.length"><h3>本次尚未儲存的修改（{{ confirmation.current.length }}）</h3><AdminChangeList :changes="confirmation.current" /></section><section v-if="confirmation?.saved?.length"><h3>其他已儲存、尚未更新的修改（{{ confirmation.saved.length }}）</h3><AdminChangeList :changes="confirmation.saved" /></section><details v-if="confirmation?.impacts?.length" open><summary>這些內容的官網使用位置</summary><ul><li v-for="i in confirmation.impacts" :key="i.href+i.label">{{ i.label }}</li></ul></details><p v-if="error" class="cms-error" role="alert">{{ error }}</p><div class="cms-actions"><button type="button" class="cms-button" :disabled="busy" @click="confirming=false">返回修改</button><button type="button" class="cms-button cms-button-gold" :disabled="busy" @click="save(confirmMode)">{{ busy?'處理中…':confirmMode==='unpublish'?'確認暫停':confirmMode==='save'?'確認儲存':'確認更新官網' }}</button></div></AdminDialog>
+ <AdminDialog :open="confirming" :title="confirmMode==='unpublish'?'確認暫停本頁內容':confirmMode==='save'?'確認儲存共用內容':'確認要更新到官網的內容'" wide @close="confirming=false"><AdminPublicationReview v-if="confirmMode==='publish'" v-model="selectedChanges" :review="confirmation" />
+ <template v-else><p>{{ confirmMode==='unpublish'?(pageData?.unpublishIds?'暫停後，官網將隱藏此頁面。請先確認下方的使用位置。':'這會暫停本頁管理的所有內容。使用共用資料的頁面也可能無法載入。'):'儲存草稿後，官網不會立即改變。' }}</p>
+ <AdminChangeList v-if="confirmation?.current?.length" :changes="confirmation.current" /></template>
+ <details v-if="confirmationImpacts.length" open><summary>這些內容的官網使用位置</summary><ul><li v-for="i in confirmationImpacts" :key="i.href+i.label">{{ i.label }}</li></ul></details><p v-if="error" class="cms-error" role="alert">{{ error }}</p><div class="cms-actions"><button type="button" class="cms-button" :disabled="busy" @click="confirming=false">返回修改</button><button type="button" class="cms-button cms-button-gold" :disabled="busy||(confirmMode==='publish'&&confirmation?.selectSaved&&!selectedChanges.length)" @click="save(confirmMode)">{{ busy?'處理中…':confirmMode==='unpublish'?'確認暫停':confirmMode==='save'?'確認儲存':'確認更新官網' }}</button></div></AdminDialog>
 </section></template>
 
 <style scoped>

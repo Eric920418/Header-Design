@@ -51,8 +51,29 @@ async function checkPreview(){if(!docs.value.length)return;const n=++sequence,sn
 watch(bodies,()=>{clearTimeout(timer);timer=setTimeout(()=>void checkPreview(),dirty.value?300:0)},{deep:true})
 watch(()=>route.query.part,value=>{if(docs.value.length)active.value=docs.value.some(d=>d.id===value)?String(value):docs.value[0].id})
 watch(previewUrl,()=>{previewReady.value=false;previewState.value='正在載入官網畫面…'})
-async function save(action='save'){if(busy.value)return;busy.value=true;error.value='';notice.value='';try{const r=await api('workspaces/'+workspace.value?.id,{method:'POST',body:payload(action)});for(const d of r.documents){bodies.value[d.id]=d.body;const stored=docs.value.find(x=>x.id===d.id);Object.assign(stored,d)}baseline.value=JSON.stringify(bodies.value);notice.value=action==='publish'?'官網已更新。':action==='unpublish'?'已暫停在官網顯示。':'已儲存，官網尚未變更。';confirming.value=false;fieldErrors.value=[];await refreshNuxtData(['cms-workspaces','cms-documents','cms-overview']);return true}catch(e:any){error.value=message(e);fieldErrors.value=e.data?.data?.fieldErrors||[];if(fieldErrors.value[0]){active.value=fieldErrors.value[0].documentId;display.value='edit';await nextTick();document.querySelector<HTMLElement>('.cms-edit-form [aria-invalid=true]')?.focus()}return false}finally{busy.value=false}}
-async function confirmPublish(){error.value='';const r=await checkPreview();if(r){confirmation.value=r;confirming.value=true}else error.value=previewError.value}
+async function save(action='save'){if(busy.value)return;busy.value=true;error.value='';notice.value='';try{
+ if(action==='publish'&&reviewedInput.value!==JSON.stringify(payload('review')))throw Error('輸入已改變，請重新確認發布內容。')
+ const request=action==='publish'?{...payload(action),selected:selectedChanges.value}:payload(action)
+ const r=await api('workspaces/'+workspace.value?.id,{method:'POST',body:request});for(const d of r.documents){bodies.value[d.id]=d.body;const stored=docs.value.find(x=>x.id===d.id);Object.assign(stored,d)}baseline.value=JSON.stringify(bodies.value);notice.value=action==='publish'?'官網已更新。':action==='unpublish'?'已暫停在官網顯示。':'已儲存，官網尚未變更。';confirming.value=false;fieldErrors.value=[];await refreshNuxtData(['cms-workspaces','cms-documents','cms-overview']);return true}catch(e:any){error.value=message(e);fieldErrors.value=e.data?.data?.fieldErrors||[];if(fieldErrors.value[0]){active.value=fieldErrors.value[0].documentId;display.value='edit';await nextTick();document.querySelector<HTMLElement>('.cms-edit-form [aria-invalid=true]')?.focus()}return false}finally{busy.value=false}}
+const selectedChanges=ref<string[]>([])
+const reviewedInput=ref('')
+async function confirmPublish(){
+ if(busy.value||confirming.value)return
+ error.value=''
+ selectedChanges.value=[]
+ busy.value=true
+ try{
+  const snapshot=JSON.stringify(payload('review'))
+  const review=await api('workspaces/'+workspace.value?.id,{method:'POST',body:payload('review'),timeout:20000,retry:0})
+  if(snapshot!==JSON.stringify(payload('review')))throw Error('輸入已改變，請重新確認發布內容。')
+  reviewedInput.value=snapshot
+  confirmation.value=review
+  confirming.value=true
+ }catch(e:any){
+  error.value=message(e)
+  fieldErrors.value=e.data?.data?.fieldErrors||[]
+ }finally{busy.value=false}
+}
 async function unpublish(){if(!window.confirm(`暫停「${title.value}」會影響列出的官網位置，確定繼續？`))return;await save('unpublish')}
 function reload(){if(!dirty.value||window.confirm('重新載入會捨棄尚未儲存內容，確定繼續？'))void load()}
 watch(previewPath,()=>{if(previewResult.value)initialToken.value=previewResult.value.previewToken})
@@ -87,6 +108,6 @@ onBeforeRouteUpdate((to,from)=>to.query.edit===from.query.edit||!dirty.value||wi
    </div>
    <footer class="cms-savebar" aria-label="目前內容操作"><span class="cms-save-status" role="status">{{ status }}</span><div class="cms-actions"><details v-if="session?.role==='admin'" class="cms-more-actions"><summary class="cms-button">更多操作</summary><div><button class="cms-button" :disabled="busy||dirty||!docs.some(d=>d.publishedId)" @click="unpublish">暫停官網顯示</button></div></details><button class="cms-button" :disabled="busy" @click="display='preview';checkPreview()">看效果</button><button class="cms-button" :class="{'cms-button-gold':dirty||session?.role!=='admin'}" :disabled="busy||!dirty" @click="save()">{{ busy?'處理中…':'儲存' }}</button><button v-if="session?.role==='admin'" class="cms-button" :class="{'cms-button-gold':!dirty}" :disabled="busy||(!dirty&&!pending)" @click="confirmPublish">更新官網</button></div></footer>
   </template>
-  <AdminDialog :open="confirming" title="確認要更新到官網的內容" @close="confirming=false"><p>以下包含本區其他已儲存、尚未更新到官網的修改：</p><section v-for="d in confirmation?.documents||[]" :key="d.id"><h3>{{ namedWorkspace(d.id)?.title }} · {{ partTitle(d.id) }}</h3><ul v-if="d.changes.length"><li v-for="(c,i) in d.changes" :key="i">{{ c }}</li></ul><p v-else class="cms-muted">沒有新的修改</p></section><details open><summary>會更新的位置</summary><ul><li v-for="i in impacts" :key="i.href+i.label">{{ i.label }}</li></ul></details><p v-if="error" class="cms-error" role="alert">{{ error }}</p><div class="cms-actions"><button class="cms-button" :disabled="busy" @click="confirming=false">返回修改</button><button class="cms-button cms-button-gold" :disabled="busy" @click="save('publish')">{{ busy?'正在更新…':'確認更新官網' }}</button></div></AdminDialog>
+  <AdminDialog :open="confirming" title="確認要更新到官網的內容" @close="confirming=false"><AdminPublicationReview v-model="selectedChanges" :review="confirmation" /><p v-if="error" class="cms-error" role="alert">{{ error }}</p><div class="cms-actions"><button class="cms-button" :disabled="busy" @click="confirming=false">返回修改</button><button class="cms-button cms-button-gold" :disabled="busy||(confirmation?.selectSaved&&!selectedChanges.length)" @click="save('publish')">{{ busy?'正在更新…':'確認更新官網' }}</button></div></AdminDialog>
  </section>
 </template>

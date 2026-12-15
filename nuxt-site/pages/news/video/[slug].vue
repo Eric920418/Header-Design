@@ -92,7 +92,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
               <p v-for="(link,i) in section.links" :key="i"><a :href="link.url" target="_blank" rel="noopener noreferrer">{{ link.label }}</a></p>
               <figure v-for="(image,i) in section.images" :key="i"><InternalGuideImage :src="image.src" :alt="image.alt" /></figure>
             </section>
-            <a id="video-case-link" :href="detail.caseLink.url" target="_blank" rel="noopener noreferrer">
+            <a v-if="detail.caseLink?.url?.trim() && detail.caseLink?.label?.trim()" id="video-case-link" :href="detail.caseLink.url" target="_blank" rel="noopener noreferrer">
               {{ detail.caseLink.label }}
             </a>
           </section>

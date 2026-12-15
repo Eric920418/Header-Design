@@ -196,5 +196,5 @@ export interface MediaVideoDetail {
   slug: string
   videoId: string
   paragraphs: string[]
-  caseLink: ActivityArticleLink
+  caseLink?: ActivityArticleLink
 }
