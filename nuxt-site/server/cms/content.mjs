@@ -24,6 +24,9 @@ export function normalizeVideos(value,schema,path='內容'){
  if(schema.type==='object'){for(const[k,s]of Object.entries(schema.fields))if(Object.hasOwn(value,k))value[k]=normalizeVideos(value[k],s,path+'.'+k)}
  else if(schema.type==='array'&&Array.isArray(value))return value.map((v,i)=>normalizeVideos(v,schema.item,`${path}[${i+1}]`))
  else if(schema.format==='youtube'&&typeof value==='string'&&!/^[A-Za-z0-9_-]{11}$/.test(value)){
+  // The tail of a YouTube share link may include ?si=… or a time fragment.
+  const shortId=/^([A-Za-z0-9_-]{11})(?:[?#][^\s]*)?$/.exec(value.trim())
+  if(shortId)return shortId[1]
   try{const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password)throw Error();let id;if(['youtu.be','www.youtu.be'].includes(u.hostname))id=u.pathname.slice(1);else if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(u.hostname)){if(u.pathname==='/watch')id=u.searchParams.get('v');else if(/^\/(embed|shorts)\//.test(u.pathname))id=u.pathname.split('/')[2]}if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))throw Error();return id}catch{fail(400,`${path}：請貼上有效的 YouTube 影片網址`)}
  }return value
 }
@@ -162,7 +165,7 @@ export async function changeDocument(id,input,user,connection,publication){
  if(d.id==='view-components-home-HomeHero'&&body.slides.some(i=>!i.image.trim()))fail(400,'每張輪播都需要桌機圖片；手機圖片可留空以沿用桌機圖')
  if(d.id===HOME_GALLERY_ID)validateGalleryCases(body.cases,await caseLibrary(tx))
  if(d.id==='custom-cases')for(const i of body.items){if(!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(i.id)||!i.title.trim()||!i.cover||!i.images.length||i.images.some(x=>!safeLink(x)||!x)||!i.form.trim()||!i.style.trim())fail(400,'案例需要有效識別碼、標題、封面、圖片、型式與風格')}
- if(d.id==='knowledge-articles')for(const i of body.items){if(!i.summary.title.trim()||!i.summary.cover||!i.summary.publishedAt|| (i.slug!=='systemcabinet'&&(!i.detail.cover?.src||!i.detail.sections?.length)))fail(400,'知識文章需要標題、封面、發布日期與內文')}
+ if(d.id==='knowledge-articles')for(const i of body.items){if(!i.summary.title.trim()||!i.summary.cover||!i.summary.publishedAt|| (i.slug!=='systemcabinet'&&!i.detail.sections?.length))fail(400,'知識文章需要標題、列表封面、發布日期與內文')}
  if(d.id==='news-articles')for(const i of body.items){if(!i.summary.title.trim()||!i.summary.cover||(!i.detail.sections?.length&&!i.detail.paragraphs?.length&&i.summary.category!=='video')||!/^\d{4}-\d{2}-\d{2}/.test(i.summary.publishedAt))fail(400,'文章需要標題、封面與有效日期');if(i.summary.category==='video'&&!/^[A-Za-z0-9_-]{11}$/.test(i.detail.videoId||''))fail(400,'影音文章需要 YouTube 影片 ID')}
  await validatePublicationMedia(d.id,body,schema)
  // Validate every local media reference again at publication time.

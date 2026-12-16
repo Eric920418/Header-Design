@@ -23,7 +23,7 @@ export function knowledgeLabelSample(articles=[],previewPage='') {
  const path=previewPage.split(/[?#]/)[0]
  const article=available.find(article=>'/knowledge/design/'+encodeURIComponent(article.slug)===path)||available[0]
  if(!article)return
- return {title:article.summary.title,date:article.summary.displayDate,image:article.detail?.cover?.src||article.summary.cover,alt:article.detail?.cover?.alt||article.summary.title}
+ return {title:article.summary.title,date:article.summary.displayDate,image:article.detail?.cover?.src?.trim(),alt:article.detail?.cover?.alt||article.summary.title}
 }
 
 export function legacyKnowledgeSection(block) {

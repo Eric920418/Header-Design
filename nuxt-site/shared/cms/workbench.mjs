@@ -103,10 +103,13 @@ export function articleDateLabel(value){
  const date=new Date(value+'T12:00:00Z')
  return Number.isNaN(date.getTime())?value:new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'}).format(date).toUpperCase()
 }
-export function updateArticleField(article,path,value){
+export function updateArticleField(article,path,value,documentId=''){
  let next=withValue(article,path,value)
  if(path==='summary.publishedAt'&&(!article.summary.displayDate||[article.summary.publishedAt,articleDateLabel(article.summary.publishedAt)].includes(article.summary.displayDate)))next=withValue(next,'summary.displayDate',articleDateLabel(value))
- if(path==='summary.cover'&&(!article.detail?.cover?.src||article.detail.cover.src===article.summary.cover))next=withValue(next,'detail.cover',{...article.detail?.cover,src:value,alt:article.detail?.cover?.alt||article.summary.title})
+ // Once a guide editor clears the detail image, replacing the list image must not bring it back.
+ const detailSrc=article.detail?.cover?.src
+ const cleared=documentId==='knowledge-articles'&&detailSrc===''&&!!article.summary.cover
+ if(path==='summary.cover'&&!cleared&&(!detailSrc||detailSrc===article.summary.cover))next=withValue(next,'detail.cover',{...article.detail?.cover,src:value,alt:article.detail?.cover?.alt||article.summary.title})
  if(path==='summary.title'&&article.detail?.cover?.alt===article.summary.title)next=withValue(next,'detail.cover.alt',value)
  return next
 }

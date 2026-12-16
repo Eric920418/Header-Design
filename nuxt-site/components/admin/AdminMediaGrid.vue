@@ -4,7 +4,7 @@ const props=defineProps<{selected?:string;picking?:boolean;kind?:'image'|'pdf'}>
 const emit=defineEmits<{select:[media:any]}>()
 const context=inject<any>('cms-media-context',ref([])),scope=ref(props.picking?'page':'all')
 const uploadInput=ref<HTMLInputElement>(),{upload,uploading,progress,uploadError}=useCmsUpload()
-async function uploadFile(event:Event){const file=(event.target as HTMLInputElement).files?.[0];if(!file)return;const result=await upload(file);if(result&&props.picking)emit('select',result);(event.target as HTMLInputElement).value=''}
+async function uploadFile(event:Event){const file=(event.target as HTMLInputElement).files?.[0];if(!file)return;const result=await upload(file,props.kind);if(result&&props.picking)emit('select',result);(event.target as HTMLInputElement).value=''}
 const {api,message}=useCmsAdmin(),query=ref(''),category=ref('全部'),page=ref(1)
 const fileType=ref<'image'|'pdf'>('image'),usage=ref('current'),unit=ref('all'),pdfCategory=ref('all')
 const useLabels:Record<string,string>=mediaUseLabels
@@ -36,6 +36,7 @@ if(props.picking&&!local.value.length)scope.value=props.selected?'current':'all'
 </script>
 <template>
  <div v-if="picking" class="cms-actions"><button type="button" class="cms-button" :disabled="uploading" @click="uploadInput?.click()">{{ uploading?`上傳中 ${progress}%`:'上傳新檔案' }}</button><input ref="uploadInput" type="file" :accept="kind==='pdf'?'application/pdf':'image/jpeg,image/png,image/webp'" class="cms-sr-only" aria-label="選擇要上傳的檔案" @change="uploadFile" /></div>
+ <p v-if="picking" class="cms-field-help">{{ kind==='pdf'?'請選擇未加密的 PDF，單檔最多 30 MB。':'支援 JPG、PNG、WebP，單張最多 10 MB、4,000 萬像素。' }}</p>
  <p v-if="uploadError" class="cms-error" role="alert">{{ uploadError }}</p>
  <div v-if="picking" class="cms-media-scopes" role="group" aria-label="找圖片或檔案的方式"><button v-for="s in [{id:'page',label:kind==='pdf'?'本頁檔案':'本頁圖片'},{id:'current',label:'目前使用'},{id:'recent',label:'最近上傳'},{id:'all',label:'全部素材'}]" :key="s.id" type="button" class="cms-button" :aria-pressed="scope===s.id" @click="scope=s.id;category='全部'">{{ s.label }}</button></div>
  <div v-else class="cms-media-scopes" role="group" aria-label="檔案類型"><button type="button" class="cms-button" :aria-pressed="fileType==='image'" @click="fileType='image'">圖片</button><button type="button" class="cms-button" :aria-pressed="fileType==='pdf'" @click="fileType='pdf'">PDF</button></div>

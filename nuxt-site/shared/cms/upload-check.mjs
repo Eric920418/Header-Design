@@ -1,0 +1,24 @@
+const formats={'image/jpeg':'JPG','image/png':'PNG','image/webp':'WebP','application/pdf':'PDF'}
+
+// Only sniff the signature here. The server still decodes images and validates PDF content.
+function signature(bytes){
+ const matches=(...prefix)=>prefix.every((n,i)=>bytes[i]===n)
+ if(matches(0xff,0xd8,0xff))return 'image/jpeg'
+ if(matches(137,80,78,71,13,10,26,10))return 'image/png'
+ const header=String.fromCharCode(...bytes)
+ if(header.startsWith('RIFF')&&header.slice(8,12)==='WEBP')return 'image/webp'
+ if(header.startsWith('%PDF-'))return 'application/pdf'
+}
+
+export async function checkUpload(file,kind){
+ const pdf=file.type==='application/pdf'
+ if(!file.size)throw Error('檔案內容為空，請重新選擇檔案。')
+ if(!Object.hasOwn(formats,file.type)||kind==='image'&&pdf||kind==='pdf'&&!pdf){
+  throw Error(kind==='pdf'?'請選擇未加密的 PDF 檔案。':kind==='image'?'請選擇 JPG、PNG 或 WebP 圖片。':'請選擇 JPG、PNG、WebP 圖片或 PDF 檔案。')
+ }
+ const limit=pdf?30:10
+ if(file.size>limit*1024*1024)throw Error(`這份檔案太大，最大可上傳 ${limit} MB。`)
+ const actual=signature(new Uint8Array(await file.slice(0,12).arrayBuffer()))
+ if(!actual)throw Error(`無法辨識檔案內容，請使用原始檔重新匯出為 ${formats[file.type]}。`)
+ if(actual!==file.type)throw Error(`檔案內容是 ${formats[actual]}，上傳格式卻是 ${formats[file.type]}。請從原始檔重新匯出，勿直接修改副檔名。`)
+}

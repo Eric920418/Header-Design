@@ -93,7 +93,28 @@ function move(index:number,step:number){if(caseTable.value){reorder(index,index+
 function startDrag(event:DragEvent,row:any){if(search.value||workbench?.busy.value){event.preventDefault();return}dragged.value=row.key;event.dataTransfer?.setData('text/plain',scope.value+':'+row.key);if(event.dataTransfer)event.dataTransfer.effectAllowed='move';choose(row)}
 function drop(event:DragEvent,row:any){if(dragged.value&&event.dataTransfer?.getData('text/plain')===scope.value+':'+dragged.value){const from=allRows.value.find(r=>r.key===dragged.value)?.index;if(from!==undefined)reorder(from,row.index)}dragged.value='';dropTarget.value=''}
 function toggleVisibility(row:any){if(workbench?.busy.value)return;item(row.index,{...row.value,enabled:row.value.enabled===false});choose(row)}
-function remove(index:number){if(!window.confirm('移除此項？儲存並更新官網後才會影響訪客。'))return;tracking.value?.order.splice(index,1);emit('update:modelValue',props.modelValue.filter((_,i)=>i!==index));back()}
+const articleActions=computed(()=>{
+ const path=props.path||''
+ if(props.schema.editor==='article-sections'||props.schema.editor==='system-cabinet-sections'){
+  const table=active.value?.value?.table||active.value?.value?.content?.table
+  return {level:'section',back:'返回段落列表',remove:table?'移除此表格':'移除此段落區塊'}
+ }
+ if(!['news-articles','knowledge-articles','view-pages-knowledge-design-systemcabinet'].includes(props.documentId||''))return
+ if(path==='items')return {level:'article',back:'返回文章總列表',remove:'刪除整篇文章'}
+ if(/(^|\.)paragraphs$/.test(path))return {level:'text',back:'返回文字項目列表',remove:'移除此文字項目'}
+ if(/\.points$/.test(path))return {level:'point',back:'返回重點列表',remove:'移除此重點'}
+})
+function remove(index:number){
+ const action=articleActions.value
+ const row=sourceRows.value[index]
+ if(!row||props.modelValue.length<=(props.schema.min||0))return
+ const subject=action?.level==='article'?row.value.summary?.title:caption(row)
+ const question=action?'確定要'+action.remove+'「'+(subject||'未命名')+'」嗎？':'移除此項？'
+ if(!window.confirm(question+'\n儲存並更新官網後才會影響訪客。'))return
+ tracking.value?.order.splice(index,1)
+ emit('update:modelValue',props.modelValue.filter((_,i)=>i!==index))
+ back()
+}
 watch(()=>props.modelValue,syncTracking,{immediate:true,flush:'sync'})
 watch(search,()=>page.value=1)
 watch(pages,n=>{if(page.value>n)page.value=n})
@@ -149,13 +170,18 @@ watch(()=>route.query.create,async target=>{if(!workbench||props.schema.source||
    </slot>
   </template>
   <Teleport v-if="editing&&active" to="#cms-item-editor" :disabled="!workbench">
-   <fieldset class="cms-item-form" :disabled="workbench?.busy.value">
-    <div class="cms-item-editor-heading" tabindex="-1" :data-cms-path="`${path?path+'.':''}${active.index}`"><AdminThumbnail :src="thumbnail(active)" :alt="caption(active)+'正在修改的圖片'" :contain="/標誌|標識|圖示/.test(label)" /><div><small>正在修改<span v-if="seriesPart"> · {{ seriesEditorSection(seriesPart).name }}</span><span v-if="typeof active.value?.enabled==='boolean'"> · {{ publication(active).label }}</span></small><strong>{{ caption(active) }}</strong></div><button type="button" class="cms-button" @click="back">返回清單</button></div>
+   <fieldset class="cms-item-form" :data-article-level="articleActions?.level" :disabled="workbench?.busy.value">
+    <div class="cms-item-editor-heading" tabindex="-1" :data-cms-path="`${path?path+'.':''}${active.index}`"><AdminThumbnail :src="thumbnail(active)" :alt="caption(active)+'正在修改的圖片'" :contain="/標誌|標識|圖示/.test(label)" /><div><small>正在修改<span v-if="seriesPart"> · {{ seriesEditorSection(seriesPart).name }}</span><span v-if="typeof active.value?.enabled==='boolean'"> · {{ publication(active).label }}</span></small><strong>{{ caption(active) }}</strong></div><button type="button" class="cms-button" @click="back">{{ articleActions?.back||'返回清單' }}</button></div>
     <div v-if="workbench" class="cms-actions cms-item-primary"><button type="button" class="cms-button" data-cms-keep-field @click="workbench.position()">看位置</button><button v-if="changed(active)" type="button" class="cms-button" @click="cancelOpen=true">取消本筆修改</button><slot name="item-actions" :row="active" /></div>
     <p v-if="itemNotice" class="cms-field-help" role="status">{{ itemNotice }}</p>
     <slot name="editor" :row="active"><AdminStoreCaseFields v-if="documentId==='data-storeCases'&&path==='storeCases'" :model-value="active.value" :schema="itemSchema" :document-id="documentId" :path="`${path}.${active.index}`" @update:model-value="item(active.index,$event)" /><AdminArticleFields v-else-if="path==='items'&&['news-articles','knowledge-articles'].includes(documentId||'')" :model-value="active.value" :schema="itemSchema" :document-id="documentId" :path="`${path?path+'.':''}${active.index}`" @update:model-value="item(active.index,$event)"><template v-if="$slots['article-content']" #article-content><slot name="article-content" :row="active" /></template></AdminArticleFields><AdminFranchiseSupportFields v-else-if="schema.editor==='franchise-support'" :model-value="active.value" :original-value="tracking?.saved[active.key]" :schema="itemSchema" :document-id="documentId" :path="`${path}.${active.index}`" @update:model-value="item(active.index,$event)" /><AdminFields v-else :model-value="active.value" :schema="itemSchema" :document-id="documentId" :path="`${path?path+'.':''}${active.index}`" @update:model-value="item(active.index,$event)" /></slot>
     <slot name="item-settings" :row="active" />
-    <details v-if="!fixedArticleIds&&!schema.fixedItems" class="cms-item-more" :open="moreOpen" @toggle="moreOpen=($event.target as HTMLDetailsElement).open"><summary>更多操作</summary><div class="cms-actions cms-item-tools"><button v-if="!schema.newsOverview" type="button" class="cms-button" :disabled="rows[0]?.index===active.index||(caseTable&&!!search)" @click="move(active.index,-1)">往前移</button><button v-if="!schema.newsOverview" type="button" class="cms-button" :disabled="rows.at(-1)?.index===active.index||(caseTable&&!!search)" @click="move(active.index,1)">往後移</button><button v-if="!schema.source" type="button" class="cms-button" :disabled="modelValue.length<=(schema.min||0)" @click="remove(active.index)">移除此項</button></div></details>
+    <details v-if="!fixedArticleIds&&!schema.fixedItems&&!(articleActions?.level==='article'&&schema.newsOverview)" class="cms-item-more" :open="moreOpen" @toggle="moreOpen=($event.target as HTMLDetailsElement).open"><summary>更多操作</summary><div class="cms-actions cms-item-tools"><button v-if="!schema.newsOverview" type="button" class="cms-button" :disabled="rows[0]?.index===active.index||(caseTable&&!!search)" @click="move(active.index,-1)">往前移</button><button v-if="!schema.newsOverview" type="button" class="cms-button" :disabled="rows.at(-1)?.index===active.index||(caseTable&&!!search)" @click="move(active.index,1)">往後移</button><button v-if="!schema.source&&articleActions?.level!=='article'" type="button" class="cms-button" :disabled="modelValue.length<=(schema.min||0)" @click="remove(active.index)">{{ articleActions?.remove||'移除此項' }}</button></div></details>
+    <details v-if="articleActions?.level==='article'&&!fixedArticleIds&&!schema.fixedItems&&!schema.source" :key="active.key" class="cms-item-more cms-article-delete">
+     <summary>整篇文章刪除設定</summary>
+     <p>將移除「{{ active.value.summary?.title||'未命名' }}」及全部內文。若只想暫停顯示，請取消勾選「更新官網後顯示」。</p>
+     <button type="button" class="cms-button" :disabled="modelValue.length<=(schema.min||0)" @click="remove(active.index)">{{ articleActions.remove }}</button>
+    </details>
    </fieldset>
   <AdminDialog :open="cancelOpen" title="取消這一筆的修改？" @close="cancelOpen=false"><p>這一筆會回復到上次儲存的內容；新項目會移除。本頁其他修改與目前排序會保留。</p><div class="cms-actions"><button type="button" class="cms-button" @click="cancelOpen=false">繼續修改</button><button type="button" class="cms-button cms-button-gold" :disabled="workbench?.busy.value" @click="cancelItem">確認取消本筆修改</button></div></AdminDialog>
   </Teleport>

@@ -1371,3 +1371,19 @@
 /* Article list membership remains independent from article publication. */
 .cms .cms-item-row.has-row-settings{flex-wrap:wrap;}
 .cms .cms-item-row-settings{flex:0 0 100%;padding:0 8px 9px;min-width:0;}
+
+.cms .cms-item-form[data-article-level]:not([data-article-level="article"]) {
+  border-inline-start: 3px solid #caa05c;
+  background: #fcfaf6;
+  padding: clamp(8px, 1vw, 16px);
+}
+.cms .cms-item-form:is([data-article-level="text"],[data-article-level="point"]) {
+  border-inline-start-color: #b7b3aa;
+  background: white;
+}
+.cms .cms-article-delete { color: #932c22; overflow-wrap: anywhere; }
+.cms .cms-article-delete .cms-button { margin-top: 8px; color: inherit; border-color: currentColor; }
+@media (max-width: 600px) {
+  .cms [data-article-level] > .cms-item-editor-heading { flex-wrap: wrap; }
+  .cms [data-article-level] > .cms-item-editor-heading > div { flex: 1 1 115px; }
+}

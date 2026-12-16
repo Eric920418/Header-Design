@@ -1,10 +1,31 @@
+import {checkUpload} from '~/shared/cms/upload-check.mjs'
+
 export function useCmsUpload(){
  const {api,message}=useCmsAdmin(),uploading=ref(false),progress=ref(0),uploadError=ref('')
- async function upload(file:File){uploading.value=true;progress.value=0;uploadError.value=''
- try{const limit=file.type==='application/pdf'?30:10;if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type))throw Error('請選擇 JPG、PNG、WebP 圖片或 PDF 檔案。');if(file.size>limit*1024*1024)throw Error(`這份檔案太大，最大可上傳 ${limit}MB。`)
- const {id}=await api('media-upload',{method:'POST',body:{name:file.name,mime:file.type,size:file.size}})
- for(let offset=0;offset<file.size;offset+=2*1024*1024){await api(`media-upload?id=${id}&offset=${offset}`,{method:'PUT',headers:{'Content-Type':'application/octet-stream'},body:file.slice(offset,offset+2*1024*1024)});progress.value=Math.round(Math.min(file.size,offset+2*1024*1024)/file.size*100)}
- const result=await api(`media-upload?id=${id}`,{method:'PATCH'});await refreshNuxtData('cms-media');return result
- }catch(e){uploadError.value=message(e);return null}finally{uploading.value=false}}
+ async function upload(file:File,kind?:'image'|'pdf'){
+  uploading.value=true
+  progress.value=0
+  uploadError.value=''
+  let stage='檔案檢查'
+  try{
+   await checkUpload(file,kind)
+   stage='建立上傳'
+   const {id}=await api('media-upload',{method:'POST',body:{name:file.name,mime:file.type,size:file.size}})
+   const chunkSize=2*1024*1024
+   for(let offset=0;offset<file.size;offset+=chunkSize){
+    stage=`傳送檔案（${progress.value}%）`
+    await api(`media-upload?id=${id}&offset=${offset}`,{method:'PUT',headers:{'Content-Type':'application/octet-stream'},body:file.slice(offset,offset+chunkSize)})
+    progress.value=Math.round(Math.min(file.size,offset+chunkSize)/file.size*100)
+   }
+   stage='驗證及儲存檔案'
+   const result=await api(`media-upload?id=${id}`,{method:'PATCH'})
+   stage='檔案已儲存，重新載入素材清單'
+   await refreshNuxtData('cms-media')
+   return result
+  }catch(e){
+   uploadError.value=`${file.name}｜${stage}失敗\n${message(e)}`
+   return null
+  }finally{uploading.value=false}
+ }
  return{upload,uploading,progress,uploadError}
 }

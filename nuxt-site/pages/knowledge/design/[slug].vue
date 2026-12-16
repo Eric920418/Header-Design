@@ -31,7 +31,7 @@ useSeoMeta({
   description: article.excerpt,
   ogTitle: article.title,
   ogDescription: article.excerpt,
-  ogImage: detail.cover.src,
+  ogImage: detail.cover?.src?.trim() || article.cover,
   ogType: 'article',
   articlePublishedTime: article.publishedAt,
 })
@@ -74,7 +74,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
         <h1 :id="`knowledge-detail-title-${article.id}`"><InternalHeadingText :text="article.title" /></h1>
       </header>
 
-      <figure class="knowledge-detail__cover" v-reveal="{ anim: 'opalScaleUp', delay: 100 }">
+      <figure v-if="detail.cover?.src?.trim()" class="knowledge-detail__cover" v-reveal="{ anim: 'opalScaleUp', delay: 100 }">
         <InternalGuideImage :src="detail.cover.src" :alt="detail.cover.alt" eager />
       </figure>
 
@@ -93,7 +93,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           <p v-for="paragraph in section.paragraphs" :key="paragraph">{{ paragraph }}</p>
           <InternalArticleTable v-if="section.table" :table="section.table" />
 
-          <figure v-if="section.image" class="knowledge-detail-section__media" v-reveal="{ anim: 'opalScaleUp', delay: 100 }">
+          <figure v-if="section.image?.src?.trim()" class="knowledge-detail-section__media" v-reveal="{ anim: 'opalScaleUp', delay: 100 }">
             <InternalGuideImage :src="section.image.src" :alt="section.image.alt" />
           </figure>
 
@@ -103,7 +103,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
               <template v-else><InternalHeadingText :text="point.title" /></template>
             </h3>
             <div class="knowledge-detail-point__body">
-              <figure v-if="point.image" class="knowledge-detail-point__media" v-reveal="{ anim: 'opalScaleUp', delay: 100 }">
+              <figure v-if="point.image?.src?.trim()" class="knowledge-detail-point__media" v-reveal="{ anim: 'opalScaleUp', delay: 100 }">
                 <InternalGuideImage :src="point.image.src" :alt="point.image.alt" />
               </figure>
               <div class="knowledge-detail-point__copy">
@@ -345,6 +345,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 }
 
 .knowledge-detail-section--cases .knowledge-detail-point__media { margin: 0; }
+.knowledge-detail-section--cases .knowledge-detail-point__copy:only-child { grid-column: 1 / -1; }
 .knowledge-detail-section--cases .knowledge-detail-point__copy > p:first-child { margin-top: -5px; }
 .knowledge-detail-section--cases .knowledge-detail-point__copy > p:last-child { margin-bottom: 0; }
 

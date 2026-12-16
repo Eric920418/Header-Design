@@ -75,6 +75,10 @@ const docs=seed.map(d=>({...d,body:d.data,schema:editorSchema({...d,schemaJson:J
  assert.deepEqual(links(changeImpacts([{documentId:'data-brandPavilions',path:'pavilionNotice.0'}])),['/about/exhibition'])
  assert.deepEqual(links(changeImpacts([{documentId:'news-articles',path:'items.0.detail.paragraphs.0',category:'latest',slug:'test'}])),['/news/latest/test'])
 }
+for(const value of ['lbSOIDpM5Ic',' lbSOIDpM5Ic?si=abc ','https://youtu.be/lbSOIDpM5Ic?si=abc','https://www.youtube.com/watch?v=lbSOIDpM5Ic']){
+ assert.equal(normalizeVideos(value,{format:'youtube'}),'lbSOIDpM5Ic')
+}
+for(const value of ['lbSOIDpM5IcZ','https://example.com/watch?v=lbSOIDpM5Ic'])assert.throws(()=>normalizeVideos(value,{format:'youtube'}),/YouTube/)
 const newsDoc=docs.find(d=>d.id==='news-articles'),invalid=structuredClone(newsDoc.body);invalid.items[0].detail.videoId='無效網址'
 assert.throws(()=>normalizeVideos(invalid,newsDoc.schema),e=>{const issue=readableError(e,newsDoc.id,editingSchema(newsDoc.schema,newsDoc.id),invalid);assert.equal(issue.fieldErrors[0].path,'items.0.detail.videoId');assert.match(issue.message,/YouTube/);assert(issue.message.includes(invalid.items[0].summary.title));return true})
 for(const p of pageEditors){
@@ -1082,7 +1086,7 @@ thumbnailProps.contain=false;thumbnailProps.alt='品牌標誌縮圖';assert.equa
 thumbnailProps.alt='一般照片';assert.equal(thumbnailContext.mark.value,false)
 const source=await readFile(new URL('../components/admin/AdminItems.vue',import.meta.url),'utf8')
 const script=source.match(/<script setup[^>]*>([\s\S]*?)<\/script>/)[1].replace(/^import .*$/gm,'')
-const code=ts.transpileModule(script+'\nthis.ui={choose,back,item,add,move,remove,rows,active,visible,page,search,itemSchema,reorder,startDrag,drop,toggleVisibility,dragged,cancelItem,changed,focusRow,root};',{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText
+const code=ts.transpileModule(script+'\nthis.ui={choose,back,item,add,move,remove,articleActions,rows,active,visible,page,search,itemSchema,reorder,startDrag,drop,toggleVisibility,dragged,cancelItem,changed,focusRow,root};',{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText
 const model=reactive({modelValue:Array.from({length:8},(_,i)=>({id:'row-'+i,title:'內容 '+i,image:'/image.webp'})),schema:{type:'array',label:'輪播內容',item:{type:'object',fields:{id:{type:'string'},title:{type:'string'}}},template:{id:'',title:''}},documentId:'home',path:'slides'})
 const route=reactive({query:{}}),state=ref({}),errors=ref([]),workbench={rows:ref({}),baseline:ref({home:{slides:JSON.parse(JSON.stringify(model.modelValue))}}),focused:ref(''),editing:ref(''),selection:ref(null),metadata:ref({}),busy:ref(false),select:()=>{}},emitted=[]
 const context={ref,computed,watch,nextTick,useRoute:()=>route,useRouter:()=>({replace:async value=>{route.query=value.query}}),sameContent,itemPublication,compareNewsDates,recentArticleIndexes,defineProps:()=>model,defineEmits:()=>((_,v)=>{emitted.push(v);model.modelValue=v}),inject:(key,fallback)=>({'cms-workbench':workbench,'cms-item-selections':state,'cms-field-errors':errors}[key]??fallback),provide:()=>{},valueAt,pageFieldValue,itemKey,itemCaption,itemThumbnail,freshArticleValue,articleDateLabel,newStoreId:()=>123,crypto:{randomUUID},CSS:{escape:x=>x},document:{querySelector:()=>null},window:{confirm:()=>true},JSON}
@@ -1099,6 +1103,16 @@ errors.value=[{documentId:'home',path:'slides.5.title',message:'請填寫'}];awa
 model.schema.source=true;assert.equal(ui.itemSchema.value.fields.id.readOnly,true)
 errors.value=[];model.documentId='news-articles';model.path='items';model.modelValue=[];model.schema={...docs.find(d=>d.id==='news-articles').schema.fields.items,newCategory:'activities',newItemLabel:'活動'};ui.add();await nextTick()
 assert.equal(ui.active.value.value.summary.category,'activities');assert.equal(ui.active.value.value.summary.categoryLabel,'優惠活動');assert.equal(ui.active.value.value.summary.excerpt,'');assert.equal(ui.active.value.value.summary.cover,'');assert.equal(ui.active.value.value.detail.sections.length,0,'New articles must not copy a real existing article')
+{
+ const row=ui.active.value,snapshot=JSON.stringify(model.modelValue)
+ let question=''
+ context.window.confirm=text=>{question=text;return false}
+ assert.equal(ui.articleActions.value.back,'返回文章總列表')
+ ui.remove(row.index)
+ assert(question.includes('刪除整篇文章')&&question.includes(row.value.summary.title))
+ assert.equal(JSON.stringify(model.modelValue),snapshot)
+ context.window.confirm=()=>true
+}
 model.documentId='custom-cases';model.schema=editingSchema(docs.find(d=>d.id==='custom-cases').schema,'custom-cases').fields.items;model.modelValue=Array.from({length:8},(_,i)=>({...JSON.parse(JSON.stringify(model.schema.template)),id:'case-'+i,title:'案例 '+i}));state.value={};workbench.focused.value='';workbench.editing.value='';await nextTick()
 ui.choose(ui.rows.value[0]);workbench.focused.value='another-list:items';workbench.editing.value='another-list:items';const oldCases=JSON.stringify(model.modelValue);ui.reorder(0,2);await nextTick();assert.equal(workbench.focused.value,'custom-cases:items');assert.equal(workbench.editing.value,'','Moving a custom case must leave an unrelated editor')
 assert.equal(model.modelValue.slice(0,3).map(i=>i.id).join(','),'case-1,case-2,case-0','Drag ordering inserts the selected case, not swaps two rows');assert.equal(ui.active.value.key,'case-0');assert.notEqual(JSON.stringify(model.modelValue),oldCases)

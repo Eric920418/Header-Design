@@ -271,6 +271,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId==='custom-cases'&&normalized==='items')return{label:'自行建置案例',newItemLabel:'案例',editor:'case-table',rowLabel:'title',rowImage:'cover'}
  if(resourceId==='custom-cases'&&normalized.startsWith('items.*.')){const label={title:'案例標題',description:'案例介紹',cover:'案例列表封面',images:'案例內頁照片',specs:'案例規格（選填）',form:'廚房型式',style:'設計風格',enabled:'更新官網後顯示'}[key];if(label)return{label,...(['title','form','style'].includes(key)?{singleLine:true}:{})}}
  if(['news-articles','knowledge-articles'].includes(resourceId)){
+  if(resourceId==='knowledge-articles'&&/^items\.\*\.detail\.(cover|sections\.\*\.(points\.\*\.)?image)\.src$/.test(normalized))return{label:'圖片檔案（選填）',clearableImage:true}
   if(normalized==='items.*.summary.cover')return{label:'列表卡片圖片'}
   if(normalized==='items.*.detail.cover')return{label:'文章頂部圖片'}
   if(normalized==='items.*.summary.publishedAt')return{label:'文章日期',singleLine:true,inputType:'date'}
@@ -387,6 +388,7 @@ export function editingSchema(schema,resourceId,path=''){
  if(resourceId==='view-pages-news-latest-index'&&path==='copy.breadcrumbParent')Object.assign(result,{advanced:true,disclosureTitle:'上層導覽文字（進階）',inlineHelp:true,help:'列表與文章麵包屑中間的優惠消息文字；留空沿用「優惠消息」，連結仍返回 /news。'})
  if(result.readingGroup&&!result.imageReading)result.label=auxiliarySettingsFieldLabel(result.readingGroup,result.label)
  if(schema.format==='youtube')result.label='YouTube 影片連結'
+ if(resourceId==='news-articles'&&schema.format==='youtube')Object.assign(result,{inlineHelp:true,help:'請貼上完整 YouTube 分享網址或 11 碼影片 ID，並確認影片允許嵌入播放。'})
  if(result.label){const label=auxiliaryFieldLabel(headingFieldLabel(result.label));if(label!==result.label){result.positionLegacyLabel ||= result.label;result.label=label}}
  if(resourceId==='site-visuals'&&path==='brandVideoId')Object.assign(result,{label:'YouTube 影片連結',advanced:true,disclosureTitle:'首頁舊版影片（保留資料）',help:'目前首頁使用影片檔案；此欄保留舊設定，不會取代目前播放的影片。'})
  if(result.imageReading&&result.readingGroup!=='圖片')result.singleLine=false

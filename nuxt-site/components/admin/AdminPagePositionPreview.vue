@@ -187,10 +187,10 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
      <h3 v-if="knowledgeSection.heading" :class="{'is-focused':knowledgeFocus('detail.sections.'+knowledgeDetail.sectionIndex+'.heading')}">{{ knowledgeSection.heading }}</h3>
      <p v-for="(paragraph,index) in knowledgeSection.paragraphs" :key="index" :class="{'is-focused':knowledgeFocus('detail.sections.'+knowledgeDetail.sectionIndex+'.paragraphs.'+index)}">{{ paragraph }}</p>
      <InternalArticleTable v-if="knowledgeSection.table" :table="knowledgeSection.table" />
-     <AdminThumbnail v-if="knowledgeSection.image" :src="knowledgeSection.image.src" :alt="knowledgeSection.image.alt" class="cms-scene-wide-image" />
+     <AdminThumbnail v-if="knowledgeSection.image?.src?.trim()" :src="knowledgeSection.image.src" :alt="knowledgeSection.image.alt" class="cms-scene-wide-image" />
      <section v-for="(point,index) in knowledgeSection.points" :key="index" :class="{'is-focused':knowledgeFocus('detail.sections.'+knowledgeDetail.sectionIndex+'.points.'+index)}">
       <h4>{{ point.title }}</h4><small v-if="point.url">{{ point.url }}</small>
-      <AdminThumbnail v-if="point.image" :src="point.image.src" :alt="point.image.alt" class="cms-scene-wide-image" />
+      <AdminThumbnail v-if="point.image?.src?.trim()" :src="point.image.src" :alt="point.image.alt" class="cms-scene-wide-image" />
       <p v-for="(paragraph,paragraphIndex) in point.paragraphs" :key="paragraphIndex">{{ paragraph }}</p>
      </section>
     </template>
@@ -202,7 +202,7 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
      <p :class="{'is-focused':knowledgeFocus('detail.closing')}">{{ knowledgeArticle.detail.closing }}</p>
      <p v-for="(link,index) in knowledgeArticle.detail.links" :key="index" :class="{'is-focused':knowledgeFocus('detail.links.'+index)}"><strong>{{ link.label }}</strong><small> {{ link.url }}</small></p>
     </template>
-    <template v-else><h3>{{ knowledgeArticle.summary?.title }}</h3><AdminThumbnail :src="knowledgeArticle.detail.cover?.src||knowledgeArticle.summary?.cover" :alt="knowledgeArticle.detail.cover?.alt||knowledgeArticle.summary?.title" class="cms-scene-wide-image" /></template>
+    <template v-else><h3>{{ knowledgeArticle.summary?.title }}</h3><AdminThumbnail v-if="knowledgeArticle.detail.cover?.src?.trim()" :src="knowledgeArticle.detail.cover.src" :alt="knowledgeArticle.detail.cover?.alt||knowledgeArticle.summary?.title" class="cms-scene-wide-image" /></template>
    </div>
    <div v-else-if="block.systemSection" class="cms-system-cabinet-section-preview">
     <h3 v-if="block.systemSection.heading">{{ block.systemSection.heading }}</h3>
