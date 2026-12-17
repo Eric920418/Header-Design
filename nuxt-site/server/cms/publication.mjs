@@ -109,3 +109,8 @@ export function savedPublication({id,revision,publishedBody,body,schema,title},f
   :projectPublication(publishedBody,publishedBody,body,choose)
  return {target,options}
 }
+
+// Read existing pause history without exposing audit entries to the client.
+export const withdrawalColumn=`CAST(CASE WHEN d.publishedId IS NULL AND EXISTS (
+ SELECT 1 FROM cms.Audit a WHERE a.subject=d.id AND a.action='unpublish'
+) THEN 1 ELSE 0 END AS bit) AS withdrawn`

@@ -1387,3 +1387,15 @@
   .cms [data-article-level] > .cms-item-editor-heading { flex-wrap: wrap; }
   .cms [data-article-level] > .cms-item-editor-heading > div { flex: 1 1 115px; }
 }
+
+.cms .cms-withdrawn {
+ display:inline-block;
+ padding:4px 9px;
+ border-radius:5px;
+ background:#fff0de;
+ color:#83400d;
+ font-size:14px;
+ font-weight:700;
+ line-height:1.5;
+}
+.cms .cms-save-status:has(.cms-withdrawn)::before {display:none;}

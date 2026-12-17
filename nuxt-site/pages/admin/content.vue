@@ -34,7 +34,8 @@ function changePage(n:number){void router.push({query:{...route.query,page:n===1
       <strong>{{ r.item?.caption||r.page.title }}</strong>
       <span v-if="r.block" class="cms-card-location">{{ r.page.title }} › {{ r.block.name }}</span>
       <span v-else-if="r.page.description" class="cms-card-location">{{ r.page.description }}</span>
-      <span class="cms-status" :class="r.page.pending?'draft':'published'">{{ r.page.pending?'有待確認修改':'官網已更新' }}</span>
+      <span v-if="r.page.withdrawal" class="cms-withdrawn">{{ r.page.withdrawal }}</span>
+      <span v-else class="cms-status" :class="r.page.pending?'draft':'published'">{{ r.page.pending?'有待確認修改':'官網已更新' }}</span>
       <small>{{ r.page.updatedAt?cmsDate(r.page.updatedAt):'' }}</small>
     </div>
   </NuxtLink>

@@ -1,6 +1,7 @@
 import { query, transaction, fail, passwordHash, checkPassword, digest, randomUUID, audit, throttle } from '../../cms/database.mjs'
 import { documentSchema } from '../../../shared/cms/document-schema.mjs'
-import { getDocument, changeDocument, alignSource } from '../../cms/content.mjs'
+import { withdrawalColumn } from '../../cms/publication.mjs'
+import { changeDocument, alignSource } from '../../cms/content.mjs'
 import { caseLibrary } from '../../cms/case-library.mjs'
 import { cmsHandler, cmsUser, cmsWrite, sameOrigin, cmsSession } from '../../utils/cms'
 import {workspaceSummaries,changeWorkspace} from '../../cms/workspaces.mjs'
@@ -38,7 +39,9 @@ export default defineEventHandler(event=>cmsHandler(event,async()=>{
   if(path[1]?.trim().toLowerCase()==='view-components-floatingbuttons')fail(404,'此項目已從後台移除，官網快速服務按鈕仍保留。')
   if(path[1]?.trim().toLowerCase()==='catalog-cases'&&method==='GET')fail(404,'串接案例請回原系統管理。')
   if(path[1]&&method==='GET'){
-   const d=await getDocument(path[1]);const v=(await query('SELECT body FROM cms.Versions WHERE id=@id',{id:d.draftId})).recordset[0]
+   const d=(await query(`SELECT d.*,${withdrawalColumn} FROM cms.Documents d WHERE d.id=@id`,{id:path[1]})).recordset[0]
+   if(!d)fail(404,'找不到內容')
+   const v=(await query('SELECT body FROM cms.Versions WHERE id=@id',{id:d.draftId})).recordset[0]
    const versions=(await query('SELECT v.id,v.createdAt,u.name AS actor FROM cms.Versions v LEFT JOIN cms.Users u ON u.id=v.actor WHERE documentId=@id ORDER BY createdAt DESC',{id:d.id})).recordset
    const body=v?JSON.parse(v.body):{}
    return{...d,schema:documentSchema(d.id,JSON.parse(d.schemaJson)),body:d.id.startsWith('catalog-')?await alignSource(d.id,body):body,versions}

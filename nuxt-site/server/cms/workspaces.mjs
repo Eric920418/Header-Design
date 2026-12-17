@@ -1,4 +1,4 @@
-import {projectPublication,savedPublication} from './publication.mjs'
+import {projectPublication,savedPublication,withdrawalColumn} from './publication.mjs'
 import {pageBlocks} from '../../shared/cms/page-editors.mjs'
 import {workspaceNames} from '../../shared/cms/navigation.mjs'
 import { documentSchema } from '../../shared/cms/document-schema.mjs'
@@ -90,7 +90,7 @@ export async function changeDocumentGroup(w,input,user,connection,checkScope){
     if(changed&&(action==='save'||action==='publish'))state=await changeDocument(id,{action:'save',revision:state.revision,body},user,tx)
     if(publish)state=await changeDocument(id,{action:'publish',revision:state.revision},user,tx,target)
     if(action==='unpublish'&&state.publishedId&&(!w.unpublishIds||w.unpublishIds.includes(id)))state=await changeDocument(id,{action:'unpublish',revision:state.revision},user,tx)
-    const history=action==='preview'?{}:{updatedAt:(await query('SELECT updatedAt FROM cms.Documents WHERE id=@id',{id},tx)).recordset[0].updatedAt,versions:(await query('SELECT v.id,v.createdAt,u.name AS actor FROM cms.Versions v LEFT JOIN cms.Users u ON u.id=v.actor WHERE documentId=@id ORDER BY createdAt DESC',{id},tx)).recordset}
+    const history=action==='preview'?{}:{...(await query(`SELECT d.updatedAt,${withdrawalColumn} FROM cms.Documents d WHERE d.id=@id`,{id},tx)).recordset[0],versions:(await query('SELECT v.id,v.createdAt,u.name AS actor FROM cms.Versions v LEFT JOIN cms.Users u ON u.id=v.actor WHERE documentId=@id ORDER BY createdAt DESC',{id},tx)).recordset}
     const live=action==='unpublish'&&!state.publishedId?null:target
     result.push({id,...state,...history,body,...(action==='publish'?{publishedBody:live}:{}),changes:changedItems(live,body,schema),title})
    }catch(e){throw readableError(e,id,schema,body)}

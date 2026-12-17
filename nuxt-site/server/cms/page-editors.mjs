@@ -1,3 +1,4 @@
+import {withdrawalColumn} from './publication.mjs'
 import {query,fail} from './database.mjs'
 import { documentSchema } from '../../shared/cms/document-schema.mjs'
 import {alignSource,normalizeVideos,validate} from './content.mjs'
@@ -13,18 +14,18 @@ import {editingSchema} from '../../shared/cms/presentation.mjs'
 import {caseLibrary} from './case-library.mjs'
 import {pagePositions,positionImage} from '../../shared/cms/positions.mjs'
 import {firstImage} from '../../shared/cms/workflow.mjs'
-import {pageSearchItems,publishReview,hasPageChanges,sameContent} from '../../shared/cms/changes.mjs'
+import {pageSearchItems,publishReview,hasPageChanges,sameContent,withdrawalLabel} from '../../shared/cms/changes.mjs'
 import {workbenchBlocks,newsHeroPosition} from '../../shared/cms/workbench.mjs'
 import {kitchenHeroStory} from '../../shared/cms/kitchen-series-hero.mjs'
 import {knowledgeListArticles} from '../../shared/cms/knowledge-list-heading.mjs'
 
 export const editorSchema=d=>documentSchema(d.id,JSON.parse(d.schemaJson))
 export async function pageEditorSummaries(){
- const [rows,schemas]=await Promise.all([workspaceSummaries(),query("SELECT d.id,d.schemaJson,COALESCE(p.body,v.body) AS body,p.body AS publishedBody,v.body AS draftBody FROM cms.Documents d LEFT JOIN cms.Versions p ON p.id=d.publishedId LEFT JOIN cms.Versions v ON v.id=d.draftId WHERE d.id<>N'catalog-cases'")])
+ const [rows,schemas]=await Promise.all([workspaceSummaries(),query(`SELECT d.id,d.publishedId,${withdrawalColumn},d.schemaJson,COALESCE(p.body,v.body) AS body,p.body AS publishedBody,v.body AS draftBody FROM cms.Documents d LEFT JOIN cms.Versions p ON p.id=d.publishedId LEFT JOIN cms.Versions v ON v.id=d.draftId WHERE d.id<>N'catalog-cases'`)])
  const documents=schemas.recordset.map(d=>({id:d.id,schema:editorSchema(d),body:d.body?JSON.parse(d.body):{}}))
  const bodies=Object.fromEntries(await Promise.all(schemas.recordset.map(async d=>{const body=JSON.parse(d.draftBody||d.body||'{}');return[d.id,d.id.startsWith('catalog-')?await alignSource(d.id,body):body]})))
  const published=Object.fromEntries(await Promise.all(schemas.recordset.map(async d=>{const body=d.publishedBody?JSON.parse(d.publishedBody):null;return[d.id,body&&d.id.startsWith('catalog-')?sameContent(body,JSON.parse(d.draftBody||'null'))?bodies[d.id]:await alignSource(d.id,body):body]})))
- return orderNewsPages(pageEditors,published).map(p=>{const summary=pageSummary(p,rows,documents);return{...summary,pending:hasPageChanges(summary.blocks,published,bodies),blocks:summary.blocks.map(b=>({...b,items:pageSearchItems(b,bodies),fields:b.fields.map(({documentId,path,label,searchTerms})=>({documentId,path,label,searchTerms}))}))}})
+ return orderNewsPages(pageEditors,published).map(p=>{const summary=pageSummary(p,rows,documents);return{...summary,withdrawal:withdrawalLabel(schemas.recordset,p),pending:hasPageChanges(summary.blocks,published,bodies),blocks:summary.blocks.map(b=>({...b,items:pageSearchItems(b,bodies),fields:b.fields.map(({documentId,path,label,searchTerms})=>({documentId,path,label,searchTerms}))}))}})
 }
 function parameters(p){return Object.fromEntries(p.ids.map((id,i)=>['id'+i,id]))}
 async function rowPresentation(p){
@@ -123,7 +124,7 @@ async function homeImpactContext(connection){
  const pages=JSON.parse(rows[0]?.body||'{}').KITCHEN_SERIES_PAGES||[]
  return {heroTitlePages:pages.filter(page=>page.heroSlides?.some(image=>!kitchenHeroStory(page,image)?.title)).map(page=>({href:'/home-style/'+encodeURIComponent(page.slug),title:page.name,fallbackTitle:page.name}))}
 }
-async function pageRows(p,connection){return(await query(`SELECT d.*,v.body,p.body AS publishedBody FROM cms.Documents d LEFT JOIN cms.Versions v ON v.id=d.draftId LEFT JOIN cms.Versions p ON p.id=d.publishedId WHERE d.id IN (${p.ids.map((_,i)=>'@id'+i).join(',')})`,parameters(p),connection)).recordset}
+async function pageRows(p,connection){return(await query(`SELECT d.*,${withdrawalColumn},v.body,p.body AS publishedBody FROM cms.Documents d LEFT JOIN cms.Versions v ON v.id=d.draftId LEFT JOIN cms.Versions p ON p.id=d.publishedId WHERE d.id IN (${p.ids.map((_,i)=>'@id'+i).join(',')})`,parameters(p),connection)).recordset}
 export async function readPageEditor(id){
  const p=pageEditor(id);if(!p)fail(404,'找不到要修改的頁面')
  const [rows,history,summaries]=await Promise.all([pageRows(p),query(`SELECT v.documentId,v.id,v.createdAt,u.name AS actor FROM cms.Versions v LEFT JOIN cms.Users u ON u.id=v.actor WHERE v.documentId IN (${p.ids.map((_,i)=>'@id'+i).join(',')}) ORDER BY createdAt DESC`,parameters(p)),workspaceSummaries()])
@@ -131,7 +132,7 @@ export async function readPageEditor(id){
   const d=rows.find(d=>d.id===id);if(!d)fail(404,'本頁內容尚未備齊，請聯絡維護人員；既有內容未變更。')
   const body=d.body?JSON.parse(d.body):{}
   const published=d.publishedBody?JSON.parse(d.publishedBody):null,aligned=id.startsWith('catalog-')?await alignSource(id,body):body
-  return{id,revision:d.revision,draftId:d.draftId,publishedId:d.publishedId,updatedAt:d.updatedAt,schema:editorSchema(d),body:aligned,publishedBody:published&&id.startsWith('catalog-')?sameContent(body,published)?aligned:await alignSource(id,published):published,versions:history.recordset.filter(v=>v.documentId===id)}
+  return{id,revision:d.revision,draftId:d.draftId,publishedId:d.publishedId,withdrawn:d.withdrawn,updatedAt:d.updatedAt,schema:editorSchema(d),body:aligned,publishedBody:published&&id.startsWith('catalog-')?sameContent(body,published)?aligned:await alignSource(id,published):published,versions:history.recordset.filter(v=>v.documentId===id)}
  }))
  const [rowsForDisplay,position,seriesCards]=await Promise.all([rowPresentation(p),positionPresentation(p),p.id==='menu'?menuSeriesCards():undefined]),summary=pageSummary(p,summaries,documents)
  if(p.id==='menu')position.seriesCards=seriesCards

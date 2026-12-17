@@ -1,7 +1,8 @@
 // Pure regression tests. No credentials, CMS writes or remote requests.
 import assert from 'node:assert/strict'
 import {projectPublication,savedPublication} from '../server/cms/publication.mjs'
-import {pageBlocks,pageEditor} from '../shared/cms/page-editors.mjs'
+import {withdrawalLabel,reviewingRepost} from '../shared/cms/changes.mjs'
+import {pageBlocks,pageEditor,pageEditors} from '../shared/cms/page-editors.mjs'
 import {documentSchema} from '../shared/cms/document-schema.mjs'
 import {editingSchema} from '../shared/cms/presentation.mjs'
 import seed from '../shared/cms/seed.json' with {type:'json'}
@@ -46,3 +47,26 @@ assert.throws(()=>projectPublication([a],[d,a],[{...d,title:'D'},a]),e=>e.status
 assert.throws(()=>projectPublication(['a','b'],['draft','a','b'],['draft','new','b']),e=>e.statusCode===409)
 assert.throws(()=>projectPublication([a],[a],[a,a]),e=>e.statusCode===409)
 console.log('PASS isolated fields, hidden drafts, category selection, stable row additions/removals/order, conflicts and immutability')
+
+// A page may leave shared resources online when its own content is paused.
+for(const page of pageEditors){
+ const scope=page.unpublishIds||page.ids
+ const docs=page.ids.map(id=>({id,withdrawn:scope.includes(id),publishedId:scope.includes(id)?null:'live'}))
+ assert.equal(withdrawalLabel(docs,page),'目前已下架',page.id)
+ assert.equal(withdrawalLabel(docs.map(d=>({...d,withdrawn:false})),page),'',page.id)
+ assert.equal(withdrawalLabel(docs.map(d=>({...d,publishedId:'restored'})),page),'',page.id)
+ if(scope.length>1){
+  docs.find(d=>d.id===scope[0]).publishedId='restored'
+  assert.equal(withdrawalLabel(docs,page),'部分內容已下架',page.id)
+ }
+}
+const mixed=[{id:'paused',withdrawn:true,publishedId:null},{id:'online',publishedId:'live'}]
+const label=withdrawalLabel(mixed)
+assert.equal(label,'部分內容已下架')
+assert.equal(withdrawalLabel(mixed,{unpublishIds:['online']}),'')
+const review={selectSaved:true,options:mixed.map(({id})=>({key:id,changes:[{documentId:id}]}))}
+assert.ok(reviewingRepost(label,mixed,review,[]))
+assert.ok(reviewingRepost(label,mixed,review,['paused']))
+assert.ok(!reviewingRepost(label,mixed,review,['online']))
+assert.ok(!reviewingRepost(label,mixed,{selectSaved:false,current:[{documentId:'online'}]},[]))
+console.log('PASS withdrawal and relisting across',pageEditors.length,'page editors, shared content and first drafts')

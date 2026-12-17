@@ -168,3 +168,21 @@ export function pageMedia(documents,bodies,blocks){
  else for(const d of documents)scan(bodies[d.id],editingSchema(d.schema,d.id))
  return [...new Map(result.map(i=>[i.src,i])).values()]
 }
+
+// Only the documents controlled by the pause action determine this page's state.
+// A missing published version alone can also mean a brand-new draft.
+export function withdrawalLabel(documents,page){
+ const ids=page?.unpublishIds||page?.ids
+ const scope=ids?documents.filter(d=>ids.includes(d.id)):documents
+ const paused=scope.filter(d=>d.withdrawn&&!d.publishedId)
+ if(!paused.length)return ''
+ return paused.length===scope.length?'目前已下架':'部分內容已下架'
+}
+
+export function reviewingRepost(label,documents,review,selected){
+ if(!label)return false
+ if(!review)return true
+ const restores=change=>documents.some(d=>d.id===change.documentId&&d.withdrawn&&!d.publishedId)
+ if(!review.selectSaved)return review.current?.some(restores)??false
+ return !selected.length||review.options.some(option=>selected.includes(option.key)&&option.changes.some(restores))
+}
