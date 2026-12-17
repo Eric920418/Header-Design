@@ -10,5 +10,6 @@ export interface DesignCasePage {
 export interface DesignCaseDetail extends DesignCase {
   source?: 'design-cloud' | 'custom';
   images: string[];
+  article?: {title:string;paragraphs:string[];images:string[]}[];
   specs: { name: string; value: string }[];
 }

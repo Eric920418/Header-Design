@@ -30,6 +30,10 @@ import {newsOverviewSchema} from './news-categories.mjs'
 import {articleUrlSchema} from './article-urls.mjs'
 
 export function documentSchema(id, schema) {
+  if(id==='site-visuals'){
+    const video={type:'string',format:'url'}
+    schema={...schema,fields:{...schema.fields,brandVideoSrc:{...video,...schema.fields.brandVideoSrc},serviceVideoSrc:{...video,...schema.fields.serviceVideoSrc}}}
+  }
   for (const extend of [builderCommonSchema,builderBrandsSchema,homeHeroSchema, homeGallerySchema, builderSeriesSchema, kitchenSeriesHeroSchema, customCasesSchema, homeHeadingSchema, pageDestinationSchema, breadcrumbSchema, builderStrengthsSchema, builderHomeOneSchema, builderAppointmentSchema, builderCatalogueSchema, productCatalogueSchema, serviceHeadingSchema, franchisePartnersSchema, franchiseAdvantagesSchema, franchiseInvitationSchema, franchiseMarketingSchema, franchiseSupportSchema, franchiseFaqSchema, franchiseNewsSchema]) {
     schema = extend(id, schema)
   }

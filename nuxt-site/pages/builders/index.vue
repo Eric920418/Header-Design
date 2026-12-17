@@ -11,7 +11,13 @@ import {builderPavilionForHash} from '~/shared/cms/builder-common.mjs'
 import { builderAppointmentHeading } from '~/shared/cms/builder-appointment.mjs'
 const builderData = await useCmsResource('data-builders', { BUILDER_APPOINTMENT_HASH: cmsSeed_BUILDER_APPOINTMENT_HASH, builderProjectCards: cmsSeed_builderProjectCards })
 const BUILDER_APPOINTMENT_HASH=builderData.BUILDER_APPOINTMENT_HASH
-const brandCards=computed(()=>builderBrandCards(builderData))
+const {data:publishedBrands,error:brandError}=await useFetch<{href:string}[]>('/api/builder-brands')
+if(brandError.value)throw createError({statusCode:503,message:(brandError.value.data as any)?.message||brandError.value.message})
+const brandCards=computed(()=>builderBrandCards(builderData).map((card:{id:string;type:string;title:string;subtitle?:string;image:string;logo?:string;href:string})=>{
+ const href=card.href?.split(/[?#]/)[0]
+ if(card.type==='project'&&/^\/builders\/[a-z0-9-]+$/.test(href)&&href!=='/builders/catalogues'&&!publishedBrands.value?.some(item=>item.href===href))return {...card,type:'coming-soon',href:''}
+ return card
+}))
 const brandHeadings=computed(()=>builderBrandHeadings(cmsCopy.copy))
 const brandFirst=computed(()=>builderBrandTitleParts(brandHeadings.value.brandEnglishTitleFirst))
 const brandSecond=computed(()=>builderBrandTitleParts(brandHeadings.value.brandEnglishTitleSecond,true))

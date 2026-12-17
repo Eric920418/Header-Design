@@ -19,7 +19,7 @@ export default defineEventHandler(event=>cmsHandler(event,async()=>{
     JOIN cms.Documents d ON d.id=v.documentId WHERE r.mediaId=m.id
     GROUP BY d.id,d.title FOR JSON PATH
    ) AS uses FROM cms.Media m ORDER BY createdAt DESC`)).recordset
-  const versions=(await query(`SELECT d.id,d.title,d.schemaJson,d.publishedId,d.draftId,v.id AS versionId,v.body
+  const versions=(await query(`SELECT d.id,d.title,d.route,d.schemaJson,d.publishedId,d.draftId,v.id AS versionId,v.body
    FROM cms.Documents d JOIN cms.Versions v ON v.id=d.publishedId OR v.id=d.draftId`)).recordset
   return mediaLibrary(rows,versions)
  }

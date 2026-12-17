@@ -42,7 +42,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           <aside class="case-detail-sidebar">
             <div class="case-detail-sidebar__sticky">
               <a :href="galleryCopy.field1" target="_blank" rel="noopener noreferrer" class="case-detail-booking site-content-cta group/cta">
-                <span>{{ item.source === 'design-cloud' ? '立即預約' : galleryCopy.text2 }}</span><span class="site-cta-icon"><ArrowRight aria-hidden="true" /></span>
+                <span>立即預約</span><span class="site-cta-icon"><ArrowRight aria-hidden="true" /></span>
               </a>
               <section v-if="item.specs.length" class="case-detail-widget" aria-labelledby="design-case-specs-title">
                 <h2 id="design-case-specs-title"><InternalHeadingText :text="cmsCopy.copy.text2" /></h2>
@@ -50,8 +50,13 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
               </section>
             </div>
           </aside>
-          <article v-if="paragraphs.length" aria-label="案例設計說明">
+          <article v-if="paragraphs.length||item.article?.length" aria-label="案例設計說明">
             <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
+            <section v-for="(section,i) in item.article" :key="i">
+              <h2 v-if="section.title">{{ section.title }}</h2>
+              <p v-for="(line,j) in section.paragraphs" :key="j">{{ line }}</p>
+              <img v-for="(src,j) in section.images" :key="src+j" loading="lazy" :src="src" :alt="section.title||item.title" />
+            </section>
           </article>
         </div>
         <NuxtLink :to="listRoute" class="design-case-return"><ArrowLeft aria-hidden="true" />{{ cmsCopy.copy.text3 }}</NuxtLink>
@@ -65,6 +70,9 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 
 <style scoped>
 article { grid-area: story; min-width: 0; margin-top: 62px; font-size: 16px; line-height: 24px; }
+article section { margin-top: 32px; overflow-wrap: anywhere; }
+article h2 { margin-bottom: 16px; font-size: 22px; font-weight: bold; }
+article img { width:100%; height:auto; margin-top: 16px; }
 article p + p { margin-top: 16px; }
 .case-detail-specs dd { overflow-wrap: anywhere; }
 .design-case-return { display: inline-flex; align-items: center; gap: 12px; margin-top: 60px; padding: 16px 24px; border: 1px solid #caa05c; border-radius: 99px; color: #1c1c1d; }

@@ -22,7 +22,7 @@ watch(() => props.src, () => { failed.value = false })
 <template>
   <div v-bind="$attrs" class="builder-image" :class="`builder-image--${fit}`">
     <img
-      v-if="!failed"
+      v-if="src&&!failed"
       ref="image"
       :src="src"
       :alt="alt"
@@ -30,11 +30,11 @@ watch(() => props.src, () => { failed.value = false })
       :fetchpriority="eager ? 'high' : 'auto'"
       @error="failed = true"
     />
-    <div v-else class="builder-image__error" role="alert">
+    <div v-else-if="src" class="builder-image__error" role="alert">
       <strong>建商專區圖片載入失敗</strong>
       <span>{{ alt }}</span>
       <code>{{ src }}</code>
-      <small>請確認 PPT 正式素材已放入 public/section-6/builders，且部署時保留原檔名。</small>
+      <small>請確認圖片網址及檔案是否仍可使用。</small>
     </div>
   </div>
 </template>

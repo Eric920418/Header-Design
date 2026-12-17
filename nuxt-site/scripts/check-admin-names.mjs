@@ -63,7 +63,7 @@ const destinations=destinationGroups(pages,names)
 const hrefs=destinations.flatMap(group=>group.links.map(page=>page.href))
 const seriesLinks=find(names,'data-kitchenSeries').pageLinks
 assert.equal(new Set(hrefs).size,hrefs.length,'A destination can appear only once')
-const knownSections=['/#kitchen-series','/builders#appointment',...['introduction','advantages','franchise-process','franchise-faq'].map(id=>'/franchising/intro#'+id)]
+const knownSections=['/#contact','/#kitchen-series','/builders#appointment',...['introduction','advantages','franchise-process','franchise-faq'].map(id=>'/franchising/intro#'+id)]
 assert.deepEqual(new Set(hrefs),new Set([...pages.filter(p=>p.href!=='/'&&(p.section!=='shared'||p.id==='privacy')).map(p=>p.href),...seriesLinks.map(p=>p.href),...find(names,'news-articles').pageLinks.map(p=>p.href),...knownSections]))
 assert.equal(destinationName('/builders#appointment',destinations),'建商專區的預約表單')
 assert(destinations.find(group=>group.key==='builders').links.some(link=>link.href==='/builders#appointment'))

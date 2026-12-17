@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {inlinePreviewUrl} from '~/shared/cms/inline-preview.mjs'
+const editor=inject<any>('cms-live-position-preview',null)
 const props=defineProps<{pageId:string;documents:any[];href:string;slide?:number}>()
 const {api,message}=useCmsAdmin()
 const host=ref<HTMLElement>(),frame=ref<HTMLIFrameElement>(),width=ref(0),mobile=ref(false),frameUrl=ref(''),result=ref<any>(),error=ref(''),fieldErrors=ref<any[]>([]),state=ref('正在準備官網畫面…'),current=ref(false)
@@ -35,7 +36,7 @@ async function prepare(force=false){
  controller?.abort();controller=new AbortController();const n=++sequence,signature=snapshot.value
  current.value=false;state.value='正在準備目前輸入…';error.value='';fieldErrors.value=[]
  try{
-  const response=await api('page-editors/'+props.pageId,{method:'POST',body:JSON.parse(signature),timeout:20000,retry:0,signal:controller.signal})
+  const response=await api(editor?.editorApi||'page-editors/'+props.pageId,{method:'POST',body:JSON.parse(signature),timeout:20000,retry:0,signal:controller.signal})
   if(!mounted||n!==sequence||signature!==snapshot.value)return
   if(!Array.isArray(response?.documents)||typeof response?.previewToken!=='string')throw Error('官網預覽未收到完整內容，請重試。')
   result.value=response;prepared=signature

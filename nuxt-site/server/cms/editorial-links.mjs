@@ -3,6 +3,12 @@ import {isArticleDocument,articleUrlIssue} from '../../shared/cms/article-urls.m
 import {seriesPageLinks} from '../../shared/cms/navigation.mjs'
 function issue(documentId,path,message){throw Object.assign(new Error(message),{statusCode:400,fieldErrors:[{documentId,path,message}]})}
 export async function validateEditorialLinks(id,body,connection){
+ if(id==='site-visuals')for(const key of ['brandVideoSrc','serviceVideoSrc']){
+  const src=body?.[key]
+  if(typeof src!=='string'||!src.startsWith('/media/'))continue
+  const match=/^\/media\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i.exec(src)
+  if(!match||!(await query("SELECT id FROM cms.Media WHERE id=@id AND mime='video/mp4' AND archived=0",{id:match[1]},connection)).recordset.length)issue(id,key,'請選擇已上傳且尚未封存的 MP4 影片。')
+ }
  if(isArticleDocument(id)){
   const row=(await query('SELECT v.body AS draftBody,p.body AS publishedBody FROM cms.Documents d LEFT JOIN cms.Versions v ON v.id=d.draftId LEFT JOIN cms.Versions p ON p.id=d.publishedId WHERE d.id=@id',{id},connection)).recordset[0]
   const error=articleUrlIssue(id,JSON.parse(row?.draftBody||'{}'),body,JSON.parse(row?.publishedBody||'{}'))

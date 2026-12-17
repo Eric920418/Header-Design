@@ -45,7 +45,7 @@ const entries=[
  ['site-visuals','shared','共用背景與影片','圖片與影片',''],
  ...[
  ['builders-catalogues','builders','建商專區型錄','封面與下載檔案','/builders/catalogues'],
- ['builders-sakura-kitchen','builders','SAKURA KITCHEN','介紹與系列卡片','/builders/sakura-kitchen'],
+ ['builders-sakura-kitchen','builders','廚房品牌','品牌管理、介紹與系列卡片','/builders/sakura-kitchen'],
  ['design-inspiration-index','design','設計靈感','頁面標題與按鈕','/design-inspiration'],
  ['design-inspiration-id-','design','設計靈感','案例共用文字','/design-inspiration'],
  ['franchising-download','franchise','加盟資料下載','檔案介紹與圖片','/franchising/download'],
@@ -131,7 +131,7 @@ export function navigationSections(rows=[]){
 }
 
 const pageSections={
- '/':[['/#kitchen-series','首頁的品牌系列']],
+ '/':[['/#kitchen-series','首頁的品牌系列'],['/#contact','首頁－全台門市據點']],
  '/builders':[['/builders#appointment','建商專區的預約表單']],
  '/franchising/intro':[
   ['/franchising/intro#introduction','加盟介紹的頁首'],

@@ -64,6 +64,10 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
  if(documentId===knowledgeListDocument&&(isKnowledgeListHeading(path)||isKnowledgeListSelection(path)))return[target('廚房裝修指南列表 → 文章清單上方','/knowledge#kitchen-guide-heading')]
  if(documentId==='view-pages-service-process'&&serviceHeadingPaths.includes(path))return[target('服務流程 → 介紹標題與英文標籤','/service-process#service-intro-title')]
  const builderField=builderCommonField(documentId,path)
+ if(documentId==='view-pages-builders-sakura-kitchen'&&context.brandRoute){
+  const anchor=builderField?.anchor||(path.startsWith('series')?'sakura-kitchen-series-title':blockHref?.split('#')[1])
+  return [target('廚房品牌 → '+(context.brandTitle||'品牌內頁'),context.brandRoute+(anchor?'#'+anchor:''))]
+ }
  if(builderField)return[target('建商專區 → '+builderField.block,(documentId==='view-pages-builders-index'?'/builders':documentId==='view-pages-builders-sakura-kitchen'?'/builders/sakura-kitchen':'/builders/catalogues')+'#'+builderField.anchor)]
  const targets = resourceGuide(documentId)?.impacts || []
  const [key, index, property] = path.split('.')

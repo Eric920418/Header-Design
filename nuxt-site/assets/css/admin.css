@@ -1399,3 +1399,8 @@
  line-height:1.5;
 }
 .cms .cms-save-status:has(.cms-withdrawn)::before {display:none;}
+
+.cms .cms-level-name { font-size: 13px; color: #745120; background:#fff3dc; padding:4px 8px; border-radius:4px; }
+.cms .cms-item-form[data-article-level="article"] { padding-block:12px; }
+.cms .cms-item-form[data-article-level="section"] { margin-block:16px; }
+.cms .cms-form video { width:100%; max-height:360px; background:#1c1c1c; }

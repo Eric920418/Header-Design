@@ -379,7 +379,8 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
   width: 100%;
   min-width: 900px;
   border-collapse: collapse;
-  table-layout: fixed;
+  table-layout: auto;
+  overflow-wrap: anywhere;
 }
 
 .knowledge-material-table caption {
@@ -393,6 +394,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 
 .knowledge-material-table th,
 .knowledge-material-table td {
+  min-width: 5em;
   padding: 16px 13px;
   border-right: 1px solid #1c1c1d;
   border-bottom: 1px solid #1c1c1d;

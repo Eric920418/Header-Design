@@ -1,4 +1,5 @@
-const formats={'image/jpeg':'JPG','image/png':'PNG','image/webp':'WebP','application/pdf':'PDF'}
+export const videoLimit=100*1024*1024
+const formats={'video/mp4':'MP4','image/jpeg':'JPG','image/png':'PNG','image/webp':'WebP','application/pdf':'PDF'}
 
 // Only sniff the signature here. The server still decodes images and validates PDF content.
 function signature(bytes){
@@ -6,17 +7,18 @@ function signature(bytes){
  if(matches(0xff,0xd8,0xff))return 'image/jpeg'
  if(matches(137,80,78,71,13,10,26,10))return 'image/png'
  const header=String.fromCharCode(...bytes)
+ if(header.slice(4,8)==='ftyp')return 'video/mp4'
  if(header.startsWith('RIFF')&&header.slice(8,12)==='WEBP')return 'image/webp'
  if(header.startsWith('%PDF-'))return 'application/pdf'
 }
 
 export async function checkUpload(file,kind){
- const pdf=file.type==='application/pdf'
+ const pdf=file.type==='application/pdf',video=file.type==='video/mp4'
  if(!file.size)throw Error('檔案內容為空，請重新選擇檔案。')
- if(!Object.hasOwn(formats,file.type)||kind==='image'&&pdf||kind==='pdf'&&!pdf){
-  throw Error(kind==='pdf'?'請選擇未加密的 PDF 檔案。':kind==='image'?'請選擇 JPG、PNG 或 WebP 圖片。':'請選擇 JPG、PNG、WebP 圖片或 PDF 檔案。')
+ if(!Object.hasOwn(formats,file.type)||kind==='image'&&(pdf||video)||kind==='pdf'&&!pdf||kind==='video'&&!video){
+  throw Error(kind==='video'?'請選擇 MP4 影片。':kind==='pdf'?'請選擇未加密的 PDF 檔案。':kind==='image'?'請選擇 JPG、PNG 或 WebP 圖片。':'請選擇 JPG、PNG、WebP 圖片、PDF 或 MP4 檔案。')
  }
- const limit=pdf?30:10
+ const limit=video?100:pdf?30:10
  if(file.size>limit*1024*1024)throw Error(`這份檔案太大，最大可上傳 ${limit} MB。`)
  const actual=signature(new Uint8Array(await file.slice(0,12).arrayBuffer()))
  if(!actual)throw Error(`無法辨識檔案內容，請使用原始檔重新匯出為 ${formats[file.type]}。`)

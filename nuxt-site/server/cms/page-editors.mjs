@@ -1,3 +1,5 @@
+import {isKitchenBrand} from './kitchen-brands.mjs'
+import {BUILDER_SERIES_ID} from '../../shared/cms/builder-series.mjs'
 import {withdrawalColumn} from './publication.mjs'
 import {query,fail} from './database.mjs'
 import { documentSchema } from '../../shared/cms/document-schema.mjs'
@@ -27,7 +29,11 @@ export async function pageEditorSummaries(){
  const published=Object.fromEntries(await Promise.all(schemas.recordset.map(async d=>{const body=d.publishedBody?JSON.parse(d.publishedBody):null;return[d.id,body&&d.id.startsWith('catalog-')?sameContent(body,JSON.parse(d.draftBody||'null'))?bodies[d.id]:await alignSource(d.id,body):body]})))
  return orderNewsPages(pageEditors,published).map(p=>{const summary=pageSummary(p,rows,documents);return{...summary,withdrawal:withdrawalLabel(schemas.recordset,p),pending:hasPageChanges(summary.blocks,published,bodies),blocks:summary.blocks.map(b=>({...b,items:pageSearchItems(b,bodies),fields:b.fields.map(({documentId,path,label,searchTerms})=>({documentId,path,label,searchTerms}))}))}})
 }
-function parameters(p){return Object.fromEntries(p.ids.map((id,i)=>['id'+i,id]))}
+// The page editor keeps its template field paths. Only the backing document varies.
+function parameters(p,brand){
+ if(brand!==undefined&&(p.id!=='builder-series'||!isKitchenBrand(brand)||p.ids.length!==1||p.ids[0]!==BUILDER_SERIES_ID))fail(400,'品牌識別碼無效。')
+ return Object.fromEntries(p.ids.map((id,i)=>['id'+i,brand??id]))
+}
 async function rowPresentation(p){
  const result={}
  for(const id of p.ids.filter(id=>id.startsWith('catalog-'))){
@@ -124,17 +130,23 @@ async function homeImpactContext(connection){
  const pages=JSON.parse(rows[0]?.body||'{}').KITCHEN_SERIES_PAGES||[]
  return {heroTitlePages:pages.filter(page=>page.heroSlides?.some(image=>!kitchenHeroStory(page,image)?.title)).map(page=>({href:'/home-style/'+encodeURIComponent(page.slug),title:page.name,fallbackTitle:page.name}))}
 }
-async function pageRows(p,connection){return(await query(`SELECT d.*,${withdrawalColumn},v.body,p.body AS publishedBody FROM cms.Documents d LEFT JOIN cms.Versions v ON v.id=d.draftId LEFT JOIN cms.Versions p ON p.id=d.publishedId WHERE d.id IN (${p.ids.map((_,i)=>'@id'+i).join(',')})`,parameters(p),connection)).recordset}
-export async function readPageEditor(id){
+async function pageRows(p,connection,brand){return(await query(`SELECT d.*,${withdrawalColumn},v.body,p.body AS publishedBody FROM cms.Documents d LEFT JOIN cms.Versions v ON v.id=d.draftId LEFT JOIN cms.Versions p ON p.id=d.publishedId WHERE d.id IN (${p.ids.map((_,i)=>'@id'+i).join(',')})`,parameters(p,brand),connection)).recordset.map(d=>brand?{...d,id:BUILDER_SERIES_ID}:d)}
+export async function readPageEditor(id,brand){
  const p=pageEditor(id);if(!p)fail(404,'找不到要修改的頁面')
- const [rows,history,summaries]=await Promise.all([pageRows(p),query(`SELECT v.documentId,v.id,v.createdAt,u.name AS actor FROM cms.Versions v LEFT JOIN cms.Users u ON u.id=v.actor WHERE v.documentId IN (${p.ids.map((_,i)=>'@id'+i).join(',')}) ORDER BY createdAt DESC`,parameters(p)),workspaceSummaries()])
+ const [rows,history,summaries]=await Promise.all([pageRows(p,undefined,brand),query(`SELECT v.documentId,v.id,v.createdAt,u.name AS actor FROM cms.Versions v LEFT JOIN cms.Users u ON u.id=v.actor WHERE v.documentId IN (${p.ids.map((_,i)=>'@id'+i).join(',')}) ORDER BY createdAt DESC`,parameters(p,brand)),workspaceSummaries()])
  const documents=await Promise.all(p.ids.map(async id=>{
   const d=rows.find(d=>d.id===id);if(!d)fail(404,'本頁內容尚未備齊，請聯絡維護人員；既有內容未變更。')
   const body=d.body?JSON.parse(d.body):{}
   const published=d.publishedBody?JSON.parse(d.publishedBody):null,aligned=id.startsWith('catalog-')?await alignSource(id,body):body
-  return{id,revision:d.revision,draftId:d.draftId,publishedId:d.publishedId,withdrawn:d.withdrawn,updatedAt:d.updatedAt,schema:editorSchema(d),body:aligned,publishedBody:published&&id.startsWith('catalog-')?sameContent(body,published)?aligned:await alignSource(id,published):published,versions:history.recordset.filter(v=>v.documentId===id)}
+  return{id,revision:d.revision,draftId:d.draftId,publishedId:d.publishedId,withdrawn:d.withdrawn,updatedAt:d.updatedAt,schema:editorSchema(d),body:aligned,publishedBody:published&&id.startsWith('catalog-')?sameContent(body,published)?aligned:await alignSource(id,published):published,versions:history.recordset.filter(v=>v.documentId===(brand??id))}
  }))
  const [rowsForDisplay,position,seriesCards]=await Promise.all([rowPresentation(p),positionPresentation(p),p.id==='menu'?menuSeriesCards():undefined]),summary=pageSummary(p,summaries,documents)
+ if(brand){
+  position.heroImage=firstImage(documents[0].body.copy.field1)||''
+  summary.href=rows[0].route
+  summary.title=rows[0].title
+  summary.blocks=summary.blocks.map(b=>({...b,href:b.href?.replace('/builders/sakura-kitchen',summary.href)||summary.href}))
+ }
  if(p.id==='menu')position.seriesCards=seriesCards
  summary.pending=hasPageChanges(summary.blocks,Object.fromEntries(documents.map(d=>[d.id,d.publishedBody])),Object.fromEntries(documents.map(d=>[d.id,d.body])))
  summary.blocks=summary.blocks.map(b=>{
@@ -195,10 +207,11 @@ export function pageEditorInput(id,input){
  if(!input||!['preview','review','save','publish','unpublish'].includes(input.action)||!Array.isArray(input.documents)||input.documents.length!==p.ids.length||new Set(input.documents.map(d=>d?.id)).size!==p.ids.length||input.documents.some(d=>!p.ids.includes(d?.id)||!Number.isSafeInteger(d?.revision)))fail(400,'本頁修改範圍不完整，請重新開啟；目前輸入仍保留。')
  return p
 }
-export async function changePageEditor(id,input,user,connection){
+export async function changePageEditor(id,input,user,connection,brand){
  const p=pageEditorInput(id,input)
+ parameters(p,brand)
  if(input.action==='preview'){
-  const rows=await pageRows(p,connection)
+  const rows=await pageRows(p,connection,brand)
   const documents=await Promise.all(input.documents.map(async item=>{
    const d=rows.find(d=>d.id===item.id);if(!d)fail(404,'此內容已不存在')
    if(d.revision!==item.revision)fail(409,'有人已修改本頁內容。你的輸入仍保留，請查看最新內容後再調整。')
@@ -207,9 +220,9 @@ export async function changePageEditor(id,input,user,connection){
    try{checkPageBody(p,d.id,d.id.startsWith('catalog-')?await alignSource(d.id,previous,connection):previous,item.body,schema);const body=normalizeVideos(structuredClone(item.body),schema);validate(body,schema);return{id:d.id,revision:d.revision,body,title:resourceGuide(d.id).tabTitle||resourceGuide(d.id).location[0],changes:changedItems(d.publishedBody?JSON.parse(d.publishedBody):null,body,editingSchema(schema,d.id))}}catch(e){throw readableError(e,d.id,editingSchema(schema,d.id),item.body)}
   }))
   const stored=await Promise.all(rows.map(async d=>{let body=JSON.parse(d.body||'{}'),publishedBody=d.publishedBody?JSON.parse(d.publishedBody):null;if(d.id.startsWith('catalog-')){body=await alignSource(d.id,body,connection);if(publishedBody)publishedBody=await alignSource(d.id,publishedBody,connection)}return{id:d.id,schema:editorSchema(d),body,publishedBody}})),blocks=pageBlocks(p,stored)
-  const context=p.id==='home'?await homeImpactContext(connection):p.id==='inspiration'?{caseDetailRoute:(await caseLibrary(connection)).find(c=>c.route.startsWith('/design-inspiration/'))?.route}:{}
+  const context=brand?{brandRoute:rows[0].route,brandTitle:rows[0].title}:p.id==='home'?await homeImpactContext(connection):p.id==='inspiration'?{caseDetailRoute:(await caseLibrary(connection)).find(c=>c.route.startsWith('/design-inspiration/'))?.route}:{}
   const review=publishReview(workbenchBlocks(p.id,blocks),stored,Object.fromEntries(documents.map(d=>[d.id,d.body])),context)
-  return{documents,review,previewToken:await createDraftPreview(user.id,documents,connection),impacts:review.impacts}
+  return{documents,review,previewToken:await createDraftPreview(user.id,brand?documents.map(d=>({...d,id:brand})):documents,connection),impacts:review.impacts}
  }
- return changeDocumentGroup(p,input,user,connection,async(d,previous,next,schema,tx)=>checkPageBody(p,d.id,d.id.startsWith('catalog-')?await alignSource(d.id,previous,tx):previous,next,schema))
+ return changeDocumentGroup(p,input,user,connection,async(d,previous,next,schema,tx)=>checkPageBody(p,d.id,d.id.startsWith('catalog-')?await alignSource(d.id,previous,tx):previous,next,schema),brand)
 }

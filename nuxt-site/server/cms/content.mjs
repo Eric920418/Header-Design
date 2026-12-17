@@ -164,7 +164,11 @@ export async function changeDocument(id,input,user,connection,publication){
  if(d.id===HOME_STORES_ID){const issue=storeLocationIssue(body,true);if(issue)fail(400,issue)}
  if(d.id==='view-components-home-HomeHero'&&body.slides.some(i=>!i.image.trim()))fail(400,'每張輪播都需要桌機圖片；手機圖片可留空以沿用桌機圖')
  if(d.id===HOME_GALLERY_ID)validateGalleryCases(body.cases,await caseLibrary(tx))
- if(d.id==='custom-cases')for(const i of body.items){if(!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(i.id)||!i.title.trim()||!i.cover||!i.images.length||i.images.some(x=>!safeLink(x)||!x)||!i.form.trim()||!i.style.trim())fail(400,'案例需要有效識別碼、標題、封面、圖片、型式與風格')}
+ if(d.id.startsWith('builder-brand-')){
+  if(['field1','field13','field22'].some(key=>!body.copy[key]?.trim())||!(body.copy.field4.trim()||body.copy.field6.trim()))fail(400,'請補齊品牌主圖片、至少一款品牌標誌、導覽卡片及品牌優勢圖片。')
+  if(!body.series.length||body.series.some(row=>!row.name.trim()||!row.image.trim()||row.images?.some(src=>!src.trim())))fail(400,'請填寫每個系列的名稱、封面和相簿圖片，或移除空白項目。')
+ }
+ if(d.id==='custom-cases')for(const i of body.items){if(!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(i.id)||!i.title.trim()||!i.cover||!i.images.length||i.images.some(x=>!safeLink(x)||!x)||i.article?.some(section=>section.images.some(x=>!safeLink(x)||!x))||!i.form.trim()||!i.style.trim())fail(400,'案例需要有效識別碼、標題、封面、圖片、型式與風格')}
  if(d.id==='knowledge-articles')for(const i of body.items){if(!i.summary.title.trim()||!i.summary.cover||!i.summary.publishedAt|| (i.slug!=='systemcabinet'&&!i.detail.sections?.length))fail(400,'知識文章需要標題、列表封面、發布日期與內文')}
  if(d.id==='news-articles')for(const i of body.items){if(!i.summary.title.trim()||!i.summary.cover||(!i.detail.sections?.length&&!i.detail.paragraphs?.length&&i.summary.category!=='video')||!/^\d{4}-\d{2}-\d{2}/.test(i.summary.publishedAt))fail(400,'文章需要標題、封面與有效日期');if(i.summary.category==='video'&&!/^[A-Za-z0-9_-]{11}$/.test(i.detail.videoId||''))fail(400,'影音文章需要 YouTube 影片 ID')}
  await validatePublicationMedia(d.id,body,schema)

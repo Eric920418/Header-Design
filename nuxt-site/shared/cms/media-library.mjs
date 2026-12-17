@@ -1,3 +1,5 @@
+import {BUILDER_SERIES_ID} from './builder-series.mjs'
+import {documentSchema} from './document-schema.mjs'
 import {pageEditors,pageBlocks,pageEditorLink,valueAt,inRowScope} from './page-editors.mjs'
 import {workbenchBlocks,itemCaption,itemKey,itemWebsitePath} from './workbench.mjs'
 import {fieldImpacts} from './impact-targets.mjs'
@@ -43,12 +45,15 @@ export function mediaLibrary(records,versions){
  const published=new Map(versions.filter(v=>v.versionId===v.publishedId).map(v=>[v.id,v]))
  for(const version of versions){
   const state=version.versionId===version.publishedId?'published':'draft',body=typeof version.body==='string'?JSON.parse(version.body):version.body
-  const schema=typeof version.schemaJson==='string'?JSON.parse(version.schemaJson):version.schema
-  const docs=[...published.values()].filter(v=>v.id!==version.id).map(v=>({id:v.id,schema:typeof v.schemaJson==='string'?JSON.parse(v.schemaJson):v.schema,body:typeof v.body==='string'?JSON.parse(v.body):v.body}))
-  docs.push({id:version.id,schema,body})
-  for(const page of pageEditors.filter(p=>p.ids.includes(version.id))){
+  const brand=version.id.startsWith('builder-brand-')
+  const templateId=brand?BUILDER_SERIES_ID:version.id
+  const raw=typeof version.schemaJson==='string'?JSON.parse(version.schemaJson):version.schema
+  const schema=['site-visuals','custom-cases'].includes(templateId)?documentSchema(templateId,raw):raw
+  const docs=[...published.values()].filter(v=>v.id!==templateId&&!v.id.startsWith('builder-brand-')).map(v=>({id:v.id,schema:typeof v.schemaJson==='string'?JSON.parse(v.schemaJson):v.schema,body:typeof v.body==='string'?JSON.parse(v.body):v.body}))
+  docs.push({id:templateId,schema,body})
+  for(const page of pageEditors.filter(p=>p.ids.includes(templateId))){
    const blocks=workbenchBlocks(page.id,pageBlocks(page,docs))
-   for(const block of blocks)for(const field of block.fields.filter(f=>f.documentId===version.id)){
+   for(const block of blocks)for(const field of block.fields.filter(f=>f.documentId===templateId)){
     function scan(value,s,path,labels=[],row,rootIndex){
      if(typeof value==='string'){
       // Referenced PDFs may live on the original website without an uploaded Media row.
@@ -65,11 +70,11 @@ export function mediaLibrary(records,versions){
        if(linked){const prior=linked.uses.find(u=>u.documentId===version.id);if(!prior)linked.uses.push({documentId:version.id,title:version.title,state});else if(state==='published')prior.state=state}
        const visible=body?.cmsSettings?.visible!==false&&row?.enabled!==false
        const rowHref=itemWebsitePath(version.id,row)
-       const impacts=fieldImpacts({documentId:version.id,path,category:row?.summary?.category,slug:row?.slug,rowId:row?.id,blockHref:block.href})
+       const impacts=fieldImpacts({documentId:templateId,path,category:row?.summary?.category,slug:row?.slug,rowId:row?.id,blockHref:block.href},brand?{brandRoute:version.route,brandTitle:version.title}:{})
        const targets=(rowHref?[{label:page.name+' → '+(labels[0]||field.label),href:rowHref}]:impacts.length?impacts:block.anchor?[{label:page.name+' → '+block.name,href:block.href}]:[]).filter(t=>t.href?.startsWith('/')&&!t.href.startsWith('//'))
-       const edit=pageEditorLink(page.id,{},block.id);edit.query.field=version.id+':'+path
-       if(rootIndex!==undefined){edit.query.list=version.id+':'+field.path;edit.query.item=itemKey(row,rootIndex)}
-       locations.get(id).push({documentId:version.id,state,unit:page.section,pageId:page.id,page:page.name,block:page.id==='home'&&version.id.startsWith('view-components-home-')?resourceGuide(version.id)?.tabTitle||block.name:block.name,field:labels.at(-1)||field.label,item:row?itemCaption(row,rootIndex,field.schema):'',path,visible,editorHref:linkString(edit),targets:state==='published'&&visible?targets:[]})
+       const edit=pageEditorLink(page.id,brand?{brand:version.id}:{},block.id);edit.query.field=templateId+':'+path
+       if(rootIndex!==undefined){edit.query.list=templateId+':'+field.path;edit.query.item=itemKey(row,rootIndex)}
+       locations.get(id).push({documentId:version.id,state,unit:page.section,pageId:page.id,page:brand?version.title:page.name,block:page.id==='home'&&version.id.startsWith('view-components-home-')?resourceGuide(version.id)?.tabTitle||block.name:block.name,field:labels.at(-1)||field.label,item:row?itemCaption(row,rootIndex,field.schema):'',path,visible,editorHref:linkString(edit),targets:state==='published'&&visible?targets:[]})
       }
      }else if(Array.isArray(value))value.forEach((v,i)=>{if(inRowScope(s||{},v))scan(v,s?.item,path+'.'+i,[...labels,itemCaption(v,i,s)],row||v,rootIndex??i)})
      else if(value&&typeof value==='object')for(const[k,v]of Object.entries(value))if(!s?.fields?.[k]?.hidden)scan(v,s?.fields?.[k],path+'.'+k,[...labels,s?.fields?.[k]?.label||k],row,rootIndex)

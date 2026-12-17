@@ -36,6 +36,8 @@ import {systemCabinetDocument,systemCabinetSectionsPath,systemCabinetSections,wi
 import {publicContent} from '~/shared/cms/public-content.mjs'
 const props=defineProps<{id:string}>()
 const route=useRoute(),router=useRouter(),{api,session,message}=useCmsAdmin()
+const brand=props.id==='builder-series'&&typeof route.query.brand==='string'&&route.query.brand!=='view-pages-builders-sakura-kitchen'?route.query.brand:''
+const editorApi='page-editors/'+props.id+(brand?'?brand='+encodeURIComponent(brand):'')
 const {data:namedPages}=useNuxtData<any[]>('cms-pages')
 const pageData=ref<any>(),docs=ref<any[]>([]),bodies=ref<Record<string,any>>({}),baseline=ref<Record<string,any>>({}),error=ref(''),notice=ref(''),busy=ref(false),fieldErrors=ref<any[]>([]),selections=ref<Record<string,string>>({}),locationOpen=ref(false),positionOpen=ref(false),focusedField=ref(''),formRoot=ref<HTMLElement>()
 provide('cms-field-errors',fieldErrors);provide('cms-item-selections',selections)
@@ -205,7 +207,13 @@ const basePositionBlock=computed(()=>{
 })
 const sharedFocus=computed(()=>focusedSharedSetting(basePositionBlock.value,bodies.value,focusedField.value,focusedDocument.value))
 const focusedLink=computed(()=>focusedLinkSetting(basePositionBlock.value,bodies.value,workbench.selection.value,focusedField.value,focusedDocument.value))
-const positionBlock=computed(()=>{
+const positionBlock=computed<any>(()=>{
+ const raw=templatePosition.value
+ if(!brand||!raw||!pageData.value?.href)return raw
+ const adapt=(href?:string)=>href?.replace('/builders/sakura-kitchen',pageData.value.href)
+ return {...raw,href:adapt(raw.href),previewPage:adapt(raw.previewPage||raw.href)}
+})
+const templatePosition=computed(()=>{
  const block=basePositionBlock.value,target=focusedLink.value
  if(newsOverviewSettings.value&&focusedField.value.startsWith('newsOverviewEntry'))return block
  if(!target)return sharedFocus.value?.href?{...block,previewPage:sharedFocus.value.href}:block
@@ -396,7 +404,7 @@ function trackField(event:FocusEvent){
 watch([()=>active.value?.id,storeRegion],()=>{workbench.focused.value='';workbench.editing.value='';workbench.selection.value=null;focusedField.value=''},{flush:'sync'})
 function closeItem(){workbench.editing.value='';workbench.returnFocus()}
 function preparePreview(){previewPath.value=props.id==='home'||locationHref.value===active.value?.href?'':locationHref.value;showPreview()}
-const title=computed(()=>namedPages.value?.find(p=>p.id===props.id)?.title||pageData.value?.title||(props.id==='home'?'首頁':'修改頁面'))
+const title=computed(()=>props.id==='builder-series'?(brand?pageData.value?.title||'廚房品牌':'SAKURA KITCHEN'):namedPages.value?.find(p=>p.id===props.id)?.title||pageData.value?.title||(props.id==='home'?'首頁':'修改頁面'))
 const modified=computed(()=>blocks.value.filter(b=>editableBlockFields(b).some((f:any)=>{
  const value=(source:Record<string,any>)=>{
   const field=pageFieldValue(source,f)
@@ -405,12 +413,12 @@ const modified=computed(()=>blocks.value.filter(b=>editableBlockFields(b).some((
  return JSON.stringify(value(bodies.value))!==JSON.stringify(value(baseline.value))
 })))
 const dirty=computed(()=>modified.value.length>0),pending=computed(()=>hasPageChanges(blocks.value,Object.fromEntries(docs.value.map(d=>[d.id,d.publishedBody])),baseline.value))
-const impactContext=computed(()=>({heroTitlePages:pageData.value?.positionPresentation?.heroTitlePages,caseDetailRoute:pageData.value?.positionPresentation?.detailCase?.route,newsDetailRoute:pageData.value?.positionPresentation?.detailPath,knowledgeListArticles:knowledgeListAvailableArticles.value}))
+const impactContext=computed(()=>({brandRoute:brand?pageData.value?.href:undefined,brandTitle:pageData.value?.title,heroTitlePages:pageData.value?.positionPresentation?.heroTitlePages,caseDetailRoute:pageData.value?.positionPresentation?.detailCase?.route,newsDetailRoute:pageData.value?.positionPresentation?.detailPath,knowledgeListArticles:knowledgeListAvailableArticles.value}))
 const changeDetails=computed(()=>pageChanges(blocks.value,docs.value,baseline.value,bodies.value,impactContext.value)),changesOpen=ref(false)
 const withdrawal=computed(()=>withdrawalLabel(docs.value,pageData.value))
 const status=computed(()=>dirty.value?`尚未儲存 · ${changeDetails.value.length} 處修改`:pending.value?'已儲存，官網尚未更新':'官網已更新')
 const shared=computed(()=>changeImpacts(changeDetails.value).filter(i=>i.href.split('#')[0]!==pageData.value?.href.split('#')[0]||/全站|所有官網頁面/.test(i.label)))
-const returnLink=computed(()=>{const cases=props.id===storeCasesPageId&&caseManagementReturn(route.query);if(cases)return cases;const {sitePage,block,edit,part,seriesPart,legacy,field,item,list,submenu,create,returnPath,returnSection,...query}=route.query;if(typeof returnSection==='string')query.section=returnSection;return{path:returnPath==='/admin/content'?'/admin/content':props.id==='home'?'/admin':'/admin/content',query}})
+const returnLink=computed(()=>{if(props.id==='builder-series')return '/admin/content?section=builders&sitePage=builder-series';const cases=props.id===storeCasesPageId&&caseManagementReturn(route.query);if(cases)return cases;const {sitePage,block,edit,part,seriesPart,legacy,field,item,list,submenu,create,returnPath,returnSection,...query}=route.query;if(typeof returnSection==='string')query.section=returnSection;return{path:returnPath==='/admin/content'?'/admin/content':props.id==='home'?'/admin':'/admin/content',query}})
 const activeDocs=computed(()=>docs.value.filter(d=>visibleFields.value.some((f:any)=>f.documentId===d.id)))
 const unpublishDocuments=computed(()=>docs.value.filter(d=>d.publishedId&&(!pageData.value?.unpublishIds||pageData.value.unpublishIds.includes(d.id))))
 const impacts=computed(()=>{
@@ -437,7 +445,7 @@ function update(f:any,value:any){
   :f.documentId===franchiseMarqueeDocument&&active.value?.id==='franchise:加盟資料下載入口'&&f.path==='copy.field52'?updateFranchiseFaqDestination(body,value):withValue(body,f.path,value)
  bodies.value={...bodies.value,[f.documentId]:next}
 }
-async function load(){error.value='';try{const result=await api('page-editors/'+props.id,{timeout:20000,retry:0});if(!Array.isArray(result?.documents)||!Array.isArray(result?.blocks))throw Error('伺服器未回傳完整頁面內容，請確認連線後重試。');workbench.rows.value={};pageData.value=result;docs.value=result.documents;bodies.value=Object.fromEntries(result.documents.map((d:any)=>[d.id,d.body]));baseline.value=JSON.parse(JSON.stringify(bodies.value));if(props.id==='knowledge'&&!active.value?.secondary&&(isSystemCabinetDocument(route.query.legacy)||knowledgeSection.value)){
+async function load(){error.value='';try{const result=await api(editorApi,{timeout:20000,retry:0});if(!Array.isArray(result?.documents)||!Array.isArray(result?.blocks))throw Error('伺服器未回傳完整頁面內容，請確認連線後重試。');workbench.rows.value={};pageData.value=result;docs.value=result.documents;bodies.value=Object.fromEntries(result.documents.map((d:any)=>[d.id,d.body]));baseline.value=JSON.parse(JSON.stringify(bodies.value));if(props.id==='knowledge'&&!active.value?.secondary&&(isSystemCabinetDocument(route.query.legacy)||knowledgeSection.value)){
  await openSystemCabinet(knowledgeSection.value?String(route.query.block):'knowledge:系統櫃材質重點')
  }else if(route.query.legacy){const b=result.blocks.find((b:any)=>b.fields.some((f:any)=>f.documentId===route.query.legacy));if(b)await router.replace({query:{...route.query,block:b.id,legacy:undefined}})}if(props.id==='menu'&&route.query.block==='menu:展開選單中的型錄入口')await openCatalogueEditor()}catch(e){error.value=message(e)}}
 async function focusError(){const issue=fieldErrors.value[0];if(!issue)return;const block=[active.value,...blocks.value].find(b=>editableBlockFields(b).some((f:any)=>{
@@ -466,7 +474,7 @@ const locationHref=computed(()=>{
  // The product list auto-selects its first row. Show ordering until a product is opened.
  if(positionBlock.value?.kind==='products'&&(!workbench.editing.value||item?.enabled===false))return positionBlock.value.href
  if(item?.enabled===false||item?.available===false)return pageData.value?.href||'/';return seriesLocation(positionBlock.value?.previewPage||(props.id==='home'?'':selected?.href||itemWebsitePath(selected?.documentId,item))||positionBlock.value?.href||pageData.value?.href||'/')})
-provide('cms-live-position-preview',{pageId:computed(()=>props.id),documents:computed(()=>docs.value.map(d=>({id:d.id,revision:d.revision,body:bodies.value[d.id]}))),href:locationHref,enabled:computed(()=>!previewOpen.value),slide:computed(()=>props.id==='home'&&active.value?.id==='home:主視覺輪播'?workbench.selection.value?.index||0:undefined)})
+provide('cms-live-position-preview',{editorApi,pageId:computed(()=>props.id),documents:computed(()=>docs.value.map(d=>({id:d.id,revision:d.revision,body:bodies.value[d.id]}))),href:locationHref,enabled:computed(()=>!previewOpen.value),slide:computed(()=>props.id==='home'&&active.value?.id==='home:主視覺輪播'?workbench.selection.value?.index||0:undefined)})
 const publicLocation=computed(()=>{
  const selected=positionSelection.value
  if(positionBlock.value?.kind==='products'&&!workbench.editing.value)return activeDocs.value.every(d=>d.publishedBody)?positionBlock.value.href:''
@@ -492,7 +500,7 @@ function receive(event:MessageEvent){if(!previewOpen.value||event.origin!==locat
 async function checkPreview(show=previewOpen.value){
  if(!docs.value.length)return
  controller?.abort();controller=new AbortController();const n=++sequence,snapshot=JSON.stringify(payload('preview'));if(show)previewState.value='正在準備目前輸入…'
- try{const r=await api('page-editors/'+props.id,{method:'POST',body:payload('preview'),timeout:20000,retry:0,signal:controller.signal});if(n!==sequence||snapshot!==JSON.stringify(payload('preview')))return;if(!Array.isArray(r?.documents)||typeof r?.previewToken!=='string')throw Error('官網效果未收到完整回應，請確認連線後重試；目前輸入仍保留。');fieldErrors.value=[];if(show&&previewOpen.value){previewResult.value=r;previewError.value='';if(!initialToken.value||needsReload||!previewReady.value){needsReload=false;previewReady.value=false;initialToken.value=r.previewToken;previewState.value='正在載入官網畫面…';clearTimeout(previewTimer);previewTimer=setTimeout(()=>failPreview('官網畫面載入超過 20 秒，請重試；你仍可繼續修改。'),20000)}else sendPreview()}return r}catch(e:any){if(n!==sequence)return;fieldErrors.value=e.data?.data?.fieldErrors||[];if(show)failPreview(message(e));else error.value=message(e);await focusError()}
+ try{const r=await api(editorApi,{method:'POST',body:payload('preview'),timeout:20000,retry:0,signal:controller.signal});if(n!==sequence||snapshot!==JSON.stringify(payload('preview')))return;if(!Array.isArray(r?.documents)||typeof r?.previewToken!=='string')throw Error('官網效果未收到完整回應，請確認連線後重試；目前輸入仍保留。');fieldErrors.value=[];if(show&&previewOpen.value){previewResult.value=r;previewError.value='';if(!initialToken.value||needsReload||!previewReady.value){needsReload=false;previewReady.value=false;initialToken.value=r.previewToken;previewState.value='正在載入官網畫面…';clearTimeout(previewTimer);previewTimer=setTimeout(()=>failPreview('官網畫面載入超過 20 秒，請重試；你仍可繼續修改。'),20000)}else sendPreview()}return r}catch(e:any){if(n!==sequence)return;fieldErrors.value=e.data?.data?.fieldErrors||[];if(show)failPreview(message(e));else error.value=message(e);await focusError()}
 }
 function showPreview(){mobile.value=window.innerWidth<768;previewOpen.value=true;void checkPreview(true);nextTick(()=>document.querySelector<HTMLElement>('.cms-effect-panel')?.scrollIntoView({block:'nearest'}))}
 function closePreview(){previewOpen.value=false;sequence++;controller?.abort();clearTimeout(timer);clearTimeout(previewTimer);observer?.disconnect();previewReady.value=false;previewResult.value=null;initialToken.value='';previewError.value='';nextTick(()=>document.querySelector<HTMLElement>('.cms-savebar .cms-preview-button')?.focus())}
@@ -506,7 +514,7 @@ async function save(action='save'){
  try{
  if(action==='publish'&&reviewedInput.value!==JSON.stringify(payload('review')))throw Error('輸入已改變，請重新確認發布內容。')
  const request=action==='publish'?{...payload(action),selected:selectedChanges.value}:payload(action)
- const r=await api('page-editors/'+props.id,{method:'POST',body:request,timeout:20000,retry:0});if(!Array.isArray(r?.documents)||r.documents.length!==docs.value.length||new Set(r.documents.map((d:any)=>d.id)).size!==docs.value.length||r.documents.some((d:any)=>!docs.value.some(x=>x.id===d.id)||!Number.isSafeInteger(d.revision)||!d.body||typeof d.body!=='object'||Array.isArray(d.body)))throw Error('伺服器未回傳完整儲存結果，請確認連線後重試；目前輸入仍保留。');for(const d of r.documents){bodies.value[d.id]=d.body;const saved=docs.value.find(x=>x.id===d.id);Object.assign(saved,d);if(action==='unpublish'&&!d.publishedId)saved.publishedBody=null}baseline.value=JSON.parse(JSON.stringify(bodies.value));for(const [scope,state]of Object.entries(workbench.rows.value)){const [id,...parts]=scope.split(':');const rows=valueAt(baseline.value[id],parts.join(':'))||[];state.saved=Object.fromEntries(state.order.map((key:string,i:number)=>[key,JSON.parse(JSON.stringify(rows[i]??null))]))}confirming.value=false;fieldErrors.value=[];notice.value=action==='publish'?'官網已更新。':action==='unpublish'?'本頁已下架，無需再按「重新上架」。':pending.value?'本頁修改已儲存，官網尚未更新。':'本頁內容已儲存，與官網相同。';await refreshNuxtData(['cms-pages','cms-workspaces','cms-documents','cms-overview']);return true}catch(e:any){confirming.value=false;error.value=message(e);fieldErrors.value=e.data?.data?.fieldErrors||[];await focusError();return false}finally{busy.value=false}
+ const r=await api(editorApi,{method:'POST',body:request,timeout:20000,retry:0});if(!Array.isArray(r?.documents)||r.documents.length!==docs.value.length||new Set(r.documents.map((d:any)=>d.id)).size!==docs.value.length||r.documents.some((d:any)=>!docs.value.some(x=>x.id===d.id)||!Number.isSafeInteger(d.revision)||!d.body||typeof d.body!=='object'||Array.isArray(d.body)))throw Error('伺服器未回傳完整儲存結果，請確認連線後重試；目前輸入仍保留。');for(const d of r.documents){bodies.value[d.id]=d.body;const saved=docs.value.find(x=>x.id===d.id);Object.assign(saved,d);if(action==='unpublish'&&!d.publishedId)saved.publishedBody=null}baseline.value=JSON.parse(JSON.stringify(bodies.value));for(const [scope,state]of Object.entries(workbench.rows.value)){const [id,...parts]=scope.split(':');const rows=valueAt(baseline.value[id],parts.join(':'))||[];state.saved=Object.fromEntries(state.order.map((key:string,i:number)=>[key,JSON.parse(JSON.stringify(rows[i]??null))]))}confirming.value=false;fieldErrors.value=[];notice.value=action==='publish'?'官網已更新。':action==='unpublish'?'本頁已下架，無需再按「重新上架」。':pending.value?'本頁修改已儲存，官網尚未更新。':'本頁內容已儲存，與官網相同。';await refreshNuxtData(['cms-pages','cms-workspaces','cms-documents','cms-overview']);return true}catch(e:any){confirming.value=false;error.value=message(e);fieldErrors.value=e.data?.data?.fieldErrors||[];await focusError();return false}finally{busy.value=false}
 }
 async function requestSave(){if(!shared.value.length)return save();confirmMode.value='save';confirmation.value={current:changeDetails.value,saved:[],impacts:shared.value};confirming.value=true}
 const selectedChanges=ref<string[]>([])
@@ -524,7 +532,7 @@ async function confirmPublish(){
  validating.value=true;confirmMode.value='publish'
  try{
   const snapshot=JSON.stringify(payload('review'))
-  const review=await api('page-editors/'+props.id,{method:'POST',body:payload('review'),timeout:20000,retry:0})
+  const review=await api(editorApi,{method:'POST',body:payload('review'),timeout:20000,retry:0})
   if(snapshot!==JSON.stringify(payload('review')))throw Error('輸入已改變，請重新確認發布內容。')
   reviewedInput.value=snapshot
   confirmation.value=review
@@ -556,6 +564,11 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
   <nav class="cms-block-nav cms-panel" aria-label="官網區塊"><h2>選擇{{ title==='首頁'?'首頁':'官網' }}區塊</h2><button v-for="b in navigationBlocks.filter(b=>!('secondary' in b&&b.secondary))" :key="b.id" type="button" :aria-current="currentLocation===b.id?'location':undefined" @click="chooseLocation(b.id)"><AdminThumbnail :src="blockPicture(b)" :alt="b.name+'區塊縮圖'" /><span><strong>{{ b.displayName||b.name }}</strong><small>{{ b.hint }}</small><span v-if="modified.some(m=>m.id===b.id)" class="cms-block-unsaved">未儲存</span></span></button><details v-if="blocks.some(b=>b.secondary)"><summary>其他設定</summary><button v-for="b in blocks.filter(b=>b.secondary)" :key="b.id" type="button" @click="selectBlock(b.id)"><AdminThumbnail :src="blockPicture(b)" :alt="b.name+'區塊縮圖'" /><span>{{ b.displayName||b.name }}<span v-if="modified.some(m=>m.id===b.id)" class="cms-block-unsaved">未儲存</span></span></button></details></nav>
   <div class="cms-page-form cms-panel">
    <div class="cms-block-heading"><div><h2 class="cms-block-title" tabindex="-1">{{ seriesPart?.name||active?.editorTitle||active?.displayName||active?.name }}</h2></div><button type="button" class="cms-button cms-position-toggle" data-cms-keep-field @click="positionOpen=true">看位置</button></div>
+   <div v-if="homeStoreField" class="cms-form">
+    <AdminCopyLink label="錨點網址" path="/#contact" />
+    <p class="cms-field-help">複製後可貼到文章連結。這裡的門市與區域篩選和「案例門市」分開管理。</p>
+   </div>
+   <p v-else-if="id==='stores' && active?.name==='區域與縣市'" class="cms-field-help">此處只設定案例門市篩選，首頁全台門市據點另行管理。</p>
    <section v-if="active?.heroEditing" class="cms-hero-guidance cms-case-scope" aria-label="主視覺圖片編輯說明">
     <p>{{ active.heroEditing.description }}</p>
     <p><strong>{{ active.heroEditing.mode==='shared'?'更換共用圖片會影響：':'圖片使用範圍：' }}</strong>{{ active.heroEditing.scope }}</p>

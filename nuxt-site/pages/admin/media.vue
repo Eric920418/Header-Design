@@ -3,22 +3,27 @@ import {mediaUseLabels,pdfUseCategories,pdfCategoryLabels} from '~/shared/cms/me
 import {imageDescriptionTitle,imageDescriptionHelp} from '~/shared/cms/auxiliary-labels.mjs'
 import {workspaceFor} from '~/shared/cms/workflow.mjs'
 definePageMeta({layout:'admin'})
-const {api,message}=useCmsAdmin(),selected=ref<any>(null),error=ref(''),notice=ref(''),busy=ref(false),uploadInput=ref<HTMLInputElement>()
+const {api,message}=useCmsAdmin(),selected=ref<any>(null),error=ref(''),notice=ref(''),busy=ref(false),grid=ref<any>()
 const baseline=ref(''),usageLabels:Record<string,string>=mediaUseLabels
 const pdf=computed(()=>selected.value?.mime==='application/pdf')
 const original=ref('')
-const {upload,uploading,progress,uploadError}=useCmsUpload()
+const video=computed(()=>selected.value?.mime==='video/mp4')
+function uploaded(item:any){
+ grid.value?.show(item.mime==='video/mp4'?'video':item.mime==='application/pdf'?'pdf':'image')
+}
 const dirty=computed(()=>!!selected.value&&JSON.stringify(selected.value)!==baseline.value)
 useCmsUnsaved(dirty)
 function open(item:any){original.value=item.src;selected.value={...item};baseline.value=JSON.stringify(selected.value);error.value=''}
 function close(){if(!busy.value&&(!dirty.value||window.confirm('檔案說明尚未儲存，確定關閉？')))selected.value=null}
-async function uploadFile(event:Event){const file=(event.target as HTMLInputElement).files?.[0];if(!file)return;notice.value='';const result=await upload(file);if(result)notice.value='檔案已上傳，可在修改內容時選用。';(event.target as HTMLInputElement).value=''}
 async function save(archive=false){if(busy.value||selected.value?.linkedOnly)return;if(archive&&!window.confirm('收起後將無法在修改內容時選用，確定收起這個檔案？'))return;error.value='';busy.value=true;try{await api('media',{method:'PATCH',body:{...selected.value,archived:archive}});selected.value=null;await refreshNuxtData('cms-media');notice.value=archive?'已收起這個檔案。':'檔案說明已儲存。'}catch(e){error.value=message(e)}finally{busy.value=false}}
 </script>
-<template><div class="cms-page"><div class="cms-heading"><div><h1>圖片與檔案</h1><p class="cms-muted">依官網單元查找，點選檔案查看使用位置。JPG、PNG、WebP 每張最多 10 MB、4,000 萬像素，未加密的 PDF 最多 30 MB。</p></div><button class="cms-button cms-button-gold" :disabled="uploading" @click="uploadInput?.click()">{{ uploading?(progress===100?'驗證及儲存中…':`上傳中 ${progress}%`):'上傳圖片或檔案' }}</button><input ref="uploadInput" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" class="cms-sr-only" aria-label="上傳圖片或檔案" @change="uploadFile" /></div><p v-if="uploadError||error&&!selected" class="cms-error" role="alert">{{ uploadError||error }}</p><p v-if="notice" class="cms-notice" role="status">{{ notice }}</p><AdminMediaGrid @select="open" /><AdminDialog :open="!!selected" title="檔案用途與使用位置" wide @close="close"><form v-if="selected" class="cms-form" @submit.prevent="save()"><p v-if="error" class="cms-error" role="alert">{{ error }}</p><div class="cms-media-library-detail"><div class="cms-form"><div class="cms-media-photo cms-media-detail-preview"><div v-if="selected.linkedOnly&&!selected.previewCover&&/^https?:/.test(selected.src)" class="cms-media-preview"><span class="cms-media-preview-state">未提供獨立封面，請由下方開啟 PDF 查看內容。</span></div><AdminMediaPreview v-else :src="selected.previewCover||selected.src" :origin-url="selected.previewCover?undefined:selected.originUrl" :name="selected.alt||selected.name" :pdf="pdf&&!selected.previewCover" @source="!selected.linkedOnly&&(original=$event)" /></div>
-<a :href="original" :download="pdf?selected.name:undefined" target="_blank" rel="noopener" class="cms-button">{{ pdf?'下載 PDF':'查看原圖 ↗' }}</a>
+<template><div class="cms-page"><div class="cms-heading"><div><h1>圖片與檔案</h1><p class="cms-muted">依官網單元查找，點選檔案查看使用位置。JPG、PNG、WebP 每張最多 10 MB、4,000 萬像素，未加密的 PDF 最多 30 MB，MP4 最多 100 MB。</p></div></div>
+<AdminUploadQueue @uploaded="uploaded" />
+<p v-if="error&&!selected" class="cms-error" role="alert">{{ error }}</p><p v-if="notice" class="cms-notice" role="status">{{ notice }}</p><AdminMediaGrid ref="grid" @select="open" /><AdminDialog :open="!!selected" title="檔案用途與使用位置" wide @close="close"><form v-if="selected" class="cms-form" @submit.prevent="save()"><p v-if="error" class="cms-error" role="alert">{{ error }}</p><div class="cms-media-library-detail"><div class="cms-form"><div class="cms-media-photo cms-media-detail-preview"><video v-if="video" controls playsinline preload="metadata" :src="selected.src" @error="error='影片載入失敗，請檢查連線或重新登入。'" /><div v-else-if="selected.linkedOnly&&!selected.previewCover&&/^https?:/.test(selected.src)" class="cms-media-preview"><span class="cms-media-preview-state">未提供獨立封面，請由下方開啟 PDF 查看內容。</span></div><AdminMediaPreview v-else :src="selected.previewCover||selected.src" :origin-url="selected.previewCover?undefined:selected.originUrl" :name="selected.alt||selected.name" :pdf="pdf&&!selected.previewCover" @source="!selected.linkedOnly&&(original=$event)" /></div>
+<template v-if="video"><p>{{ (selected.size/1048576).toFixed(1) }} MB · MP4</p><AdminCopyLink :path="selected.src" label="影片網址" /><p class="cms-field-help">尚未發布引用前僅登入後台可播放。請將網址貼到首頁品牌承諾或服務流程的影片網址欄位。</p></template>
+<a v-else :href="original"  :download="pdf?selected.name:undefined" target="_blank" rel="noopener" class="cms-button">{{ pdf?'下載 PDF':'查看原圖 ↗' }}</a>
 <label>檔案名稱<input v-model="selected.name" :readonly="selected.linkedOnly" required maxlength="255" /></label>
-<label>{{ pdf?'檔案說明':imageDescriptionTitle }}<input v-model="selected.alt" :readonly="selected.linkedOnly" maxlength="500" /><small v-if="!pdf" class="cms-field-help">{{ imageDescriptionHelp }}</small></label>
+<label>{{ pdf||video?'檔案說明':imageDescriptionTitle }}<input v-model="selected.alt" :readonly="selected.linkedOnly" maxlength="500" /><small v-if="!pdf&&!video" class="cms-field-help">{{ imageDescriptionHelp }}</small></label>
 <label v-if="!selected.linkedOnly">自訂分類<input v-model="selected.category" :readonly="selected.linkedOnly" maxlength="80" :list="pdf?'media-pdf-category-options':undefined" /></label><template v-if="pdf"><datalist id="media-pdf-category-options"><option v-for="c in pdfUseCategories" :key="c.key" :value="c.label" /></datalist><p v-if="!selected.linkedOnly" class="cms-field-help">尚未引用的 PDF 可選擇上述分類；已有用途會依引用位置歸類。</p></template>
 </div><section class="cms-media-locations" aria-labelledby="media-location-title"><h3 id="media-location-title">使用位置</h3>
 <p v-if="pdf" class="cms-media-pdf-category"><strong>PDF 分類：</strong>{{ pdfCategoryLabels(selected).join('／')||'未分類（待確認）' }}</p>

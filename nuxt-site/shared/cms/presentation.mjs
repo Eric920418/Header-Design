@@ -274,6 +274,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId==='view-components-SiteHeader'&&normalized==='leftNav')return{label:'左側主導覽',positionLegacyLabel:'左側主選單'}
  if(resourceId==='view-components-SiteHeader'&&normalized==='rightNav')return{label:'右側主導覽',positionLegacyLabel:'右側主選單'}
  if(resourceId==='custom-cases'&&normalized==='items')return{label:'自行建置案例',newItemLabel:'案例',editor:'case-table',rowLabel:'title',rowImage:'cover'}
+ if(resourceId==='custom-cases'&&normalized.startsWith('items.*.article'))return{label:({title:'段落標題',images:'文章段落圖片',paragraphs:'段落文字',article:'文章段落'})[key]||'段落內容'}
  if(resourceId==='custom-cases'&&normalized.startsWith('items.*.')){const label={title:'案例標題',description:'案例介紹',cover:'案例列表封面',images:'案例內頁照片',specs:'案例規格（選填）',form:'廚房型式',style:'設計風格',enabled:'更新官網後顯示'}[key];if(label)return{label,...(['title','form','style'].includes(key)?{singleLine:true}:{})}}
  if(['news-articles','knowledge-articles'].includes(resourceId)){
   if(resourceId==='knowledge-articles'&&/^items\.\*\.detail\.(cover|sections\.\*\.(points\.\*\.)?image)\.src$/.test(normalized))return{label:'圖片檔案（選填）',clearableImage:true}
@@ -353,7 +354,7 @@ export function editingSchema(schema,resourceId,path=''){
   result.positionLegacyLabel ||= result.label
   result.label=linkFieldPresentation(resourceId,path)?.label||result.label
  }
- if(schema.format==='url'&&resourceId==='site-visuals'&&['brandVideoSrc','serviceVideoSrc'].includes(path))result.help='更換影片時，請貼上 MP4 檔案網址。'
+ if(schema.format==='url'&&resourceId==='site-visuals'&&['brandVideoSrc','serviceVideoSrc'].includes(path))Object.assign(result,{videoFile:true,inlineHelp:true,help:'可選擇已上傳影片或貼上 MP4 網址。'})
  if(path)Object.assign(result,result.destination||/\.pdfUrl$/.test(path)?linkFieldPresentation(resourceId,path):linkCaptionPresentation(resourceId,path,result.label))
  if(schema.fields){
   const fieldPath=key=>path?path+'.'+key:key

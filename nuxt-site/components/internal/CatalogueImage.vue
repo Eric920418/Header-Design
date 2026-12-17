@@ -5,6 +5,7 @@ const props = defineProps<{
 }>()
 
 const failed = ref(false)
+watch(() => props.src, () => { failed.value = false })
 </script>
 
 <template>
@@ -25,11 +26,11 @@ const failed = ref(false)
   width: 100%;
 }
 
-.catalogue-image { background: #e3e3e8; }
+.catalogue-image { aspect-ratio: 1 / 1.4142; background: #e3e3e8; }
 .catalogue-image img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   object-fit: contain;
   object-position: center;
 }

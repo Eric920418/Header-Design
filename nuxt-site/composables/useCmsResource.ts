@@ -6,7 +6,7 @@ export async function useCmsResource<T extends object>(id: string, _sample: T): 
   const baseline=import.meta.client&&preview?useState<Record<string,any>>('cms-preview-baseline:'+preview,()=>({})):undefined
   if(import.meta.client&&preview){
     const bodies=useState<Record<string,any>>('cms-unsaved-preview',()=>({}))
-    const body=bodies.value[(contentAliases as Record<string,string>)[id]||id]
+    const body=bodies.value[(contentAliases as Record<string,string>)[id]||id]||(id.startsWith('builder-brand-')?bodies.value['view-pages-builders-sakura-kitchen']:undefined)
     if(body)return publicContent(id,body) as T
     // Keep the rest of this preview stable while its edited resources change.
     if(baseline?.value[id])return baseline.value[id] as T

@@ -27,14 +27,16 @@ export default defineEventHandler(event=>cmsHandler(event,async()=>{
  }
  if(path[0]==='case-library'&&method==='GET')return caseLibrary()
  if(path[0]==='page-editors'){
-  if(method==='GET')return path[1]?readPageEditor(path[1]):pageEditorSummaries()
-  if(path[1]&&method==='POST')return changePageEditor(path[1],await readBody(event),user)
+  const brand=getQuery(event).brand
+  if(method==='GET')return path[1]?readPageEditor(path[1],brand):pageEditorSummaries()
+  if(path[1]&&method==='POST')return changePageEditor(path[1],await readBody(event),user,undefined,brand)
  }
  if(path[0]==='workspaces'){
   if(!path[1]&&method==='GET')return workspaceSummaries()
   if(path[1]&&method==='POST')return changeWorkspace(path[1],await readBody(event),user)
  }
  if(path[0]==='documents'){
+  if(path[1]?.trim().toLowerCase().startsWith('builder-brand-'))fail(400,'請從廚房品牌管理編輯。')
   if(!path[1]&&method==='GET')return(await query("SELECT id,title,category,route,revision,draftId,publishedId,updatedAt FROM cms.Documents WHERE id NOT IN (N'data-kitchenGuides',N'data-kitchenGuideDetails',N'data-news',N'data-latestArticles',N'data-activityArticles',N'data-mediaVideos',N'view-components-FloatingButtons',N'catalog-cases') ORDER BY category,title")).recordset
   if(path[1]?.trim().toLowerCase()==='view-components-floatingbuttons')fail(404,'此項目已從後台移除，官網快速服務按鈕仍保留。')
   if(path[1]?.trim().toLowerCase()==='catalog-cases'&&method==='GET')fail(404,'串接案例請回原系統管理。')

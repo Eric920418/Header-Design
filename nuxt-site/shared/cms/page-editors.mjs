@@ -55,7 +55,7 @@ export const pageEditors=[
  page('franchise-form','franchise','加盟申請表單',[view('franchising-form')],{href:'/franchising/form'}),
  page('franchise-download','franchise','加盟資料下載',[view('franchising-download')],{href:'/franchising/download',extra:['data-franchise'],scopes:{'data-franchise':['FRANCHISE_BROCHURE_URL']}}),
  page('builders','builders','建商專區首頁',[view('builders-index')],{href:'/builders',extra:['data-brandPavilions'],scopes:{'data-brandPavilions':['brandPavilions']}}),
- page('builder-series','builders','SAKURA KITCHEN',[view('builders-sakura-kitchen')],{href:'/builders/sakura-kitchen'}),
+ page('builder-series','builders','廚房品牌',[view('builders-sakura-kitchen')],{href:'/builders/sakura-kitchen'}),
  page('builder-catalogues','builders','建商專區型錄',[view('builders-catalogues')],{href:'/builders/catalogues'}),
  page('menu','shared','網站選單',['view-components-SiteHeader'],{href:'/'}),
  page('footer','shared','網站頁尾',['view-components-SiteFooter'],{href:'/#footer-navigation'}),
@@ -77,6 +77,7 @@ export function legacyPage(id){
 }
 export function pageEditorLink(id,query={},block){
  const p=pageEditor(id),{edit,part,area,sitePage,block:oldBlock,field,item,list,create,returnPath,returnToCases,caseSource,caseQuery,casePage,...rest}=query
+ if(id!=='builder-series')delete rest.brand
  const originalSection=rest.returnSection||rest.section
  return{path:p?.section==='home'?'/admin/home':'/admin/content',query:{...rest,...(p?.section!=='home'?{section:p?.section||'all',...(originalSection&&originalSection!==p?.section?{returnSection:originalSection}:{})}:rest.section?{returnPath:'/admin/content'}:{}),sitePage:id,...(block?{block}:{})}}
 }
@@ -321,7 +322,7 @@ export function pageBlocks(p,documents){
 }
 export function pageSummary(p,rows,documents=[]){
  const summaries=rows.filter(w=>w.ids.some(id=>p.ids.includes(id)))
- const primary=rows.find(w=>w.id===p.ids[0]),title=p.id==='home'||p.id===storeCasesPageId?p.name:primary?.pageTitle||p.name
+ const primary=rows.find(w=>w.id===p.ids[0]),title=p.id==='home'||p.id==='builder-series'||p.id===storeCasesPageId?p.name:primary?.pageTitle||p.name
  const blocks=pageBlocks(p,documents)
  if(p.id==='home')for(const b of blocks){if(!b.secondary)b.name=rows.find(w=>w.ids.includes(b.fields[0].documentId))?.pageTitle||b.name}
  const bodies=Object.fromEntries(documents.map(d=>[d.id,d.body||d.data]))

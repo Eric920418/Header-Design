@@ -30,7 +30,7 @@ export async function changeWorkspace(key,input,user,connection){
  const w=workspaceInput(key,input)
  return changeDocumentGroup(w,input,user,connection)
 }
-export async function changeDocumentGroup(w,input,user,connection,checkScope){
+export async function changeDocumentGroup(w,input,user,connection,checkScope,brand){
  const {action}=input,review=action==='review',publishing=review||action==='publish'
  if((publishing||action==='unpublish')&&user.role!=='admin')fail(403,'只有管理員可以更新官網或暫停顯示')
  if(input.selected!==undefined&&!Array.isArray(input.selected))fail(400,'請重新確認發布項目。')
@@ -39,8 +39,9 @@ export async function changeDocumentGroup(w,input,user,connection,checkScope){
   const documents=[],options=[]
   // Lock the entire group in a stable order and recheck every revision before writing.
   for(const item of [...input.documents].sort((a,b)=>a.id.localeCompare(b.id))){
-   const d=action==='preview'||review?await getDocument(item.id,tx):((await query('SELECT * FROM cms.Documents WITH(UPDLOCK,HOLDLOCK) WHERE id=@id',{id:item.id},tx)).recordset[0])
+   const d=action==='preview'||review?await getDocument(brand??item.id,tx):((await query('SELECT * FROM cms.Documents WITH(UPDLOCK,HOLDLOCK) WHERE id=@id',{id:brand??item.id},tx)).recordset[0])
    if(!d)fail(404,'此內容已不存在')
+   if(brand)d.id=item.id
    if(d.revision!==item.revision)fail(409,'有人已修改這個區塊。你的輸入已保留，請先查看最新內容再決定如何調整。')
    const validationSchema=documentSchema(d.id,JSON.parse(d.schemaJson)),schema=editingSchema(validationSchema,d.id)
    try{
@@ -67,7 +68,7 @@ export async function changeDocumentGroup(w,input,user,connection,checkScope){
    try{
     let target=publishedBody
     if(publishing&&changed){
-     target=projectPublication(publishedBody,previous,body)
+     target=brand&&!publishedBody?body:projectPublication(publishedBody,previous,body)
      if(review)changes.push(...contentChanges(publishedBody,target,schema).map(c=>({...c,documentId:id,location:title})))
     }else if(publishing&&!current&&d.draftId&&(publishedBody||!w.unpublishIds||w.unpublishIds.includes(id))&&!sameContent(publishedBody,body)){
      const fields=checkScope?pageBlocks(w,[{id,schema:validationSchema}]).flatMap(b=>b.fields):undefined
@@ -87,10 +88,10 @@ export async function changeDocumentGroup(w,input,user,connection,checkScope){
    const id=d.id
    try{
     let state={revision:d.revision,draftId:d.draftId,publishedId:d.publishedId}
-    if(changed&&(action==='save'||action==='publish'))state=await changeDocument(id,{action:'save',revision:state.revision,body},user,tx)
-    if(publish)state=await changeDocument(id,{action:'publish',revision:state.revision},user,tx,target)
-    if(action==='unpublish'&&state.publishedId&&(!w.unpublishIds||w.unpublishIds.includes(id)))state=await changeDocument(id,{action:'unpublish',revision:state.revision},user,tx)
-    const history=action==='preview'?{}:{...(await query(`SELECT d.updatedAt,${withdrawalColumn} FROM cms.Documents d WHERE d.id=@id`,{id},tx)).recordset[0],versions:(await query('SELECT v.id,v.createdAt,u.name AS actor FROM cms.Versions v LEFT JOIN cms.Users u ON u.id=v.actor WHERE documentId=@id ORDER BY createdAt DESC',{id},tx)).recordset}
+    if(changed&&(action==='save'||action==='publish'))state=await changeDocument(brand??id,{action:'save',revision:state.revision,body},user,tx)
+    if(publish)state=await changeDocument(brand??id,{action:'publish',revision:state.revision},user,tx,target)
+    if(action==='unpublish'&&state.publishedId&&(!w.unpublishIds||w.unpublishIds.includes(id)))state=await changeDocument(brand??id,{action:'unpublish',revision:state.revision},user,tx)
+    const history=action==='preview'?{}:{...(await query(`SELECT d.updatedAt,${withdrawalColumn} FROM cms.Documents d WHERE d.id=@id`,{id:brand??id},tx)).recordset[0],versions:(await query('SELECT v.id,v.createdAt,u.name AS actor FROM cms.Versions v LEFT JOIN cms.Users u ON u.id=v.actor WHERE documentId=@id ORDER BY createdAt DESC',{id:brand??id},tx)).recordset}
     const live=action==='unpublish'&&!state.publishedId?null:target
     result.push({id,...state,...history,body,...(action==='publish'?{publishedBody:live}:{}),changes:changedItems(live,body,schema),title})
    }catch(e){throw readableError(e,id,schema,body)}
