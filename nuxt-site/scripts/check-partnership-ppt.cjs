@@ -4,6 +4,28 @@ const os = require('node:os')
 const path = require('node:path')
 const { chromium } = require('playwright')
 
+// Test the CMS layout with multiple open brands without changing published content.
+async function checkBuilderBrandGrid(page, width) {
+  const positions = await page.locator('#builders-brand-list').evaluate(grid => {
+    const project = grid.querySelector('.builders-team-card--project')
+    const soon = grid.querySelector('.builders-team-card--coming-soon')
+    const sample = grid.cloneNode(false)
+    sample.style.visibility = 'hidden'
+    for (const card of [project, project, soon, soon, project]) sample.append(card.cloneNode(true))
+    grid.after(sample)
+    try {
+      return Array.from(sample.children, card => [card.offsetLeft, card.offsetTop])
+    } finally {
+      sample.remove()
+    }
+  })
+  const columns = width >= 1024 ? 4 : width >= 768 ? 2 : 1
+  const rank = (v, axis) => [...new Set(positions.map(p => p[axis]))].sort((a,b) => a-b).indexOf(v)
+  positions.forEach(([x,y], i) => {
+    assert.deepEqual([rank(x,0), rank(y,1)], [i % columns, Math.floor(i/columns)], `${width}px 品牌卡片應依後台順序填滿每列`)
+  })
+}
+
 async function main() {
   assert(process.env.PREVIEW_PASSWORD, '請設定 PREVIEW_PASSWORD')
   const base = process.env.PREVIEW_URL || 'http://127.0.0.1:3018'
@@ -228,6 +250,7 @@ async function main() {
     for (const width of [1920, 1440, 1024, 768, 390]) {
       await page.setViewportSize({ width, height: 1000 })
       await go('/builders')
+      await checkBuilderBrandGrid(page, width)
       assert.equal(await css('.builders-hero__aside p', 'fontSize'), '16px')
       if (width >= 1440) assert.equal((await rect('.builders-hero__aside p')).height, 27, '寬桌機說明應為一行')
       assert.equal(await css('.builders-team-card--project .builders-team-card__shade', 'backgroundColor'), 'rgba(16, 8, 1, 0.42)')

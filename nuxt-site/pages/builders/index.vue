@@ -416,7 +416,6 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 .builders-section-heading--team > p { max-width: 100%; margin: 28px 0 0; color: #59585d; font-size: 16px; line-height: 25px; }
 .builders-team__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px; }
 .builders-team-card { position: relative; display: block; min-width: 0; overflow: hidden; border-radius: 24px; color: inherit; background: #fafafa; text-decoration: none; }
-.builders-team-card--project { grid-column: 1; }
 .builders-team-card--coming-soon { display: grid; aspect-ratio: 4 / 5; place-items: center; background: #1c1c1d; }
 .builders-team-card--coming-soon > :deep(.builder-image) { position: absolute; inset: 0; height: 100%; }
 .builders-team-card--coming-soon strong { position: relative; z-index: 1; padding: 24px; color: #fff; font-family: var(--font-display); font-size: clamp(32px, 3vw, 44px); font-weight: 400; line-height: 1.1; text-align: center; }
