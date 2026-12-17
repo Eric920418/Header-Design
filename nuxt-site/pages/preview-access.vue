@@ -50,7 +50,9 @@ async function unlockPreview() {
       resetNavigation()
       errorMessage.value = '驗證已成功，但網站載入超過 75 秒仍未完成。請重新按「進入網站」；若持續發生，請聯絡管理員。'
     }, 75000)
-    window.location.assign(requestedPath.startsWith('/') && !requestedPath.startsWith('//') ? requestedPath : '/')
+    // The browser keeps the original fragment on the login page. It never reaches the server.
+    const hash = requestedPath.includes('#') ? '' : window.location.hash
+    window.location.assign(/^\/(?![\/\\])/.test(requestedPath) ? requestedPath + hash : '/')
   }
   catch (error: any) {
     resetNavigation()

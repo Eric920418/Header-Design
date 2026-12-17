@@ -266,6 +266,20 @@ async function main() {
       const anchorTop = await page.locator('#advantages').evaluate(el => el.getBoundingClientRect().top)
       if (Math.abs(anchorTop - 60) > 1) failures.push(`${mode} 跨頁加盟錨點: top=${anchorTop}`)
       console.log(`CHECK ${mode}: ${routes.size} 頁及操作情境完成，跨頁錨點 top=${anchorTop}`)
+      await push('/#contact')
+      const stores = page.locator('#contact')
+      // Simulate a late change in the height of the content above the map.
+      await stores.evaluate(el => {
+        document.body.style.overflowAnchor = 'none'
+        el.previousElementSibling.style.paddingBottom = '213px'
+      })
+      await page.waitForTimeout(400)
+      const storeTop = await stores.evaluate(el => el.getBoundingClientRect().top)
+      assert(Math.abs(storeTop - 60) <= 2, mode + ' 首頁門市錨點偏移 ' + storeTop)
+      await page.mouse.move(40, 130)
+      await page.mouse.wheel(0, -230)
+      await page.waitForTimeout(1400)
+      assert(await stores.evaluate(el => el.getBoundingClientRect().top > 130), mode + ' 手動捲動後不應拉回門市')
       await context.close()
     }
     assert.deepEqual(failures, [], failures.join('\n'))

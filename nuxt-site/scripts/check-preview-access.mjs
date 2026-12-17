@@ -9,7 +9,8 @@ const { transpile } = require('typescript')
 const nuxtRequire = createRequire(realpathSync(new URL('../node_modules/nuxt/package.json', import.meta.url)))
 const { ofetch } = nuxtRequire('ofetch')
 // Run the actual config and middleware: a stale deployment pin must not outlive a release.
-const configSource = readFileSync(new URL('../nuxt.config.ts', import.meta.url), 'utf8').replace(/^import .*\n/gm, '')
+const configUrl = new URL('../nuxt.config.ts', import.meta.url)
+const configSource = readFileSync(configUrl, 'utf8').replace(/^import .*\n/gm, '').replaceAll('import.meta.url', JSON.stringify(configUrl.href))
 const config = vm.runInNewContext(transpile(configSource.replace('export default ', 'this.config = '), { target: 99 }) + '\nconfig', {
   defineNuxtConfig: value => value, tailwindcss: () => ({}), process: { env: { VERCEL: '1', VERCEL_SKEW_PROTECTION_ENABLED: '1' } },
 })
@@ -36,7 +37,7 @@ console.log('PASS: release pins are disabled and retired; proposal protection an
 const source = readFileSync(new URL('../pages/preview-access.vue', import.meta.url), 'utf8').match(/<script setup lang="ts">([\s\S]*?)<\/script>/)[1]
 const script = transpile(source, { target: 99 })
 
-function page(fetch, redirect = '/') {
+function page(fetch, redirect = '/', hash = '') {
   const navigations = []
   const timers = new Map()
   const events = new Map()
@@ -47,7 +48,7 @@ function page(fetch, redirect = '/') {
     clearTimeout: timer => timers.delete(timer),
     onMounted: run => run(), onBeforeUnmount() {},
     window: {
-      location: { assign: path => navigations.push(path) },
+      location: { hash, assign: path => navigations.push(path) },
       addEventListener: (name, handler) => events.set(name, handler),
       removeEventListener: name => events.delete(name),
     },
@@ -115,6 +116,9 @@ try {
   assert.equal(access.pending.value, false, '從瀏覽器快取返回密碼頁須可再次操作')
   assert.equal(access.loadingSite.value, false)
   assert.equal(access.timers.size, 0)
+  const store = page(async () => ({ ok: true }), '/', '#contact')
+  await store.unlockPreview()
+  assert.equal(store.navigations[0], '/#contact', '驗證後需保留瀏覽器上的門市錨點')
   const external = page(async () => ({ ok: true }), '//example.com')
   await external.unlockPreview()
   assert.equal(external.navigations[0], '/')

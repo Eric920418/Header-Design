@@ -44,16 +44,19 @@ const scrollBehavior: RouterScrollBehavior = async (to, from, savedPosition) => 
       }
     }
     const top = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-header-height')) || 0
-    if (target && toPath === '/builders' && to.hash === '#appointment') {
-      // Images above the booking form can change its position just after navigation.
-      const retainBookingPosition = new ResizeObserver(() => {
+    const storeAnchor = to.path === '/' && to.hash === '#contact'
+    if (target && (storeAnchor || (toPath === '/builders' && to.hash === '#appointment'))) {
+      // Late images, fonts and native fragment scrolling can move the anchor behind the header.
+      const alignAnchor = () => {
         const offset = target.getBoundingClientRect().top - top
         if (target.isConnected && Math.abs(offset) > 1) window.scrollBy({ top: offset, behavior: 'instant' })
-      })
-      retainBookingPosition.observe(document.body)
+      }
+      const observer = new ResizeObserver(alignAnchor)
+      observer.observe(document.body)
+      if (storeAnchor) window.addEventListener('scroll', alignAnchor, { signal: controller.signal, passive: true })
       const stop = window.setTimeout(() => controller.abort(), 2500)
       controller.signal.addEventListener('abort', () => {
-        retainBookingPosition.disconnect()
+        observer.disconnect()
         window.clearTimeout(stop)
       }, { once: true })
       for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'focusin']) {
