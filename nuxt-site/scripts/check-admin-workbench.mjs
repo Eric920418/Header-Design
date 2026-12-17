@@ -1004,7 +1004,14 @@ assert.deepEqual(overviewNewsDoc.body.items.filter(i=>i.enabled).sort((a,b)=>com
 }
 for(const brand of ['sakura','svago','teka']){
  const p=pageEditors.find(p=>p.id==='products-'+brand)
- const block=pageBlocks(p,docs).find(b=>b.name==='商品頁型錄按鈕')
+ const brandBlocks=workbenchBlocks(p.id,pageBlocks(p,docs))
+ assert.deepEqual(p.unpublishIds,['catalog-'+brand])
+ assert.equal(brandBlocks.find(b=>b.name==='品牌介紹').href,'/products/'+brand+'#sakura-product-story-title')
+ const listing=brandBlocks.find(b=>b.name==='商品顯示與排序')
+ assert.equal(listing.href,'/products/'+brand+'/all#near-suction-products-title')
+ assert.equal(listing.fields[0].schema.searchLabel,'搜尋商品名稱或型號')
+ assert.equal(listing.fields[0].schema.source,true)
+ const block=brandBlocks.find(b=>b.name==='商品頁型錄按鈕')
  const catalogueCovers=[{title:'已公開型錄',image:'/real-cover.webp'}]
  const position=pagePositionContent(block,previewBodies,{catalogueCovers})
  assert.equal(position.fixedAction,'廚房商品型錄下載')
@@ -1715,4 +1722,20 @@ for(const plan of [
  const diff=pageChanges(blocks,docs,bodies,{...bodies,[source.id]:edited});assert(diff.length>0);assert(diff.every(c=>c.blockId===manager.id));
  assert.equal(JSON.stringify(source.body),snapshot);
  console.log('PASS '+plan.id+' manager: single owner, sidebar order, original category data, list preview, scoped writes, redirects, preserved query parameters and canonical create links');
+}
+
+{
+ const page=id=>pageEditors.find(p=>p.id===id)
+ const blocks=id=>workbenchBlocks(id,pageBlocks(page(id),docs))
+ assert.deepEqual(pageEditors.filter(p=>p.section==='products').map(p=>p.id),['products-sakura','products-svago','products-teka','product-catalogue'])
+ assert.deepEqual(pageEditors.filter(p=>p.section==='brand').map(p=>p.id),['about','advantage','pavilions'])
+ assert.deepEqual(page('product-catalogue').unpublishIds,['view-pages-catalogues-catalog'])
+ assert.deepEqual(page('pavilions').unpublishIds,['view-pages-about-exhibition'])
+ const history=blocks('about').find(b=>b.name==='品牌歷程').fields.find(f=>f.path==='brandHistory').schema.item.fields
+ assert.equal(history.templateQuestion.label,'歷程標題')
+ assert.equal(history.summary.label,'歷程圖片替代文字')
+ const benefits=blocks('advantage').find(b=>b.name==='品牌優勢')
+ assert.equal(benefits.href,'/about/advantage#brand-benefits-title')
+ assert.equal(benefits.fields.find(f=>f.path==='brandBenefits').schema.item.fields.number.label,'卡片編號')
+ console.log('PASS product and brand workbenches, preview positions, labels and shared publication scopes')
 }

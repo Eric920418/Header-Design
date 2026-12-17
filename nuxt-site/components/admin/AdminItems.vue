@@ -54,7 +54,11 @@ const itemSchema=computed(()=>{
  return props.seriesPart?seriesEditorSchema(s,props.seriesPart):s
 })
 const label=computed(()=>props.schema.label||'內容')
-function caption(r:any){return props.displayName?.(r.value)||itemCaption(r.value,r.index,props.schema)}
+function caption(r:any){
+ const title=props.displayName?.(r.value)||itemCaption(r.value,r.index,props.schema)
+ const model=props.schema.source&&metadata(r).model
+ return model?model+' · '+title:title
+}
 function metadata(r:any){return workbench?.metadata.value?.[props.documentId||'']?.[r.key]||{}}
 function thumbnail(r:any){return itemThumbnail(r.value,props.schema,metadata(r))||props.fallbackImage||''}
 function changed(r:any){return !!tracking.value&&(!sameContent(tracking.value.saved[r.key],r.value)||!!props.hasRelatedChanges?.(r.value))}

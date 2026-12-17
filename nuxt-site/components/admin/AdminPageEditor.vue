@@ -461,10 +461,15 @@ const choices=computed(()=>docs.value.flatMap(d=>{
  const b=bodies.value[d.id],items=d.id==='data-kitchenSeries'?b?.KITCHEN_SERIES_PAGES:d.id==='data-storeCases'?b?.storeCases:['custom-cases','knowledge-articles','news-articles'].includes(d.id)?b?.items:[]
  return(items||[]).filter((i:any)=>i.enabled!==false&&(!pageData.value?.category||i.summary?.category===pageData.value.category)).map((i:any)=>({label:i.summary?.title||i.title||i.name||i.slug,path:seriesLocation(itemWebsitePath(d.id,i)||'')}))
 }))
-const locationHref=computed(()=>{const selected=positionSelection.value,item=selected?.value;if(item?.enabled===false||item?.available===false)return pageData.value?.href||'/';return seriesLocation(positionBlock.value?.previewPage||(props.id==='home'?'':selected?.href||itemWebsitePath(selected?.documentId,item))||positionBlock.value?.href||pageData.value?.href||'/')})
+const locationHref=computed(()=>{
+ const selected=positionSelection.value,item=selected?.value
+ // The product list auto-selects its first row. Show ordering until a product is opened.
+ if(positionBlock.value?.kind==='products'&&(!workbench.editing.value||item?.enabled===false))return positionBlock.value.href
+ if(item?.enabled===false||item?.available===false)return pageData.value?.href||'/';return seriesLocation(positionBlock.value?.previewPage||(props.id==='home'?'':selected?.href||itemWebsitePath(selected?.documentId,item))||positionBlock.value?.href||pageData.value?.href||'/')})
 provide('cms-live-position-preview',{pageId:computed(()=>props.id),documents:computed(()=>docs.value.map(d=>({id:d.id,revision:d.revision,body:bodies.value[d.id]}))),href:locationHref,enabled:computed(()=>!previewOpen.value),slide:computed(()=>props.id==='home'&&active.value?.id==='home:主視覺輪播'?workbench.selection.value?.index||0:undefined)})
 const publicLocation=computed(()=>{
  const selected=positionSelection.value
+ if(positionBlock.value?.kind==='products'&&!workbench.editing.value)return activeDocs.value.every(d=>d.publishedBody)?positionBlock.value.href:''
  if(caseManagement.value&&selected?.source&&selected.href)return selected.href
  if(newsArticleList.value&&!workbench.editing.value){
   const listId=franchiseNews.value?franchiseMarqueeDocument:props.id==='news-latest'?'view-pages-news-latest-index':'view-pages-news-index'

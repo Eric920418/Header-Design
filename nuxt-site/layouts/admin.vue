@@ -3,7 +3,6 @@ import {LayoutDashboard,PanelsTopLeft,Files,Images,Menu,Users,Inbox,History,LogO
 import '~/assets/css/admin.css'
 import {navigationSections,sectionForQuery} from '~/shared/cms/navigation.mjs'
 const cmsBrand = 'VANLAN TECH'
-const hiddenSidebarSections = ['products', 'brand']
 const route=useRoute(),mobileNav=ref(false),fatalError=ref('')
 const {session,api,message}=useCmsAdmin()
 const {data:workspaces,error:navigationError,refresh:refreshNavigation}=await useCmsWorkspaces()
@@ -23,7 +22,7 @@ function bindPreviewClick(event:Event){
 }
 const navigation=computed(()=>[
  {to:'/admin',label:'工作首頁',shortLabel:'工作首頁',icon:LayoutDashboard,group:''},{to:'/admin/home',label:'首頁',shortLabel:'首頁',icon:PanelsTopLeft,group:'修改網站'},
- ...sections.value.filter(s=>s.key!=='shared'&&!hiddenSidebarSections.includes(s.key)).map(s=>({to:'/admin/content?section='+s.key,label:s.label,shortLabel:s.shortLabel,icon:sectionIcons[s.key as keyof typeof sectionIcons]||Files,group:'修改網站'})),
+ ...sections.value.filter(s=>s.key!=='shared').map(s=>({to:'/admin/content?section='+s.key,label:s.label,shortLabel:s.shortLabel,icon:sectionIcons[s.key as keyof typeof sectionIcons]||Files,group:'修改網站'})),
  {to:'/admin/media',label:'圖片與檔案',shortLabel:'檔案',icon:Images,group:'日常處理'},
  ...(session.value?.role==='admin'?[{to:'/admin/inbox',label:'申請與留言',shortLabel:'申請',icon:Inbox,group:'日常處理'}]:[]),
  {to:'/admin/content?section=shared',label:'網站共用設定',shortLabel:'共用',icon:Settings2,group:'管理設定'},

@@ -38,8 +38,8 @@ export const pageEditors=[
  page('inspiration','design','設計靈感',['custom-cases',view('design-inspiration-index'),view('design-inspiration-id-')],{href:'/design-inspiration'}),
  page('knowledge','design','廚房裝修指南',['knowledge-articles',view('knowledge-design-systemcabinet'),view('knowledge-index'),view('knowledge-design-slug-')],{href:'/knowledge'}),
  page('series-catalogue','design','品牌系列型錄',[view('catalogues-kitchenware-catalog')],{href:'/catalogues/kitchenware-catalog'}),
- ...['sakura','svago','teka'].map((brand,i)=>page('products-'+brand,'products',['SAKURA 廚電','SVAGO','TEKA'][i],['catalog-'+brand],{href:'/products/'+brand,extra:['data-productBrands'],brand})),
- page('product-catalogue','products','廚房商品型錄',[view('catalogues-catalog')],{href:'/catalogues/catalog'}),
+ ...['sakura','svago','teka'].map((brand,i)=>page('products-'+brand,'products',['SAKURA 廚電','SVAGO','TEKA'][i],['catalog-'+brand],{href:'/products/'+brand,extra:['data-productBrands'],unpublishIds:['catalog-'+brand],brand})),
+ page('product-catalogue','products','廚房商品型錄',[view('catalogues-catalog')],{href:'/catalogues/catalog',unpublishIds:[view('catalogues-catalog')]}),
  page('service','service','服務流程',[view('service-process')],{href:'/service-process',extra:['site-visuals'],scopes:{'site-visuals':['serviceVideoSrc','serviceVideoCover']}}),
  page('stores','service','案例門市',[view('gallery-index')],{href:'/gallery',description:'設定官網列表與地區篩選',extra:[storeCasesResource],scopes:{[storeCasesResource]:['regionCities']},unpublishIds:[view('gallery-index')]}),
  page(storeCasesPageId,'service','門市案例',[storeCasesResource,storeDetailsResource],{href:'/gallery/case10',description:'編輯案例文章、照片與內頁共用設定',scopes:{[storeCasesResource]:['storeCases']},unpublishIds:[storeDetailsResource]}),
@@ -50,7 +50,7 @@ export const pageEditors=[
  }),
  page('about','brand','關於我們',[view('about-introduce')],{href:'/about/introduce'}),
  page('advantage','brand','品牌優勢',[view('about-advantage')],{href:'/about/advantage'}),
- page('pavilions','brand','櫻花集團品牌館',[view('about-exhibition')],{href:'/about/exhibition',extra:['site-visuals'],scopes:{'site-visuals':['pavilionVideoId']}}),
+ page('pavilions','brand','櫻花集團品牌館',[view('about-exhibition')],{href:'/about/exhibition',unpublishIds:[view('about-exhibition')],extra:['site-visuals'],scopes:{'site-visuals':['pavilionVideoId']}}),
  page('franchise','franchise','加盟介紹',[view('franchising-intro')],{href:'/franchising/intro',extra:['site-visuals','news-articles'],scopes:{'site-visuals':['franchiseVideoId',franchiseSupportImagePath,franchiseInvitationImagePath],'news-articles':['items']}}),
  page('franchise-form','franchise','加盟申請表單',[view('franchising-form')],{href:'/franchising/form'}),
  page('franchise-download','franchise','加盟資料下載',[view('franchising-download')],{href:'/franchising/download',extra:['data-franchise'],scopes:{'data-franchise':['FRANCHISE_BROCHURE_URL']}}),
@@ -277,7 +277,7 @@ export function pageBlocks(p,documents){
   const add=(path,s)=>{
    if(s.hidden||Object.hasOwn(s,'fixed'))return
    if(d.id==='data-productBrands'&&!path.startsWith('PRODUCT_BRANDS.'+p.brand))return
-   if(p.id==='builders'&&d.id==='data-brandPavilions'&&path==='brandPavilions'){
+   if(['builders','pavilions'].includes(p.id)&&d.id==='data-brandPavilions'&&path==='brandPavilions'){
     const fields=s.item.fields
     s={...s,item:{...s.item,fields:{
      ...fields,

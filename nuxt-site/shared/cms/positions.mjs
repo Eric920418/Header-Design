@@ -197,7 +197,11 @@ export const pagePositions={
   section('麵包屑編輯設定','型錄頁上方的位置導覽文字','page-breadcrumb','series-catalogue-breadcrumb'),
   {...section('型錄管理','管理型錄封面、預覽與下載檔案','download-catalogue','brand-series-catalogues'),aliases:['series-catalogue:型錄封面與下載']},
  ]},
- ...Object.fromEntries(['sakura','svago','teka'].map(brand=>['products-'+brand,{hero:['data-productBrands','PRODUCT_BRANDS.'+brand+'.image'],sections:[section('品牌介紹','品牌名稱、介紹文字與圖片','cards'),{...section('商品頁型錄按鈕','品牌商品列表與內頁的共用連結','catalogue'),previewPage:'/products/'+brand+'/all#near-suction-catalogue-title',fixedAction:'廚房商品型錄下載'},section('商品顯示與排序','選擇商品，調整顯示與順序','products')]}])),
+ ...Object.fromEntries(['sakura','svago','teka'].map(brand=>['products-'+brand,{hero:['data-productBrands','PRODUCT_BRANDS.'+brand+'.image'],sections:[
+   section('品牌介紹','品牌名稱、介紹文字與圖片','cards','sakura-product-story-title'),
+   {...section('商品頁型錄按鈕','品牌商品列表與內頁的共用連結','catalogue'),previewPage:'/products/'+brand+'/all#near-suction-catalogue-title',fixedAction:'廚房商品型錄下載'},
+   {...section('商品顯示與排序','調整商品顯示、優先推薦與順序','products'),href:'/products/'+brand+'/all#near-suction-products-title'},
+  ]}])),
  'product-catalogue':{hero:commonHero,sections:[
   {...section('主視覺標題','商品型錄頁最上方的大標題','hero','product-catalogue-title'),aliases:['product-catalogue:頁面最上方']},
   section('麵包屑編輯設定','商品型錄頁上方的位置導覽文字','page-breadcrumb','product-catalogue-breadcrumb'),
@@ -250,7 +254,7 @@ export const pagePositions={
   {...section('頁面共用設定','文章上方分類標籤與底部分類導覽的按鈕文字及連結','news-shared'),aliases:['news-'+category+':文章旁的分類選單']},
  ]}])),
  about:{hero:taichungHero,sections:[section('品牌歷程','年份、沿革照片與品牌故事','timeline','about-services-title'),section('品牌承諾','介紹內容與情境圖片','cards','about-values-title'),section('專屬品牌識別','品牌銘板與識別圖片','logos','about-identity-title')]},
- advantage:{hero:'/section-5/brand-advantage/banner.jpg',sections:[section('家庭情境','家庭情境照片、標題與介紹','cards','brand-family-title'),section('品牌優勢','優勢內容與對應圖片','cards'),section('品牌優勢問答','頁面下方的品牌常見問題','faq','brand-advantage-faq-title')]},
+ advantage:{hero:'/section-5/brand-advantage/banner.jpg',sections:[section('家庭情境','家庭情境照片、標題與介紹','cards','brand-family-title'),section('品牌優勢','優勢內容與對應圖片','cards','brand-benefits-title'),section('品牌優勢問答','頁面下方的品牌常見問題','faq','brand-advantage-faq-title')]},
  pavilions:{hero:'/section-5/brand-pavilion/banner.jpg',sections:[section('品牌館影片','頁面最上方的品牌影片','video','pavilion-hero-title'),section('品牌館空間介紹','空間介紹與左右兩張照片','cards','pavilion-fundamentals-title'),section('品牌館地址與時間','館別照片、聯絡資訊與預約按鈕','stores','pavilion-gallery-title'),section('參觀注意事項','頁面下方的注意事項','article','pavilion-styles-title')]},
  franchise:{hero:[franchiseMarqueeDocument,'copy.field1'],sections:[
   {...section('主視覺標題','加盟介紹、門市大圖與申請入口','hero','franchise-page-title'),aliases:['franchise:頁面最上方']},

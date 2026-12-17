@@ -182,6 +182,11 @@ const contentFieldOrder={
 export function fieldPresentation(resourceId,path,schema={}){
  if(schema.articleSlug)return{label:'自訂文章網址'}
  const normalized=path.replace(/^\./,'').replace(/\.\d+(?=\.|$)/g,'.*'),key=normalized.split('.').at(-1)
+ if(/^catalog-(sakura|svago|teka)$/.test(resourceId)){
+  if(normalized==='items')return{label:'商品清單',searchLabel:'搜尋商品名稱或型號'}
+  if(normalized==='items.*.name')return{label:'商品名稱',help:'商品名稱由產品系統同步。'}
+  if(normalized==='items.*.sort')return{label:'顯示順序',help:'優先推薦的商品會排在前面，同一組內按數字由小到大排列。'}
+ }
  if(resourceId==='data-storeCases'&&normalized==='storeCases.*.address')return{label:'門市地址'}
  if(['knowledge-articles','news-articles'].includes(resourceId)&&/^items\.\*\.detail\.sections\.\*\.table(?:\.|$)/.test(normalized))return{label:schema.label||'表格列'}
  if(resourceId==='site-visuals'&&fixedVisualImages.has(normalized))return{hidden:true}
