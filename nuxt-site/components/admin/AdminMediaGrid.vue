@@ -35,7 +35,7 @@ watch(()=>filtered.value.length,()=>page.value=Math.max(1,Math.min(page.value,Ma
 if(props.picking&&!local.value.length)scope.value=props.selected?'current':'all'
 </script>
 <template>
- <div v-if="picking" class="cms-actions"><button type="button" class="cms-button" :disabled="uploading" @click="uploadInput?.click()">{{ uploading?`上傳中 ${progress}%`:'上傳新檔案' }}</button><input ref="uploadInput" type="file" :accept="kind==='pdf'?'application/pdf':'image/jpeg,image/png,image/webp'" class="cms-sr-only" aria-label="選擇要上傳的檔案" @change="uploadFile" /></div>
+ <div v-if="picking" class="cms-actions"><button type="button" class="cms-button" :disabled="uploading" @click="uploadInput?.click()">{{ uploading?(progress===100?'驗證及儲存中…':`上傳中 ${progress}%`):'上傳新檔案' }}</button><input ref="uploadInput" type="file" :accept="kind==='pdf'?'application/pdf':'image/jpeg,image/png,image/webp'" class="cms-sr-only" aria-label="選擇要上傳的檔案" @change="uploadFile" /></div>
  <p v-if="picking" class="cms-field-help">{{ kind==='pdf'?'請選擇未加密的 PDF，單檔最多 30 MB。':'支援 JPG、PNG、WebP，單張最多 10 MB、4,000 萬像素。' }}</p>
  <p v-if="uploadError" class="cms-error" role="alert">{{ uploadError }}</p>
  <div v-if="picking" class="cms-media-scopes" role="group" aria-label="找圖片或檔案的方式"><button v-for="s in [{id:'page',label:kind==='pdf'?'本頁檔案':'本頁圖片'},{id:'current',label:'目前使用'},{id:'recent',label:'最近上傳'},{id:'all',label:'全部素材'}]" :key="s.id" type="button" class="cms-button" :aria-pressed="scope===s.id" @click="scope=s.id;category='全部'">{{ s.label }}</button></div>

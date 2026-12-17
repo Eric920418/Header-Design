@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import sharp from 'sharp'
 import {checkUpload} from '../shared/cms/upload-check.mjs'
 import { PDFDocument } from 'pdf-lib'
-import { normalizeMedia,validateChunk } from '../server/cms/media.mjs'
+import { validateChunk as validateRange } from '../server/cms/upload-storage.mjs'
+const validateChunk=(stored,part,offset,total)=>validateRange(stored.length,stored.subarray(offset,offset+part.length),part,offset,total)
+import { normalizeMedia } from '../server/cms/media.mjs'
 const b=Buffer.from('abcd')
 assert.equal(validateChunk(Buffer.alloc(0),b,0,8),true)
 assert.equal(validateChunk(b,b,0,8),false)

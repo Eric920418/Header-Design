@@ -1,3 +1,4 @@
+import {writeMediaBytes} from './upload-storage.mjs'
 import { mkdir, writeFile, unlink } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -28,7 +29,7 @@ export async function saveMedia(file,name,userId,tx) {
   const used=(await query('SELECT COALESCE(SUM(CONVERT(bigint,DATALENGTH(bytes))),0) AS size FROM cms.MediaBytes WITH(UPDLOCK,HOLDLOCK)',{},tx)).recordset[0].size
   if(Number(used)+bytes.length>2*1024**3)fail(413,'測試素材空間已達 2GB 上限')
   await query('INSERT cms.Media(id,name,mime,size,filename,hash) VALUES(@id,@name,@mime,@size,@filename,@hash)',{id,name,mime,size:bytes.length,filename,hash:digest(bytes)},tx)
-  await query('INSERT cms.MediaBytes(id,bytes) VALUES(@id,@bytes)',{id,bytes},tx)
+  await writeMediaBytes(id,bytes,tx)
  }else{
   const dir=process.env.CMS_MEDIA_DIR||join(homedir(),'.sakura-cms','media');await mkdir(dir,{recursive:true})
   await writeFile(join(dir,filename),bytes,{flag:'wx',mode:0o600})
@@ -37,11 +38,4 @@ export async function saveMedia(file,name,userId,tx) {
  }
  await audit(userId,'media-upload',id,tx)
  return{id,src:`/media/${id}`,name,mime}
-}
-
-export function validateChunk(stored,part,offset,total) {
- if(!Buffer.isBuffer(part)||!part.length||part.length>2*1024*1024||!Number.isSafeInteger(offset)||offset<0||offset+part.length>total)fail(400,'上傳區塊大小或位置不正確')
- if(offset<stored.length){if(offset+part.length<=stored.length&&stored.subarray(offset,offset+part.length).equals(part))return false;fail(409,'重複區塊內容不符')}
- if(offset!==stored.length)fail(409,'上傳區塊不連續，請重新上傳')
- return true
 }

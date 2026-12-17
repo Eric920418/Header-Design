@@ -6692,3 +6692,11 @@ final result: passed
 - 本機回歸可在 `nuxt-site` 執行 `node scripts/check-media-chunks.mjs`、`node scripts/check-admin-workbench.mjs` 和 `node scripts/check-guide-images.mjs`。測試以記憶體資料驗證，不發布內容。
 - 對齊品牌系列選單既有的「只列已發布系列」規則。名稱測試改驗證資料尚未載入時不應出現預設 AI Kitchen，載入後選單必須與已發布系列一致，選單功能不變。
 - 第一次選擇列表卡片圖片時仍會帶入內頁主圖。可在「補充設定」取消使用這張圖片，之後更換列表圖片也不會重新補回。已在本機以回滾交易驗證無內頁主圖可發布、缺列表圖會被拒絕，並確認文件版本及筆數未變。未重現回報的兩筆伺服器上傳失敗。
+
+## 2026-12-17 大型素材寫入與暫存清理
+
+- 圖片及 PDF 以 2 MiB 分段寫入 SQL。重送只比對指定範圍。完成時，素材資料、檔案內容及上傳結果仍在同一筆交易中提交。管理介面在傳輸完成後顯示「驗證及儲存中…」。
+- 建立上傳時只統計有效且未完成的工作。建立及完成後透過 Vercel waitUntil 分批清理已過期或已成功儲存的暫存內容，保留未過期的完成編號供重試，不修改已儲存的素材。
+- 本機建置後，在 nuxt-site 執行 `node --env-file=../.env.design-db.local --env-file=.env scripts/check-upload-http.mjs` 測試 HTTP 上傳、重試、讀回與清理。只接受本機 SakuraWebsiteDev 且上傳暫存表須為空，可額外傳入測試 PDF 路徑。
+- 清理批次顯式使用 READ COMMITTED，避免連線池沿用上一筆上傳交易的隔離層級而無法略過鎖定資料。
+- 驗證已通過 Nuxt 建置、型別檢查及八組回歸。本機後台實測 JPG、PNG、WebP、原始 14,399,159 位元組 PDF 與 30 MiB PDF 的上傳及讀回，另以 Azure SQL 回滾交易驗證原 PDF 分批寫入前後 SHA-256 一致。
