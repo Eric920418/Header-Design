@@ -1,3 +1,4 @@
+import {catalogProductFilter} from './catalog-source.mjs'
 import {loadStaticAssetPaths} from '#cms-static-assets'
 import {isDeepStrictEqual} from 'node:util'
 import { documentSchema } from '../../shared/cms/document-schema.mjs'
@@ -112,7 +113,7 @@ async function version(tx,doc,body,schema,actor){
 export async function sourceItems(id,tx){
  const brands={'catalog-sakura':'櫻花','catalog-svago':'SVAGO','catalog-teka':'TEKA'}
  if(!brands[id])fail(400,'未知來源')
- return(await query("SELECT CONVERT(nvarchar(80),id) AS id,name FROM sync.BuyKitchenProducts WHERE channel=N'展板' AND Brand=@brand ORDER BY name,id",{brand:brands[id]},tx)).recordset
+ return(await query(`SELECT CONVERT(nvarchar(80),p.id) AS id,p.name FROM sync.BuyKitchenProducts p WHERE ${catalogProductFilter} ORDER BY p.name,p.id`,{brand:brands[id]},tx)).recordset
 }
 export async function alignSource(id,body,tx){const live=await sourceItems(id,tx),settings=new Map(body.items.map(i=>[i.id,i]));return{items:live.map((i,index)=>({...i,enabled:true,featured:false,sort:index,...settings.get(i.id),id:i.id,name:i.name})).sort((a,b)=>a.sort-b.sort)}}
 export async function getDocument(id,tx){const d=(await query('SELECT * FROM cms.Documents WHERE id=@id',{id},tx)).recordset[0];if(!d)fail(404,'找不到內容');return d}

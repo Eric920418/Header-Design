@@ -38,7 +38,7 @@ async function get(path, status=200) {
   assert.equal(response.status,status,`${path}: ${text.slice(0,300)}`)
   return response.headers.get('content-type')?.includes('json') ? JSON.parse(text) : text
 }
-const totals = { sakura:749, svago:60, teka:38 }, assets = new Set(), missing = {}
+const totals = { sakura:733, svago:60, teka:38 }, assets = new Set(), missing = {}
 const all = []
 for (const [brand,total] of Object.entries(totals)) {
   const categories = await get(`/api/products/${brand}/categories`)
@@ -49,6 +49,11 @@ for (const [brand,total] of Object.entries(totals)) {
   const items=[...first.items]
   for(let page=2;page<=first.pages;page++) items.push(...(await get(`/api/products/${brand}/items?page=${page}`)).items)
   assert.equal(new Set(items.map(item=>item.id)).size,total)
+  if (brand === 'sakura') {
+    assert(items.every(item => !item.classIds.includes(83096)), '廚電清單不應列出整體廚房配置')
+    assert(items.some(item => item.model === 'GH1021'), '原有熱水器仍應列出')
+    await get('/api/products/sakura/items/model:SHINE-02', 404)
+  }
   all.push(...items.map(item=>({...item,brand})))
   let checkedSeriesLinks = false
   for (const category of categories.allCategories) {
@@ -104,7 +109,7 @@ await Promise.all(Array.from({length:4},async()=>{
     assert(detail.related.every(related=>related.id!==item.id&&related.route.startsWith(`/products/${item.brand}/item/`)))
   }
 }))
-console.log('PASS 全部 847 筆產品 API、規格筆數、品牌隔離、附件安全及舊網址')
+console.log('PASS 全部 831 筆產品 API、規格筆數、品牌隔離、附件安全及舊網址')
 console.log('來源未提供的欄位（產品筆數，不以假資料補齊）',missing)
 if(process.argv.includes('--assets')) {
   const queue=[...assets],failures=[]

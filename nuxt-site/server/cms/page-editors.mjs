@@ -1,3 +1,4 @@
+import {catalogProductFilter} from './catalog-source.mjs'
 import {isKitchenBrand} from './kitchen-brands.mjs'
 import {BUILDER_SERIES_ID} from '../../shared/cms/builder-series.mjs'
 import {withdrawalColumn} from './publication.mjs'
@@ -38,7 +39,7 @@ async function rowPresentation(p){
  const result={}
  for(const id of p.ids.filter(id=>id.startsWith('catalog-'))){
   const brand={'catalog-sakura':'櫻花','catalog-svago':'SVAGO','catalog-teka':'TEKA'}[id]
-  const rows=brand?(await query("SELECT CONVERT(nvarchar(80),p.id) AS id,p.model,(SELECT TOP(1) url FROM sync.BuyKitchenPublicFiles WHERE product_id=p.id AND type IN ('main','product_images') ORDER BY CASE WHEN type='main' THEN 0 ELSE 1 END,COALESCE(sort,2147483647),id) AS image FROM sync.BuyKitchenProducts p WHERE p.channel=N'展板' AND p.Brand=@brand",{brand})).recordset:[]
+  const rows=brand?(await query(`SELECT CONVERT(nvarchar(80),p.id) AS id,p.model,(SELECT TOP(1) url FROM sync.BuyKitchenPublicFiles WHERE product_id=p.id AND type IN ('main','product_images') ORDER BY CASE WHEN type='main' THEN 0 ELSE 1 END,COALESCE(sort,2147483647),id) AS image FROM sync.BuyKitchenProducts p WHERE ${catalogProductFilter}`,{brand})).recordset:[]
   result[id]=Object.fromEntries(rows.map(r=>[r.id,{model:r.model?.trim()||'',image:r.image||'',href:'/products/'+id.slice(8)+'/item/'+r.id}]))
  }
  return result

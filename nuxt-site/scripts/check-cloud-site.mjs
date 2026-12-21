@@ -29,7 +29,7 @@ try{
  for(const [page,count] of [[1,9],[2,9],[3,7]]){
   const data=await call(`/api/design-inspiration/cases?page=${page}`);assert.equal(data.items.length,count);assert.equal(data.total,25)
  }
- for(const [brand,total] of [['sakura',749],['svago',60],['teka',38]]){const data=await call(`/api/products/${brand}/items`);assert.equal(data.total,total);console.log(`${brand}: ${total}`)}
+ for(const [brand,total] of [['sakura',733],['svago',60],['teka',38]]){const data=await call(`/api/products/${brand}/items`);assert.equal(data.total,total);console.log(`${brand}: ${total}`)}
  await query("INSERT cms.Users(id,email,name,password,role,mustChange) VALUES(@id,@email,N'雲端短期驗收',@password,'editor',0)",{id,email,password:passwordHash(password)})
  await call('/api/admin/login',{method:'POST',body:{email,password}});csrf=(await call('/api/admin/session')).csrf
  const pdf=await PDFDocument.create();pdf.addPage();const bytes=Buffer.concat([Buffer.from(await pdf.save()),Buffer.alloc(5*1024*1024,32),Buffer.from('\n%%EOF')])

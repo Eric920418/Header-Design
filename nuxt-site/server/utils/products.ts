@@ -1,3 +1,4 @@
+import {catalogProductFilter} from '../cms/catalog-source.mjs'
 import {cmsCatalog,applyCatalog} from './cmsCatalog'
 import sql from 'mssql'
 import { createError, type H3Event } from 'h3'
@@ -34,7 +35,7 @@ export async function productCatalog(event: H3Event, brand: ProductBrand) {
       (SELECT TOP(1) f.url FROM sync.BuyKitchenPublicFiles f WHERE f.product_id=p.id AND f.type IN ('main','product_images')
        ORDER BY CASE WHEN f.type='main' THEN 0 WHEN f.url LIKE N'%情境%' THEN 3 WHEN f.url LIKE N'%部件%' OR f.url LIKE N'%提籠%' OR f.url LIKE N'%排水管%' OR f.url LIKE N'%下水器%' THEN 2 ELSE 1 END,COALESCE(f.sort,2147483647),f.id) AS image,
       (SELECT MIN(price) FROM sync.BuyKitchenProductPrices WHERE product_id=p.id AND price>0) AS price
-      FROM sync.BuyKitchenProducts p WHERE p.channel=N'展板' AND p.Brand=@brand ORDER BY p.name,p.model,p.id`)).recordset
+      FROM sync.BuyKitchenProducts p WHERE ${catalogProductFilter} ORDER BY p.name,p.model,p.id`)).recordset
     const sourceItems: ProductSummary[] = rows.map(row => ({ id: row.id, model: row.model.trim(), title: row.title.trim(), image: fileUrl(row.image), price: row.price,
       route: `/products/${brand}/item/${row.id}`, classIds: String(row.classPath ?? '').split(',').filter(id => /^\d+$/.test(id.trim())).map(Number) }))
     const items = applyCatalog(sourceItems, await cmsCatalog(brand,event))

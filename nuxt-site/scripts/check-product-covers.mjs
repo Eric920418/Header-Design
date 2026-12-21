@@ -12,15 +12,19 @@ async function get(path) {
   assert.equal(response.status, 200, path)
   return response
 }
+function assertListHeading(html) {
+  const headings = Array.from(html.matchAll(/<em\b[^>]*>([\s\S]*?)<\/em>/g), match => match[1].replace(/<[^>]+>/g, '').trim())
+  assert(headings.includes('Smart Kitchen Living'), '產品列表英文標題')
+}
 const covers = { 9: 'menu-water-purifier.png', 83097: 'menu-hardware.jpg', 83098: 'menu-faucet.png', 83100: 'menu-sink.png', 83377: 'menu-door-panel.png', 83378: 'menu-countertop.png' }
-for (const [brand, total, count] of [['sakura', 749, 9], ['svago', 60, 8], ['teka', 38, 8]]) {
+for (const [brand, total, count] of [['sakura', 733, 9], ['svago', 60, 8], ['teka', 38, 8]]) {
   const data = await (await get(`/api/products/${brand}/categories`)).json()
   assert.equal(data.total, total)
   assert.equal(data.categories.length, count)
   if (brand === 'sakura') assert.deepEqual(data.categories.map(category => category.id), [6, 7, 162, 8, 48, 83307, 5, 83227, 9], 'SAKURA 分類須符合客戶截圖的九項及順序')
   const html = await (await get(`/products/${brand}`)).text()
   const allProducts=await(await get(`/products/${brand}/all`)).text()
-  assert.match(allProducts,/<em[^>]*>Smart Kitchen Living<\/em>/,`${brand}: 全部產品英文需一致`)
+  assertListHeading(allProducts)
   assert.match(allProducts,/aria-label="產品清單"/,`${brand}: 全部產品仍須顯示商品`)
   assert(!allProducts.includes('aria-label="產品系列"'), `${brand}: 全部產品不可變成分類頁`)
   for (const category of data.allCategories) {
@@ -41,7 +45,7 @@ for (const [brand, total, count] of [['sakura', 749, 9], ['svago', 60, 8], ['tek
     const list = await (await get(`/api/products/${brand}/items?category=${category.id}`)).json()
     assert.equal(list.total, category.count)
     const categoryPage=await(await get(category.route)).text()
-    assert.match(categoryPage,/<em[^>]*>Smart Kitchen Living<\/em>/,`${brand}/${category.title}: 分類列表英文需一致`)
+    assertListHeading(categoryPage)
     if (list.children.length) {
       const grid = categoryPage.match(/<ul[^>]*aria-label="產品系列"[\s\S]*?<\/ul>/)?.[0]
       assert(grid, `${brand}/${category.title}: 有子分類時必須先選系列`)
@@ -63,10 +67,10 @@ for (const [brand, total, count] of [['sakura', 749, 9], ['svago', 60, 8], ['tek
   console.log(`PASS ${brand}: ${count} 張分類封面、SSR、列表連結、子分類選圖及 ${total} 項產品總數`)
 }
 const waterPage = await (await get('/products/sakura/category/9')).text()
-assert.match(waterPage, /<em[^>]*>Smart Kitchen Living<\/em>/)
+assertListHeading(waterPage)
 assert.match(waterPage, /<h1[^>]*>Kitchen Appliances<\/h1>/)
 const faucetPage = await (await get('/products/sakura/category/83098')).text()
-assert.match(faucetPage, /<em[^>]*>Smart Kitchen Living<\/em>/)
+assertListHeading(faucetPage)
 const hood = await (await get('/api/products/sakura/items?category=6')).json()
 assert.deepEqual(hood.children.map(item => item.title), ['近吸系列','歐化系列','隱藏系列','流線系列','深罩系列','斜背系列','輕巧系列','配備'])
 for (const series of hood.children) {

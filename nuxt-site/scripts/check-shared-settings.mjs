@@ -79,6 +79,18 @@ for(const [page,id,path,label]of [
  ['home','home:品牌系列','copy.englishLabel','區塊英文標籤'],['home','home:品牌系列','copy.englishLead','主標題前置英文'],['home','home:品牌系列','copy.chineseTitle','區塊中文主標題'],['home','home:設計案例','copy.englishTitleFirst','區塊英文主標題（第一段）'],['service','service:服務流程','copy.englishTitle','區塊英文主標題'],['franchise-download','franchise-download:區塊共用設定','copy.text5','中文主標題（第一行）'],['franchise','franchise:加盟資格與條件','copy.text47','加盟流程下方的資格條件標題']
 ])assert.equal(field(page,id,path).label,label)
 const fieldRenderer=await readFile(new URL('../components/admin/AdminFields.vue',import.meta.url),'utf8'),pageRenderer=await readFile(new URL('../components/admin/AdminPageEditor.vue',import.meta.url),'utf8')
+assert(fieldRenderer.includes('v-if="schema.help"'))
+assert(!fieldRenderer.includes('schema.inlineHelp&&'))
+const careBlock=block('product-catalogue','product-catalogue:清潔與保養問答')
+for(const [path,location,condition] of [
+ ['copy.text9','展開答案的步驟清單','有填寫步驟'],
+ ['copy.text10','展開答案的小提醒','有填寫小提醒'],
+ ['copy.careFallback','圖文卡的題目下方','四者皆空'],
+]){
+ const schema=careBlock.fields.find(f=>f.path===path).schema
+ assert(schema.sharedSetting.location.endsWith(location))
+ assert(schema.help.includes(condition))
+}
 assert(!fieldRenderer.includes('fieldError||schema.help'))
 assert(fieldRenderer.includes('v-if="fieldError" :id="hintId" class="cms-inline-error" role="alert"'))
 assert(!pageRenderer.includes('seriesPart?.hint||active?.hint'))

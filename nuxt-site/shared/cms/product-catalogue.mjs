@@ -5,6 +5,25 @@ export function cataloguePreviewHref(url) {
   return /^\/media\/[a-f0-9-]{36}$/i.test(url) ? url + '?preview=1' : url
 }
 
+// These labels are shared across questions, but only appear when the selected answer uses them.
+export const careAnswerSettings = {
+  'copy.text9': {
+    label: '步驟編號前綴',
+    location: '清潔與保養問答 → 展開答案的步驟清單',
+    help: '展開有填寫步驟的題目即可預覽。這段文字會放在每個步驟的數字前，例如「Step 1」。',
+  },
+  'copy.text10': {
+    label: '答案內的小提醒標題',
+    location: '清潔與保養問答 → 展開答案的小提醒',
+    help: '展開有填寫小提醒的題目即可預覽。這個標題會顯示在提醒內容前。',
+  },
+  'copy.careFallback': {
+    label: '問答圖文卡的備用說明',
+    location: '清潔與保養問答 → 圖文卡的題目下方',
+    help: '圖文卡依序取用該題的介紹、第一則詳細說明、第一個步驟或小提醒。四者皆空時才顯示此處文字。留空時沿用預設說明。',
+  },
+}
+
 export const productCareFields = {
   careEyebrow: { label: '選購指南英文標籤', fallback: 'Popular Queries' },
   careChineseTitle: { label: '選購指南中文標題', fallback: '廚房選購指南' },
