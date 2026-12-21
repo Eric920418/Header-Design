@@ -1728,7 +1728,7 @@ for(const plan of [
  const page=id=>pageEditors.find(p=>p.id===id)
  const blocks=id=>workbenchBlocks(id,pageBlocks(page(id),docs))
  assert.deepEqual(pageEditors.filter(p=>p.section==='products').map(p=>p.id),['products-sakura','products-svago','products-teka','product-catalogue'])
- assert.deepEqual(pageEditors.filter(p=>p.section==='brand').map(p=>p.id),['about','advantage','pavilions'])
+ assert.deepEqual(pageEditors.filter(p=>p.section==='brand').map(p=>p.id),['advantage','pavilions','about'])
  assert.deepEqual(page('product-catalogue').unpublishIds,['view-pages-catalogues-catalog'])
  assert.deepEqual(page('pavilions').unpublishIds,['view-pages-about-exhibition'])
  const history=blocks('about').find(b=>b.name==='品牌歷程').fields.find(f=>f.path==='brandHistory').schema.item.fields
