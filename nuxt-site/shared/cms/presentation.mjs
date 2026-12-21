@@ -1,4 +1,4 @@
-import {brandAdvantageSchema,brandAdvantageDocument,brandAdvantageFields} from './brand-advantage.mjs'
+import {brandPageSchema,brandPageFields} from './brand-pages.mjs'
 import {headerSubmenuSchema} from './header-submenus.mjs'
 import {articleUrlSchema} from './article-urls.mjs'
 import {articleTablesSchema} from './article-tables.mjs'
@@ -183,7 +183,7 @@ const contentFieldOrder={
 export function fieldPresentation(resourceId,path,schema={}){
  if(schema.articleSlug)return{label:'自訂文章網址'}
  const normalized=path.replace(/^\./,'').replace(/\.\d+(?=\.|$)/g,'.*'),key=normalized.split('.').at(-1)
- if(resourceId===brandAdvantageDocument&&normalized.startsWith('copy.')&&Object.hasOwn(brandAdvantageFields,key))return {label:brandAdvantageFields[key].label}
+ if(normalized.startsWith('copy.')&&brandPageFields[resourceId]?.[key])return {label:brandPageFields[resourceId][key].label}
  if(/^catalog-(sakura|svago|teka)$/.test(resourceId)){
   if(normalized==='items')return{label:'商品清單',searchLabel:'搜尋商品名稱或型號'}
   if(normalized==='items.*.name')return{label:'商品名稱',help:'商品名稱由產品系統同步。'}
@@ -256,7 +256,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId==='data-franchise'&&normalized==='franchiseFaqItems')return{label:'加盟問答',searchLabel:'搜尋加盟問題',newItemLabel:'問題'}
  if(resourceId==='view-pages-news-latest-slug-'&&normalized==='copy.text6')return{label:'報名 QR Code 下方文字',hidden:true,readOnly:true}
  if(resourceId===productCatalogueDocument&&normalized.startsWith('copy.')&&(normalized.startsWith('copy.breadcrumb')||Object.hasOwn(productCatalogueFields,key)))return{label:schema.label}
- if(['view-pages-design-inspiration-index','view-pages-knowledge-index','view-pages-gallery-index','view-pages-gallery-slug-','view-pages-catalogues-kitchenware-catalog','view-pages-news-index','view-pages-news-activities-index','view-pages-news-video-index','view-pages-news-latest-index','view-pages-franchising-download','view-pages-builders-catalogues','view-pages-service-process','view-pages-privacy'].includes(resourceId)&&normalized.startsWith('copy.breadcrumb')&&schema.label)return{label:schema.label}
+ if(['view-pages-design-inspiration-index','view-pages-knowledge-index','view-pages-gallery-index','view-pages-gallery-slug-','view-pages-catalogues-kitchenware-catalog','view-pages-news-index','view-pages-news-activities-index','view-pages-news-video-index','view-pages-news-latest-index','view-pages-franchising-download','view-pages-builders-catalogues','view-pages-service-process','view-pages-about-introduce','view-pages-privacy'].includes(resourceId)&&normalized.startsWith('copy.breadcrumb')&&schema.label)return{label:schema.label}
  if(resourceId==='view-pages-builders-sakura-kitchen'&&['copy.field4','copy.field6'].includes(normalized))return{label:positionField(resourceId,normalized).label,previewTone:'dark'}
  if(resourceId===builderCatalogueDocument){
   if(normalized==='catalogues')return{label:'型錄清單',searchLabel:'搜尋型錄名稱'}
@@ -337,7 +337,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  return{label:'內容欄位',help:'此欄位尚未提供位置說明，請先確認對應範圍。',unmapped:true}
 }
 export function editingSchema(schema,resourceId,path=''){
- if(!path)schema=brandAdvantageSchema(resourceId,articleUrlSchema(resourceId,schema))
+ if(!path)schema=brandPageSchema(resourceId,articleUrlSchema(resourceId,schema))
  if(!path)schema=headerSubmenuSchema(resourceId,articleTablesSchema(resourceId,schema))
  if(!path)schema=newsOverviewSchema(resourceId,schema)
  if(!path)schema=builderCommonSchema(resourceId,builderBrandsSchema(resourceId,franchiseNewsSchema(resourceId,franchiseFaqSchema(resourceId,franchiseSupportSchema(resourceId,franchiseMarketingSchema(resourceId,franchiseInvitationSchema(resourceId,franchiseAdvantagesSchema(resourceId,franchisePartnersSchema(resourceId,serviceHeadingSchema(resourceId,pageDestinationSchema(resourceId,homeHeadingSchema(resourceId,homeGallerySchema(resourceId,homeHeroSchema(resourceId,schema))))))))))))))

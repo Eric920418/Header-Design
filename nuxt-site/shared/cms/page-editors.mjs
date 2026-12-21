@@ -1,4 +1,4 @@
-import {brandAdvantageDocument,brandAdvantageFields} from './brand-advantage.mjs'
+import {brandPageFields,defaultPavilionVideoId} from './brand-pages.mjs'
 import {auxiliaryFieldLabel} from './auxiliary-labels.mjs'
 import {headerDocument,headerSeriesFields} from './header-submenus.mjs'
 import {newsCategoryDocument,newsOverviewEntry} from './news-categories.mjs'
@@ -167,10 +167,9 @@ export const inRowScope=(schema,row)=>(!schema.rowFilter||valueAt(row,schema.row
 export function pageFieldValue(bodies, field){
  if(field.documentId===newsCategoryDocument&&field.path==='newsOverviewEntry')return newsOverviewEntry(bodies?.[field.documentId])
  const body=effectiveBreadcrumbBody(field.documentId,effectiveKnowledgeRelatedBody(field.documentId,effectiveKnowledgeListBody(field.documentId,bodies?.[field.documentId])))
- if(field.documentId===brandAdvantageDocument&&field.path.startsWith('copy.')&&Object.hasOwn(brandAdvantageFields,field.path.slice(5))){
-  const key=field.path.slice(5)
-  return body?.copy?.[key]??brandAdvantageFields[key].fallback
- }
+ if(field.documentId==='site-visuals'&&field.path==='pavilionVideoId')return body?.pavilionVideoId??defaultPavilionVideoId
+ const brandField=field.path.startsWith('copy.')&&brandPageFields[field.documentId]?.[field.path.slice(5)]
+ if(brandField)return body?.copy?.[field.path.slice(5)]??brandField.fallback
  if(field.documentId===builderCatalogueDocument&&field.path==='copy.previewButtonText')return body?.copy?.previewButtonText??''
  if(field.documentId===builderSeriesDocument&&Object.hasOwn(builderSeriesHeadingFields,field.path.slice(5)))return builderSeriesHeading(body?.copy)[field.path.slice(5)]
  if(field.documentId===builderBrandHeadingDocument&&isBuilderBrandHeading(field.path))return builderBrandHeadings(body?.copy)[field.path.slice(5)]

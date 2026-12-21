@@ -31,7 +31,7 @@ import {normalizeVideos,validate} from '../server/cms/content.mjs'
 import {readableError,workspaceSummariesFromRows} from '../server/cms/workspaces.mjs'
 import {editingSchema} from '../shared/cms/presentation.mjs'
 import {compareNewsDates,franchiseNewsIds,publicContent} from '../shared/cms/public-content.mjs'
-import {activityBreadcrumb,builderCatalogueBreadcrumb,franchiseDownloadBreadcrumb,latestNewsBreadcrumb,serviceBreadcrumb,storeBreadcrumb,storeCaseBreadcrumb,videoBreadcrumb} from '../shared/cms/page-breadcrumbs.mjs'
+import {aboutBreadcrumb,activityBreadcrumb,builderCatalogueBreadcrumb,franchiseDownloadBreadcrumb,latestNewsBreadcrumb,serviceBreadcrumb,storeBreadcrumb,storeCaseBreadcrumb,videoBreadcrumb} from '../shared/cms/page-breadcrumbs.mjs'
 import {newsHeroPosition} from '../shared/cms/workbench.mjs'
 import {builderCatalogueNoticeAnchor,builderCatalogueNoticeFields,builderCatalogueNotice,builderCataloguePreviewText,builderCataloguePreviewPlaceholder} from '../shared/cms/builder-catalogue.mjs'
 import {remainingHomeHeadings,homeRemainingHeading,effectiveHomeHeadingBody} from '../shared/cms/home-headings.mjs'
@@ -937,8 +937,8 @@ assert.deepEqual(serviceBlocks.map(b=>b.name),['主視覺標題','麵包屑編�
   assert.equal(JSON.stringify(before),snapshot,'Reading blank fields must not backfill original content')
   breadcrumbCount++
  }
- assert.equal(breadcrumbCount,34)
- console.log('PASS all 34 breadcrumb fields: visibly blank when unset, no placeholder fallback or phantom edits, preserved saved overrides, legal explicit reset and immutable source data')
+ assert.equal(breadcrumbCount,36)
+ console.log('PASS all 36 breadcrumb fields: visibly blank when unset, no placeholder fallback or phantom edits, preserved saved overrides, legal explicit reset and immutable source data')
 }
 for(const [name,oldName,anchor,field] of [
  ['服務流程','服務流程與介紹','service-intro-title','serviceSteps'],
@@ -1406,9 +1406,9 @@ for(const page of pageEditors){
  }
  heroSettings.push(mode)
 }
-assert.equal(heroSettings.length,16);assert.equal(heroSettings.filter(mode=>mode==='page').length,4)
+assert.equal(heroSettings.length,17);assert.equal(heroSettings.filter(mode=>mode==='page').length,4)
 assert.equal(JSON.stringify(docs),heroSnapshot,'Hero guidance must never change source data, schemas or images')
-console.log('PASS 16 clear hero editors, four existing page images, 12 shared image shortcuts, explicit impact scopes and unchanged source data')
+console.log('PASS 17 clear hero editors, four existing page images, 13 shared image shortcuts, explicit impact scopes and unchanged source data')
 
 const partnerDoc=docs.find(d=>d.id===franchisePartnersDocument),partnerPage=pageEditors.find(p=>p.id==='franchise'),partnerBlock=franchise.find(b=>b.id==='franchise:加盟夥伴真實分享'),partnerBefore=JSON.stringify(partnerDoc)
 assert.equal(partnerBlock.kind,'franchise-partners')
@@ -1731,28 +1731,74 @@ for(const plan of [
  assert.deepEqual(pageEditors.filter(p=>p.section==='brand').map(p=>p.id),['advantage','pavilions','about'])
  assert.deepEqual(page('product-catalogue').unpublishIds,['view-pages-catalogues-catalog'])
  assert.deepEqual(page('pavilions').unpublishIds,['view-pages-about-exhibition'])
+ const aboutBlocks=blocks('about').filter(b=>!b.secondary)
+ assert.deepEqual(aboutBlocks.map(b=>b.displayName||b.name),['主視覺設定','麵包屑編輯設定','品牌歷程','品牌承諾','專屬品牌識別'])
+ const [aboutHero,aboutTrail,historyBlock]=aboutBlocks
+ assert.equal(aboutHero.heroEditing.path,'images.asset_44761f00')
+ assert.equal(aboutHero.href,'/about/introduce#about-us-page-title')
+ assert.equal(aboutTrail.href,'/about/introduce#about-breadcrumb')
+ assert.deepEqual(aboutTrail.fields.map(f=>f.path),['copy.breadcrumbHome','copy.breadcrumbList'])
+ assert.deepEqual(aboutBreadcrumb({breadcrumbHome:'  '}),{breadcrumbHome:'首頁',breadcrumbList:'關於我們'})
+ assert.equal(historyBlock.sharedSettingsTitle,'本區塊共用設定')
+ assert.equal(historyBlock.href,'/about/introduce#about-services-title')
  const history=blocks('about').find(b=>b.name==='品牌歷程').fields.find(f=>f.path==='brandHistory').schema.item.fields
  assert.equal(history.templateQuestion.label,'歷程標題')
  assert.equal(history.summary.label,'歷程圖片替代文字')
  const advantageBlocks=blocks('advantage').filter(b=>!b.secondary)
  assert.deepEqual(advantageBlocks.map(b=>b.name),['主視覺設定','家庭情境','品牌優勢','廚具通路','品牌優勢問答'])
- const [hero,family,benefits,stores]=advantageBlocks
+ const [hero,family,benefits,stores,faq]=advantageBlocks
  assert.equal(family.fields.find(f=>f.path==='copy.text3').label,'介紹文字')
  assert.deepEqual(benefits.fields.filter(f=>f.schema.sharedSetting).map(f=>f.label),['區塊中文主標題','區塊英文主標題（第一段）','區塊英文主標題（第二段）','介紹文字'])
- const doc=docs.find(d=>d.id==='view-pages-about-advantage')
- const original={[doc.id]:doc.body}
- for(const block of [hero,benefits,stores]){
-  for(const field of block.fields.filter(f=>f.documentId===doc.id)){
-   const initial=pageFieldValue(original,field)
-   assert(initial,field.path)
-   const edited=value=>({[doc.id]:{...doc.body,copy:{...doc.body.copy,[field.path.slice(5)]:value}}})
-   const changed=edited(field.schema.format==='media'?'/section-5/brand-advantage/banner-test.jpg':'內容驗收')
-   validate(changed[doc.id],doc.schema)
-   assert.deepEqual(pageChanges(advantageBlocks,[doc],original,changed).map(change=>[change.blockId,change.path,change.before]),[[block.id,field.path,initial]])
-   assert.deepEqual(pageChanges(advantageBlocks,[doc],original,edited(initial)),[])
+ const card=benefits.fields.find(f=>f.path==='brandBenefits').schema.item.fields
+ assert.equal(card.title.label,'卡片中文標題')
+ assert.equal(card.englishTitle.label,'卡片英文標題')
+ assert.equal(card.image.label,'卡片圖片')
+ assert.equal(faq.sharedSettingsTitle,'本區塊共用設定')
+ assert.deepEqual(faq.fields.filter(f=>f.schema.sharedSetting).map(f=>f.label),['區塊英文標籤','主標題前置英文','區塊中文主標題（第一段）','區塊英文主標題（第一段）','區塊中文主標題（第二段）','區塊英文主標題（第二段）'])
+ assert.equal(faq.href,'/about/advantage#brand-advantage-faq-title')
+ const pavilionBlocks=blocks('pavilions').filter(b=>!b.secondary)
+ assert.deepEqual(pavilionBlocks.map(b=>b.name),['主視覺設定','品牌館影片','品牌館空間介紹','品牌館地址與時間','參觀注意事項'])
+ assert.deepEqual(historyBlock.fields.filter(f=>f.schema.sharedSetting).map(f=>f.label),faq.fields.filter(f=>f.schema.sharedSetting).map(f=>f.label))
+ const [pavilionHero,pavilionVideo,,gallery]=pavilionBlocks
+ assert.equal(gallery.href,'/about/exhibition#pavilion-gallery-title')
+ const gallerySettings=gallery.fields.filter(f=>f.schema.sharedSetting)
+ assert.deepEqual(gallerySettings.map(f=>f.path),['copy.galleryLabel','copy.galleryLead','copy.galleryChinese','copy.galleryEnglishFirst','copy.galleryEnglishSecond','copy.text12','copy.text13','copy.bookingDestination'])
+ assert.deepEqual(gallerySettings.slice(0,5).map(f=>f.label),['區塊英文標籤','主標題前置英文','區塊中文主標題','區塊英文主標題（第一段）','區塊英文主標題（第二段）'])
+ assert(gallerySettings.slice(0,5).every(f=>f.schema.sharedSetting.location.includes('切換按鈕上方')))
+ assert.deepEqual(pavilionHero.fields.map(f=>f.path),['copy.heroEyebrow','copy.heroFirst','copy.heroSecond','copy.heroImage','copy.heroImageAlt'])
+ assert.equal(pavilionHero.href,'/about/exhibition#pavilion-hero-copy')
+ assert.deepEqual(pavilionVideo.fields.map(f=>f.path),['pavilionVideoId'])
+ const legacyVisuals=structuredClone(docs.find(d=>d.id==='site-visuals'))
+ delete legacyVisuals.schema.fields.pavilionVideoId
+ delete legacyVisuals.body.pavilionVideoId
+ const legacySchema=editorSchema({id:legacyVisuals.id,schemaJson:JSON.stringify(legacyVisuals.schema)})
+ const legacyVideo=pageBlocks(page('pavilions'),[{...legacyVisuals,schema:legacySchema}]).flatMap(b=>b.fields).find(f=>f.path==='pavilionVideoId')
+ assert.equal(legacyVideo.schema.format,'youtube')
+ assert.equal(pageFieldValue({'site-visuals':legacyVisuals.body},legacyVideo),'ovXezqQdFYo')
+ const customVideo={...legacyVisuals.body,pavilionVideoId:'abcdefghijk'}
+ assert.equal(pageFieldValue({'site-visuals':customVideo},legacyVideo),'abcdefghijk')
+ checkPageBody(page('pavilions'),legacyVisuals.id,legacyVisuals.body,customVideo,legacySchema)
+ assert(!Object.hasOwn(legacyVisuals.body,'pavilionVideoId'))
+ for(const [id,sections,targets] of [
+  ['view-pages-about-advantage',advantageBlocks,[hero,benefits,stores,faq]],
+  ['view-pages-about-exhibition',pavilionBlocks,[pavilionHero,{...gallery,fields:gallerySettings.slice(0,5)}]],
+  ['view-pages-about-introduce',aboutBlocks,[aboutHero,historyBlock]],
+ ]){
+  const doc=docs.find(d=>d.id===id)
+  const original={[id]:doc.body}
+  for(const block of targets){
+   for(const field of block.fields.filter(f=>f.documentId===id)){
+    const initial=pageFieldValue(original,field)
+    assert(initial,field.path)
+    const edited=value=>({[id]:{...doc.body,copy:{...doc.body.copy,[field.path.slice(5)]:value}}})
+    const changed=edited(field.schema.format==='media'?'/section-5/brand-advantage/banner-test.jpg':'內容驗收')
+    validate(changed[id],doc.schema)
+    assert.deepEqual(pageChanges(sections,[doc],original,changed).map(change=>[change.blockId,change.path,change.before]),[[block.id,field.path,initial]])
+    assert.deepEqual(pageChanges(sections,[doc],original,edited(initial)),[])
+   }
   }
  }
  assert.equal(benefits.href,'/about/advantage#brand-benefits-title')
- assert.equal(benefits.fields.find(f=>f.path==='brandBenefits').schema.item.fields.number.label,'卡片編號')
+ assert.equal(card.number.label,'卡片編號')
  console.log('PASS product and brand workbenches, preview positions, labels and shared publication scopes')
 }

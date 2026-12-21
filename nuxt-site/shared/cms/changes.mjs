@@ -1,4 +1,4 @@
-import {brandAdvantageDocument,brandAdvantageCopy} from './brand-advantage.mjs'
+import {withBrandDefaults} from './brand-pages.mjs'
 import {effectiveBuilderCommonBody} from './builder-common.mjs'
 import {systemCabinetDocument,effectiveSystemCabinetBody} from './system-cabinet-sections.mjs'
 import {effectiveBuilderBrandsBody} from './builder-brands.mjs'
@@ -73,11 +73,6 @@ export function contentChanges(previous,next,schema,path='',labels=[]){
 }
 
 export function pageChanges(blocks,documents,previous,next,context={}){
- const withBrandDefaults=bodies=>{
-  const page=bodies[brandAdvantageDocument]
-  if(!page?.copy)return bodies
-  return {...bodies,[brandAdvantageDocument]:{...page,copy:{...page.copy,...brandAdvantageCopy(page.copy)}}}
- }
  previous=withBrandDefaults(previous)
  next=withBrandDefaults(next)
  previous={...previous,[systemCabinetDocument]:effectiveSystemCabinetBody(systemCabinetDocument,previous[systemCabinetDocument])}

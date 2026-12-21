@@ -9,6 +9,11 @@ const knowledgeLabels = {
   breadcrumbList: { fallback: '廚房裝修指南', label: '廚房裝修指南連結文字' },
 }
 
+const aboutLabels = {
+  breadcrumbHome: inspirationLabels.breadcrumbHome,
+  breadcrumbList: { fallback: '關於我們', label: '關於我們目前位置文字' },
+}
+
 const serviceLabels = {
   breadcrumbHome: inspirationLabels.breadcrumbHome,
   breadcrumbList: { fallback: '服務流程', label: '服務流程目前位置文字' },
@@ -69,6 +74,7 @@ const breadcrumbDefinitions = {
   'view-pages-gallery-index': storeLabels,
   'view-pages-gallery-slug-': storeCaseLabels,
   'view-pages-knowledge-index': knowledgeLabels,
+  'view-pages-about-introduce': aboutLabels,
   'view-pages-service-process': serviceLabels,
   'view-pages-catalogues-kitchenware-catalog': seriesCatalogueLabels,
   'view-pages-catalogues-catalog': productCatalogueLabels,
@@ -101,6 +107,7 @@ export const inspirationBreadcrumb = (copy = {}) => breadcrumb(copy, inspiration
 export const storeCaseBreadcrumb = (copy = {}) => breadcrumb(copy, storeCaseLabels)
 export const storeBreadcrumb = (copy = {}) => breadcrumb(copy, storeLabels)
 export const knowledgeBreadcrumb = (copy = {}) => breadcrumb(copy, knowledgeLabels)
+export const aboutBreadcrumb = (copy = {}) => breadcrumb(copy, aboutLabels)
 export const serviceBreadcrumb = (copy = {}) => breadcrumb(copy, serviceLabels)
 export const seriesCatalogueBreadcrumb = (copy = {}) => breadcrumb(copy, seriesCatalogueLabels)
 export const productCatalogueBreadcrumb = (copy = {}) => breadcrumb(copy, productCatalogueLabels)

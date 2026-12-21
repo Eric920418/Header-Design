@@ -1,4 +1,4 @@
-import {brandAdvantageSchema} from './brand-advantage.mjs'
+import {brandPageSchema} from './brand-pages.mjs'
 import {builderCommonSchema} from './builder-common.mjs'
 import {builderBrandsSchema} from './builder-brands.mjs'
 import {franchiseNewsSchema} from './franchise-news-headings.mjs'
@@ -33,9 +33,9 @@ import {articleUrlSchema} from './article-urls.mjs'
 export function documentSchema(id, schema) {
   if(id==='site-visuals'){
     const video={type:'string',format:'url'}
-    schema={...schema,fields:{...schema.fields,brandVideoSrc:{...video,...schema.fields.brandVideoSrc},serviceVideoSrc:{...video,...schema.fields.serviceVideoSrc}}}
+    schema={...schema,fields:{pavilionVideoId:{type:'string',format:'youtube',label:'集團品牌館 YouTube 影片 ID'},...schema.fields,brandVideoSrc:{...video,...schema.fields.brandVideoSrc},serviceVideoSrc:{...video,...schema.fields.serviceVideoSrc}}}
   }
-  for (const extend of [brandAdvantageSchema,builderCommonSchema,builderBrandsSchema,homeHeroSchema, homeGallerySchema, builderSeriesSchema, kitchenSeriesHeroSchema, customCasesSchema, homeHeadingSchema, pageDestinationSchema, breadcrumbSchema, builderStrengthsSchema, builderHomeOneSchema, builderAppointmentSchema, builderCatalogueSchema, productCatalogueSchema, serviceHeadingSchema, franchisePartnersSchema, franchiseAdvantagesSchema, franchiseInvitationSchema, franchiseMarketingSchema, franchiseSupportSchema, franchiseFaqSchema, franchiseNewsSchema]) {
+  for (const extend of [brandPageSchema,builderCommonSchema,builderBrandsSchema,homeHeroSchema, homeGallerySchema, builderSeriesSchema, kitchenSeriesHeroSchema, customCasesSchema, homeHeadingSchema, pageDestinationSchema, breadcrumbSchema, builderStrengthsSchema, builderHomeOneSchema, builderAppointmentSchema, builderCatalogueSchema, productCatalogueSchema, serviceHeadingSchema, franchisePartnersSchema, franchiseAdvantagesSchema, franchiseInvitationSchema, franchiseMarketingSchema, franchiseSupportSchema, franchiseFaqSchema, franchiseNewsSchema]) {
     schema = extend(id, schema)
   }
   return articleUrlSchema(id,headerSubmenuSchema(id,articleTablesSchema(id,systemCabinetSectionsSchema(id,newsOverviewSchema(id,knowledgeRelatedSchema(id,knowledgeListSchema(id,schema)))))))

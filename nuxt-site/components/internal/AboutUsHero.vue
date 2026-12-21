@@ -1,16 +1,21 @@
+<script setup lang="ts">
+defineProps<{ title: string, home: string, current: string }>()
+const visuals = await useCmsResource('site-visuals', { images: { asset_44761f00: '' } })
+</script>
+
 <template>
   <section data-hero-photo="taichung" class="about-us-breadcrumb hero-includes-header" aria-labelledby="about-us-page-title">
     <InternalBrandImage
-      src="/section-5/brand-pavilion/pavilion-taichung.jpg"
+      :src="visuals.images.asset_44761f00 || '/section-5/brand-pavilion/pavilion-taichung.jpg'"
       alt="SAKURA 台中集團品牌館外觀"
       eager
       class="about-us-breadcrumb__image"
     />
     <div class="about-us-breadcrumb__overlay" aria-hidden="true" />
     <div v-reveal="{ anim: 'opalMoveUp' }" data-ev="opalMoveUp" class="about-us-breadcrumb__inner ev">
-      <h1 id="about-us-page-title">About Us</h1>
-      <nav aria-label="麵包屑" class="about-us-breadcrumb__trail">
-        <InternalSmartBreadcrumb :fallback='[{ label: "首頁", to: "/" }, { label: "關於我們" }]' v-slot="{ items, follow }">
+      <h1 id="about-us-page-title">{{ title }}</h1>
+      <nav id="about-breadcrumb" aria-label="麵包屑" class="about-us-breadcrumb__trail">
+        <InternalSmartBreadcrumb :fallback='[{ label: home, to: "/" }, { label: current }]' v-slot="{ items, follow }">
           <template v-for="(item, index) in items" :key="index">
             <span v-if="index" aria-hidden="true">/</span>
             <NuxtLink v-if="item.to" :to="item.to" :aria-current="index === items.length - 1 ? 'page' : undefined" @click.capture="follow($event, item)">{{ item.label }}</NuxtLink>

@@ -1,4 +1,4 @@
-import {heroFields,benefitFields,storeFields} from './brand-advantage.mjs'
+import {heroFields,benefitFields,storeFields,faqFields,pavilionHeroFields,galleryFields,aboutHeroFields,historyFields} from './brand-pages.mjs'
 // Interface locations only. Stored document names, values and public URLs stay unchanged.
 import {builderStrengthsDocument,isBuilderStrengthsCopy} from './builder-strengths.mjs'
 import {builderHomeOneDocument,builderHomeOneField,builderHomeOneImages} from './builder-home-one.mjs'
@@ -47,6 +47,9 @@ export const franchiseMarqueeRows=[
 ]
 const copyGroups={
  'about-introduce':[
+  ['主視覺標題',aboutHeroFields],
+  ['麵包屑編輯設定',{breadcrumbHome:'首頁連結文字',breadcrumbList:'關於我們目前位置文字'}],
+  ['品牌歷程',historyFields],
   ['品牌承諾',{text5:readingField('品牌承諾','區塊名稱')}],['專屬品牌識別',{text9:'介紹文字',field10:'圖片放大視窗'}],
  ],
  'about-advantage':[
@@ -54,10 +57,12 @@ const copyGroups={
   ['家庭情境',{text1:'區塊英文主標題',text2:'區塊中文主標題',text3:'介紹文字'}],
   ['品牌優勢',benefitFields],
   ['廚具通路',storeFields],
+  ['品牌優勢問答',faqFields],
  ],
  'about-exhibition':[
+  ['主視覺設定',pavilionHeroFields],
   ['品牌館空間介紹',{text1:'開場介紹文字',text2:'區塊英文主標題',text3:'區塊中文主標題',text4:'介紹文字',field5:'左側空間圖片',field6:'左圖圖片說明',field7:'右側空間圖片',field8:'右圖圖片說明'}],
-  ['品牌館地址與時間',{text12:'地址欄位名稱',text13:'營業時間欄位名稱',bookingDestination:'前往頁面'}],['參觀注意事項',{text14:'區塊英文主標題',text15:'區塊中文主標題'}],
+  ['品牌館地址與時間',{...galleryFields,text12:'地址欄位名稱',text13:'營業時間欄位名稱',bookingDestination:'前往頁面'}],['參觀注意事項',{text14:'區塊英文主標題',text15:'區塊中文主標題'}],
  ],
  'builders-index':[
   ['主視覺標題',{text1:'區塊英文標籤',text2:'區塊中文主標題（第一段）',text3:'區塊中文主標題（第二段）',text5:'預約按鈕文字',field6:'主圖片',field7:'圖片說明'}],
@@ -257,7 +262,11 @@ export const pagePositions={
   {...section(manager,'新增、搜尋與編輯'+label+'文章','cards',prefix+'-list-title'),aliases:category==='activities'?['news-activities:活動管理','news-activities:消息列表']:['news-video:消息列表','news-video:文章管理']},
   {...section('頁面共用設定','文章上方分類標籤與底部分類導覽的按鈕文字及連結','news-shared'),aliases:['news-'+category+':文章旁的分類選單']},
  ]}])),
- about:{hero:taichungHero,sections:[section('品牌歷程','年份、沿革照片與品牌故事','timeline','about-services-title'),section('品牌承諾','介紹內容與情境圖片','cards','about-values-title'),section('專屬品牌識別','品牌銘板與識別圖片','logos','about-identity-title')]},
+ about:{hero:taichungHero,sections:[
+  section('主視覺標題','頁面最上方的大標題','hero','about-us-page-title'),
+  section('麵包屑編輯設定','主視覺標題下方的位置導覽文字','page-breadcrumb','about-breadcrumb'),
+  section('品牌歷程','區塊標題、年份、沿革照片與品牌故事','timeline','about-services-title'),
+  section('品牌承諾','介紹內容與情境圖片','cards','about-values-title'),section('專屬品牌識別','品牌銘板與識別圖片','logos','about-identity-title')]},
  advantage:{hero:heroFields.heroImage.fallback,sections:[
   section('主視覺設定','頁首標題、介紹與主視覺圖片','hero','brand-h8-title',[view('about-advantage'),'copy.heroImage']),
   section('家庭情境','家庭情境照片、標題與介紹','cards','brand-family-title'),
@@ -265,7 +274,9 @@ export const pagePositions={
   section('廚具通路','通路介紹、門市圖片與圖說','text','brand-store-title',[view('about-advantage'),'copy.storeFirstImage']),
   section('品牌優勢問答','頁面下方的品牌常見問題','faq','brand-advantage-faq-title'),
  ]},
- pavilions:{hero:'/section-5/brand-pavilion/banner.jpg',sections:[section('品牌館影片','頁面最上方的品牌影片','video','pavilion-hero-title'),section('品牌館空間介紹','空間介紹與左右兩張照片','cards','pavilion-fundamentals-title'),section('品牌館地址與時間','館別照片、聯絡資訊與預約按鈕','stores','pavilion-gallery-title'),section('參觀注意事項','頁面下方的注意事項','article','pavilion-styles-title')]},
+ pavilions:{hero:pavilionHeroFields.heroImage.fallback,sections:[
+  section('主視覺設定','頁首中英文標題與主視覺圖片','hero','pavilion-hero-copy',[view('about-exhibition'),'copy.heroImage']),
+  section('品牌館影片','頁面最上方的品牌影片','video','pavilion-hero-title'),section('品牌館空間介紹','空間介紹與左右兩張照片','cards','pavilion-fundamentals-title'),section('品牌館地址與時間','館別照片、聯絡資訊與預約按鈕','stores','pavilion-gallery-title'),section('參觀注意事項','頁面下方的注意事項','article','pavilion-styles-title')]},
  franchise:{hero:[franchiseMarqueeDocument,'copy.field1'],sections:[
   {...section('主視覺標題','加盟介紹、門市大圖與申請入口','hero','franchise-page-title'),aliases:['franchise:頁面最上方']},
   section('加盟夥伴真實分享','區塊標題、共用影片與人物分享','franchise-partners','franchise-story-title'),

@@ -7,9 +7,11 @@ const { faqGroups } = await useCmsResource('data-service', { faqGroups: cmsSeed_
 const props = withDefaults(defineProps<{
   groups?: FaqGroup[]
   sectionId?: string
+  headingLabel?: string
   safeRail?: boolean
 }>(), {
   sectionId: 'faq-title',
+  headingLabel: 'Popular Queries',
   safeRail: false,
 })
 
@@ -24,7 +26,7 @@ const toggle = (id: string) => openId.value = openId.value === id ? null : id
       <header class="antra-faq-heading">
         <InternalTemplateHeadingRail
           v-reveal="{ anim: 'opalMoveRight' }"
-          label="Popular Queries"
+          :label="headingLabel"
           data-ev="opalMoveRight"
           class="antra-faq-heading__aside ev"
         />

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const cmsCopy = await useCmsResource('view-pages-about-advantage', {"copy":{"text1":"Creating Kitchen For Every Family","text2":"打造符合每個家庭的理想廚房","text3":"源自於全台數百萬戶家庭生活研究與觀察，櫻花進一步將消費者依不同的家庭型態去探究，用心找出未曾注意的生活需求，發展出不同生活行為的廚房空間及設計風格，與消費者一起打造符合每個家庭的理想廚房。"},"cmsSettings":{"visible":true,"seoTitle":"","seoDescription":""}})
 
-import { brandAdvantageCopy } from '~/shared/cms/brand-advantage.mjs'
+import { brandAdvantageCopy } from '~/shared/cms/brand-pages.mjs'
 const brandCopy = computed(() => brandAdvantageCopy(cmsCopy.copy))
 
 import { brandAdvantageFaqGroups as cmsSeed_brandAdvantageFaqGroups } from '~/data/brandAdvantage'
@@ -36,9 +36,13 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 
     <InternalBrandBenefits :copy="brandCopy" />
     <InternalBrandStoreSection :copy="brandCopy" />
-    <InternalFaqAccordion class="brand-advantage-faq" :groups="brandAdvantageFaqGroups" section-id="brand-advantage-faq-title" safe-rail>
+    <InternalFaqAccordion class="brand-advantage-faq" :groups="brandAdvantageFaqGroups" section-id="brand-advantage-faq-title" :heading-label="brandCopy.faqLabel" safe-rail>
       <template #title>
-        <span class="bilingual-heading-lead"><span class="brand-faq-eyebrow">Explore Our</span><b class="brand-faq-chinese"><InternalHeadingText text="一站式專業服務" /></b></span><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText text="Clear " /><span class="brand-faq-accent"><InternalHeadingText text="Answers" /></span><InternalHeadingText text=" To" /></span><br /><b class="brand-faq-chinese bilingual-heading-chinese-part"><InternalHeadingText text="實現理想廚房" /></b><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText text="Your " /><span class="brand-faq-accent"><InternalHeadingText text="Main" /></span><InternalHeadingText text=" Questions" /></span>
+        <span class="bilingual-heading-lead">
+          <span class="brand-faq-eyebrow">{{ brandCopy.faqLead }}</span>
+          <b class="brand-faq-chinese"><InternalHeadingText :text="brandCopy.faqChineseFirst" /></b>
+        </span><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText :text="brandCopy.faqEnglishFirst" /></span><br />
+        <b class="brand-faq-chinese bilingual-heading-chinese-part"><InternalHeadingText :text="brandCopy.faqChineseSecond" /></b><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText :text="brandCopy.faqEnglishSecond" /></span>
       </template>
     </InternalFaqAccordion>
   </main>
@@ -58,7 +62,6 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 .brand-advantage-faq { background: #fafafa; }
 .brand-advantage-faq :deep(.antra-faq-heading) { grid-template-columns: 30% 70%; }
 .brand-advantage-faq :deep(.antra-faq-title) { min-width: 0; width: 100%; font-size: 50px; line-height: 1.2; text-transform: none; }
-.brand-advantage-faq :deep(.brand-faq-accent) { color: #caa05c; }
 .brand-advantage-faq :deep(.antra-faq-title .brand-faq-eyebrow) { display: inline-block; margin-right: 16px; border-bottom: 1px solid #bdbdbd; color: #1c1c1d; font-size: 18px; line-height: 22px; vertical-align: baseline; }
 .brand-advantage-faq :deep(.brand-faq-chinese) { position: relative; top: -.06em; margin-right: 12px; color: #caa05c; font-family: var(--font-cjk-serif); font-size: 40px; font-weight: 600; line-height: 1.2; vertical-align: baseline; }
 .brand-advantage-page :deep(.antra-faq-question) { font-size: 20px; line-height: 30px; }

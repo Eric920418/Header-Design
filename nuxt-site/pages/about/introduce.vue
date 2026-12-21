@@ -1,12 +1,16 @@
 <script setup lang="ts">
 const cmsCopy = await useCmsResource('view-pages-about-introduce', {"copy":{"text1":"SAKURA KITCHEN Stories","text2":"櫻花整體廚房紀事","text3":"","field4":"","text5":"SAKURA 品牌承諾","text6":"專屬品牌識別","text7":"Signature Brand Identity","text8":"","text9":"櫻花整體廚房之廚具，除於門板張貼SAKURA KITCHEN之品牌銘板外，亦會於下列地方標示 SAKURA Logo","field10":"body"},"cmsSettings":{"visible":true,"seoTitle":"","seoDescription":""}})
 
+import { aboutPageCopy } from '~/shared/cms/brand-pages.mjs'
+import { aboutBreadcrumb } from '~/shared/cms/page-breadcrumbs.mjs'
 import emblaCarouselVue from 'embla-carousel-vue'
 import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-vue-next'
 import { brandHistory as cmsSeed_brandHistory, brandHistoryHighlights as cmsSeed_brandHistoryHighlights, brandIdentities as cmsSeed_brandIdentities, brandValues as cmsSeed_brandValues } from '~/data/aboutUs'
 const { brandHistory, brandHistoryHighlights, brandIdentities, brandValues } = await useCmsResource('data-aboutUs', { brandHistory: cmsSeed_brandHistory, brandHistoryHighlights: cmsSeed_brandHistoryHighlights, brandIdentities: cmsSeed_brandIdentities, brandValues: cmsSeed_brandValues })
 
 
+const about = computed(() => aboutPageCopy(cmsCopy.copy))
+const trail = computed(() => aboutBreadcrumb(cmsCopy.copy))
 const activeHistoryYear = ref<(typeof brandHistoryHighlights)[number]['year']>('1978')
 const activeHistory = computed(() => brandHistoryHighlights.find(item => item.year === activeHistoryYear.value) ?? brandHistoryHighlights[0]!)
 const [historyEmblaRef, historyEmblaApi] = emblaCarouselVue({ align: 'start', loop: false, slidesToScroll: 1 })
@@ -228,13 +232,13 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 <template>
   <template v-if="cmsCopy.cmsSettings.visible">
   <main class="about-us-page">
-    <InternalAboutUsHero />
+    <InternalAboutUsHero :title="about.heroTitle" :home="trail.breadcrumbHome" :current="trail.breadcrumbList" />
 
     <section class="about-services" aria-labelledby="about-services-title">
       <div class="about-rail">
         <header class="about-services__heading">
-          <InternalTemplateHeadingRail v-reveal="{ anim: 'opalMoveRight' }" label="About Us" data-ev="opalMoveRight" class="ev" />
-          <h2 id="about-services-title" v-reveal="{ anim: 'opalMoveLeft' }" data-ev="opalMoveLeft" class="ev"><span class="bilingual-heading-lead"><span class="about-stories-eyebrow">Explore Our</span><b class="about-stories-chinese"><InternalHeadingText text="櫻花整體廚房" /></b></span><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText text="SAKURA KITCHEN" /></span><br /><b class="about-stories-chinese bilingual-heading-chinese-part"><InternalHeadingText text="品牌歷程" /></b><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText text="Story " /><span><InternalHeadingText text="Of Growth" /></span></span></h2>
+          <InternalTemplateHeadingRail v-reveal="{ anim: 'opalMoveRight' }" :label="about.historyLabel" data-ev="opalMoveRight" class="ev" />
+          <h2 id="about-services-title" v-reveal="{ anim: 'opalMoveLeft' }" data-ev="opalMoveLeft" class="ev"><span class="bilingual-heading-lead"><span class="about-stories-eyebrow">{{ about.historyLead }}</span><b class="about-stories-chinese"><InternalHeadingText :text="about.historyChineseFirst" /></b></span><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText :text="about.historyEnglishFirst" /></span><br /><b class="about-stories-chinese bilingual-heading-chinese-part"><InternalHeadingText :text="about.historyChineseSecond" /></b><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText :text="about.historyEnglishSecond" /></span></h2>
         </header>
 
         <div class="about-services__panel">

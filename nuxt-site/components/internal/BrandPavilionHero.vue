@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { Play, X } from 'lucide-vue-next'
+import { defaultPavilionVideoId } from '~/shared/cms/brand-pages.mjs'
 
-const cmsVisuals = await useCmsResource('site-visuals', { pavilionVideoId: 'ovXezqQdFYo' })
+defineProps<{ copy: Record<string, string> }>()
+const cmsVisuals = await useCmsResource('site-visuals', { pavilionVideoId: defaultPavilionVideoId })
 const videoOpen = ref(false)
 
 function closeVideo() {
@@ -20,15 +22,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEscape))
   <section class="pavilion-single-hero hero-includes-header" aria-labelledby="pavilion-hero-title">
     <div v-reveal="{ anim: 'opalScaleUp' }" data-ev="opalScaleUp" class="pavilion-single-hero__rail ev">
       <InternalBrandImage
-        src="/section-5/brand-pavilion/banner.jpg"
-        alt="SAKURA 集團品牌館外觀"
+        :src="copy.heroImage"
+        :alt="copy.heroImageAlt"
         eager
         class="pavilion-single-hero__image"
       />
       <div class="pavilion-single-hero__shade" aria-hidden="true" />
-      <div class="pavilion-single-hero__copy">
-        <p class="pavilion-single-hero__eyebrow">櫻花集團品牌館</p>
-        <h1 id="pavilion-hero-title">SAKURA <span>BRAND PAVILION</span></h1>
+      <div id="pavilion-hero-copy" class="pavilion-single-hero__copy">
+        <p class="pavilion-single-hero__eyebrow">{{ copy.heroEyebrow }}</p>
+        <h1 id="pavilion-hero-title">{{ copy.heroFirst }} <span>{{ copy.heroSecond }}</span></h1>
       </div>
       <button type="button" class="pavilion-single-hero__video-card" aria-haspopup="dialog" aria-label="播放集團品牌館影片" @click="videoOpen = true">
         <span class="pavilion-single-hero__video-title">Watch a Video About Us</span>
@@ -42,7 +44,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleEscape))
       <div v-if="videoOpen" class="pavilion-video-modal" role="dialog" aria-modal="true" aria-label="SAKURA 集團品牌館影片" @click.self="closeVideo">
         <button type="button" aria-label="關閉影片" class="pavilion-video-modal__close" @click="closeVideo"><X aria-hidden="true" /></button>
         <div class="pavilion-video-modal__content">
-          <InternalBrandVideo :youtube-id="cmsVisuals.pavilionVideoId || 'ovXezqQdFYo'" title="SAKURA 集團品牌館影片" autoplay flat />
+          <InternalBrandVideo :youtube-id="cmsVisuals.pavilionVideoId || defaultPavilionVideoId" title="SAKURA 集團品牌館影片" autoplay flat />
         </div>
       </div>
     </Teleport>

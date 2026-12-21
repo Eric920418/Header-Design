@@ -245,11 +245,24 @@ for(const[id,file]of Object.entries(files)){
  const linkSource=id==='view-pages-knowledge-design-slug-'?await readFile(new URL('components/internal/KnowledgeRelatedCarousel.vue',root),'utf8'):source
  const used=new Set([...source.matchAll(/cmsCopy\.copy\.([a-zA-Z0-9_]+)/g)].map(m=>m[1]))
  if(id==='view-pages-about-advantage'&&source.includes('brandAdvantageCopy(cmsCopy.copy)')){
+  for(const match of source.matchAll(/\bbrandCopy\.(\w+)/g))used.add(match[1])
   for(const component of ['BrandAdvantageHero','BrandBenefits','BrandStoreSection']){
    assert(source.includes('<Internal'+component+' :copy="brandCopy"'))
    const template=await readFile(new URL('components/internal/'+component+'.vue',root),'utf8')
    for(const match of template.matchAll(/\bcopy\.(\w+)/g))used.add(match[1])
   }
+ }
+ if(id==='view-pages-about-introduce'&&source.includes('aboutPageCopy(cmsCopy.copy)')){
+  assert(source.includes('aboutBreadcrumb(cmsCopy.copy)'))
+  for(const match of source.matchAll(/\b(?:about|trail)\.(\w+)/g))used.add(match[1])
+ }
+ if(id==='view-pages-about-exhibition'&&source.includes('galleryCopy(cmsCopy.copy)')){
+  for(const match of source.matchAll(/\bgallery\.(\w+)/g))used.add(match[1])
+ }
+ if(id==='view-pages-about-exhibition'&&source.includes('pavilionHeroCopy(cmsCopy.copy)')){
+  assert(source.includes('<InternalBrandPavilionHero :copy="heroCopy"'))
+  const template=await readFile(new URL('components/internal/BrandPavilionHero.vue',root),'utf8')
+  for(const match of template.matchAll(/\bcopy\.(\w+)/g))used.add(match[1])
  }
  if(id==='view-pages-builders-catalogues'&&source.includes('builderCataloguePreviewText(cmsCopy.copy, catalogue)'))used.add('previewButtonText')
  if(id===builderSeriesDocument&&source.includes('builderSeriesHeading(cmsCopy.copy)'))for(const key of Object.keys(builderSeriesHeadingFields))used.add(key)

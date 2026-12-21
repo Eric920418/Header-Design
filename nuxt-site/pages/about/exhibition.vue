@@ -1,11 +1,14 @@
 <script setup lang="ts">
 const cmsCopy = await useCmsResource('view-pages-about-exhibition', {"copy":{"text1":" 以人為主的體驗融入整體空間設計中，完整打造家庭生活場域，創造空間通透感，營造宛如現代美術館般之空間氛圍。 ","text2":"Enjoy · Connect · Experience","text3":"享受、交流、體驗","text4":"透過鏡面延伸感打破空間框架限制、以天花格柵創造無邊際之視覺效果，家人間的生活交流互動體現於居家空間內，空間氛圍以「六感體驗」為主軸，體驗生活就是一門藝術的感官饗宴。","field5":"/section-5/brand-pavilion/exhibition-1-20261030.webp","field6":"集團品牌館白色中島與展示櫥櫃","field7":"/section-5/brand-pavilion/exhibition-2-20261030.webp","field8":"集團品牌館紅色廚房與客餐廳展示空間","text9":"Memories are made ","text10":"when we’re together","text11":"","text12":"地址","text13":"營業時間","text14":"Important Information & Guidelines","text15":"注意事項"},"cmsSettings":{"visible":true,"seoTitle":"","seoDescription":""}})
 
+import { galleryCopy, pavilionHeroCopy } from '~/shared/cms/brand-pages.mjs'
 import { ArrowRight, Clock3, MapPin } from 'lucide-vue-next'
 import { brandPavilions as cmsSeed_brandPavilions, pavilionNotice as cmsSeed_pavilionNotice } from '~/data/brandPavilions'
 const { brandPavilions, pavilionNotice } = await useCmsResource('data-brandPavilions', { brandPavilions: cmsSeed_brandPavilions, pavilionNotice: cmsSeed_pavilionNotice })
 
 
+const gallery = computed(() => galleryCopy(cmsCopy.copy))
+const heroCopy = computed(() => pavilionHeroCopy(cmsCopy.copy))
 const bookingDestination = (cmsCopy.copy as typeof cmsCopy.copy & { bookingDestination?: string }).bookingDestination || '/builders#appointment'
 const activePavilionId = ref<(typeof brandPavilions)[number]['id']>('taipei')
 const activePavilion = computed(() => brandPavilions.find(item => item.id === activePavilionId.value) ?? brandPavilions[0]!)
@@ -23,7 +26,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 <template>
   <template v-if="cmsCopy.cmsSettings.visible">
   <main class="pavilion-single-page">
-    <InternalBrandPavilionHero />
+    <InternalBrandPavilionHero :copy="heroCopy" />
 
     <article class="pavilion-single-post antra-style-post-2">
       <div class="single-content">
@@ -47,8 +50,8 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 
           <section class="pavilion-gallery" aria-labelledby="pavilion-gallery-title">
             <header v-reveal="{ anim: 'opalMoveUp' }" data-ev="opalMoveUp" class="pavilion-gallery-heading ev">
-              <InternalTemplateHeadingRail v-reveal="{ anim: 'opalMoveRight' }" label="Our Gallery" />
-              <h2 id="pavilion-gallery-title"><span class="bilingual-heading-lead"><span class="pavilion-gallery-eyebrow">Explore Our</span><b class="pavilion-gallery-chinese"><InternalHeadingText text="櫻花集團品牌館" /></b></span><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText text="Inspiring " /><span><InternalHeadingText text="Kitchen" /></span><br /><InternalHeadingText text=" Designs In Our " /><span><InternalHeadingText text="Gallery" /></span></span></h2>
+              <InternalTemplateHeadingRail v-reveal="{ anim: 'opalMoveRight' }" :label="gallery.galleryLabel" />
+              <h2 id="pavilion-gallery-title"><span class="bilingual-heading-lead"><span class="pavilion-gallery-eyebrow">{{ gallery.galleryLead }}</span><b class="pavilion-gallery-chinese"><InternalHeadingText :text="gallery.galleryChinese" /></b></span><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText :text="gallery.galleryEnglishFirst" /><br /> <InternalHeadingText :text="gallery.galleryEnglishSecond" /></span></h2>
             </header>
 
             <div v-reveal="{ anim: 'opalMoveUp' }" data-ev="opalMoveUp" class="pavilion-filter ev" role="tablist" aria-label="選擇集團品牌館">

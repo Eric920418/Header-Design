@@ -188,6 +188,12 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
  if(documentId==='view-pages-news-activities-index'&&path.startsWith('copy.breadcrumb'))return[target('優惠活動列表 → 位置導覽','/news/activities#activity-breadcrumb')]
  if(documentId==='view-pages-news-video-index'&&path.startsWith('copy.breadcrumb'))return[target('媒體影音列表 → 位置導覽','/news/video#video-breadcrumb')]
  if(documentId==='view-pages-gallery-index'&&path.startsWith('copy.breadcrumb'))return[target('案例門市列表 → 位置導覽','/gallery#gallery-breadcrumb')]
+ if(documentId==='view-pages-about-introduce'){
+  if(path.startsWith('copy.breadcrumb'))return[target('關於我們 → 位置導覽','/about/introduce#about-breadcrumb')]
+  if(path==='copy.heroTitle')return[target('關於我們 → 主視覺標題','/about/introduce#about-us-page-title')]
+  if(path.startsWith('copy.history'))return[target('關於我們 → 品牌歷程標題','/about/introduce#about-services-title')]
+ }
+ if(documentId==='view-pages-about-exhibition'&&path.startsWith('copy.gallery'))return[target('集團品牌館 → 館別清單上方標題','/about/exhibition#pavilion-gallery-title')]
  if(documentId==='view-pages-service-process'&&path.startsWith('copy.breadcrumb'))return[target('服務流程 → 主視覺標題下方的位置導覽','/service-process#service-breadcrumb')]
  if(documentId==='view-pages-privacy'&&(/^(sections|numbers)(?:\.|$)/.test(path)||path==='copy.field1'||/^copy\.text[234]$/.test(path)||path.startsWith('copy.breadcrumb')))return[target(path==='copy.field1'?'隱私權政策 → 主視覺':path.startsWith('copy.breadcrumb')?'隱私權政策 → 麵包屑':'隱私權政策 → 隱私權條款','/privacy'+(path==='copy.field1'?'#privacy-hero':path.startsWith('copy.breadcrumb')?'#privacy-breadcrumb':/^copy\.text[34]$/.test(path)?'#privacy-revision':'#privacy-terms'))]
  if (documentId === seriesCatalogueDocument && path.startsWith('copy.breadcrumb'))
