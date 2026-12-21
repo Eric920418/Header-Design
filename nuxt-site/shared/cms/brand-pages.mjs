@@ -76,8 +76,16 @@ export const historyFields = {
   historyEnglishSecond: { label: '區塊英文主標題（第二段）', fallback: 'Story Of Growth' },
 }
 
+export const identityFields = {
+  identityLabel: { label: '區塊英文標籤', fallback: 'DISTINCTIVE BRAND IDENTITY' },
+  identityLead: { label: '主標題前置英文', fallback: 'Explore Our' },
+  identityChinese: { label: '區塊中文主標題', fallback: '專屬品牌識別' },
+  identityEnglishFirst: { label: '區塊英文主標題（第一段）', fallback: 'Signature Details' },
+  identityEnglishSecond: { label: '區塊英文主標題（第二段）', fallback: 'That Reflect Our Identity' },
+}
+
 export const brandPageFields = {
-  [aboutDocument]: { ...aboutHeroFields, ...historyFields },
+  [aboutDocument]: { ...aboutHeroFields, ...historyFields, ...identityFields },
   [advantageDocument]: { ...heroFields, ...benefitFields, ...storeFields, ...faqFields },
   [pavilionDocument]: { ...pavilionHeroFields, ...galleryFields },
 }

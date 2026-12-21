@@ -192,6 +192,7 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
   if(path.startsWith('copy.breadcrumb'))return[target('關於我們 → 位置導覽','/about/introduce#about-breadcrumb')]
   if(path==='copy.heroTitle')return[target('關於我們 → 主視覺標題','/about/introduce#about-us-page-title')]
   if(path.startsWith('copy.history'))return[target('關於我們 → 品牌歷程標題','/about/introduce#about-services-title')]
+  if(path.startsWith('copy.identity')||path==='copy.text9')return[target('關於我們 → 專屬品牌識別','/about/introduce#about-identity-title')]
  }
  if(documentId==='view-pages-about-exhibition'&&path.startsWith('copy.gallery'))return[target('集團品牌館 → 館別清單上方標題','/about/exhibition#pavilion-gallery-title')]
  if(documentId==='view-pages-service-process'&&path.startsWith('copy.breadcrumb'))return[target('服務流程 → 主視覺標題下方的位置導覽','/service-process#service-breadcrumb')]

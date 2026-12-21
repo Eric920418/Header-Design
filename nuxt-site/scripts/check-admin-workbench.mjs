@@ -1733,7 +1733,7 @@ for(const plan of [
  assert.deepEqual(page('pavilions').unpublishIds,['view-pages-about-exhibition'])
  const aboutBlocks=blocks('about').filter(b=>!b.secondary)
  assert.deepEqual(aboutBlocks.map(b=>b.displayName||b.name),['主視覺設定','麵包屑編輯設定','品牌歷程','品牌承諾','專屬品牌識別'])
- const [aboutHero,aboutTrail,historyBlock]=aboutBlocks
+ const [aboutHero,aboutTrail,historyBlock,,identityBlock]=aboutBlocks
  assert.equal(aboutHero.heroEditing.path,'images.asset_44761f00')
  assert.equal(aboutHero.href,'/about/introduce#about-us-page-title')
  assert.equal(aboutTrail.href,'/about/introduce#about-breadcrumb')
@@ -1741,6 +1741,14 @@ for(const plan of [
  assert.deepEqual(aboutBreadcrumb({breadcrumbHome:'  '}),{breadcrumbHome:'首頁',breadcrumbList:'關於我們'})
  assert.equal(historyBlock.sharedSettingsTitle,'本區塊共用設定')
  assert.equal(historyBlock.href,'/about/introduce#about-services-title')
+ assert.equal(identityBlock.href,'/about/introduce#about-identity-title')
+ assert.equal(identityBlock.sharedSettingsTitle,'本區塊共用設定')
+ const identitySettings=identityBlock.fields.filter(f=>f.schema.sharedSetting)
+ assert.deepEqual(identitySettings.map(f=>f.path),['copy.identityLabel','copy.identityLead','copy.identityChinese','copy.identityEnglishFirst','copy.identityEnglishSecond','copy.text9'])
+ assert.deepEqual(identitySettings.map(f=>f.label),['區塊英文標籤','主標題前置英文','區塊中文主標題','區塊英文主標題（第一段）','區塊英文主標題（第二段）','介紹文字'])
+ const aboutDoc=docs.find(d=>d.id==='view-pages-about-introduce')
+ assert.deepEqual(identitySettings.map(f=>pageFieldValue({[aboutDoc.id]:aboutDoc.body},f)),['DISTINCTIVE BRAND IDENTITY','Explore Our','專屬品牌識別','Signature Details','That Reflect Our Identity',aboutDoc.body.copy.text9])
+ for(const {documentId,path} of identitySettings)assert.deepEqual(changeImpacts([{documentId,path}]).map(i=>i.href),[identityBlock.href])
  const history=blocks('about').find(b=>b.name==='品牌歷程').fields.find(f=>f.path==='brandHistory').schema.item.fields
  assert.equal(history.templateQuestion.label,'歷程標題')
  assert.equal(history.summary.label,'歷程圖片替代文字')
@@ -1782,7 +1790,7 @@ for(const plan of [
  for(const [id,sections,targets] of [
   ['view-pages-about-advantage',advantageBlocks,[hero,benefits,stores,faq]],
   ['view-pages-about-exhibition',pavilionBlocks,[pavilionHero,{...gallery,fields:gallerySettings.slice(0,5)}]],
-  ['view-pages-about-introduce',aboutBlocks,[aboutHero,historyBlock]],
+  ['view-pages-about-introduce',aboutBlocks,[aboutHero,historyBlock,identityBlock]],
  ]){
   const doc=docs.find(d=>d.id===id)
   const original={[id]:doc.body}

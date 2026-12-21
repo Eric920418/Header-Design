@@ -1,5 +1,6 @@
 // Read-only regression check. Requires the local dev server and published local CMS.
 import assert from 'node:assert/strict'
+import {aboutPageCopy} from '../shared/cms/brand-pages.mjs'
 import {readFile,readdir} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import sharp from 'sharp'
@@ -658,9 +659,14 @@ console.log('PASS 品牌特色自動依序播放設定、靜態 SSR 內容與減
 const exhibition=await(await get('/about/exhibition')).text()
 const aboutStoriesHeadingSource=headingMarkup(await readFile(new URL('../pages/about/introduce.vue',import.meta.url),'utf8'))
 const aboutIdentityHeadingSource=aboutStoriesHeadingSource
-assert(aboutIdentityHeadingSource.includes('專屬品牌識別</b></span>')&&aboutIdentityHeadingSource.includes('Signature <span>Details</span><br /> <span>That</span> Reflect <span>Our Identity</span>'),'品牌識別保留中英文、金色及桌面換行，手機英文不斷詞')
 assert(/\.about-identity__heading h2 \{[^}]*font-size: 50px;[^}]*text-transform: none;/.test(aboutIdentityHeadingSource)&&/\.about-identity-chinese \{[^}]*top: -.06em;[^}]*font-size: 40px;[^}]*font-weight: 600;/.test(aboutIdentityHeadingSource),'專屬品牌識別50／40px600及同列補償')
 const aboutHtml=await(await get('/about/introduce')).text()
+const identityCopy=aboutPageCopy((await content('view-pages-about-introduce')).copy)
+checkHeading(aboutHtml,'about-identity-title',[
+  identityCopy.identityLead+identityCopy.identityChinese+identityCopy.identityEnglishFirst,
+  identityCopy.identityEnglishSecond,
+])
+assert(aboutHtml.includes(identityCopy.identityLabel),'品牌識別標籤應使用目前的共用設定')
 checkHeading(aboutHtml,'about-services-title',['Explore Our櫻花整體廚房SAKURA KITCHEN','品牌歷程Story Of Growth'])
 assert(aboutStoriesHeadingSource.includes('about-stories-chinese bilingual-heading-chinese-part')&&aboutHtml.includes('id="about-breadcrumb"'),'品牌歷程交錯標題及頁首導覽')
 assert(/\.about-services__heading h2 \{[^}]*font-size: 50px;[^}]*text-transform: none;/.test(aboutStoriesHeadingSource)&&/\.about-stories-chinese \{[^}]*top: -.06em;[^}]*font-size: 40px;[^}]*font-weight: 600;/.test(aboutStoriesHeadingSource),'廚房紀事50／40px600及基線補償')

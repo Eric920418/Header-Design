@@ -1,4 +1,4 @@
-import {heroFields,benefitFields,storeFields,faqFields,pavilionHeroFields,galleryFields,aboutHeroFields,historyFields} from './brand-pages.mjs'
+import {heroFields,benefitFields,storeFields,faqFields,pavilionHeroFields,galleryFields,aboutHeroFields,historyFields,identityFields} from './brand-pages.mjs'
 // Interface locations only. Stored document names, values and public URLs stay unchanged.
 import {builderStrengthsDocument,isBuilderStrengthsCopy} from './builder-strengths.mjs'
 import {builderHomeOneDocument,builderHomeOneField,builderHomeOneImages} from './builder-home-one.mjs'
@@ -50,7 +50,8 @@ const copyGroups={
   ['主視覺標題',aboutHeroFields],
   ['麵包屑編輯設定',{breadcrumbHome:'首頁連結文字',breadcrumbList:'關於我們目前位置文字'}],
   ['品牌歷程',historyFields],
-  ['品牌承諾',{text5:readingField('品牌承諾','區塊名稱')}],['專屬品牌識別',{text9:'介紹文字',field10:'圖片放大視窗'}],
+  ['品牌承諾',{text5:readingField('品牌承諾','區塊名稱')}],
+  ['專屬品牌識別',{...identityFields,text9:'介紹文字',field10:'圖片放大視窗'}],
  ],
  'about-advantage':[
   ['主視覺設定',heroFields],
@@ -266,7 +267,7 @@ export const pagePositions={
   section('主視覺標題','頁面最上方的大標題','hero','about-us-page-title'),
   section('麵包屑編輯設定','主視覺標題下方的位置導覽文字','page-breadcrumb','about-breadcrumb'),
   section('品牌歷程','區塊標題、年份、沿革照片與品牌故事','timeline','about-services-title'),
-  section('品牌承諾','介紹內容與情境圖片','cards','about-values-title'),section('專屬品牌識別','品牌銘板與識別圖片','logos','about-identity-title')]},
+  section('品牌承諾','介紹內容與情境圖片','cards','about-values-title'),section('專屬品牌識別','區塊標題、介紹文字與品牌識別圖片','logos','about-identity-title')]},
  advantage:{hero:heroFields.heroImage.fallback,sections:[
   section('主視覺設定','頁首標題、介紹與主視覺圖片','hero','brand-h8-title',[view('about-advantage'),'copy.heroImage']),
   section('家庭情境','家庭情境照片、標題與介紹','cards','brand-family-title'),

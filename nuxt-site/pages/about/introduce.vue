@@ -361,8 +361,8 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
     <section class="about-identity" aria-labelledby="about-identity-title">
       <div class="about-identity__rail">
         <header class="about-identity__heading">
-          <InternalTemplateHeadingRail v-reveal="{ anim: 'opalMoveRight' }" label="DISTINCTIVE BRAND IDENTITY" data-ev="opalMoveRight" class="ev" />
-          <h2 id="about-identity-title" v-reveal="{ anim: 'opalMoveLeft' }" data-ev="opalMoveLeft" class="ev"><span class="bilingual-heading-lead"><span class="about-identity-eyebrow">Explore Our</span><b class="about-identity-chinese"><InternalHeadingText text="專屬品牌識別" /></b></span><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText text="Signature " /><span><InternalHeadingText text="Details" /></span><br /> <span><InternalHeadingText text="That" /></span><InternalHeadingText text=" Reflect " /><span><InternalHeadingText text="Our Identity" /></span></span></h2>
+          <InternalTemplateHeadingRail v-reveal="{ anim: 'opalMoveRight' }" :label="about.identityLabel" data-ev="opalMoveRight" class="ev" />
+          <h2 id="about-identity-title" v-reveal="{ anim: 'opalMoveLeft' }" data-ev="opalMoveLeft" class="ev"><span class="bilingual-heading-lead"><span class="about-identity-eyebrow">{{ about.identityLead }}</span><b class="about-identity-chinese"><InternalHeadingText :text="about.identityChinese" /></b></span><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText :text="about.identityEnglishFirst" /><br /> <InternalHeadingText :text="about.identityEnglishSecond" /></span></h2>
         </header>
 
         <p class="about-identity__description">{{ cmsCopy.copy.text9 }}</p>

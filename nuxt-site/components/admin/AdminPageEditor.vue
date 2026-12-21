@@ -691,6 +691,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
      <AdminFields v-for="f in group.fields" :key="f.documentId+':'+f.path" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
     </fieldset>
     <fieldset v-if="!partnerSettings.length" :disabled="busy" class="cms-edit-form">
+     <legend v-if="active?.id==='about:專屬品牌識別'">主標題設定</legend>
      <div v-for="f in commonFields" :key="f.documentId+':'+f.path" class="cms-block-field">
       <AdminFields v-if="active?.kind==='knowledge-list'&&f.documentId===knowledgeListDocument&&f.path==='copy.listEnglishTitle'" class="cms-knowledge-list-title-field" :model-value="knowledgeListEnglishTitle(bodies[knowledgeListDocument]?.copy)" :schema="{...f.schema,type:'string',singleLine:true}" :document-id="f.documentId" :path="f.path" :error-paths="['copy.listEnglishTitle.before','copy.listEnglishTitle.accent','copy.listEnglishTitle.after']" @update:model-value="updateKnowledgeListEnglishTitle" />
       <AdminFields v-else :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :label="f.path.split('.').at(-1)" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" />
