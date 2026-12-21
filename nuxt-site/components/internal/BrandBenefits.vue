@@ -4,6 +4,8 @@ import { brandBenefits as cmsSeed_brandBenefits } from '~/data/brandAdvantage'
 const { brandBenefits } = await useCmsResource('data-brandAdvantage', { brandBenefits: cmsSeed_brandBenefits })
 
 
+defineProps<{ copy: Record<string, string> }>()
+
 const storyRef = ref<HTMLElement | null>(null)
 const autoplayStarted = ref(false)
 let storyObserver: IntersectionObserver | undefined
@@ -25,8 +27,8 @@ onBeforeUnmount(() => storyObserver?.disconnect())
   <section class="brand-benefits" aria-labelledby="brand-benefits-title">
     <div class="brand-benefits-rail internal-rail-safe">
       <header v-reveal="{ anim: 'opalMoveUp' }" data-ev="opalMoveUp" class="brand-benefits-heading ev">
-        <h2 id="brand-benefits-title"><b class="brand-benefits-chinese"><InternalHeadingText text="櫻花品牌優勢" /></b><InternalHeadingText text="Discover What Makes " /><span><InternalHeadingText text="SAKURA" /><br /><InternalHeadingText text=" KITCHEN" /></span><InternalHeadingText text=" Different" /></h2>
-        <p>櫻花整體廚房擁有近百家門市，第一線接觸消費者的設計師皆受過專業的產品力及設計力之培訓、及廚藝大學之認證，提供給消費者最符合其需求的廚房規劃。</p>
+        <h2 id="brand-benefits-title"><b class="brand-benefits-chinese"><InternalHeadingText :text="copy.benefitTitle" /></b><InternalHeadingText :text="copy.benefitFirst" /><br /><InternalHeadingText :text="copy.benefitSecond" /></h2>
+        <p>{{ copy.benefitIntro }}</p>
       </header>
 
       <div ref="storyRef" class="brand-benefit-story" :class="{ 'is-autoplay': autoplayStarted }">

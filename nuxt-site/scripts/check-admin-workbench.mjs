@@ -1734,7 +1734,24 @@ for(const plan of [
  const history=blocks('about').find(b=>b.name==='品牌歷程').fields.find(f=>f.path==='brandHistory').schema.item.fields
  assert.equal(history.templateQuestion.label,'歷程標題')
  assert.equal(history.summary.label,'歷程圖片替代文字')
- const benefits=blocks('advantage').find(b=>b.name==='品牌優勢')
+ const advantageBlocks=blocks('advantage').filter(b=>!b.secondary)
+ assert.deepEqual(advantageBlocks.map(b=>b.name),['主視覺設定','家庭情境','品牌優勢','廚具通路','品牌優勢問答'])
+ const [hero,family,benefits,stores]=advantageBlocks
+ assert.equal(family.fields.find(f=>f.path==='copy.text3').label,'介紹文字')
+ assert.deepEqual(benefits.fields.filter(f=>f.schema.sharedSetting).map(f=>f.label),['區塊中文主標題','區塊英文主標題（第一段）','區塊英文主標題（第二段）','介紹文字'])
+ const doc=docs.find(d=>d.id==='view-pages-about-advantage')
+ const original={[doc.id]:doc.body}
+ for(const block of [hero,benefits,stores]){
+  for(const field of block.fields.filter(f=>f.documentId===doc.id)){
+   const initial=pageFieldValue(original,field)
+   assert(initial,field.path)
+   const edited=value=>({[doc.id]:{...doc.body,copy:{...doc.body.copy,[field.path.slice(5)]:value}}})
+   const changed=edited(field.schema.format==='media'?'/section-5/brand-advantage/banner-test.jpg':'內容驗收')
+   validate(changed[doc.id],doc.schema)
+   assert.deepEqual(pageChanges(advantageBlocks,[doc],original,changed).map(change=>[change.blockId,change.path,change.before]),[[block.id,field.path,initial]])
+   assert.deepEqual(pageChanges(advantageBlocks,[doc],original,edited(initial)),[])
+  }
+ }
  assert.equal(benefits.href,'/about/advantage#brand-benefits-title')
  assert.equal(benefits.fields.find(f=>f.path==='brandBenefits').schema.item.fields.number.label,'卡片編號')
  console.log('PASS product and brand workbenches, preview positions, labels and shared publication scopes')

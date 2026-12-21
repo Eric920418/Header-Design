@@ -1,3 +1,4 @@
+import {heroFields,benefitFields,storeFields} from './brand-advantage.mjs'
 // Interface locations only. Stored document names, values and public URLs stay unchanged.
 import {builderStrengthsDocument,isBuilderStrengthsCopy} from './builder-strengths.mjs'
 import {builderHomeOneDocument,builderHomeOneField,builderHomeOneImages} from './builder-home-one.mjs'
@@ -49,7 +50,10 @@ const copyGroups={
   ['品牌承諾',{text5:readingField('品牌承諾','區塊名稱')}],['專屬品牌識別',{text9:'介紹文字',field10:'圖片放大視窗'}],
  ],
  'about-advantage':[
+  ['主視覺設定',heroFields],
   ['家庭情境',{text1:'區塊英文主標題',text2:'區塊中文主標題',text3:'介紹文字'}],
+  ['品牌優勢',benefitFields],
+  ['廚具通路',storeFields],
  ],
  'about-exhibition':[
   ['品牌館空間介紹',{text1:'開場介紹文字',text2:'區塊英文主標題',text3:'區塊中文主標題',text4:'介紹文字',field5:'左側空間圖片',field6:'左圖圖片說明',field7:'右側空間圖片',field8:'右圖圖片說明'}],
@@ -254,7 +258,13 @@ export const pagePositions={
   {...section('頁面共用設定','文章上方分類標籤與底部分類導覽的按鈕文字及連結','news-shared'),aliases:['news-'+category+':文章旁的分類選單']},
  ]}])),
  about:{hero:taichungHero,sections:[section('品牌歷程','年份、沿革照片與品牌故事','timeline','about-services-title'),section('品牌承諾','介紹內容與情境圖片','cards','about-values-title'),section('專屬品牌識別','品牌銘板與識別圖片','logos','about-identity-title')]},
- advantage:{hero:'/section-5/brand-advantage/banner.jpg',sections:[section('家庭情境','家庭情境照片、標題與介紹','cards','brand-family-title'),section('品牌優勢','優勢內容與對應圖片','cards','brand-benefits-title'),section('品牌優勢問答','頁面下方的品牌常見問題','faq','brand-advantage-faq-title')]},
+ advantage:{hero:heroFields.heroImage.fallback,sections:[
+  section('主視覺設定','頁首標題、介紹與主視覺圖片','hero','brand-h8-title',[view('about-advantage'),'copy.heroImage']),
+  section('家庭情境','家庭情境照片、標題與介紹','cards','brand-family-title'),
+  section('品牌優勢','優勢圖文、區塊標題與介紹','cards','brand-benefits-title'),
+  section('廚具通路','通路介紹、門市圖片與圖說','text','brand-store-title',[view('about-advantage'),'copy.storeFirstImage']),
+  section('品牌優勢問答','頁面下方的品牌常見問題','faq','brand-advantage-faq-title'),
+ ]},
  pavilions:{hero:'/section-5/brand-pavilion/banner.jpg',sections:[section('品牌館影片','頁面最上方的品牌影片','video','pavilion-hero-title'),section('品牌館空間介紹','空間介紹與左右兩張照片','cards','pavilion-fundamentals-title'),section('品牌館地址與時間','館別照片、聯絡資訊與預約按鈕','stores','pavilion-gallery-title'),section('參觀注意事項','頁面下方的注意事項','article','pavilion-styles-title')]},
  franchise:{hero:[franchiseMarqueeDocument,'copy.field1'],sections:[
   {...section('主視覺標題','加盟介紹、門市大圖與申請入口','hero','franchise-page-title'),aliases:['franchise:頁面最上方']},

@@ -1,10 +1,14 @@
+<script setup lang="ts">
+defineProps<{ copy: Record<string, string> }>()
+</script>
+
 <template>
   <section class="brand-h8-hero hero-includes-header" aria-labelledby="brand-h8-title">
     <div class="brand-h8-intro">
       <div class="brand-h8-intro__rail">
         <div v-reveal="{ anim: 'opalMoveRight' }" data-ev="opalMoveRight" class="brand-h8-copy ev">
-          <InternalSectionPill>OUR COMMITMENT</InternalSectionPill>
-          <h1 id="brand-h8-title" class="hero-template-title">Why Choose<br /><span>SAKURA KITCHEN</span><br />For Your Home</h1>
+          <InternalSectionPill>{{ copy.heroLabel }}</InternalSectionPill>
+          <h1 id="brand-h8-title" class="hero-template-title">{{ copy.heroFirst }}<br /><span>{{ copy.heroSecond }}</span><br />{{ copy.heroThird }}</h1>
           <div class="brand-h8-navigation">
             <nav class="brand-h8-nav" aria-label="品牌承諾頁面">
               <NuxtLink to="/about/advantage" aria-current="page"><b aria-hidden="true">。</b><span>品牌優勢</span></NuxtLink>
@@ -16,20 +20,20 @@
 
         <div v-reveal="{ anim: 'opalMoveLeft', delay: 120 }" data-ev="opalMoveLeft" class="brand-h8-aside ev" style="animation-delay:120ms">
           <InternalBrandImage
-            src="/section-5/brand-advantage/banner.jpg"
-            alt="SAKURA 品牌優勢廚房局部空間"
+            :src="copy.heroImage"
+            :alt="copy.heroAsideAlt"
             eager
             class="brand-h8-aside__image"
           />
-          <p>源自全台家庭生活研究與觀察，從真正的使用需求出發，打造符合每個家庭的理想廚房。</p>
+          <p>{{ copy.heroIntro }}</p>
         </div>
       </div>
     </div>
 
-    <div v-reveal="{ anim: 'opalMoveUp' }" data-ev="opalMoveUp" class="brand-h8-stage ev">
+    <div id="brand-hero-image" v-reveal="{ anim: 'opalMoveUp' }" data-ev="opalMoveUp" class="brand-h8-stage ev">
       <InternalBrandImage
-        src="/section-5/brand-advantage/banner.jpg"
-        alt="SAKURA 品牌優勢廚房空間"
+        :src="copy.heroImage"
+        :alt="copy.heroStageAlt"
         eager
         class="brand-h8-stage__image"
       />

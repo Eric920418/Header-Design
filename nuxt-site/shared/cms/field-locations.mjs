@@ -48,6 +48,11 @@ export function fieldLocationPresentation(id,path){
  return match?{label:match[0],help:match[1],...(/目前未顯示/.test(match[0])?{readOnly:true}:{})}:undefined
 }
 export function fieldLocationTarget(id,path,bodies={}){
+ if(id==='view-pages-about-advantage'){
+  if(['copy.heroImage','copy.heroStageAlt'].includes(path))return{href:'/about/advantage#brand-hero-image'}
+  if(path.startsWith('copy.storeFirst'))return{href:'/about/advantage#brand-store-first'}
+  if(path.startsWith('copy.storeSecond'))return{href:'/about/advantage#brand-store-second'}
+ }
  const brand=/^PRODUCT_BRANDS\.(sakura|svago|teka)\.(label|image|name|description)$/.exec(path)
  if(id==='data-productBrands'&&brand)return{href:'/products/'+brand[1]+'#'+({label:'product-brand-breadcrumb',image:'product-brand-image',name:'sakura-product-story-title',description:'product-brand-description'}[brand[2]]),label:fieldLocationPresentation(id,path)?.label||'品牌介紹',note:brand[2]==='label'?'同一名稱也用於商品列表與商品內頁的位置導覽。':''}
  if(id==='data-kitchenSystemCabinet'&&/^systemCabinetSelectionSteps\.\d+\.bullets(?:\.|$)/.test(path)){const index=Number(path.split('.')[1]);if(bodies[id]?.systemCabinetSelectionSteps?.[index]?.title?.startsWith('STEP6'))return{href:'/knowledge/design/systemcabinet#system-cabinet-steps',label:'第六步的條列說明',note:'這份舊版條列內容目前未顯示於官網；第六步使用「挑選步驟與推薦連結」中的文字、設計風格與廚房系列設定。'}}

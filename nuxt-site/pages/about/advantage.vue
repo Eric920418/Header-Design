@@ -1,6 +1,9 @@
 <script setup lang="ts">
 const cmsCopy = await useCmsResource('view-pages-about-advantage', {"copy":{"text1":"Creating Kitchen For Every Family","text2":"打造符合每個家庭的理想廚房","text3":"源自於全台數百萬戶家庭生活研究與觀察，櫻花進一步將消費者依不同的家庭型態去探究，用心找出未曾注意的生活需求，發展出不同生活行為的廚房空間及設計風格，與消費者一起打造符合每個家庭的理想廚房。"},"cmsSettings":{"visible":true,"seoTitle":"","seoDescription":""}})
 
+import { brandAdvantageCopy } from '~/shared/cms/brand-advantage.mjs'
+const brandCopy = computed(() => brandAdvantageCopy(cmsCopy.copy))
+
 import { brandAdvantageFaqGroups as cmsSeed_brandAdvantageFaqGroups } from '~/data/brandAdvantage'
 const { brandAdvantageFaqGroups } = await useCmsResource('data-brandAdvantage', { brandAdvantageFaqGroups: cmsSeed_brandAdvantageFaqGroups })
 
@@ -18,7 +21,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 <template>
   <template v-if="cmsCopy.cmsSettings.visible">
   <main class="brand-advantage-page">
-    <InternalBrandAdvantageHero />
+    <InternalBrandAdvantageHero :copy="brandCopy" />
 
     <section class="brand-family-section" aria-labelledby="brand-family-title">
       <div class="brand-family-rail internal-rail-safe">
@@ -31,8 +34,8 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
       </div>
     </section>
 
-    <InternalBrandBenefits />
-    <InternalBrandStoreSection />
+    <InternalBrandBenefits :copy="brandCopy" />
+    <InternalBrandStoreSection :copy="brandCopy" />
     <InternalFaqAccordion class="brand-advantage-faq" :groups="brandAdvantageFaqGroups" section-id="brand-advantage-faq-title" safe-rail>
       <template #title>
         <span class="bilingual-heading-lead"><span class="brand-faq-eyebrow">Explore Our</span><b class="brand-faq-chinese"><InternalHeadingText text="一站式專業服務" /></b></span><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText text="Clear " /><span class="brand-faq-accent"><InternalHeadingText text="Answers" /></span><InternalHeadingText text=" To" /></span><br /><b class="brand-faq-chinese bilingual-heading-chinese-part"><InternalHeadingText text="實現理想廚房" /></b><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText text="Your " /><span class="brand-faq-accent"><InternalHeadingText text="Main" /></span><InternalHeadingText text=" Questions" /></span>

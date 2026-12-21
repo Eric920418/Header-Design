@@ -1,3 +1,4 @@
+import {brandAdvantageSchema,brandAdvantageDocument,brandAdvantageFields} from './brand-advantage.mjs'
 import {headerSubmenuSchema} from './header-submenus.mjs'
 import {articleUrlSchema} from './article-urls.mjs'
 import {articleTablesSchema} from './article-tables.mjs'
@@ -182,6 +183,7 @@ const contentFieldOrder={
 export function fieldPresentation(resourceId,path,schema={}){
  if(schema.articleSlug)return{label:'自訂文章網址'}
  const normalized=path.replace(/^\./,'').replace(/\.\d+(?=\.|$)/g,'.*'),key=normalized.split('.').at(-1)
+ if(resourceId===brandAdvantageDocument&&normalized.startsWith('copy.')&&Object.hasOwn(brandAdvantageFields,key))return {label:brandAdvantageFields[key].label}
  if(/^catalog-(sakura|svago|teka)$/.test(resourceId)){
   if(normalized==='items')return{label:'商品清單',searchLabel:'搜尋商品名稱或型號'}
   if(normalized==='items.*.name')return{label:'商品名稱',help:'商品名稱由產品系統同步。'}
@@ -335,7 +337,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  return{label:'內容欄位',help:'此欄位尚未提供位置說明，請先確認對應範圍。',unmapped:true}
 }
 export function editingSchema(schema,resourceId,path=''){
- if(!path)schema=articleUrlSchema(resourceId,schema)
+ if(!path)schema=brandAdvantageSchema(resourceId,articleUrlSchema(resourceId,schema))
  if(!path)schema=headerSubmenuSchema(resourceId,articleTablesSchema(resourceId,schema))
  if(!path)schema=newsOverviewSchema(resourceId,schema)
  if(!path)schema=builderCommonSchema(resourceId,builderBrandsSchema(resourceId,franchiseNewsSchema(resourceId,franchiseFaqSchema(resourceId,franchiseSupportSchema(resourceId,franchiseMarketingSchema(resourceId,franchiseInvitationSchema(resourceId,franchiseAdvantagesSchema(resourceId,franchisePartnersSchema(resourceId,serviceHeadingSchema(resourceId,pageDestinationSchema(resourceId,homeHeadingSchema(resourceId,homeGallerySchema(resourceId,homeHeroSchema(resourceId,schema))))))))))))))

@@ -1,28 +1,32 @@
+<script setup lang="ts">
+defineProps<{ copy: Record<string, string> }>()
+</script>
+
 <template>
   <section class="brand-store-section" aria-labelledby="brand-store-title">
     <div class="brand-store-rail internal-rail-safe">
       <header class="brand-store-heading">
         <InternalTemplateHeadingRail
           v-reveal="{ anim: 'opalMoveRight' }"
-          label="Popular Queries"
+          :label="copy.storeLabel"
           data-ev="opalMoveRight"
           class="brand-store-heading-aside ev"
         />
         <div v-reveal="{ anim: 'opalMoveLeft' }" data-ev="opalMoveLeft" class="brand-store-heading-copy ev">
-          <h2 id="brand-store-title"><span class="bilingual-heading-lead"><span class="brand-store-eyebrow">Explore Our</span><b class="brand-store-chinese"><InternalHeadingText text="全台廚具通路" /></b></span><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText text="Shaping " /><span><InternalHeadingText text="Kitchens" /></span></span><br /><b class="brand-store-chinese bilingual-heading-chinese-part"><InternalHeadingText text="專業服務" /></b><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText text="Across " /><span><InternalHeadingText text="Taiwan" /></span></span></h2>
-          <h3><InternalHeadingText text="全國最大廚具連鎖通路" /></h3>
-          <p>櫻花自 1997 年開始推展「櫻花廚藝生活館」的連鎖廚具加盟體系；並以社區廚房專家自許，以讓櫻花對消費者的服務能像便利商店一般的無所不在，時時照顧著每一個家庭的廚房生活品質，給所有消費者一個高質感的廚房空間。專營進口廚具、系統廚具、廚具設計，為口碑第一且品質優良的廚具品牌。</p>
+          <h2 id="brand-store-title"><span class="bilingual-heading-lead"><span class="brand-store-eyebrow">{{ copy.storeLead }}</span><b class="brand-store-chinese"><InternalHeadingText :text="copy.storeChineseFirst" /></b></span><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText :text="copy.storeEnglishFirst" /></span><br /><b class="brand-store-chinese bilingual-heading-chinese-part"><InternalHeadingText :text="copy.storeChineseSecond" /></b><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText :text="copy.storeEnglishSecond" /></span></h2>
+          <h3><InternalHeadingText :text="copy.storeSubtitle" /></h3>
+          <p>{{ copy.storeIntro }}</p>
         </div>
       </header>
 
       <div v-reveal="{ anim: 'opalScaleUp' }" data-ev="opalScaleUp" class="brand-store-gallery ev">
-        <figure class="brand-store-gallery-main">
-          <InternalBrandImage src="/section-5/brand-advantage/store-sanmin.jpg" alt="櫻花整體廚房三民店" class="brand-store-image" />
-          <figcaption>櫻花廚藝生活館_三民店</figcaption>
+        <figure id="brand-store-first" class="brand-store-gallery-main">
+          <InternalBrandImage :src="copy.storeFirstImage" :alt="copy.storeFirstAlt" class="brand-store-image" />
+          <figcaption>{{ copy.storeFirstCaption }}</figcaption>
         </figure>
-        <figure class="brand-store-gallery-side">
-          <InternalBrandImage src="/section-5/brand-advantage/store-henan.jpg" alt="櫻花整體廚房河南店" class="brand-store-image" />
-          <figcaption>櫻花廚藝生活館_河南店</figcaption>
+        <figure id="brand-store-second" class="brand-store-gallery-side">
+          <InternalBrandImage :src="copy.storeSecondImage" :alt="copy.storeSecondAlt" class="brand-store-image" />
+          <figcaption>{{ copy.storeSecondCaption }}</figcaption>
         </figure>
       </div>
     </div>
