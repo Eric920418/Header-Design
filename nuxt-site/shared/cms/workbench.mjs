@@ -1,3 +1,4 @@
+import {productDoc,copyInfo,copyValue,resolvedCopy,productFields} from './shared-copy.mjs'
 import {publicContent} from './public-content.mjs'
 import {previewFieldRole,clarifySharedBlock} from './shared-settings.mjs'
 import {newsCategoryEntries,newsOverviewEntry} from './news-categories.mjs'
@@ -183,7 +184,8 @@ export function newsBreadcrumbPosition(block,bodies,presentation={}){
 export function pagePositionContent(block,bodies,presentation={},selected,focusedPath=''){
  const page=block?.id?.split(':')[0],definition=pagePositions[page],base=positionContent(block,bodies,selected)
  const fields=(block?.fields||[]).filter(f=>block?.id!=='menu:左側主導覽'||!desktopCatalogueFields.includes(f.path)||usesDesktopCatalogue(selected?.value)).map(f=>{
-  const value=pageFieldValue(bodies,f)
+  const spec=f.documentId===productDoc&&copyInfo(f.documentId,f.path)
+  const value=spec ? copyValue(bodies[productDoc],spec,bodies[productDoc]?.PRODUCT_BRANDS?.[spec.row]) : pageFieldValue(bodies,f)
   return {...f,value:block?.kind==='franchise-support'&&f.path==='copy.supportDestination'?value||bodies['data-franchise']?.FRANCHISE_FORM_URL:value}
  })
  const texts=fields.filter(f=>typeof f.value==='string'&&!f.schema.format&&!f.schema.enum&&!f.schema.advanced).map(f=>({path:f.path,label:f.label,value:f.value,...(f.schema.sharedSetting||f.schema.linkCaption?{role:previewFieldRole(f)}:{})}))
@@ -203,8 +205,9 @@ export function pagePositionContent(block,bodies,presentation={},selected,focuse
   return article.enabled?[{id:article.id,title:article.summary.title,image:article.summary.cover}]:[]
  }):[]
  const sample=block?.anchor==='news-list-title'?presentation.samples||[]:[]
- const fixedAction=block?.fixedAction
- const referenceItems=fixedAction==='廚房商品型錄下載'?presentation.catalogueCovers:fixedAction==='更多廚房知識'?presentation.relatedArticles:sample
+ const catalogue=block?.kind==='catalogue'&&page?.startsWith('products-')?resolvedCopy(productFields,bodies[productDoc],bodies[productDoc]?.PRODUCT_BRANDS?.[page.slice(9)]):null
+ const fixedAction=catalogue?.catalogueButton||block?.fixedAction
+ const referenceItems=catalogue?presentation.catalogueCovers:fixedAction==='更多廚房知識'?presentation.relatedArticles:sample
  const items=categoryItems|| (block?.kind==='franchise-news'?franchiseItems:block?.kind==='news-recent'?recentItems:knowledgeArray?arrays:selected?[{title:selected.caption,image:selected.image||'',value:selected.value}]:arrays.length?arrays:referenceItems||[])
  const video=fields.find(f=>f.schema.format==='youtube')?.value
  const videoImage=typeof video==='string'&&/^[\w-]{11}$/.test(video)?'https://i.ytimg.com/vi/'+video+'/hqdefault.jpg':''
@@ -221,11 +224,11 @@ export function pagePositionContent(block,bodies,presentation={},selected,focuse
  const contextImage=(detail?presentation.detailHeroImage:'')||firstImage(positionImage(definition?.hero,bodies))||presentation.heroImage||''
  const auxiliary=fields.filter(f=>typeof f.value==='string'&&f.schema.readingGroup).map(f=>({path:f.path,label:f.label,value:f.value}))
  const displaySettings=fields.filter(f=>['cmsSettings','seo'].includes(f.path)).map(f=>({documentId:f.documentId,path:f.path,label:f.label,value:f.value||{}}))
- const destinations=fields.filter(f=>typeof f.value==='string'&&f.schema.format==='url'&&f.schema.destination)
+ const destinations=fields.filter(f=>typeof f.value==='string'&&f.schema.format==='url'&&(f.schema.destination||f.schema.sharedCopy))
  const destination=destinations.find(f=>f.path===focusedPath)||destinations[0]
  const item=selected?.value,paragraphs=item?.intro?.paragraphs||item?.paragraphs||item?.description||item?.summary?.excerpt||item?.detail||item?.quote||item?.summary||''
  const paragraphsList=Array.isArray(paragraphs)?paragraphs.filter(p=>typeof p==='string'):typeof paragraphs==='string'?[paragraphs]:[]
  const questions=items.flatMap(i=>i.value?.items||i.value?.questions||i.value?.question&&[i.value]||[]).slice(0,3)
  const details=fields.filter(f=>f.schema.fields&&!['cmsSettings','seo'].includes(f.path)).flatMap(f=>Object.entries(f.schema.fields).filter(([,s])=>!s.hidden&&!s.format&&!s.imageReading&&s.type==='string').map(([key,s])=>({label:s.label||f.label,value:f.value?.[key]}))).filter(f=>typeof f.value==='string'&&f.value)
- return{...base,image,mappedImage,fixedAction,destination,auxiliary,displaySettings,texts,items,media,heading,paragraphs:paragraphsList,questions,details,contextImage,thumbnail:image||contextImage,heroImage:contextImage,sections:definition?.sections||[],buttons,text:texts.filter(f=>!buttons.includes(f)),bodyText:knowledgeArray&&(!focusedPath||knowledgeFocusedArray)?[]:texts.filter(f=>!heading.includes(f)&&!buttons.includes(f)),description:base.description||paragraphsList.join(' '),kind:block?.kind||'text'}
+ return{...base,image,mappedImage,fixedAction,catalogueTitle:catalogue?.catalogueTitle,destination,auxiliary,displaySettings,texts,items,media,heading,paragraphs:paragraphsList,questions,details,contextImage,thumbnail:image||contextImage,heroImage:contextImage,sections:definition?.sections||[],buttons,text:texts.filter(f=>!buttons.includes(f)),bodyText:knowledgeArray&&(!focusedPath||knowledgeFocusedArray)?[]:texts.filter(f=>!heading.includes(f)&&!buttons.includes(f)),description:base.description||paragraphsList.join(' '),kind:block?.kind||'text'}
 }

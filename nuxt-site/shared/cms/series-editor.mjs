@@ -1,3 +1,4 @@
+import {seriesFields} from './shared-copy.mjs'
 export const seriesEditorSections = [
   { id: 'hero', name: '主視覺輪播', hint: '頁首大圖、輪播文字與按鈕', anchor: 'ai-kitchen-hero-title', fields: ['name', 'heroSlides', 'heroStories', 'source'], buttons: ['catalogue', 'explore'] },
   { id: 'intro', name: '探索廚房美學', hint: '主視覺下方的系列介紹', anchor: 'ai-kitchen-intro', fields: ['intro'], buttons: [] },
@@ -13,7 +14,7 @@ export function seriesEditorSection(id) {
 
 export function seriesEditorSchema(schema, id) {
   const section = seriesEditorSection(id)
-  const fields = Object.fromEntries(Object.entries(schema.fields).filter(([key]) => section.fields.includes(key)))
+  const fields = Object.fromEntries(Object.entries(schema.fields).filter(([key]) => section.fields.includes(key)||seriesFields[key]?.area===id))
   const buttons = schema.fields.buttonDestinations
   if (buttons && section.buttons.length) {
     fields.buttonDestinations = {
@@ -29,7 +30,7 @@ export function sectionForSeriesField(path) {
   const match = /^KITCHEN_SERIES_PAGES\.\d+\.([^.]+)(?:\.([^.]+))?/.exec(path)
   if (!match) return
   const [, key, button] = match
-  return seriesEditorSections.find(section => section.fields.includes(key) || key === 'buttonDestinations' && section.buttons.includes(button))
+  return seriesEditorSections.find(section => seriesFields[key]?.area===section.id || section.fields.includes(key) || key === 'buttonDestinations' && section.buttons.includes(button))
 }
 
 export function seriesIntroText(paragraphs = []) {

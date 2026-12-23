@@ -1,3 +1,5 @@
+import {pavilionImpact,pavilionDoc} from './pavilion-sharing.mjs'
+import {copyScope} from './shared-copy.mjs'
 import {knowledgeRelatedDocument,knowledgeRelatedHref,isKnowledgeRelatedField} from './knowledge-related.mjs'
 import {knowledgeListDocument,isKnowledgeListHeading,isKnowledgeListSelection} from './knowledge-list-heading.mjs'
 import {builderCommonField} from './builder-common.mjs'
@@ -35,7 +37,14 @@ const visuals = {
  brandVideoId: [],
  'images.asset_10b5a86c': [homePromise],
  'images.asset_7692def0': [
-  target('優惠消息、案例、知識、型錄及廚電頁 → 共用主視覺背景', '/news'),
+  target('優惠消息 → 總覽背景', '/news'),
+  ...['latest','activities','video'].map((category,i)=>target(['最新消息','優惠活動','媒體影音'][i]+' → 列表背景','/news/'+category)),
+  ...['activities','video'].map((category,i)=>target(['優惠活動','媒體影音'][i]+' → 文章背景',resourceGuide('view-pages-news-'+category+'-slug-').href)),
+  target('設計靈感 → 列表及案例背景','/design-inspiration'),target('案例門市 → 列表及案例背景','/gallery'),
+  target('廚房裝修指南 → 列表及系統櫃專題背景','/knowledge'),
+  target('品牌系列型錄 → 頁首背景','/catalogues/kitchenware-catalog'),target('廚房商品型錄 → 頁首背景','/catalogues/catalog'),
+  target('建商專區 → 型錄背景','/builders/catalogues'),
+  ...['sakura','svago','teka'].map(key=>target(key.toUpperCase()+' → 品牌、列表及商品內頁背景','/products/'+key)),
  ],
  'images.asset_7a7fece6': [franchise, builders],
  'images.asset_39582b0b': [franchise, builders],
@@ -59,6 +68,10 @@ const visuals = {
 }
 
 export function fieldImpacts({ documentId, path = '', category, slug, rowId, blockHref }, context = {}, previous, next) {
+ const pavilion=documentId===pavilionDoc&&pavilionImpact(path,next)
+ if(pavilion)return pavilion.targets
+ const copy=copyScope(documentId,path,next||context[documentId],context.productExamples)
+ if(copy)return copy.targets
  if(documentId==='view-pages-knowledge-design-systemcabinet'&&path.startsWith('articleSections'))return[target('系統櫃文章 → 文章內容與順序','/knowledge/design/systemcabinet#system-cabinet-title')]
  if(documentId===knowledgeRelatedDocument&&isKnowledgeRelatedField(path)&&path!=='copy.moreDestination')return[target('知識文章 → 文章下方延伸閱讀',knowledgeRelatedHref)]
  if(documentId===knowledgeListDocument&&(isKnowledgeListHeading(path)||isKnowledgeListSelection(path)))return[target('廚房裝修指南列表 → 文章清單上方','/knowledge#kitchen-guide-heading')]
@@ -129,7 +142,7 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
    return [target('建商專區首頁 → SAKURA iCare', '/builders#builders-icare')]
  }
  if (documentId === 'data-franchise' && path) {
-  if(key==='FRANCHISE_FORM_URL')return[target('加盟介紹 → 主視覺申請按鈕','/franchising/intro#franchise-hero-apply'),target('加盟介紹 → 加盟邀請按鈕','/franchising/intro#franchise-invitation-action'),target('加盟介紹 → 總部支援按鈕（未另設連結時）','/franchising/intro#franchise-support')]
+  if(key==='FRANCHISE_FORM_URL')return[target('加盟介紹 → 主視覺申請按鈕','/franchising/intro#franchise-hero-apply'),target('加盟介紹 → 加盟邀請按鈕','/franchising/intro#franchise-invitation-action'),...context.supportDestination?[]:[target('加盟介紹 → 總部支援按鈕（未另設連結時）','/franchising/intro#franchise-support')]]
   if (key === 'franchiseSupportHighlights') return [target('加盟介紹 → 總部支援','/franchising/intro#'+franchiseSupportAnchor(path))]
   if (key === 'franchiseFaqItems') return [target('加盟介紹 → 了解加盟資訊','/franchising/intro#'+franchiseFaqAnchor(path))]
   if (key === 'franchiseMarketingStories') return [target('加盟介紹 → 品牌信賴','/franchising/intro#'+franchiseMarketingAnchor(path))]
@@ -237,8 +250,8 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
  }
  if (documentId === 'view-pages-gallery-slug-') {
   const detail=blockHref?targets.map(t=>({...t,href:blockHref})):targets
-  return !path || path==='copy.field1' || path==='copy.text2'
-   ? [...detail,target('設計靈感案例內頁 → 到店預約','/design-inspiration')]
+  return !path || path==='copy.field1'
+   ? [...detail,target('設計靈感案例內頁 → 立即預約網址',context.inspirationRoute||resourceGuide('view-pages-design-inspiration-id-').href)]
    : detail
  }
  if (blockHref && targets.length===1 && !targets[0].label.startsWith('所有官網頁面') && blockHref.split('#')[0]===targets[0].href.split('#')[0])

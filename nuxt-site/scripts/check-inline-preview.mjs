@@ -17,7 +17,7 @@ const code=ts.transpileModule(parsed.statements.filter(s=>ts.isFunctionDeclarati
 function harness(){
  const requests=[],messages=[],timers=new Map();let timerId=0
  const frame={postMessage:m=>messages.push(m)},props={pageId:'privacy',href:'/privacy#privacy-terms',documents:[{id:'view-pages-privacy',revision:1,body:{copy:{text2:'原標題'}}}]}
- const state={props,mounted:true,ready:false,sequence:0,prepared:'',loadedPath:'',locationRequest:0,recovery:0,controller:undefined,timer:undefined,deadline:undefined,width:{value:570},frame:{value:{contentWindow:frame}},frameUrl:{value:''},result:{value:undefined},error:{value:''},fieldErrors:{value:[]},current:{value:false},state:{value:''},location:{origin:'https://cms.example'},AbortController,JSON,
+ const state={props,editor:undefined,mounted:true,ready:false,sequence:0,prepared:'',loadedPath:'',locationRequest:0,recovery:0,controller:undefined,timer:undefined,deadline:undefined,width:{value:570},frame:{value:{contentWindow:frame}},frameUrl:{value:''},result:{value:undefined},error:{value:''},fieldErrors:{value:[]},current:{value:false},state:{value:''},location:{origin:'https://cms.example'},AbortController,JSON,
   snapshot:{get value(){return JSON.stringify({action:'preview',documents:props.documents})}},
   message:e=>[e.data?.message||e.message,e.data?.data?.traceId].filter(Boolean).join('\n'),
   api:(path,options)=>new Promise((resolve,reject)=>requests.push({path,options,resolve,reject})),

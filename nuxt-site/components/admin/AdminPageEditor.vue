@@ -108,6 +108,9 @@ function changeStoreRegion(event:Event){
 }
 const workbench={focused:ref(''),editing:ref(''),selection:ref<any>(null),rows:ref<Record<string,any>>({}),baseline,documents:docs,metadata:computed(()=>pageData.value?.rowPresentation||{}),busy,returnFocus:()=>{},position:()=>{positionOpen.value=true},select:(edit:boolean)=>{positionOpen.value=!edit&&window.innerWidth<1024}}
 provide('cms-workbench',workbench)
+provide('cms-shared-bodies',bodies)
+import {sourceGuide} from '~/shared/cms/source-guide.mjs'
+import {copyInfo,productDoc,productNames,productPreview} from '~/shared/cms/shared-copy.mjs'
 const seriesPart=computed(()=>props.id==='series'?seriesEditorSection(route.query.seriesPart):null)
 const focusedGroup=ref(''),focusedDocument=ref('')
 const franchiseCatalogue=computed(()=>active.value?.kind==='franchise-download-catalogue')
@@ -251,6 +254,8 @@ const longArticleEditing=computed(()=>['news-articles:items','knowledge-articles
 const franchiseFaq=computed(()=>active.value?.kind==='franchise-faq')
 const faqCover=computed(()=>bodies.value[franchiseMarqueeDocument]?.copy?.field53)
 const editableBlockFields=(block:any)=>block?.fields||[]
+const guidance=computed(()=>sourceGuide(active.value?.id,active.value?.kind))
+const sampleBrand=ref('sakura')
 const visibleFields=computed(()=>editableBlockFields(active.value))
 const hardwareTitleField=computed(()=>props.id==='product-catalogue'?visibleFields.value.find((f:any)=>f.path==='copy.kitchenwareTitle'):undefined)
 function catalogueDisplayName(row:any){return productCatalogueTitle(row,bodies.value[productCatalogueDocument]?.copy)}
@@ -288,7 +293,7 @@ watch([()=>route.query,()=>bodies.value[headerId]?.leftNav],()=>{if(props.id!=='
 const commonFields=computed<any[]>(()=>{
  const body=bodies.value[franchiseMarqueeDocument]
  const repeated=active.value?.kind==='franchise-marquee'?franchiseMarqueeRows.filter(row=>valueAt(body,row.image)===valueAt(body,row.loop)).map(row=>row.loop):[]
- return visibleFields.value.filter((f:any)=>f.schema.type!=='array'&&!f.schema.advanced&&f!==hardwareTitleField.value&&!catalogueFields.value.includes(f)&&!seriesMenuFields.value.includes(f)&&!systemCabinetFields.value.includes(f)&&!homeOneSettings.value.includes(f)&&!builderNoticeFields.value.includes(f)&&!repeated.includes(f.path))
+ return visibleFields.value.filter((f:any)=>(!seriesPart.value||!f.schema.sharedCopy||copyInfo(f.documentId,f.path)?.area===seriesPart.value.id)&&f.schema.type!=='array'&&!f.schema.advanced&&f!==hardwareTitleField.value&&!catalogueFields.value.includes(f)&&!seriesMenuFields.value.includes(f)&&!systemCabinetFields.value.includes(f)&&!homeOneSettings.value.includes(f)&&!builderNoticeFields.value.includes(f)&&!repeated.includes(f.path))
 })
 const homeListCommon=computed(()=>props.id==='home'&&active.value?.id!=='home:主視覺輪播'&&collections.value.length>0&&commonFields.value.length>0)
 const defaultListCommon=computed(()=>collections.value.length>0&&commonFields.value.length>0&&!privacyTerms.value&&!franchiseCatalogue.value&&!newsOverviewSettings.value&&!seriesCatalogueCommon.value&&!serviceFlowCommon.value&&!franchisePartnersCommon.value&&!franchiseAdvantagesCommon.value&&!franchiseMarketingCommon.value&&!franchiseSupportCommon.value&&!franchiseFaq.value&&!franchiseNews.value&&!builderSeriesCommon.value&&!homeListCommon.value)
@@ -413,7 +418,7 @@ const modified=computed(()=>blocks.value.filter(b=>editableBlockFields(b).some((
  return JSON.stringify(value(bodies.value))!==JSON.stringify(value(baseline.value))
 })))
 const dirty=computed(()=>modified.value.length>0),pending=computed(()=>hasPageChanges(blocks.value,Object.fromEntries(docs.value.map(d=>[d.id,d.publishedBody])),baseline.value))
-const impactContext=computed(()=>({brandRoute:brand?pageData.value?.href:undefined,brandTitle:pageData.value?.title,heroTitlePages:pageData.value?.positionPresentation?.heroTitlePages,caseDetailRoute:pageData.value?.positionPresentation?.detailCase?.route,newsDetailRoute:pageData.value?.positionPresentation?.detailPath,knowledgeListArticles:knowledgeListAvailableArticles.value}))
+const impactContext=computed(()=>({supportDestination:bodies.value['view-pages-franchising-intro']?.copy?.supportDestination,productExamples:pageData.value?.positionPresentation?.productExamples,[productDoc]:bodies.value[productDoc],'data-kitchenSeries':bodies.value['data-kitchenSeries'],brandRoute:brand?pageData.value?.href:undefined,brandTitle:pageData.value?.title,heroTitlePages:pageData.value?.positionPresentation?.heroTitlePages,caseDetailRoute:pageData.value?.positionPresentation?.detailCase?.route,newsDetailRoute:pageData.value?.positionPresentation?.detailPath,knowledgeListArticles:knowledgeListAvailableArticles.value}))
 const changeDetails=computed(()=>pageChanges(blocks.value,docs.value,baseline.value,bodies.value,impactContext.value)),changesOpen=ref(false)
 const withdrawal=computed(()=>withdrawalLabel(docs.value,pageData.value))
 const status=computed(()=>dirty.value?`尚未儲存 · ${changeDetails.value.length} 處修改`:pending.value?'已儲存，官網尚未更新':'官網已更新')
@@ -470,6 +475,14 @@ const choices=computed(()=>docs.value.flatMap(d=>{
  return(items||[]).filter((i:any)=>i.enabled!==false&&(!pageData.value?.category||i.summary?.category===pageData.value.category)).map((i:any)=>({label:i.summary?.title||i.title||i.name||i.slug,path:seriesLocation(itemWebsitePath(d.id,i)||'')}))
 }))
 const locationHref=computed(()=>{
+ const sample=pageData.value?.positionPresentation?.productExamples
+ const brand=props.id.slice(9)
+ const copy=active.value?.fields?.find((f:any)=>f.documentId===productDoc && f.schema.sharedCopy && f.path===focusedField.value) || active.value?.fields?.find((f:any)=>f.documentId===productDoc&&f.schema.sharedCopy)
+ if(copy){
+  const info=copyInfo(productDoc,copy.path)!
+  const key=info.common?sampleBrand.value:brand
+  return productPreview(key,info,sample?.[key])
+ }
  const selected=positionSelection.value,item=selected?.value
  // The product list auto-selects its first row. Show ordering until a product is opened.
  if(positionBlock.value?.kind==='products'&&(!workbench.editing.value||item?.enabled===false))return positionBlock.value.href
@@ -525,6 +538,23 @@ const confirmationImpacts=computed(()=>{
  return changeImpacts(confirmation.value.options.filter((option:any)=>selectedChanges.value.includes(option.key)).flatMap((option:any)=>option.changes),impactContext.value)
 })
 const reviewedInput=ref('')
+const publicationReport=ref<any>(),reportError=ref(''),retryReport=ref(0)
+const needsReport=computed(()=>confirming.value&&confirmMode.value==='publish'&&(!confirmation.value?.selectSaved||selectedChanges.value.length>0))
+watch([needsReport,()=>JSON.stringify(selectedChanges.value),retryReport],([active],_,cleanup)=>{
+ publicationReport.value=undefined
+ reportError.value=''
+ if(!active)return
+ const controller=new AbortController()
+ const timer=setTimeout(async()=>{
+  try{
+   const request={...JSON.parse(reviewedInput.value),selected:selectedChanges.value,publicationPreview:true}
+   const result=await api(editorApi,{method:'POST',body:request,signal:controller.signal,timeout:20000,retry:0})
+   if(!Array.isArray(result?.summary)||result.summary.length&&!result.previewToken)throw Error('伺服器未回傳完整發布範圍，請重試。')
+   if(!controller.signal.aborted)publicationReport.value=result
+  }catch(e:any){if(!controller.signal.aborted)reportError.value=message(e)}
+ },180)
+ cleanup(()=>{clearTimeout(timer);controller.abort()})
+},{flush:'sync'})
 async function confirmPublish(){
  if(busy.value||validating.value)return
  error.value=''
@@ -564,6 +594,18 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
   <nav class="cms-block-nav cms-panel" aria-label="官網區塊"><h2>選擇{{ title==='首頁'?'首頁':'官網' }}區塊</h2><button v-for="b in navigationBlocks.filter(b=>!('secondary' in b&&b.secondary))" :key="b.id" type="button" :aria-current="currentLocation===b.id?'location':undefined" @click="chooseLocation(b.id)"><AdminThumbnail :src="blockPicture(b)" :alt="b.name+'區塊縮圖'" /><span><strong>{{ b.displayName||b.name }}</strong><small>{{ b.hint }}</small><span v-if="modified.some(m=>m.id===b.id)" class="cms-block-unsaved">未儲存</span></span></button><details v-if="blocks.some(b=>b.secondary)"><summary>其他設定</summary><button v-for="b in blocks.filter(b=>b.secondary)" :key="b.id" type="button" @click="selectBlock(b.id)"><AdminThumbnail :src="blockPicture(b)" :alt="b.name+'區塊縮圖'" /><span>{{ b.displayName||b.name }}<span v-if="modified.some(m=>m.id===b.id)" class="cms-block-unsaved">未儲存</span></span></button></details></nav>
   <div class="cms-page-form cms-panel">
    <div class="cms-block-heading"><div><h2 class="cms-block-title" tabindex="-1">{{ seriesPart?.name||active?.editorTitle||active?.displayName||active?.name }}</h2></div><button type="button" class="cms-button cms-position-toggle" data-cms-keep-field @click="positionOpen=true">看位置</button></div>
+   <section v-if="guidance" class="cms-hero-guidance cms-case-scope" aria-label="共用欄位使用範圍">
+    <p>{{ guidance[0] }}</p>
+    <p v-if="id==='inspiration'">官網目前使用 {{ pageData.positionPresentation?.bookingUrl }}</p>
+    <p v-if="active.kind==='franchise-support'">{{ bodies['view-pages-franchising-intro']?.copy?.supportDestination?'已自訂':'沿用共用申請連結' }} · {{ bodies['view-pages-franchising-intro']?.copy?.supportDestination||bodies['data-franchise']?.FRANCHISE_FORM_URL }}</p>
+    <NuxtLink v-if="guidance[1]" :to="pageEditorLink(guidance[1],route.query,guidance[1]+':'+guidance[2])" class="cms-button">{{ guidance[3]||'前往共用設定' }} →</NuxtLink>
+   </section>
+   <div v-if="id==='products-shared'" class="cms-field">
+    <label>預覽品牌
+     <select v-model="sampleBrand"><option v-for="(name,key) in productNames" :key="key" :value="key">{{ name }}</option></select>
+    </label>
+    <p class="cms-field-help">只切換右側預覽。發布後各品牌會沿用共用值，已自訂的欄位會保留。</p>
+   </div>
    <div v-if="homeStoreField" class="cms-form">
     <AdminCopyLink label="錨點網址" path="/#contact" />
     <p class="cms-field-help">複製後可貼到文章連結。這裡的門市與區域篩選和「案例門市」分開管理。</p>
@@ -684,7 +726,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
      </div>
     </fieldset>
    </details>
-   <details v-if="defaultListCommon&&active?.id!=='home:主視覺輪播'" :key="active?.id" class="cms-secondary cms-list-common-settings" :class="{'cms-news-recent-common-settings':newsRecent,'cms-knowledge-list-common-settings':active?.kind==='knowledge-list','cms-builders-grouped-common-settings':['builders-brand-intro','builders-strengths','builders-appointment'].includes(active?.kind)}" :data-position-group="newsRecent?'news-recent-common-settings':'list-common-settings'">
+   <details :open="!!seriesPart" v-if="defaultListCommon&&active?.id!=='home:主視覺輪播'" :key="active?.id" class="cms-secondary cms-list-common-settings" :class="{'cms-news-recent-common-settings':newsRecent,'cms-knowledge-list-common-settings':active?.kind==='knowledge-list','cms-builders-grouped-common-settings':['builders-brand-intro','builders-strengths','builders-appointment'].includes(active?.kind)}" :data-position-group="newsRecent?'news-recent-common-settings':'list-common-settings'">
     <summary>{{ active?.sharedSettingsTitle||'本區塊共用設定' }}</summary>
     <fieldset v-for="group in partnerSettings" :key="group.title" :disabled="busy" class="cms-edit-form">
      <legend v-if="(!['builders-brand-intro','builders-strengths'].includes(active?.kind)||!['區塊標題','區塊介紹','即將推出卡片文字'].includes(group.title))&&(active?.kind!=='builders-appointment'||!['區塊標題','品牌館資訊與預約說明'].includes(group.title))">{{ group.title }}</legend>
@@ -827,7 +869,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <fieldset :disabled="busy" class="cms-edit-form"><div v-for="f in group.fields" :key="f.documentId+':'+f.path"><AdminFields :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" @update:model-value="update(f,$event)" /></div></fieldset>
    </details>
    <details class="cms-secondary"><summary>影響頁面（{{ impacts.length }}）</summary><ul v-if="impacts.length"><li v-for="i in impacts" :key="i.href+i.label"><a :href="i.href" target="_blank" rel="noopener noreferrer">{{ i.label }} ↗</a></li></ul><p v-else class="cms-field-help">這些設定目前沒有官網顯示位置。</p></details>
-   <details v-if="session?.role==='admin'" class="cms-secondary"><summary>其他操作</summary><button type="button" class="cms-button" :disabled="busy||dirty||!unpublishDocuments.length" @click="unpublish">暫停本頁內容</button></details>
+   <details v-if="session?.role==='admin'&&pageData?.unpublishIds?.length!==0" class="cms-secondary"><summary>其他操作</summary><button type="button" class="cms-button" :disabled="busy||dirty||!unpublishDocuments.length" @click="unpublish">暫停本頁內容</button></details>
   </div>
   <aside class="cms-inspector cms-panel" :class="{'is-editing':!!workbench.editing.value}" aria-label="位置示意與編輯"><AdminPositionPreview v-if="!workbench.editing.value" :block="positionBlock" :bodies="bodies" :selected="positionSelection" :page-title="title" :presentation="positionPresentation" :focused-field="focusedField" :link-target="focusedLink" :shared-target="sharedFocus" /><div id="cms-item-editor" /></aside>
  </div>
@@ -840,7 +882,12 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
  <AdminDialog :open="confirming" :title="confirmMode==='unpublish'?'確認暫停本頁內容':confirmMode==='save'?'確認儲存共用內容':repost?'確認重新上架':'確認要更新到官網的內容'" wide @close="confirming=false"><p v-if="confirmMode==='publish'&&repost" class="cms-withdrawn">確認後，訪客就能再次看到本次選擇上架的內容。</p><AdminPublicationReview v-if="confirmMode==='publish'" v-model="selectedChanges" :review="confirmation" />
  <template v-else><p>{{ confirmMode==='unpublish'?(pageData?.unpublishIds?'暫停後，官網將隱藏此頁面。請先確認下方的使用位置。':'這會暫停本頁管理的所有內容。使用共用資料的頁面也可能無法載入。'):'儲存草稿後，官網不會立即改變。' }}</p>
  <AdminChangeList v-if="confirmation?.current?.length" :changes="confirmation.current" /></template>
- <details v-if="confirmationImpacts.length" open><summary>這些內容的官網使用位置</summary><ul><li v-for="i in confirmationImpacts" :key="i.href+i.label">{{ i.label }}</li></ul></details><p v-if="error" class="cms-error" role="alert">{{ error }}</p><div class="cms-actions"><button type="button" class="cms-button" :disabled="busy" @click="confirming=false">返回修改</button><button type="button" class="cms-button cms-button-gold" :disabled="busy||(confirmMode==='publish'&&confirmation?.selectSaved&&!selectedChanges.length)" @click="save(confirmMode)">{{ busy?'處理中…':confirmMode==='unpublish'?'確認暫停':confirmMode==='save'?'確認儲存':repost?'確認重新上架':'確認更新官網' }}</button></div></AdminDialog>
+ <template v-if="needsReport">
+  <AdminPublicationImpact v-if="publicationReport" :page="id" :report="publicationReport" :examples="pageData?.positionPresentation?.productExamples" />
+  <p v-else-if="reportError" class="cms-error" role="alert">{{ reportError }} <button type="button" class="cms-button" @click="retryReport++">重新計算</button></p>
+  <p v-else role="status">正在核對沿用範圍與預覽…</p>
+ </template>
+ <details v-else-if="confirmationImpacts.length" open><summary>這些內容的官網使用位置</summary><ul><li v-for="i in confirmationImpacts" :key="i.href+i.label">{{ i.label }}</li></ul></details><p v-if="error" class="cms-error" role="alert">{{ error }}</p><div class="cms-actions"><button type="button" class="cms-button" :disabled="busy" @click="confirming=false">返回修改</button><button type="button" class="cms-button cms-button-gold" :disabled="busy||(confirmMode==='publish'&&(!needsReport||!publicationReport))" @click="save(confirmMode)">{{ busy?'處理中…':confirmMode==='unpublish'?'確認暫停':confirmMode==='save'?'確認儲存':repost?'確認重新上架':'確認更新官網' }}</button></div></AdminDialog>
 </section></template>
 
 <style scoped>

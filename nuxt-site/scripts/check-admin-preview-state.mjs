@@ -8,7 +8,7 @@ import {ref,computed,watch,nextTick} from 'vue'
 import {valueAt} from '../shared/cms/page-editors.mjs'
 import {itemPublication} from '../shared/cms/changes.mjs'
 import {itemWebsitePath} from '../shared/cms/workbench.mjs'
-import {contentAliases,publicContent} from '../shared/cms/public-content.mjs'
+import {contentAliases,publicContent,sharedSources} from '../shared/cms/public-content.mjs'
 
 // Exercise the editor's actual handlers without a browser, SQL or content writes.
 const source=await readFile(new URL('../components/admin/AdminResourceEditor.vue',import.meta.url),'utf8')
@@ -139,7 +139,7 @@ console.log('PASS: network and timeout errors use Chinese; server conflict detai
 const resourceSource=await readFile(new URL('../composables/useCmsResource.ts',import.meta.url),'utf8')
 function resources(preview=true,client=true){
  const states=new Map(),route={query:preview?{cmsPreview:'home',cmsDraft:'first'}:{}},requests=[]
- const context={contentAliases,publicContent,useRoute:()=>route,useState:(key,init)=>{if(!states.has(key))states.set(key,ref(init()));return states.get(key)},
+ const context={contentAliases,publicContent,sharedSources,useRoute:()=>route,useState:(key,init)=>{if(!states.has(key))states.set(key,ref(init()));return states.get(key)},
   useAsyncData:async(key,fetch)=>({data:ref(await fetch()),error:ref(null)}),useNuxtApp:()=>({isHydrating:false,payload:{data:{}}}),
   useRequestFetch:()=>async path=>{requests.push(path);return{title:'官網原有文字'}},createError:options=>Object.assign(Error(options.message),options)}
  const code=ts.transpileModule(resourceSource.replace(/^import .*\n/,'').replace('export async function','async function').replaceAll('import.meta.client',String(client)),{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText

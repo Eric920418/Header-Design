@@ -52,7 +52,7 @@ console.log('PASS isolated fields, hidden drafts, category selection, stable row
 for(const page of pageEditors){
  const scope=page.unpublishIds||page.ids
  const docs=page.ids.map(id=>({id,withdrawn:scope.includes(id),publishedId:scope.includes(id)?null:'live'}))
- assert.equal(withdrawalLabel(docs,page),'目前已下架',page.id)
+ assert.equal(withdrawalLabel(docs,page),scope.length?'目前已下架':'',page.id)
  assert.equal(withdrawalLabel(docs.map(d=>({...d,withdrawn:false})),page),'',page.id)
  assert.equal(withdrawalLabel(docs.map(d=>({...d,publishedId:'restored'})),page),'',page.id)
  if(scope.length>1){

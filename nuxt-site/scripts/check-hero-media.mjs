@@ -47,7 +47,7 @@ const api=await readFile(new URL('../server/api/admin/[...path].ts',import.meta.
 const mutations=await readFile(new URL('../server/cms/content.mjs',import.meta.url),'utf8')
 assert.deepEqual(documentSchema(HOME_HERO_ID,original.schema),schema)
 assert(api.includes('documentSchema(d.id,JSON.parse(d.schemaJson))'))
-assert(mutations.includes('documentSchema(d.id,JSON.parse(d.schemaJson))')&&mutations.includes('await publicationMedia(body,schema)'),'Save/restore/publish must all use the effective schema and check mobile media')
+assert(mutations.includes('documentSchema(d.id,JSON.parse(d.schemaJson))')&&mutations.includes('await validatePublicationMedia(d.id,body,schema)'),'Save/restore/publish must all use the effective schema and check mobile media')
 const hero=await readFile(new URL('../components/home/HomeHero.vue',import.meta.url),'utf8')
 assert.equal((hero.match(/<HomeHeroImage/g)||[]).length,4,'Both animation layers, previous slide and preload use responsive images')
 const globals=await readFile(new URL('../../src/styles/globals.css',import.meta.url),'utf8')

@@ -1,3 +1,4 @@
+import {sharedCopySchema} from './shared-copy.mjs'
 import {brandPageSchema,brandPageFields} from './brand-pages.mjs'
 import {headerSubmenuSchema} from './header-submenus.mjs'
 import {articleUrlSchema} from './article-urls.mjs'
@@ -44,7 +45,7 @@ const guides={
  'data-franchise':{title:'加盟內容與申請、下載連結',location:['我要加盟','加盟介紹','優勢、資格與申請連結'],href:'/franchising/intro',visual:'page',summary:'修改加盟優勢、夥伴分享、行銷案例、資格、問答與申請／型錄連結；各頁標題及加盟流程圖另在頁面版面內容編輯。',impacts:[target('加盟介紹 → 優勢、分享、資格、問答及申請入口','/franchising/intro'),target('加盟申請 → 表單相關入口','/franchising/form'),target('加盟資料下載 → PDF 來源連結','/franchising/download')],related:['view-pages-franchising-intro','view-pages-franchising-form','view-pages-franchising-download']},
  'data-builders':{title:'建商預約連結',location:['建商專區','建商首頁','預約入口'],href:'/builders#appointment',visual:'cards',summary:'設定建商首頁主視覺預約按鈕的前往位置。',impacts:[target('建商專區首頁 → 預約區入口','/builders#appointment')],related:['view-pages-builders-index']},
  'data-catalogues':{title:'品牌系列型錄檔案',location:['設計案例','品牌系列型錄','封面與 PDF 下載'],href:'/catalogues/kitchenware-catalog',visual:'cards',summary:'修改系列型錄的名稱、封面、說明與 PDF 檔案。',impacts:[target('品牌系列型錄 → 型錄卡片與下載','/catalogues/kitchenware-catalog'),target('品牌系列型錄 → 各型錄下載檔案','/catalogues/kitchenware-catalog')],related:['view-pages-catalogues-kitchenware-catalog']},
- 'data-productCatalogues':{title:'廚房商品型錄與保養問答',location:['廚房產品','商品型錄','型錄檔案與保養問答'],href:'/catalogues/catalog',visual:'faq',summary:'修改商品型錄封面、PDF 來源與產品清潔保養問題；保養問答也會顯示在商品頁。',impacts:[target('廚房商品型錄 → 型錄卡片及保養問答','/catalogues/catalog'),target('三品牌商品列表 → 保養問答','/products/sakura/all'),target('三品牌商品內頁 → 保養問答','/products/sakura')],related:['view-pages-catalogues-catalog']},
+ 'data-productCatalogues':{title:'廚房商品型錄與保養問答',location:['廚房產品','商品型錄','型錄檔案與保養問答'],href:'/catalogues/catalog',visual:'faq',summary:'修改商品型錄封面、PDF 來源與產品清潔保養問題；保養問答只顯示在型錄頁。三品牌商品頁只引用推薦型錄的封面與指定名稱。',impacts:[target('廚房商品型錄 → 型錄卡片及保養問答','/catalogues/catalog'),target('三品牌商品列表與內頁 → 推薦型錄卡片','/products/sakura/all#near-suction-catalogue-title')],related:['view-pages-catalogues-catalog']},
  'data-kitchenSystemCabinet':{title:'系統櫃專題文章內容',location:['廚房裝修指南','系統櫃文章','材質、比較與案例'],href:'/knowledge/design/systemcabinet',visual:'article',summary:'修改系統櫃的重點說明、材質比較、挑選步驟與案例內容。',impacts:[target('系統櫃專題 → 文章內文、比較表與案例','/knowledge/design/systemcabinet')],related:['knowledge-articles','view-pages-knowledge-design-systemcabinet']},
  'data-productBrands':{title:'廚電品牌介紹',location:['廚房產品','三品牌商品頁','品牌名稱、圖片與介紹'],href:'/products/sakura',visual:'cards',summary:'修改櫻花、SVAGO、TEKA 的品牌介紹；不修改來源商品規格。',impacts:[target('三品牌首頁 → 品牌介紹與圖片','/products/sakura'),target('三品牌商品列表 → 品牌資訊','/products/sakura/all'),target('三品牌商品內頁 → 品牌資訊','/products/sakura')],related:['catalog-sakura','catalog-svago','catalog-teka']},
  'news-articles':{title:'消息、活動與影音文章',location:['優惠消息','文章列表與內頁','標題、封面與內文'],href:'/news',visual:'article',summary:'同一篇文章的列表資訊與內文在此一起管理。加盟頁只引用指定的加盟文章。',impacts:[target('優惠消息總覽 → 文章列表','/news'),target('最新消息 → 列表及全部文章內頁','/news/latest'),target('優惠活動 → 列表及全部活動內頁','/news/activities'),target('媒體影音 → 列表及全部影片內頁','/news/video'),target('加盟介紹 → 指定的最新加盟消息','/franchising/intro#franchise-news')],related:['view-pages-news-index','view-pages-news-latest-index','view-pages-news-activities-index','view-pages-news-video-index']},
@@ -341,6 +342,8 @@ export function editingSchema(schema,resourceId,path=''){
  if(!path)schema=headerSubmenuSchema(resourceId,articleTablesSchema(resourceId,schema))
  if(!path)schema=newsOverviewSchema(resourceId,schema)
  if(!path)schema=builderCommonSchema(resourceId,builderBrandsSchema(resourceId,franchiseNewsSchema(resourceId,franchiseFaqSchema(resourceId,franchiseSupportSchema(resourceId,franchiseMarketingSchema(resourceId,franchiseInvitationSchema(resourceId,franchiseAdvantagesSchema(resourceId,franchisePartnersSchema(resourceId,serviceHeadingSchema(resourceId,pageDestinationSchema(resourceId,homeHeadingSchema(resourceId,homeGallerySchema(resourceId,homeHeroSchema(resourceId,schema))))))))))))))
+ if(!path)schema=sharedCopySchema(resourceId,schema)
+ if(schema.sharedCopy||schema.pavilionSource)return {...schema,inlineHelp:true}
  const result={...schema},info=schema.editor==='article-table'?{label:'內文表格'}:fieldPresentation(resourceId,path,schema)
  if(path)Object.assign(result,info)
  const caption=copyButtonText[resourceId.slice(5)]?.[path.match(/^copy\.field(\d+)$/)?.[1]]

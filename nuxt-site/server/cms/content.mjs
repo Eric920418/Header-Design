@@ -6,7 +6,7 @@ import { query, transaction, randomUUID, fail, audit } from './database.mjs'
 import { HOME_GALLERY_ID } from '../../shared/cms/gallery-cases.mjs'
 import { HOME_STORES_ID, storeLocationIssue } from '../../shared/cms/store-location.mjs'
 import { caseLibrary, validateGalleryCases } from './case-library.mjs'
-import {contentAliases,publicContent} from '../../shared/cms/public-content.mjs'
+import {contentAliases,publicContent,sharedSources} from '../../shared/cms/public-content.mjs'
 import {articleTableIssue} from '../../shared/cms/article-tables.mjs'
 import {systemCabinetSectionIssue} from '../../shared/cms/system-cabinet-sections.mjs'
 import {validateEditorialLinks} from './editorial-links.mjs'
@@ -115,11 +115,19 @@ export async function sourceItems(id,tx){
  if(!brands[id])fail(400,'未知來源')
  return(await query(`SELECT CONVERT(nvarchar(80),p.id) AS id,p.name FROM sync.BuyKitchenProducts p WHERE ${catalogProductFilter} ORDER BY p.name,p.id`,{brand:brands[id]},tx)).recordset
 }
-export async function alignSource(id,body,tx){const live=await sourceItems(id,tx),settings=new Map(body.items.map(i=>[i.id,i]));return{items:live.map((i,index)=>({...i,enabled:true,featured:false,sort:index,...settings.get(i.id),id:i.id,name:i.name})).sort((a,b)=>a.sort-b.sort)}}
+export function alignCatalogue(live,body){
+ if(!body)return null
+ const settings=new Map(body.items.map(item=>[item.id,item]))
+ return {items:live.map(({id,name},sort)=>({
+  enabled:true,featured:false,sort,...settings.get(id),id,name,
+ })).sort((a,b)=>a.sort-b.sort)}
+}
+export async function alignSource(id,body,tx){return alignCatalogue(await sourceItems(id,tx),body)}
 export async function getDocument(id,tx){const d=(await query('SELECT * FROM cms.Documents WHERE id=@id',{id},tx)).recordset[0];if(!d)fail(404,'找不到內容');return d}
 export async function readContent(id,preview=false){
- const source=contentAliases[id]||id
- const d=await getDocument(source);const vid=preview?d.draftId:d.publishedId;if(!vid)fail(404,'內容未發布')
+ const shared=Object.hasOwn(sharedSources,id)
+ const source=shared?sharedSources[id]:contentAliases[id]||id
+ const d=await getDocument(source);const vid=preview?d.draftId:d.publishedId||(shared?d.sharedVersionId:null);if(!vid)fail(404,'內容未發布')
  const v=(await query('SELECT body FROM cms.Versions WHERE id=@id',{id:vid})).recordset[0]
  return publicContent(id,JSON.parse(v.body))
 }
@@ -176,7 +184,13 @@ export async function changeDocument(id,input,user,connection,publication){
  // Validate every local media reference again at publication time.
  for(const mid of mediaIds(body)){const m=(await query('SELECT archived FROM cms.Media WHERE id=@id',{id:mid},tx)).recordset[0];if(!m||m.archived)managedMediaError(d.id,body,schema,mid,undefined,'發布內容包含不存在或封存素材')}
  published=isDeepStrictEqual(body,saved)?draft:await version(tx,d,body,schema,user.id)
- }else published=null
+ }else{
+  if(published&&Object.values(sharedSources).includes(d.id)){
+   if(!Object.hasOwn(d,'sharedVersionId'))fail(409,'資料庫尚未啟用共用欄位保留功能，請先套用 sharedVersionId 欄位。此頁仍在線上。')
+   await query('UPDATE cms.Documents SET sharedVersionId=publishedId WHERE id=@id',{id},tx)
+  }
+  published=null
+ }
  await query('UPDATE cms.Documents SET draftId=@draft,publishedId=@published,revision=revision+1,updatedAt=SYSUTCDATETIME() WHERE id=@id',{id,draft,published},tx)
  await audit(user.id,input.action,id,tx);return{revision:d.revision+1,draftId:draft,publishedId:published}
  }

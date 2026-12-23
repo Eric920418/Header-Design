@@ -2,11 +2,13 @@
 import { ArrowRight } from 'lucide-vue-next'
 import { PRODUCT_BRANDS as cmsSeed_PRODUCT_BRANDS } from '~/data/productBrands'
 import type { ProductBrand, ProductCategories } from '~/types/products'
-const { PRODUCT_BRANDS } = await useCmsResource('data-productBrands', { PRODUCT_BRANDS: cmsSeed_PRODUCT_BRANDS })
+import { productFields, resolvedCopy } from '~/shared/cms/shared-copy.mjs'
+const brandContent = await useCmsResource('data-productBrands', { PRODUCT_BRANDS: cmsSeed_PRODUCT_BRANDS })
 
 
 const { brand } = defineProps<{ brand: ProductBrand }>()
-const info = PRODUCT_BRANDS[brand]
+const info = brandContent.PRODUCT_BRANDS[brand]
+const copy = resolvedCopy(productFields, brandContent, info)
 const { data, error, status, refresh } = await useFetch<ProductCategories>(`/api/products/${brand}/categories`, {query:useRoute().query.cmsPreview?{cmsPreview:useRoute().query.cmsPreview,...(useRoute().query.cmsDraft?{cmsDraft:useRoute().query.cmsDraft}:{})}:{}})
 const productCategories = computed(() => data.value?.categories ?? [])
 if (import.meta.server && error.value) setResponseStatus(error.value.statusCode ?? 500)
@@ -18,9 +20,9 @@ useSeoMeta({ title: `${info.name} 廚房產品｜櫻花整體廚房`, descriptio
     <section data-hero-photo="songzhu" class="sakura-product-hero hero-includes-header" aria-labelledby="sakura-product-title">
       <span class="sakura-product-hero__overlay" aria-hidden="true" />
       <div v-reveal="{ anim: 'opalMoveUp' }" class="sakura-product-hero__inner">
-        <h1 id="sakura-product-title">Kitchen Appliances</h1>
+        <h1 id="sakura-product-title">{{ copy.heroTitle }}</h1>
         <nav id="product-brand-breadcrumb" aria-label="麵包屑" class="sakura-product-hero__trail">
-          <InternalSmartBreadcrumb :fallback="[{ label: '首頁', to: '/' }, { label: info.label }]" v-slot="{ items, follow }">
+          <InternalSmartBreadcrumb :fallback="[{ label: copy.homeLabel, to: '/' }, { label: info.label }]" v-slot="{ items, follow }">
             <template v-for="(item, index) in items" :key="index">
               <span v-if="index" aria-hidden="true">/</span>
               <NuxtLink v-if="item.to" :to="item.to" :aria-current="index === items.length - 1 ? 'page' : undefined" @click.capture="follow($event, item)">{{ item.label }}</NuxtLink>

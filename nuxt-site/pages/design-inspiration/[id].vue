@@ -7,7 +7,7 @@ import type { DesignCaseDetail } from '~/types/designCloud'
 
 const { copy: listCopy } = await useCmsResource('view-pages-design-inspiration-index', { copy: inspirationBreadcrumb(), cmsSettings: { visible: true } })
 const breadcrumbs = inspirationBreadcrumb(listCopy)
-const { copy: galleryCopy } = await useCmsResource('view-pages-gallery-slug-', { copy: { field1: 'https://pse.is/9kq37z', text2: '到店預約' } })
+const { copy: galleryCopy } = await useCmsResource('shared-case-booking', { copy: { field1: 'https://pse.is/9kq37z' } })
 
 const route = useRoute()
 const router = useRouter()

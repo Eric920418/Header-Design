@@ -1,3 +1,5 @@
+import {pavilionPathAllowed} from '../../shared/cms/pavilion-sharing.mjs'
+import {copyChange} from '../../shared/cms/shared-copy.mjs'
 import {sameContent,contentChanges} from '../../shared/cms/changes.mjs'
 import {inRowScope,valueAt} from '../../shared/cms/page-editors.mjs'
 import {fail} from './database.mjs'
@@ -90,6 +92,7 @@ export function savedPublication({id,revision,publishedBody,body,schema,title},f
   const source=kind==='remove'?publishedBody:body
   const field=fields?.find(f=>{
    if(f.documentId!==id||!(path===f.path||path.startsWith(f.path+'.')))return false
+   if(!pavilionPathAllowed(f.schema.pavilionScope,path))return false
    if(kind==='order')return !f.schema.rowIds
    return inRowScope(f.schema,valueAt(source,path.split('.').slice(0,f.path.split('.').length+1).join('.')))
   })
@@ -99,8 +102,8 @@ export function savedPublication({id,revision,publishedBody,body,schema,title},f
    (kind==='order'||kind==='remove'||kind==='add'?kind===c.kind&&c.path===path:true))
   const entries=matches.length?matches:[{label:kind==='order'?'排列順序':field?.schema.label||title,before:'目前官網',after:'已儲存的版本'}]
   options.push({key,changes:entries.map(c=>{
-   const article=id==='news-articles'?source?.items?.[c.path.split('.')[1]]:null
-   return {...c,documentId:id,location:title,category:article?.summary?.category,slug:article?.slug,rowId:article?.id}
+   const article=Array.isArray(source?.[c.path?.split('.')[0]])?source[c.path.split('.')[0]][c.path.split('.')[1]]:null
+   return {...c,...copyChange(id,c.path,publishedBody,body),documentId:id,location:title,category:article?.summary?.category,slug:article?.slug,rowId:article?.id}
   })})
   return selected.has(key)
  }

@@ -4,24 +4,24 @@ import { PRODUCT_CATALOGUES as cmsSeed_PRODUCT_CATALOGUES } from '~/data/product
 import { PRODUCT_BRANDS as cmsSeed_PRODUCT_BRANDS } from '~/data/productBrands'
 import type { ProductBrand, ProductList } from '~/types/products'
 const { PRODUCT_CATALOGUES } = await useCmsResource('data-productCatalogues', { PRODUCT_CATALOGUES: cmsSeed_PRODUCT_CATALOGUES })
-const { PRODUCT_BRANDS } = await useCmsResource('data-productBrands', { PRODUCT_BRANDS: cmsSeed_PRODUCT_BRANDS })
+import { productFields, resolvedCopy, catalogueCards } from '~/shared/cms/shared-copy.mjs'
+const brandContent = await useCmsResource('data-productBrands', { PRODUCT_BRANDS: cmsSeed_PRODUCT_BRANDS })
 
 
 const { brand, category } = defineProps<{ brand: ProductBrand; category?: number }>()
-const info = PRODUCT_BRANDS[brand]
-const catalogueDestination = info.catalogueDestination || '/catalogues/catalog'
+const info = brandContent.PRODUCT_BRANDS[brand]
+const copy = resolvedCopy(productFields, brandContent, info)
+const catalogueDestination = copy.catalogueDestination
 const route = useRoute()
 const query = computed(() => ({ ...(category ? { category } : {}), page: route.query.page ?? '1', q: route.query.q ?? '' }))
 const { data, error, status, refresh } = await useFetch<ProductList>(`/api/products/${brand}/items`, { query:computed(()=>({...query.value,...(useRoute().query.cmsPreview?{cmsPreview:useRoute().query.cmsPreview,...(useRoute().query.cmsDraft?{cmsDraft:useRoute().query.cmsDraft}:{})}:{})})) })
 const search = ref(typeof route.query.q === 'string' ? route.query.q : '')
 watch(() => route.query.q, q => { search.value = typeof q === 'string' ? q : '' })
 const heading = computed(() => data.value?.category?.title ?? `${info.name} 全部產品`)
-const catalogueHighlights = PRODUCT_CATALOGUES
-  .filter(item => ['sakura-kitchen-2026', 'kitchenware-2026'].includes(item.id))
-  .map(item => item.id === 'kitchenware-2026' ? { ...item, title: '櫻花整廚廚房配備型錄' } : item)
+const catalogueHighlights = catalogueCards(PRODUCT_CATALOGUES)
 const productCategories = computed(() => data.value?.children.map(item => ({ ...item, groupLabel: info.name })) ?? [])
 const showSeries = computed(() => productCategories.value.length > 0 && !route.query.q)
-const breadcrumbs = computed(() => [{ label: '首頁', to: '/' }, { label: info.label, to: `/products/${brand}` },
+const breadcrumbs = computed(() => [{ label: copy.homeLabel, to: '/' }, { label: info.label, to: `/products/${brand}` },
   ...(data.value?.ancestors.length ? data.value.ancestors.map((item, index, list) => ({ label: item.title, to: index < list.length - 1 ? item.route : undefined })) : [{ label: '全部產品' }])])
 const productRoute = (item: { route: string }) => ({ path: item.route, query: { ...(category ? { category: String(category) } : {}), ...(route.query.q ? { q: route.query.q } : {}), page: String(data.value?.page ?? 1) } })
 function submitSearch() { return navigateTo({ path: route.path, query: search.value.trim() ? { q: search.value.trim() } : {} }) }
@@ -34,7 +34,7 @@ useSeoMeta({ title: () => `${heading.value}｜${info.name} 廚房產品`, descri
     <section data-hero-photo="songzhu" class="near-suction-hero hero-includes-header" aria-labelledby="near-suction-page-title">
       <span class="near-suction-hero__overlay" aria-hidden="true" />
       <div v-reveal="{ anim: 'opalMoveUp' }" class="near-suction-hero__inner">
-        <h1 id="near-suction-page-title">Kitchen Appliances</h1>
+        <h1 id="near-suction-page-title">{{ copy.heroTitle }}</h1>
         <nav id="product-brand-breadcrumb" aria-label="麵包屑" class="near-suction-hero__trail">
           <InternalSmartBreadcrumb :fallback="breadcrumbs" v-slot="{ items, follow }">
             <template v-for="(item, index) in items" :key="index">
@@ -50,18 +50,18 @@ useSeoMeta({ title: () => `${heading.value}｜${info.name} 廚房產品`, descri
     <section class="near-suction-products" aria-labelledby="near-suction-products-title">
       <div class="near-suction-rail internal-rail-safe">
         <h2 id="near-suction-products-title" v-reveal="{ anim: 'opalMoveUp' }">
-          <em><InternalHeadingText text="Smart Kitchen Living" /></em>
+          <em><InternalHeadingText :text="copy.listEnglish" /></em>
           <span><InternalHeadingText :text="heading" /><InternalHeadingText :text="brand === 'sakura' && category === 6 && !heading.endsWith('系列') ? '系列' : ''" /></span>
         </h2>
         <form v-if="!category" class="product-search" role="search" @submit.prevent="submitSearch">
-          <label for="product-search">搜尋產品名稱／型號</label>
-          <div><input id="product-search" v-model="search" type="search" maxlength="100" placeholder="輸入產品名稱或型號"><button type="submit">搜尋</button></div>
+          <label for="product-search">{{ copy.searchLabel }}</label>
+          <div><input id="product-search" v-model="search" type="search" maxlength="100" :placeholder="copy.searchHint"><button type="submit">{{ copy.searchButton }}</button></div>
         </form>
         <InternalDesignLoadState label="商品列表" :pending="status === 'pending' && !data" :error="error" @retry="refresh()" />
         <p v-if="data && !error && status === 'pending'" class="sr-only" role="status">正在更新商品列表…</p>
         <p v-if="data && !error && showSeries" class="mb-6 font-cjk-sans" role="status">請選擇系列 · 共 {{ productCategories.length }} 個系列、{{ data.total }} 項產品</p>
         <p v-else-if="data && !error" class="mb-6 font-cjk-sans" role="status">共 {{ data.total }} 項產品 · 第 {{ data.page }}／{{ data.pages }} 頁</p>
-        <p v-if="data && !error && !data.total" class="py-12 text-center" role="status">沒有符合條件的產品，請更換搜尋文字。</p>
+        <p v-if="data && !error && !data.total" class="py-12 text-center" role="status">{{ copy.noResults }}</p>
         <ul v-if="data && !error && showSeries" class="near-suction-product-grid near-suction-category-grid" aria-label="產品系列" :aria-busy="status === 'pending'" :inert="status === 'pending'">
           <li v-for="(series, index) in productCategories" :key="series.id" v-reveal="{ anim: 'opalMoveUp', delay: Math.min(index * 60, 240) }">
             <NuxtLink :to="series.route" class="near-suction-product-card" :aria-label="`查看${series.title}，共 ${series.count} 項產品`">
@@ -142,14 +142,14 @@ useSeoMeta({ title: () => `${heading.value}｜${info.name} 廚房產品`, descri
         <div v-reveal="{ anim: 'opalMoveRight' }" class="near-suction-catalogue__copy">
           <InternalSectionPill>{{ info.name }} Product Catalogue</InternalSectionPill>
           <h2 id="near-suction-catalogue-title">
-            <span class="near-suction-catalogue__chinese"><InternalHeadingText text="廚房商品型錄" /></span>
-            <span><InternalHeadingText text="Kitchen " /><em><InternalHeadingText text="Product" /><br><InternalHeadingText text="Catalogues" /></em></span>
+            <span class="near-suction-catalogue__chinese"><InternalHeadingText :text="copy.catalogueTitle" /></span>
+            <span><InternalHeadingText :text="copy.catalogueEnglish + ' '" /><em><InternalHeadingText :text="copy.catalogueAccent" /><br><InternalHeadingText :text="copy.catalogueLast" /></em></span>
           </h2>
-          <NuxtLink :to="catalogueDestination" class="site-content-cta near-suction-catalogue__cta" aria-label="前往廚房商品型錄與產品保養">
-            <span>廚房商品型錄下載</span>
+          <NuxtLink :to="catalogueDestination" class="site-content-cta near-suction-catalogue__cta" :aria-label="copy.catalogueButton">
+            <span>{{ copy.catalogueButton }}</span>
             <span class="site-cta-icon"><ArrowRight aria-hidden="true" /></span>
           </NuxtLink>
-          <p>集中查看五大商品型錄與產品保養重點。</p>
+          <p v-if="copy.catalogueDescription">{{ copy.catalogueDescription }}</p>
         </div>
 
         <div class="near-suction-catalogue__cards">
@@ -157,14 +157,14 @@ useSeoMeta({ title: () => `${heading.value}｜${info.name} 廚房產品`, descri
             v-for="(catalogue, index) in catalogueHighlights"
             :key="catalogue.id"
             :to="catalogueDestination"
-            :aria-label="`前往廚房商品型錄：${catalogue.title}`"
+            :aria-label="`前往${copy.catalogueTitle}：${catalogue.title}`"
             v-reveal="{ anim: 'opalMoveUp', delay: 100 + index * 100 }"
             class="near-suction-catalogue-card"
           >
             <div class="near-suction-catalogue-card__cover">
               <InternalProductCategoryImage :src="catalogue.cover" :alt="`${catalogue.title}封面預覽`" />
             </div>
-            <span>Catalogue Preview</span>
+            <span>{{ copy.previewLabel }}</span>
             <h3><InternalHeadingText :text="catalogue.title" /></h3>
           </NuxtLink>
         </div>

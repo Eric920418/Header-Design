@@ -1,0 +1,148 @@
+import {pavilionSchema} from './pavilion-sharing.mjs'
+// Optional scalar fields keep source selection and value in a single publication change.
+// Absence means inherit. Empty text is meaningful for optional descriptions only.
+export const productDoc = 'data-productBrands'
+export const seriesDoc = 'data-kitchenSeries'
+export const productNames = { sakura:'SAKURA 廚電', svago:'SVAGO', teka:'TEKA' }
+const field = (section, label, fallback, area, anchor) => ({section,label,fallback,area,anchor})
+const catalogue = (label, value) => field('商品型錄', label, value, 'catalogue', 'near-suction-catalogue-title')
+const list = (label, value) => field('商品列表', label, value, 'list', 'near-suction-products-title')
+const detail = (label, value, anchor) => field('商品內頁', label, value, 'detail', anchor)
+export const productFields = {
+  catalogueTitle: catalogue('型錄中文標題','廚房商品型錄'),
+  catalogueEnglish: catalogue('型錄英文標題（第一段）','Kitchen'),
+  catalogueAccent: catalogue('型錄英文標題（第二段）','Product'),
+  catalogueLast: catalogue('型錄英文標題（第三段）','Catalogues'),
+  catalogueButton: catalogue('型錄按鈕文字','廚房商品型錄下載'),
+  catalogueDestination: {...catalogue('型錄按鈕與卡片連結','/catalogues/catalog'), url:true},
+  catalogueDescription: {...catalogue('型錄說明文字','集中查看五大商品型錄與產品保養重點。'),blank:true},
+  previewLabel: catalogue('型錄卡片英文標籤','Catalogue Preview'),
+  heroTitle: field('主視覺與麵包屑','品牌首頁與列表主視覺標題','Kitchen Appliances','hero','sakura-product-title'),
+  homeLabel: field('主視覺與麵包屑','麵包屑首頁文字','首頁','breadcrumb','product-brand-breadcrumb'),
+  listEnglish: list('列表英文主標題','Smart Kitchen Living'),
+  searchLabel: list('搜尋欄名稱','搜尋產品名稱／型號'),
+  searchHint: list('搜尋輸入提示','輸入產品名稱或型號'),
+  searchButton: list('搜尋按鈕文字','搜尋'),
+  noResults: list('沒有搜尋結果時的提示','沒有符合條件的產品，請更換搜尋文字。'),
+  featuresTitle: detail('產品特色標題','產品特色','product-features-title'),
+  attachmentsTitle: detail('附件區標題','產品資料','product-attachments-title'),
+  specsLabel: detail('規格按鈕與彈窗標題','詳細規格','product-attachments-title'),
+  backLabel: detail('返回列表按鈕文字','返回商品列表','product-back-link'),
+}
+export const seriesFields = {
+  exploreLabel: field('主視覺輪播','探索案例按鈕文字','探索設計案例','hero','ai-kitchen-hero-title'),
+  introTitle: field('探索廚房美學','系列介紹標題','探索廚房美學','intro','ai-kitchen-intro'),
+  appliancesLabel: field('套系與特色','套系配備標題','廚電配備','suites','series-suites'),
+  finishesTitle: field('板材顏色選擇','板材區塊標題','板材顏色選擇','finishes','finish-heading'),
+  bookingLabel: field('板材顏色選擇','預約按鈕文字','立即預約','finishes','finish-heading'),
+  equipmentTitle: field('廚房電器推薦','推薦電器區塊標題','廚房電器推薦','equipment','equipment-heading'),
+  casesTitle: field('風格廚房實例','案例區塊標題','風格廚房實例','cases','cases-heading'),
+  moreCasesLabel: field('風格廚房實例','無案例時的按鈕文字','探索設計靈感','cases','cases-heading'),
+}
+export const commonKey = key => 'shared_' + key
+export const copyFieldsFor = id => id === productDoc ? productFields : id === seriesDoc ? seriesFields : undefined
+export function copyInfo(id,path) {
+  const fields=copyFieldsFor(id)
+  if(!fields || !path) return
+  const common=path.startsWith('shared_')
+  const key=common ? path.slice(7) : path.split('.').at(-1)
+  if(!Object.hasOwn(fields,key))return
+  if(!common && path.split('.').length!==3)return
+  const row=path.split('.')[1]
+  if(!common && (id===productDoc ? !path.startsWith('PRODUCT_BRANDS.') : !path.startsWith('KITCHEN_SERIES_PAGES.')))return
+  return {...fields[key],key,common,row}
+}
+export function isCustom(info, value) {
+  return typeof value==='string' && (info.blank || !!value.trim())
+}
+export function copyValue(body,info,row) {
+  const shared=body?.[commonKey(info.key)]
+  return isCustom(info,row?.[info.key]) ? row[info.key] : isCustom(info,shared) ? shared : info.fallback
+}
+export function resolvedCopy(fields,body,row) {
+  return Object.fromEntries(Object.entries(fields).map(([key,info])=>[key,copyValue(body,{...info,key},row)]))
+}
+export function sharedCopySchema(id,schema) {
+  const defs=copyFieldsFor(id)
+  if(!defs)return pavilionSchema(id,schema)
+  const fields={...schema.fields}
+  const overrides={}
+  for(const [key,info] of Object.entries(defs)){
+    const spec={type:'string',optional:true,label:info.label,singleLine:!info.blank,sharedCopy:true,
+      ...(info.url?{format:'url',destination:true}:info.blank?{}:{format:'nav-label'})}
+    fields[commonKey(key)]=spec
+    overrides[key]=spec
+  }
+  const extend=s=>({...s,fields:{...s.fields,...overrides}})
+  if(id===productDoc){
+    const brands=fields.PRODUCT_BRANDS
+    if(!brands?.fields)return schema
+    fields.PRODUCT_BRANDS={...brands,fields:Object.fromEntries(Object.entries(brands.fields).map(([k,v])=>[k,extend(v)]))}
+  }else{
+    const pages=fields.KITCHEN_SERIES_PAGES
+    if(!pages?.item)return schema
+    fields.KITCHEN_SERIES_PAGES={...pages,item:extend(pages.item)}
+  }
+  return {...schema,fields}
+}
+function listPreview(root,info) {
+  const query=info.key==='noResults'?'?q=NO_MATCH_PREVIEW_000000':''
+  return root+'/all'+query+'#'+(info.area==='hero'?'near-suction-page-title':info.anchor)
+}
+export function productPreview(brand,info,example='') {
+  const root='/products/'+brand
+  if(info.area==='detail')return example ? example+'#'+info.anchor : root+'/all'
+  return ['hero','breadcrumb'].includes(info.area)?root+'#'+info.anchor:listPreview(root,info)
+}
+export const catalogueCards = items => (items||[]).filter(i=>['sakura-kitchen-2026','kitchenware-2026'].includes(i.id))
+  .map(i=>i.id==='kitchenware-2026'?{...i,title:'櫻花整廚廚房配備型錄'}:i)
+
+
+// Use the projected publication, not the editor draft, to determine exceptions.
+export function copyScope(id,path,body,examples={}) {
+  const spec=copyInfo(id,path)
+  if(!spec)return
+  const included=[], retained=[], hidden=[], targets=[], unchanged=[]
+  const add=(key,name,row,links,visible=true)=>{
+    if(!spec.common && spec.row!==String(key))return
+    if(!visible){hidden.push(name);return}
+    const keep=spec.common && isCustom(spec,row?.[spec.key])
+    ;(keep?retained:included).push(name)
+    for(const [label,href] of links){
+      if(href)(keep?unchanged:targets).push({label:name+' → '+label,href})
+    }
+  }
+  if(id===productDoc){
+    for(const [key,name] of Object.entries(productNames)){
+      const root='/products/'+key, detail=examples[key], links=[]
+      if(['hero','breadcrumb'].includes(spec.area))links.push(['品牌首頁',root+'#'+spec.anchor])
+      const listLabel=spec.area==='catalogue'
+        ? '全部商品、搜尋、分類及系列列表 → '+(spec.url?'型錄按鈕及卡片':'商品型錄')
+        : spec.key.startsWith('search')?'全部商品搜尋欄':spec.key==='noResults'?'無搜尋結果的商品列表':'全部商品、分類及系列列表'
+      if(spec.area!=='detail')links.push([listLabel,listPreview(root,spec)])
+      if(spec.area==='detail'&&!detail)links.push(['商品內頁',root+'/all'])
+      if(spec.area!=='hero'&&spec.area!=='list'&&detail)links.push(['商品內頁',detail+'#'+(spec.area==='catalogue'?'product-catalogue-title':spec.anchor)])
+      add(key,name,body?.PRODUCT_BRANDS?.[key],links)
+    }
+  }else{
+    for(const [index,row] of (body?.KITCHEN_SERIES_PAGES||[]).entries()){
+      const visible=spec.key==='appliancesLabel'?row.suites?.some(s=>s.equipment?.length):
+        spec.key==='moreCasesLabel'?!row.cases?.length:true
+      add(index,row.name,row,[[spec.section,'/home-style/'+encodeURIComponent(row.slug)+'#'+spec.anchor]],visible)
+    }
+  }
+  return {included,retained,hidden,targets,unchanged}
+}
+
+export function copyChange(id,path,previous,next) {
+  const spec=copyInfo(id,path)
+  if(!spec)return {}
+  const row=body=>id===productDoc?body?.PRODUCT_BRANDS?.[spec.row]:body?.KITCHEN_SERIES_PAGES?.[spec.row]
+  const describe=body=>{
+    const item=spec.common?undefined:row(body)
+    const source=spec.common?'共用':isCustom(spec,item?.[spec.key])?'自訂':'沿用'
+    return source+' · '+(copyValue(body,spec,item)||'空白')
+  }
+  const name=spec.common?(id===productDoc?'廚房產品共用設定':'品牌系列共用設定'):id===productDoc?productNames[spec.row]:row(next)?.name
+  return {label:name+' › '+spec.label,before:describe(previous),after:describe(next)}
+}

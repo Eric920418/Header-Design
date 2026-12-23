@@ -1,9 +1,20 @@
 export const contentAliases={'data-kitchenGuides':'knowledge-articles','data-kitchenGuideDetails':'knowledge-articles','data-news':'news-articles','data-latestArticles':'news-articles','data-activityArticles':'news-articles','data-mediaVideos':'news-articles'}
 export const compareNewsDates=(a,b)=>(b||'').localeCompare(a||'')
 export const franchiseNewsIds=['franchise-seminar-2026','kaohsiung-brand-hall','franchise-expo-2025']
+// Only these public fields are needed by other pages while the owning page is paused.
+export const sharedSources = {
+ 'shared-news-navigation':'view-pages-news-index',
+ 'shared-case-booking':'view-pages-gallery-slug-',
+}
+export function sharedProjection(id,body){
+ if(id==='shared-news-navigation')return {newsCategories:body.newsCategories,newsOverviewEntry:body.newsOverviewEntry}
+ if(id==='shared-case-booking')return {copy:{field1:body.copy?.field1}}
+ return body
+}
 // Keep saved, published and unsaved previews on the same data projection.
 export function publicContent(id,input){
  const body=JSON.parse(JSON.stringify(input))
+ if(Object.hasOwn(sharedSources,id))return sharedProjection(id,body)
  if(id==='custom-cases')body.items=body.items.filter(i=>i.enabled!==false)
  if(contentAliases[id]){
   const all=body.items.filter(i=>i.enabled)

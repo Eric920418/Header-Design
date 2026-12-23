@@ -10,7 +10,7 @@ import { KITCHEN_STYLES as cmsSeed_KITCHEN_STYLES } from '~/data/kitchenStyles'
 const { KITCHEN_STYLES } = await useCmsResource('data-kitchenStyles', { KITCHEN_STYLES: cmsSeed_KITCHEN_STYLES })
 
 
-const { data } = defineProps<{ data: KitchenSeriesPageData }>()
+const { data, copy } = defineProps<{ data: KitchenSeriesPageData, copy: Record<string,string> }>()
 const destinations = computed(() => data.buttonDestinations)
 const homeHero = await useCmsResource('view-components-home-HomeHero', { slides: [] as { route?: string; title: string }[], cmsSettings: { visible: true, seoTitle: '', seoDescription: '' } })
 const heroTitle = heroSeriesTitle(homeHero.slides, `/home-style/${data.slug}`) || data.name
@@ -250,7 +250,7 @@ useSeoMeta({
               <span>品牌系列<br>型錄</span>
             </NuxtLink>
             <NuxtLink :to="destinations?.explore || '/design-inspiration'" class="ai-hero__explore-link">
-              <span>探索設計案例</span><ArrowUpRight aria-hidden="true" />
+              <span>{{ copy.exploreLabel }}</span><ArrowUpRight aria-hidden="true" />
             </NuxtLink>
           </div>
         </div>
@@ -282,7 +282,7 @@ useSeoMeta({
           <InternalTemplateHeadingRail v-reveal="{ anim: 'opalMoveRight' }" label="Kitchen Collections" />
           <h2 id="ai-collections-heading" v-reveal="{ anim: 'opalMoveLeft', delay: 100 }">
             <span class="bilingual-heading-lead"><span class="ai-collections-eyebrow">Explore Our</span>
-            <span class="ai-collections-chinese"><InternalHeadingText text="探索廚房美學" /></span></span><br class="ai-collections-mobile-break">
+            <span class="ai-collections-chinese"><InternalHeadingText :text="copy.introTitle" /></span></span><br class="ai-collections-mobile-break">
             {{ ' ' }}<span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText text="Creative " /><span class="ai-collections-accent"><InternalHeadingText text="Projects That" /></span><InternalHeadingText text=" Define Our Style" /></span>
           </h2>
         </div>
@@ -346,7 +346,7 @@ useSeoMeta({
             <a v-for="link in activeSuite.links" :key="link.url" :href="link.url" target="_blank" rel="noopener noreferrer" class="text-[#8d6b35] underline">{{ link.label }}（另開分頁）</a>
           </div>
           <div v-if="activeSuite.equipment.length">
-            <p class="ai-suite-details__equipment-title">廚電配備</p>
+            <p class="ai-suite-details__equipment-title">{{ copy.appliancesLabel }}</p>
             <ul>
               <li v-for="item in activeSuite.equipment" :key="item">{{ item }}</li>
             </ul>
@@ -359,7 +359,7 @@ useSeoMeta({
       <div class="page-container">
         <div class="ai-centered-heading ai-finish-heading">
           <p v-reveal="{ anim: 'opalMoveUp' }">Material Selection</p>
-          <h2 id="finish-heading" v-reveal="{ anim: 'opalMoveUp', delay: 90 }"><span class="ai-finish-heading__chinese"><InternalHeadingText text="板材顏色選擇" /></span><InternalHeadingText text="Explore Our " /><span><InternalHeadingText text="Color Collection" /></span></h2>
+          <h2 id="finish-heading" v-reveal="{ anim: 'opalMoveUp', delay: 90 }"><span class="ai-finish-heading__chinese"><InternalHeadingText :text="copy.finishesTitle" /></span><InternalHeadingText text="Explore Our " /><span><InternalHeadingText text="Color Collection" /></span></h2>
         </div>
         <div class="ai-finishes__grid">
           <article v-for="(finish, index) in data.finishes" :key="finish.code" v-reveal="{ anim: 'opalMoveUp', delay: index * 70 }">
@@ -379,8 +379,8 @@ useSeoMeta({
           </article>
         </div>
         <div v-reveal="{ anim: 'opalMoveUp', delay: 160 }" class="mt-10 flex justify-center md:mt-12">
-          <a :href="destinations?.booking || 'https://pse.is/9kq37z'" target="_blank" rel="noopener noreferrer" aria-label="立即預約，另開 SAKURA iCare 分頁" class="site-content-cta group/cta inline-flex h-[60px] items-center gap-2 rounded-full border border-[rgba(159,159,164,.64)] py-[9px] pl-[30px] pr-[9px] text-[#1C1C1D] transition-colors hover:border-[#CAA05C] hover:bg-[#CAA05C] hover:text-white focus-visible:border-[#CAA05C] focus-visible:bg-[#CAA05C] focus-visible:text-white">
-            <span class="font-cjk-sans text-[15px]">立即預約</span>
+          <a :href="destinations?.booking || 'https://pse.is/9kq37z'" target="_blank" rel="noopener noreferrer" :aria-label="copy.bookingLabel + '，另開分頁'" class="site-content-cta group/cta inline-flex h-[60px] items-center gap-2 rounded-full border border-[rgba(159,159,164,.64)] py-[9px] pl-[30px] pr-[9px] text-[#1C1C1D] transition-colors hover:border-[#CAA05C] hover:bg-[#CAA05C] hover:text-white focus-visible:border-[#CAA05C] focus-visible:bg-[#CAA05C] focus-visible:text-white">
+            <span class="font-cjk-sans text-[15px]">{{ copy.bookingLabel }}</span>
             <span class="site-cta-icon flex h-10 w-10 -rotate-45 items-center justify-center rounded-full bg-[#CAA05C] text-white transition-transform group-hover/cta:rotate-0 group-focus-visible/cta:rotate-0"><ArrowRight aria-hidden="true" class="h-5 w-5" /></span>
           </a>
         </div>
@@ -391,7 +391,7 @@ useSeoMeta({
       <div class="page-container">
         <div class="ai-centered-heading ai-appliance-heading">
           <p v-reveal="{ anim: 'opalMoveUp' }">Explore Our</p>
-          <h2 id="equipment-heading" v-reveal="{ anim: 'opalMoveUp', delay: 90 }"><span class="ai-appliance-heading__chinese"><InternalHeadingText text="廚房電器推薦" /></span><span><InternalHeadingText text="Kitchen Appliance" /></span></h2>
+          <h2 id="equipment-heading" v-reveal="{ anim: 'opalMoveUp', delay: 90 }"><span class="ai-appliance-heading__chinese"><InternalHeadingText :text="copy.equipmentTitle" /></span><span><InternalHeadingText text="Kitchen Appliance" /></span></h2>
         </div>
         <div v-reveal="{ anim: 'opalMoveUp', delay: 160 }" class="ai-equipment__carousel" role="region" aria-roledescription="carousel" :aria-label="`${data.name} 推薦廚電`" tabindex="0" @keydown.left.prevent="equipmentApi?.scrollPrev()" @keydown.right.prevent="equipmentApi?.scrollNext()">
           <div id="equipment-carousel" ref="equipmentViewport" class="ai-equipment__viewport">
@@ -421,7 +421,7 @@ useSeoMeta({
           <InternalTemplateHeadingRail v-reveal="{ anim: 'opalMoveRight' }" label="Recommended Cases" class="ai-cases__heading-label" />
           <h2 id="cases-heading" v-reveal="{ anim: 'opalMoveLeft', delay: 90 }">
             <span class="bilingual-heading-lead"><span class="ai-collections-eyebrow">Explore Our</span>
-            <span class="ai-collections-chinese"><InternalHeadingText text="風格廚房實例" /></span></span><br class="ai-collections-mobile-break">
+            <span class="ai-collections-chinese"><InternalHeadingText :text="copy.casesTitle" /></span></span><br class="ai-collections-mobile-break">
             {{ ' ' }}<span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText text="Take A " /><span class="ai-collections-accent"><InternalHeadingText text="Look At Our" /></span><InternalHeadingText text=" Latest Articles" /></span>
           </h2>
         </div>
@@ -453,7 +453,7 @@ useSeoMeta({
         </div>
         <div v-else class="rounded-3xl bg-[#fafafa] p-10 text-center font-cjk-sans">
           <p>此系列目前尚無公開推薦案例。</p>
-          <NuxtLink :to="destinations?.moreCases || '/design-inspiration'" class="mt-5 inline-flex rounded-full border border-[#caa05c] px-8 py-3 hover:bg-[#caa05c] hover:text-white">探索設計靈感</NuxtLink>
+          <NuxtLink :to="destinations?.moreCases || '/design-inspiration'" class="mt-5 inline-flex rounded-full border border-[#caa05c] px-8 py-3 hover:bg-[#caa05c] hover:text-white">{{ copy.moreCasesLabel }}</NuxtLink>
         </div>
       </div>
     </section>

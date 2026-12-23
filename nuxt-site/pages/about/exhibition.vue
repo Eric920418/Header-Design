@@ -11,6 +11,11 @@ const gallery = computed(() => galleryCopy(cmsCopy.copy))
 const heroCopy = computed(() => pavilionHeroCopy(cmsCopy.copy))
 const bookingDestination = (cmsCopy.copy as typeof cmsCopy.copy & { bookingDestination?: string }).bookingDestination || '/builders#appointment'
 const activePavilionId = ref<(typeof brandPavilions)[number]['id']>('taipei')
+const pavilionRoute=useRoute()
+watch(()=>pavilionRoute.hash,hash=>{
+ const selected=brandPavilions.find(item=>hash==='#pavilion-tab-'+item.id||hash==='#pavilion-panel-'+item.id)
+ if(selected)activePavilionId.value=selected.id
+},{immediate:true})
 const activePavilion = computed(() => brandPavilions.find(item => item.id === activePavilionId.value) ?? brandPavilions[0]!)
 
 useSeoMeta({

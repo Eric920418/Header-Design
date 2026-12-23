@@ -1,10 +1,12 @@
+import {pavilionValues} from '../../shared/cms/pavilion-sharing.mjs'
+import {catalogueCards,productDoc} from '../../shared/cms/shared-copy.mjs'
 import {catalogProductFilter} from './catalog-source.mjs'
 import {isKitchenBrand} from './kitchen-brands.mjs'
 import {BUILDER_SERIES_ID} from '../../shared/cms/builder-series.mjs'
 import {withdrawalColumn} from './publication.mjs'
 import {query,fail} from './database.mjs'
 import { documentSchema } from '../../shared/cms/document-schema.mjs'
-import {alignSource,normalizeVideos,validate} from './content.mjs'
+import {alignSource,normalizeVideos,validate,readContent} from './content.mjs'
 import {changeDocumentGroup,workspaceSummaries,readableError} from './workspaces.mjs'
 import {changedItems} from '../../shared/cms/workflow.mjs'
 import {resourceGuide} from '../../shared/cms/presentation.mjs'
@@ -53,16 +55,26 @@ async function menuSeriesCards(){
  return published.map(({slug,zh,en,image,route,available})=>({slug,zh,en,image,route,available,editable:editableSlugs.has(slug)}))
 }
 async function positionPresentation(p){
- const definition=pagePositions[p.id],ids=[...new Set(['site-visuals',...p.ids,...(p.category?['view-pages-news-index']:[]),...(p.brand?['data-productCatalogues']:[]),...(p.id==='inspiration'?['data-storeCases','custom-cases']:[]),...(definition?.sections||[]).flatMap(s=>Array.isArray(s.image)?[s.image[0]]:[])])]
+ const definition=pagePositions[p.id],ids=[...new Set(['site-visuals',...p.ids,...(p.category?['view-pages-news-index']:[]),...(p.ids.includes(productDoc)?['data-productCatalogues']:[]),...(p.id==='inspiration'?['data-storeCases','custom-cases']:[]),...(definition?.sections||[]).flatMap(s=>Array.isArray(s.image)?[s.image[0]]:[])])]
  const rows=(await query(`SELECT d.id,v.body FROM cms.Documents d JOIN cms.Versions v ON v.id=d.publishedId WHERE d.id IN (${ids.map((_,i)=>'@context'+i).join(',')})`,Object.fromEntries(ids.map((id,i)=>['context'+i,id])))).recordset
  const bodies=Object.fromEntries(rows.map(d=>[d.id,JSON.parse(d.body)])),heroImage=firstImage(positionImage(definition?.hero,bodies))
  const result={heroImage,blockImages:Object.fromEntries((definition?.sections||[]).map(s=>[p.id+':'+s.name,firstImage(positionImage(s.image,bodies))])),sections:definition?.sections||[]}
- if(p.brand)result.catalogueCovers=(bodies['data-productCatalogues']?.PRODUCT_CATALOGUES||[])
-  .filter(i=>['sakura-kitchen-2026','kitchenware-2026'].includes(i.id))
-  .map(i=>({title:i.id==='kitchenware-2026'?'櫻花整廚廚房配備型錄':i.title,image:i.cover}))
+ if(p.ids.includes(productDoc)){
+  result.catalogueCovers=catalogueCards(bodies['data-productCatalogues']?.PRODUCT_CATALOGUES).map(i=>({title:i.title,image:i.cover}))
+  const products=await query(`SELECT d.id,v.body FROM cms.Documents d JOIN cms.Versions v ON v.id=d.publishedId WHERE d.id IN ('catalog-sakura','catalog-svago','catalog-teka')`)
+  result.productExamples={}
+  for(const row of products.recordset){
+   const key=row.id.slice(8)
+   const live=await alignSource(row.id,JSON.parse(row.body))
+   const example=live.items.find(item=>item.enabled!==false)
+   if(example)result.productExamples[key]='/products/'+key+'/item/'+encodeURIComponent(example.id)
+  }
+ }
  if(p.id==='service'||p.id==='visuals')result.serviceVideoCover=bodies['site-visuals']?.serviceVideoCover||'/section-3/service-process/video/service-guide-2027-20261027-poster.webp'
  if(p.id==='home')result.heroTitlePages=(await homeImpactContext()).heroTitlePages
+ if(p.category&&!bodies['view-pages-news-index'])bodies['view-pages-news-index']=await readContent('shared-news-navigation')
  if(p.id==='inspiration'){
+  result.bookingUrl=(await readContent('shared-case-booking')).copy.field1
   const cases=await caseLibrary(),stores=bodies['data-storeCases']?.storeCases||[],custom=bodies['custom-cases']?.items||[]
   const describe=c=>({...c,description:stores.find(i=>i.slug===c.slug)?.article?.[0]?.paragraphs?.[0]||custom.find(i=>i.id===c.slug)?.excerpt||''})
   return{...result,heroImage:bodies['site-visuals']?.images?.asset_7692def0||'/section-3/store-songzhu.jpg',cases:cases.slice(0,3).map(describe),caseLibrary:cases.map(describe),detailCase:cases.find(c=>c.route.startsWith('/design-inspiration/'))}
@@ -189,6 +201,18 @@ export function checkPageBody(p,id,previous,next,schema){
  for(const f of fields){
   const old=valueAt(previous,f.path),value=valueAt(next,f.path)
   if(equal(old,value))continue
+  if(f.schema.sharedCopy&&f.schema.format==='url'&&typeof value==='string'&&!value.trim()){
+   fail(400,f.label+'不可空白。'+(p.brand?'請填寫網址，或按「恢復沿用」使用共用網址。':'請填寫站內路徑或完整網址。'))
+  }
+  if(f.schema.pavilionScope){
+   if(!Array.isArray(value))fail(400,'品牌館清單格式不正確。')
+   if(f.schema.pavilionScope==='builder'){
+    if(!sameContent(pavilionValues(old,'shared'),pavilionValues(value,'shared')))fail(400,'館別與共用資料請到品牌館地址與時間編輯。')
+   }else{
+    const before=new Map(pavilionValues(old,'builder').map(row=>[row.id,row]))
+    if(pavilionValues(value,'builder').some(row=>!sameContent(before.get(row.id)??{id:row.id},row)))fail(400,'建商專區自訂欄位請從建商專區首頁修改。')
+   }
+  }
   if(f.schema.rowFilter){
    const keep=rows=>rows?.filter(row=>valueAt(row,f.schema.rowFilter.path)!==f.schema.rowFilter.value)
    if(!equal(keep(old),keep(value)))fail(400,'其他分類的文章不可從目前頁面修改；請從對應官網分類進入。')
@@ -208,6 +232,14 @@ export function pageEditorInput(id,input){
  if(!input||!['preview','review','save','publish','unpublish'].includes(input.action)||!Array.isArray(input.documents)||input.documents.length!==p.ids.length||new Set(input.documents.map(d=>d?.id)).size!==p.ids.length||input.documents.some(d=>!p.ids.includes(d?.id)||!Number.isSafeInteger(d?.revision)))fail(400,'本頁修改範圍不完整，請重新開啟；目前輸入仍保留。')
  return p
 }
+async function pageImpactContext(p,connection){
+ if(p.id==='home')return homeImpactContext(connection)
+ if(p.id==='inspiration'||p.id===storeCasesPageId){
+  const route=(await caseLibrary(connection)).find(c=>c.route.startsWith('/design-inspiration/'))?.route
+  return p.id==='inspiration'?{caseDetailRoute:route}:{inspirationRoute:route}
+ }
+ return {}
+}
 export async function changePageEditor(id,input,user,connection,brand){
  const p=pageEditorInput(id,input)
  parameters(p,brand)
@@ -221,9 +253,9 @@ export async function changePageEditor(id,input,user,connection,brand){
    try{checkPageBody(p,d.id,d.id.startsWith('catalog-')?await alignSource(d.id,previous,connection):previous,item.body,schema);const body=normalizeVideos(structuredClone(item.body),schema);validate(body,schema);return{id:d.id,revision:d.revision,body,title:resourceGuide(d.id).tabTitle||resourceGuide(d.id).location[0],changes:changedItems(d.publishedBody?JSON.parse(d.publishedBody):null,body,editingSchema(schema,d.id))}}catch(e){throw readableError(e,d.id,editingSchema(schema,d.id),item.body)}
   }))
   const stored=await Promise.all(rows.map(async d=>{let body=JSON.parse(d.body||'{}'),publishedBody=d.publishedBody?JSON.parse(d.publishedBody):null;if(d.id.startsWith('catalog-')){body=await alignSource(d.id,body,connection);if(publishedBody)publishedBody=await alignSource(d.id,publishedBody,connection)}return{id:d.id,schema:editorSchema(d),body,publishedBody}})),blocks=pageBlocks(p,stored)
-  const context=brand?{brandRoute:rows[0].route,brandTitle:rows[0].title}:p.id==='home'?await homeImpactContext(connection):p.id==='inspiration'?{caseDetailRoute:(await caseLibrary(connection)).find(c=>c.route.startsWith('/design-inspiration/'))?.route}:{}
+  const context=brand?{brandRoute:rows[0].route,brandTitle:rows[0].title}:await pageImpactContext(p,connection)
   const review=publishReview(workbenchBlocks(p.id,blocks),stored,Object.fromEntries(documents.map(d=>[d.id,d.body])),context)
   return{documents,review,previewToken:await createDraftPreview(user.id,brand?documents.map(d=>({...d,id:brand})):documents,connection),impacts:review.impacts}
  }
- return changeDocumentGroup(p,input,user,connection,async(d,previous,next,schema,tx)=>checkPageBody(p,d.id,d.id.startsWith('catalog-')?await alignSource(d.id,previous,tx):previous,next,schema),brand)
+ return changeDocumentGroup(p,input,user,connection,(d,previous,next,schema)=>checkPageBody(p,d.id,previous,next,schema),brand,()=>pageImpactContext(p,connection))
 }

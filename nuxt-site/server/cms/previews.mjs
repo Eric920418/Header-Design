@@ -1,6 +1,6 @@
 import {randomUUID,digest,query,transaction,fail} from './database.mjs'
 import {gzipSync,gunzipSync} from 'node:zlib'
-import {contentAliases,publicContent} from '../../shared/cms/public-content.mjs'
+import {contentAliases,publicContent,sharedSources} from '../../shared/cms/public-content.mjs'
 // Temporary snapshots must be shared by all server instances, separate from content versions.
 export async function createDraftPreview(userId,documents,connection){
  const serialized=JSON.stringify(Object.fromEntries(documents.map(d=>[d.id,d.body])))
@@ -20,6 +20,6 @@ export async function createDraftPreview(userId,documents,connection){
 export async function readDraftPreview(token,userId,id){
  const preview=typeof token==='string'&&/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(token)?(await query('SELECT body FROM cms.PreviewSessions WHERE id=@id AND userId=@userId AND expiresAt>SYSUTCDATETIME()',{id:digest(token),userId})).recordset[0]:null
  if(!preview)throw Object.assign(new Error('預覽已過期或無法存取，請回後台重新看效果。'),{statusCode:404,data:{cmsPreviewExpired:true}})
- const body=JSON.parse(gunzipSync(preview.body,{maxOutputLength:2*1024*1024}).toString('utf8'))[contentAliases[id]||id]
+ const body=JSON.parse(gunzipSync(preview.body,{maxOutputLength:2*1024*1024}).toString('utf8'))[sharedSources[id]||contentAliases[id]||id]
  return body?publicContent(id,body):undefined
 }

@@ -1,3 +1,5 @@
+import {pavilionEditor} from './pavilion-sharing.mjs'
+import {copyInfo,productDoc,productFields,commonKey,productPreview} from './shared-copy.mjs'
 import {brandPageFields,defaultPavilionVideoId} from './brand-pages.mjs'
 import {auxiliaryFieldLabel} from './auxiliary-labels.mjs'
 import {headerDocument,headerSeriesFields} from './header-submenus.mjs'
@@ -39,6 +41,7 @@ export const pageEditors=[
  page('inspiration','design','設計靈感',['custom-cases',view('design-inspiration-index'),view('design-inspiration-id-')],{href:'/design-inspiration'}),
  page('knowledge','design','廚房裝修指南',['knowledge-articles',view('knowledge-design-systemcabinet'),view('knowledge-index'),view('knowledge-design-slug-')],{href:'/knowledge'}),
  page('series-catalogue','design','品牌系列型錄',[view('catalogues-kitchenware-catalog')],{href:'/catalogues/kitchenware-catalog'}),
+ page('products-shared','products','廚房產品共用設定',[productDoc],{href:'/products/sakura/all',description:'主視覺、列表、商品內頁與型錄共用欄位',scopes:{[productDoc]:Object.keys(productFields).map(commonKey)},unpublishIds:[]}),
  ...['sakura','svago','teka'].map((brand,i)=>page('products-'+brand,'products',['SAKURA 廚電','SVAGO','TEKA'][i],['catalog-'+brand],{href:'/products/'+brand,extra:['data-productBrands'],unpublishIds:['catalog-'+brand],brand})),
  page('product-catalogue','products','廚房商品型錄',[view('catalogues-catalog')],{href:'/catalogues/catalog',unpublishIds:[view('catalogues-catalog')]}),
  page('service','service','服務流程',[view('service-process')],{href:'/service-process',extra:['site-visuals'],scopes:{'site-visuals':['serviceVideoSrc','serviceVideoCover']}}),
@@ -64,7 +67,10 @@ export const pageEditors=[
  page('privacy','shared','隱私權政策',[view('privacy')],{href:'/privacy'}),
 ].map(p=>{
  const ids=[...new Set([...p.ids,...p.extra||[]])]
- return {...p,ids,...(p.id==='franchise'?{unpublishIds:ids.filter(id=>id!=='news-articles')}:{})}
+ // A page pause must leave cross-page sources available to their other consumers.
+ const shared=['site-visuals','data-brandPavilions','data-kitchenStyles','data-franchise','news-articles','data-productBrands']
+ const own=ids.filter(id=>!shared.includes(id))
+ return {...p,ids,...(!p.unpublishIds&&own.length!==ids.length?{unpublishIds:own}:{})}
 })
 
 export const pageEditor=id=>pageEditors.find(p=>p.id===id)
@@ -281,7 +287,8 @@ export function pageBlocks(p,documents){
   const schema=editingSchema(d.schema,d.id)
   const add=(path,s)=>{
    if(s.hidden||Object.hasOwn(s,'fixed'))return
-   if(d.id==='data-productBrands'&&!path.startsWith('PRODUCT_BRANDS.'+p.brand))return
+   const copy=copyInfo(d.id,path)
+   if(d.id===productDoc && !(p.id==='products-shared' ? copy?.common : p.brand && path.startsWith('PRODUCT_BRANDS.'+p.brand+'.')))return
    if(['builders','pavilions'].includes(p.id)&&d.id==='data-brandPavilions'&&path==='brandPavilions'){
     const fields=s.item.fields
     s={...s,item:{...s.item,fields:{
@@ -290,8 +297,9 @@ export function pageBlocks(p,documents){
      alt:{...fields.alt,label:'品牌館照片辨識名稱',readingGroup:'品牌館照片'},
     }}}
    }
+   if(d.id==='data-brandPavilions'&&path==='brandPavilions')s=pavilionEditor(s,p.id==='builders')
    const previous=fieldGroup(p,d.id,path,s),displaySettings=previous==='顯示與搜尋設定',related=p.id==='knowledge'&&d.id===knowledgeRelatedDocument&&isKnowledgeRelatedField(path)
-   const positionName=p.id==='menu'&&d.id===headerDocument&&headerSeriesFields.includes(path)?'左側主導覽':positionGroup(p.id,d.id,path)||previous
+   const positionName=copy ? (p.id==='series'?'品牌系列內頁':!copy.common&&copy.area==='catalogue'?'商品頁型錄按鈕':copy.section) : p.id==='menu'&&d.id===headerDocument&&headerSeriesFields.includes(path)?'左側主導覽':positionGroup(p.id,d.id,path)||previous
    const systemArticle=p.id==='knowledge'&&isSystemCabinetDocument(d.id)
    const formGroup=displaySettings?undefined:systemArticle?positionName
     :p.id===storeCasesPageId&&d.id===storeDetailsResource?Object.keys(storeCaseSharedSections).find(group=>storeCaseSharedSections[group].paths.includes(path))
@@ -303,11 +311,15 @@ export function pageBlocks(p,documents){
    const id=p.id+':'+name,location=positionField(d.id,path)
    let block=blocks.find(b=>b.id===id)
    if(!block){block={id,name,secondary:name==='顯示與搜尋設定',href:p.id==='home'?resourceGuide(workspaceFor(d.id).id).href:p.href,...(p.id==='inspiration'?inspirationSections[name]:{}),fields:[]};blocks.push(block)}
-   const aliases=[previous,positionName,...(displaySettings&&systemArticle?['文章顯示設定']:[])].filter(alias=>alias!==name&&(!related||alias!=='整頁共用文字')&&(!systemArticle||!['顯示與搜尋設定','整頁共用文字'].includes(alias)))
+   if(copy&&d.id===productDoc){
+    const href=productPreview(p.brand||'sakura',copy)
+    Object.assign(block,{href,previewPage:href,kind:'shared-copy',hint:copy.common?'沿用設定的品牌會同步更新':'可逐欄沿用或自訂',displayName:copy.section})
+   }
+   const aliases=copy?[]:[previous,positionName,...(displaySettings&&systemArticle?['文章顯示設定']:[])].filter(alias=>alias!==name&&(!related||alias!=='整頁共用文字')&&(!systemArticle||!['顯示與搜尋設定','整頁共用文字'].includes(alias)))
    if(aliases.length)block.aliases=[...new Set([...(block.aliases||[]),...aliases.map(alias=>p.id+':'+alias)])]
    if(p.id==='visuals'&&path.startsWith('images.'))block.aliases=[...new Set([...(block.aliases||[]),'visuals:圖片集'])]
    if(p.id==='home'&&d.id==='data-kitchenStyles'&&path==='KITCHEN_STYLES')block.aliases=[...(block.aliases||[]),'home:首頁與選單系列卡片']
-   const cleanLabel=auxiliaryFieldLabel((s.destination||s.imageReading||s.readingGroup||s.linkCaption||builderCommonField(d.id,path)?s.label:location?.label)||(displaySettings?(resourceGuide(d.id)?.tabTitle||resourceGuide(d.id)?.location[0]||p.name)+'的顯示與搜尋設定':(s.label||'內容').replace(/^.*?・/,'')))
+   const cleanLabel=copy?.label||auxiliaryFieldLabel((s.destination||s.imageReading||s.readingGroup||s.linkCaption||builderCommonField(d.id,path)?s.label:location?.label)||(displaySettings?(resourceGuide(d.id)?.tabTitle||resourceGuide(d.id)?.location[0]||p.name)+'的顯示與搜尋設定':(s.label||'內容').replace(/^.*?・/,'')))
    const labels=s=>[s.label||'',s.positionLegacyLabel||'',s.readingGroup?'朗讀 輔助閱讀 螢幕閱讀器':'',s.imageReading?'圖片說明 圖片替代文字':'',...(s.destination?[s.help]:[]),...Object.values(s.fields||{}).flatMap(labels),...(s.item?labels(s.item):[])]
    const newsList=d.id==='news-articles'&&(p.id==='franchise'?{newsOverview:true,rowIds:franchiseNewsIds}:p.category?{rowFilter:{path:'summary.category',value:p.category},newCategory:p.category,...(p.id==='news-latest'?{newsOverview:true}:{})}:{newsOverview:true,newCategory:'latest'})
    block.fields.push({documentId:d.id,path,label:cleanLabel,...(formGroup?{formGroup}:{}),searchTerms:labels(s).join(' '),schema:{...s,label:cleanLabel,...(d.id===builderCatalogueDocument&&path==='copy.previewButtonText'?{placeholder:builderCataloguePreviewPlaceholder(d.body||d.data)}:{}),...(location?{singleLine:location.singleLine}:{}),...(location?.readingGroup?{advanced:true,readingGroup:location.readingGroup,help:location.help}:{}),...newsList}})
@@ -315,8 +327,8 @@ export function pageBlocks(p,documents){
   if(p.scopes?.[d.id]){for(const path of p.scopes[d.id]){const s=path.split('.').reduce((s,key)=>s?.fields?.[key],schema);if(s)add(path,s)}continue}
   for(const[key,s]of Object.entries(schema.fields||{})){
    if(key==='copy')for(const[k,v]of Object.entries(s.fields||{}))add('copy.'+k,v)
-   else if(d.id==='data-productBrands')for(const[k,v]of Object.entries(s.fields?.[p.brand]?.fields||{}))add(key+'.'+p.brand+'.'+k,v)
-   else add(key,s)
+   else if(d.id==='data-productBrands'&&key==='PRODUCT_BRANDS')for(const[k,v]of Object.entries(s.fields?.[p.brand]?.fields||{}))add(key+'.'+p.brand+'.'+k,v)
+   else if(d.id!==productDoc)add(key,s)
   }
  }
  if(p.category&&!blocks.some(b=>b.name==='頁面共用設定'))blocks.push({id:p.id+':頁面共用設定',name:'頁面共用設定',href:p.href,aliases:[p.id+':文章旁的分類選單'],fields:[]})
@@ -326,7 +338,7 @@ export function pageBlocks(p,documents){
 }
 export function pageSummary(p,rows,documents=[]){
  const summaries=rows.filter(w=>w.ids.some(id=>p.ids.includes(id)))
- const primary=rows.find(w=>w.id===p.ids[0]),title=p.id==='home'||p.id==='builder-series'||p.id===storeCasesPageId?p.name:primary?.pageTitle||p.name
+ const primary=rows.find(w=>w.id===p.ids[0]),title=p.id==='products-shared'||p.id==='home'||p.id==='builder-series'||p.id===storeCasesPageId?p.name:primary?.pageTitle||p.name
  const blocks=pageBlocks(p,documents)
  if(p.id==='home')for(const b of blocks){if(!b.secondary)b.name=rows.find(w=>w.ids.includes(b.fields[0].documentId))?.pageTitle||b.name}
  const bodies=Object.fromEntries(documents.map(d=>[d.id,d.body||d.data]))

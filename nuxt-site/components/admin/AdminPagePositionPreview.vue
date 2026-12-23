@@ -639,7 +639,7 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
    </template>
    <template v-else>
     <header v-if="scene.fixedAction" class="cms-scene-heading">
-     <h3>{{ scene.fixedAction==='廚房商品型錄下載'?'廚房商品型錄':'延伸閱讀' }}</h3>
+     <h3>{{ scene.catalogueTitle||'延伸閱讀' }}</h3>
      <div class="cms-scene-buttons"><span :class="{'is-focused':scene.destination&&highlighted(scene.destination.path)||highlighted('copy.moreDestination')}">{{ scene.fixedAction }}<ArrowRight :size="13" /></span></div>
     </header>
     <header v-else-if="seriesHeading" class="cms-scene-series-heading" :class="{'cms-scene-services-heading':block?.id==='home:廚房產品'}">

@@ -2,6 +2,9 @@ IF OBJECT_ID('cms.Documents') IS NULL CREATE TABLE cms.Documents (
  id nvarchar(160) PRIMARY KEY,title nvarchar(255) NOT NULL,category nvarchar(80) NOT NULL,route nvarchar(500) NOT NULL,
  schemaJson nvarchar(max) NOT NULL CHECK(ISJSON(schemaJson)=1),seedHash varchar(64) NULL,
  draftId uniqueidentifier NULL,publishedId uniqueidentifier NULL,revision int NOT NULL DEFAULT 1, updatedAt datetime2 NOT NULL DEFAULT SYSUTCDATETIME());
+-- A paused page can still supply its last public navigation or booking URL.
+IF COL_LENGTH('cms.Documents','sharedVersionId') IS NULL
+ ALTER TABLE cms.Documents ADD sharedVersionId uniqueidentifier NULL;
 IF OBJECT_ID('cms.Versions') IS NULL CREATE TABLE cms.Versions (
  id uniqueidentifier PRIMARY KEY,documentId nvarchar(160) NOT NULL REFERENCES cms.Documents(id),body nvarchar(max) NOT NULL CHECK(ISJSON(body)=1), actor uniqueidentifier NULL,createdAt datetime2 NOT NULL DEFAULT SYSUTCDATETIME());
 IF OBJECT_ID('cms.Users') IS NULL CREATE TABLE cms.Users (

@@ -21,7 +21,9 @@ const brandCards=computed(()=>builderBrandCards(builderData).map((card:{id:strin
 const brandHeadings=computed(()=>builderBrandHeadings(cmsCopy.copy))
 const brandFirst=computed(()=>builderBrandTitleParts(brandHeadings.value.brandEnglishTitleFirst))
 const brandSecond=computed(()=>builderBrandTitleParts(brandHeadings.value.brandEnglishTitleSecond,true))
-const { brandPavilions } = await useCmsResource('data-brandPavilions', { brandPavilions: cmsSeed_brandPavilions })
+import {builderPavilion} from '~/shared/cms/pavilion-sharing.mjs'
+const pavilionSource = await useCmsResource('data-brandPavilions', { brandPavilions: cmsSeed_brandPavilions })
+const brandPavilions = pavilionSource.brandPavilions.map(item => builderPavilion(item) as typeof item)
 const heroContactLabel = cmsCopy.copy.text5 === '專人聯繫' ? '立即預約' : cmsCopy.copy.text5
 
 

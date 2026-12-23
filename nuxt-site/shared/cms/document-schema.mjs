@@ -1,3 +1,4 @@
+import {sharedCopySchema} from './shared-copy.mjs'
 import {brandPageSchema} from './brand-pages.mjs'
 import {builderCommonSchema} from './builder-common.mjs'
 import {builderBrandsSchema} from './builder-brands.mjs'
@@ -38,5 +39,6 @@ export function documentSchema(id, schema) {
   for (const extend of [brandPageSchema,builderCommonSchema,builderBrandsSchema,homeHeroSchema, homeGallerySchema, builderSeriesSchema, kitchenSeriesHeroSchema, customCasesSchema, homeHeadingSchema, pageDestinationSchema, breadcrumbSchema, builderStrengthsSchema, builderHomeOneSchema, builderAppointmentSchema, builderCatalogueSchema, productCatalogueSchema, serviceHeadingSchema, franchisePartnersSchema, franchiseAdvantagesSchema, franchiseInvitationSchema, franchiseMarketingSchema, franchiseSupportSchema, franchiseFaqSchema, franchiseNewsSchema]) {
     schema = extend(id, schema)
   }
+  schema = sharedCopySchema(id, schema)
   return articleUrlSchema(id,headerSubmenuSchema(id,articleTablesSchema(id,systemCabinetSectionsSchema(id,newsOverviewSchema(id,knowledgeRelatedSchema(id,knowledgeListSchema(id,schema)))))))
 }

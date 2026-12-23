@@ -1,3 +1,4 @@
+import {copyInfo,copyValue,productDoc,productFields} from './shared-copy.mjs'
 import {knowledgeRelatedDocument,knowledgeRelatedHeading} from './knowledge-related.mjs'
 import {effectiveBuilderBrandsBody} from './builder-brands.mjs'
 // Presentation only: never write a destination or its fallback into stored content.
@@ -75,7 +76,7 @@ export function linkSetting(id,path){
  // Sitemap rows are stored as [text, URL], so only the URL cell is a destination.
  if(id==='view-components-SiteFooter'&&/^sitemapGroups\.\d+\.links\.\d+\.1$/.test(path))return defs['sitemapGroups.*.links.*.1']
  if(defs[key])return defs[key]
- if(id==='data-productBrands'&&/^PRODUCT_BRANDS\.(sakura|svago|teka)\.catalogueDestination$/.test(key))return link('商品列表與內頁的型錄共用連結','near-suction-catalogue-title','',{button:'廚房商品型錄下載',fallback:'/catalogues/catalog',shared:true})
+ if(id===productDoc&&copyInfo(id,key)?.url)return link(productFields.catalogueDestination.label,'near-suction-catalogue-title','',{button:'廚房商品型錄下載',fallback:'/catalogues/catalog',shared:true})
  if(/(?:^|\.)(?:pdfUrl|brochureUrl)$/.test(key))return link('型錄預覽與下載 PDF 檔案','','',{file:true})
 }
 export function fixedDestinationName(schema,value){
@@ -133,6 +134,13 @@ export function focusedLinkSetting(block,bodies,selected,path='',documentId=''){
  const body=effectiveBuilderBrandsBody(targetDocument,bodies[targetDocument]),editedCaption=targetDocument!==root.documentId?at(bodies[root.documentId],path):''
  const raw=at(body,targetPath),prefix=targetPath.match(/^[^.]+\.\d+/)?.[0],item=prefix?at(body,prefix):undefined
  let effective=raw||setting.fallback||'',state=raw?'目前設定':'沿用官網原本連結',note=setting.note||''
+ if(targetDocument===productDoc&&copyInfo(productDoc,targetPath)?.url){
+  const info=copyInfo(productDoc,targetPath)
+  const row=body?.PRODUCT_BRANDS?.[info.row]
+  effective=copyValue(body,info,row)
+  setting={...setting,button:copyValue(body,{...productFields.catalogueButton,key:'catalogueButton'},row)}
+  state=info.common?'廚房產品共用設定':raw?'品牌自訂':'沿用廚房產品共用設定'
+ }
  if(setting.automatic==='series-catalogue')effective||='/catalogues/kitchenware-catalog?series='+item?.slug
  if(setting.automatic==='brand')effective||=at(body,targetPath.replace(/\.route$/,'.alt'))?'/products/'+String(at(body,targetPath.replace(/\.route$/,'.alt'))).toLowerCase():''
  if(setting.automatic==='style')effective||='/design-inspiration?style='+encodeURIComponent(at(body,targetPath.replace(/\.route$/,'.zh'))||'')
@@ -167,7 +175,7 @@ export function linkSettingLocation(target,block,bodies,base='/'){
  if(target.documentId==='data-kitchenSeries'&&target.item?.slug)path='/home-style/'+encodeURIComponent(target.item.slug)
  if(target.documentId==='news-articles'&&target.item?.slug)path='/news/'+target.item.summary.category+'/'+encodeURIComponent(target.item.slug)
  if(target.documentId==='knowledge-articles'&&target.item?.slug)path='/knowledge/design/'+encodeURIComponent(target.item.slug)
- if(target.documentId==='data-productBrands')path='/products/'+target.path.split('.')[1]+'/all'
+ if(target.documentId==='data-productBrands')path='/products/'+(target.path.split('.')[1]||'sakura')+'/all'
  if(['view-components-SiteHeader','view-components-SiteFooter'].includes(target.documentId))path='/'
  if(target.documentId==='view-pages-knowledge-design-systemcabinet'||target.documentId==='data-kitchenSystemCabinet')path='/knowledge/design/systemcabinet'
  const anchor=target.anchor||block?.anchor

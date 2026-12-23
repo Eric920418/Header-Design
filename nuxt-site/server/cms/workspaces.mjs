@@ -1,9 +1,12 @@
+import {pavilionImpact,pavilionDoc} from '../../shared/cms/pavilion-sharing.mjs'
+import {copyChange,copyScope} from '../../shared/cms/shared-copy.mjs'
+import {fieldImpacts} from '../../shared/cms/impact-targets.mjs'
 import {projectPublication,savedPublication,withdrawalColumn} from './publication.mjs'
 import {pageBlocks} from '../../shared/cms/page-editors.mjs'
 import {workspaceNames} from '../../shared/cms/navigation.mjs'
 import { documentSchema } from '../../shared/cms/document-schema.mjs'
 import {query,transaction,fail} from './database.mjs'
-import {alignSource,getDocument,changeDocument,validate,normalizeVideos,readableError} from './content.mjs'
+import {sourceItems,alignCatalogue,getDocument,changeDocument,validate,normalizeVideos,readableError} from './content.mjs'
 import {editingSchema,resourceGuide} from '../../shared/cms/presentation.mjs'
 import {workspaceFor,workspaces,firstImage,changedItems} from '../../shared/cms/workflow.mjs'
 import {createDraftPreview} from './previews.mjs'
@@ -30,7 +33,7 @@ export async function changeWorkspace(key,input,user,connection){
  const w=workspaceInput(key,input)
  return changeDocumentGroup(w,input,user,connection)
 }
-export async function changeDocumentGroup(w,input,user,connection,checkScope,brand){
+export async function changeDocumentGroup(w,input,user,connection,checkScope,brand,impactContext){
  const {action}=input,review=action==='review',publishing=review||action==='publish'
  if((publishing||action==='unpublish')&&user.role!=='admin')fail(403,'只有管理員可以更新官網或暫停顯示')
  if(input.selected!==undefined&&!Array.isArray(input.selected))fail(400,'請重新確認發布項目。')
@@ -47,8 +50,10 @@ export async function changeDocumentGroup(w,input,user,connection,checkScope,bra
    try{
     const versions=(await query('SELECT id,body FROM cms.Versions WHERE id=@draft OR id=@published',{draft:d.draftId,published:d.publishedId},tx)).recordset
     const read=id=>JSON.parse(versions.find(v=>v.id===id)?.body||'null')
-    const original=read(d.draftId)??{},publishedBody=read(d.publishedId)
-    const previous=d.id.startsWith('catalog-')?await alignSource(d.id,original,tx):original
+    // Compare both versions with the same live catalogue. A source update isn't a CMS edit.
+    const live=d.id.startsWith('catalog-')?await sourceItems(d.id,tx):null
+    const versionBody=id=>live?alignCatalogue(live,read(id)):read(id)
+    const previous=versionBody(d.draftId)??{},publishedBody=versionBody(d.publishedId)
     const changed=!sameContent(previous,item.body)
     if(checkScope&&changed)await checkScope(d,previous,item.body,validationSchema,tx)
     const body=changed?normalizeVideos(structuredClone(item.body),validationSchema):previous
@@ -64,12 +69,12 @@ export async function changeDocumentGroup(w,input,user,connection,checkScope,bra
   if(current&&selected.size)fail(400,'本次輸入與已儲存草稿請分開發布。')
   const plans=[],result=[],changes=[]
   for(const {d,previous,body,publishedBody,validationSchema,schema,changed} of documents){
-   const id=d.id,title=resourceGuide(id).tabTitle||resourceGuide(id).title
+   const id=d.id,title=id==='data-productBrands'?w.name||'廚房產品':resourceGuide(id).tabTitle||resourceGuide(id).title
    try{
     let target=publishedBody
     if(publishing&&changed){
      target=brand&&!publishedBody?body:projectPublication(publishedBody,previous,body)
-     if(review)changes.push(...contentChanges(publishedBody,target,schema).map(c=>({...c,documentId:id,location:title})))
+     if(review)changes.push(...contentChanges(publishedBody,target,schema).map(c=>({...c,...copyChange(id,c.path,publishedBody,target),documentId:id,location:title})))
     }else if(publishing&&!current&&d.draftId&&(publishedBody||!w.unpublishIds||w.unpublishIds.includes(id))&&!sameContent(publishedBody,body)){
      const fields=checkScope?pageBlocks(w,[{id,schema:validationSchema}]).flatMap(b=>b.fields):undefined
      const plan=savedPublication({id,revision:d.revision,publishedBody,body,schema,title},fields,selected)
@@ -78,12 +83,37 @@ export async function changeDocumentGroup(w,input,user,connection,checkScope,bra
     }
     const publish=publishing&&!sameContent(target,publishedBody)
     if(publish&&checkScope&&publishedBody)await checkScope(d,publishedBody,target,validationSchema,tx)
-    plans.push({d,body,changed,publish,target,schema,title})
+    plans.push({d,body,changed,publish,target,schema,title,publishedBody})
    }catch(e){throw readableError(e,id,schema,body)}
   }
-  if(review)return {current:changes,options,selectSaved:!current}
-  if(action==='publish'&&!current&&(!selected.size||options.filter(o=>selected.has(o.key)).length!==selected.size))fail(400,'請勾選本次要發布的草稿項目，或重新載入後再試。')
+  const reviewing=review&&input.publicationPreview===true
+  if(review&&!reviewing)return {current:changes,options,selectSaved:!current}
+  if((action==='publish'||reviewing)&&!current&&(!selected.size||options.filter(o=>selected.has(o.key)).length!==selected.size))fail(400,'請勾選本次要發布的草稿項目，或重新載入後再試。')
 
+  if(reviewing){
+   const projected=plans.filter(p=>p.publish)
+   const supportDestination=plans.find(p=>p.d.id==='view-pages-franchising-intro')?.target?.copy?.supportDestination
+   const article=plans.find(p=>p.d.id==='news-articles')?.target?.items?.find(row=>row.enabled&&row.summary.category===w.category)
+   const newsDetailRoute=article?'/news/'+w.category+'/'+encodeURIComponent(article.slug):undefined
+   const context={...await impactContext?.(),supportDestination,newsDetailRoute,...(brand?{brandRoute:plans[0].d.route,brandTitle:plans[0].d.title}:{})}
+   const summary=projected.flatMap(({d,target,publishedBody,schema})=>{
+    const id=d.id
+    return contentChanges(publishedBody,target,schema).map(change=>{
+     const {path}=change, [key,index]=path.split('.')
+     const row=(change.kind==='remove'?publishedBody:target)?.[key]?.[index]
+     const scope={documentId:id,path,slug:row?.slug,category:row?.summary?.category,rowId:row?.id}
+     const copy=copyScope(id,path,target)
+     const impact=copy||(id===pavilionDoc&&pavilionImpact(path,target))||{targets:fieldImpacts(scope,context,publishedBody,target)}
+     if(id==='data-franchise'&&path==='FRANCHISE_FORM_URL'&&supportDestination){
+      impact.retained=['總部支援']
+      impact.unchanged=[{label:'總部支援',href:'/franchising/intro#franchise-support-action'}]
+     }
+     return {...scope,label:copyChange(id,path,publishedBody,target).label||change.label,...impact}
+    })
+   })
+   const previewToken=projected.length?await createDraftPreview(user.id,projected.map(p=>({id:brand??p.d.id,body:p.target})),tx):null
+   return {summary,previewToken}
+  }
   for(const {d,body,changed,publish,target,schema,title} of plans){
    const id=d.id
    try{

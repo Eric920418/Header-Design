@@ -5,12 +5,14 @@ import { PRODUCT_CATALOGUES as cmsSeed_PRODUCT_CATALOGUES } from '~/data/product
 import { PRODUCT_BRANDS as cmsSeed_PRODUCT_BRANDS } from '~/data/productBrands'
 import type { ProductBrand, ProductDetail } from '~/types/products'
 const { PRODUCT_CATALOGUES } = await useCmsResource('data-productCatalogues', { PRODUCT_CATALOGUES: cmsSeed_PRODUCT_CATALOGUES })
-const { PRODUCT_BRANDS } = await useCmsResource('data-productBrands', { PRODUCT_BRANDS: cmsSeed_PRODUCT_BRANDS })
+import { productFields, resolvedCopy, catalogueCards } from '~/shared/cms/shared-copy.mjs'
+const brandContent = await useCmsResource('data-productBrands', { PRODUCT_BRANDS: cmsSeed_PRODUCT_BRANDS })
 
 
 const { brand, identifier } = defineProps<{ brand: ProductBrand; identifier: string }>()
-const info = PRODUCT_BRANDS[brand]
-const catalogueDestination = info.catalogueDestination || '/catalogues/catalog'
+const info = brandContent.PRODUCT_BRANDS[brand]
+const copy = resolvedCopy(productFields, brandContent, info)
+const catalogueDestination = copy.catalogueDestination
 const route = useRoute()
 const { data: product, error, status, refresh } = await useFetch<ProductDetail>(`/api/products/${brand}/items/${encodeURIComponent(identifier)}`, {query:useRoute().query.cmsPreview?{cmsPreview:useRoute().query.cmsPreview,...(useRoute().query.cmsDraft?{cmsDraft:useRoute().query.cmsDraft}:{})}:{}})
 if (import.meta.server && error.value) setResponseStatus(error.value.statusCode ?? 500)
@@ -19,15 +21,13 @@ const listPath = computed(() => {
   return product.value?.categories.some(category => category.id === id) ? `/products/${brand}/category/${id}` : `/products/${brand}/all`
 })
 const returnQuery = computed(() => Object.fromEntries(['q','page'].flatMap(key => typeof route.query[key] === 'string' ? [[key,route.query[key]]] : [])))
-const breadcrumbs = computed(() => [{ label: '首頁', to: '/' }, { label: info.label, to: `/products/${brand}` },
+const breadcrumbs = computed(() => [{ label: copy.homeLabel, to: '/' }, { label: info.label, to: `/products/${brand}` },
   ...(product.value?.categories.map(category => ({ label: category.title, to: category.route })) ?? []), { label: '產品介紹' }])
 const activeImageIndex = ref(0)
 const specificationsDialog = ref<HTMLDialogElement | null>(null)
 const [relatedViewport, relatedApi] = emblaCarouselVue({ loop: true, align: 'start' })
 const reducedMotion = useReducedMotion()
-const catalogueHighlights = PRODUCT_CATALOGUES
-  .filter(item => ['sakura-kitchen-2026', 'kitchenware-2026'].includes(item.id))
-  .map(item => item.id === 'kitchenware-2026' ? { ...item, title: '櫻花整廚廚房配備型錄' } : item)
+const catalogueHighlights = catalogueCards(PRODUCT_CATALOGUES)
 
 const activeImage = computed(() => product.value?.gallery[activeImageIndex.value] ?? product.value?.image)
 const relatedProducts = computed(() => product.value?.related ?? [])
@@ -124,7 +124,7 @@ useSeoMeta({
           <p class="product-model">{{ product.model }}</p>
 
           <div class="product-features">
-            <h3><InternalHeadingText text="產品特色" /></h3>
+            <h3 id="product-features-title"><InternalHeadingText :text="copy.featuresTitle" /></h3>
             <p v-if="!product.features.length">此產品尚未提供特色說明。</p>
             <ul>
               <li v-for="feature in product.features" :key="feature">{{ feature }}</li>
@@ -140,10 +140,10 @@ useSeoMeta({
           </div>
 
           <div class="product-actions" aria-labelledby="product-attachments-title">
-            <h3 id="product-attachments-title"><InternalHeadingText text="產品資料" /></h3>
+            <h3 id="product-attachments-title"><InternalHeadingText :text="copy.attachmentsTitle" /></h3>
             <p v-if="!product.attachments.length" class="mb-4">此產品尚未提供附件。</p>
             <button type="button" class="product-action-button product-action-button--primary" @click="openSpecifications">
-              <span>詳細規格</span>
+              <span>{{ copy.specsLabel }}</span>
               <span class="site-cta-icon product-action-button__icon"><ArrowRight aria-hidden="true" /></span>
             </button>
             <a
@@ -172,9 +172,9 @@ useSeoMeta({
               <InternalProductCategoryImage :src="image" :alt="`${product.model} 縮圖 ${index + 1}`" />
             </button>
           </div>
-          <NuxtLink :to="{ path: listPath, query: returnQuery }" class="mt-8 inline-flex items-center gap-2 rounded-full border border-[#caa05c] px-6 py-3">
+          <NuxtLink id="product-back-link" :to="{ path: listPath, query: returnQuery }" class="mt-8 inline-flex items-center gap-2 rounded-full border border-[#caa05c] px-6 py-3">
             <ArrowLeft class="h-4 w-4" aria-hidden="true" />
-            <span>返回商品列表</span>
+            <span>{{ copy.backLabel }}</span>
           </NuxtLink>
         </div>
       </div>
@@ -222,14 +222,14 @@ useSeoMeta({
         <div v-reveal="{ anim: 'opalMoveRight' }" class="product-catalogue__copy">
           <InternalSectionPill>{{ info.name }} Product Catalogue</InternalSectionPill>
           <h2 id="product-catalogue-title">
-            <span class="product-catalogue__chinese"><InternalHeadingText text="廚房商品型錄" /></span>
-            <span><InternalHeadingText text="Kitchen " /><em><InternalHeadingText text="Product" /><br><InternalHeadingText text="Catalogues" /></em></span>
+            <span class="product-catalogue__chinese"><InternalHeadingText :text="copy.catalogueTitle" /></span>
+            <span><InternalHeadingText :text="copy.catalogueEnglish + ' '" /><em><InternalHeadingText :text="copy.catalogueAccent" /><br><InternalHeadingText :text="copy.catalogueLast" /></em></span>
           </h2>
-          <NuxtLink :to="catalogueDestination" class="site-content-cta product-catalogue__cta" aria-label="前往廚房商品型錄與產品保養">
-            <span>廚房商品型錄下載</span>
+          <NuxtLink :to="catalogueDestination" class="site-content-cta product-catalogue__cta" :aria-label="copy.catalogueButton">
+            <span>{{ copy.catalogueButton }}</span>
             <span class="site-cta-icon"><ArrowRight aria-hidden="true" /></span>
           </NuxtLink>
-          <p>集中查看五大商品型錄與產品保養重點。</p>
+          <p v-if="copy.catalogueDescription">{{ copy.catalogueDescription }}</p>
         </div>
 
         <div class="product-catalogue__cards">
@@ -237,14 +237,14 @@ useSeoMeta({
             v-for="(catalogue, index) in catalogueHighlights"
             :key="catalogue.id"
             :to="catalogueDestination"
-            :aria-label="`前往廚房商品型錄：${catalogue.title}`"
+            :aria-label="`前往${copy.catalogueTitle}：${catalogue.title}`"
             v-reveal="{ anim: 'opalMoveUp', delay: 100 + index * 100 }"
             class="product-catalogue-card"
           >
             <div class="product-catalogue-card__cover">
               <InternalProductCategoryImage :src="catalogue.cover" :alt="`${catalogue.title}封面預覽`" />
             </div>
-            <span>Catalogue Preview</span>
+            <span>{{ copy.previewLabel }}</span>
             <h3><InternalHeadingText :text="catalogue.title" /></h3>
           </NuxtLink>
         </div>
@@ -262,13 +262,13 @@ useSeoMeta({
         <div class="product-specifications-dialog__heading">
           <div>
             <span>{{ product.model }}</span>
-            <h2 id="product-specifications-title"><InternalHeadingText text="詳細規格" /></h2>
+            <h2 id="product-specifications-title"><InternalHeadingText :text="copy.specsLabel" /></h2>
           </div>
-          <button type="button" aria-label="關閉詳細規格" autofocus @click="closeSpecifications">
+          <button type="button" :aria-label="'關閉' + copy.specsLabel" autofocus @click="closeSpecifications">
             <X aria-hidden="true" />
           </button>
         </div>
-        <div class="product-specifications-dialog__table" role="region" aria-label="產品詳細規格，可上下捲動查看">
+        <div class="product-specifications-dialog__table" role="region" :aria-label="copy.specsLabel + '，可上下捲動查看'">
           <p v-if="!product.properties.length" class="p-6">此產品尚未提供詳細規格。</p>
           <dl class="product-specifications-list">
             <template v-for="(property, index) in product.properties" :key="`${property.label}-${index}`">

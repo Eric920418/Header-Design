@@ -1,3 +1,5 @@
+import {pavilionValues} from './pavilion-sharing.mjs'
+import {copyChange} from './shared-copy.mjs'
 import {withBrandDefaults} from './brand-pages.mjs'
 import {effectiveBuilderCommonBody} from './builder-common.mjs'
 import {systemCabinetDocument,effectiveSystemCabinetBody} from './system-cabinet-sections.mjs'
@@ -36,7 +38,7 @@ export function sameContent(a,b){
 }
 export function hasPageChanges(blocks,published,draft){
  return blocks.some(b=>b.fields.some(f=>{
-  const values=body=>{const value=pageFieldValue(body,f);return (f.schema.rowFilter||f.schema.rowIds)&&Array.isArray(value)?value.filter(i=>inRowScope(f.schema,i)):value}
+  const values=body=>{const value=pageFieldValue(body,f);if(f.schema.pavilionScope)return pavilionValues(value,f.schema.pavilionScope);return (f.schema.rowFilter||f.schema.rowIds)&&Array.isArray(value)?value.filter(i=>inRowScope(f.schema,i)):value}
   return !sameContent(values(published),values(draft))
  }))
 }
@@ -125,6 +127,7 @@ export function pageChanges(blocks,documents,previous,next,context={}){
    change.before=display(pageFieldValue(previous,field))
    change.after=display(pageFieldValue(next,field))
   }
+  Object.assign(change,copyChange(d.id,change.path,previous[d.id],next[d.id]))
   return {...change,label:headingFieldLabel(change.label),keyParts,stable,...scope,blockId:block?.id,location:block?.name||(owner?owner.page.name+' › '+owner.block.name:'其他已儲存內容'),impacts:fieldImpacts({...scope,path:change.path},context,previous[d.id],next[d.id])}
  }))
 }
