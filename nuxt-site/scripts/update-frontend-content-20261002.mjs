@@ -28,7 +28,10 @@ try {
   const docs=await Promise.all(ids.map(async id=>{
     const doc=await getDocument(id)
     assert.equal(doc.draftId,doc.publishedId,`${id} 有未發布草稿，停止以免覆蓋`)
-    const body=await readContent(id)
+    // This import checks the stored URL before replacing it. The public view resolves the retired PDF.
+    const body=id==='data-productCatalogues'
+      ? JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@version AND documentId=@id',{version:doc.publishedId,id})).recordset[0].body)
+      : await readContent(id)
     return {doc,body,previous:JSON.stringify(body)}
   }))
   const [styles,promise,catalogues,series]=docs

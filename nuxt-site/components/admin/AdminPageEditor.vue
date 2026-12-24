@@ -475,6 +475,7 @@ const choices=computed(()=>docs.value.flatMap(d=>{
  return(items||[]).filter((i:any)=>i.enabled!==false&&(!pageData.value?.category||i.summary?.category===pageData.value.category)).map((i:any)=>({label:i.summary?.title||i.title||i.name||i.slug,path:seriesLocation(itemWebsitePath(d.id,i)||'')}))
 }))
 const locationHref=computed(()=>{
+ if(focusedDocument.value===productDoc&&positionBlock.value?.fieldLocation)return positionBlock.value.fieldLocation.href
  const sample=pageData.value?.positionPresentation?.productExamples
  const brand=props.id.slice(9)
  const copy=active.value?.fields?.find((f:any)=>f.documentId===productDoc && f.schema.sharedCopy && f.path===focusedField.value) || active.value?.fields?.find((f:any)=>f.documentId===productDoc&&f.schema.sharedCopy)

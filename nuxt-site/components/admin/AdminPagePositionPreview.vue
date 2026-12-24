@@ -18,7 +18,7 @@ import {aboutBreadcrumb,activityBreadcrumb,builderCatalogueBreadcrumb,franchiseD
 import {fixedDestinationName} from '~/shared/cms/link-settings.mjs'
 import {builderSeriesHeading} from '~/shared/cms/builder-common.mjs'
 import {builderCatalogueDocument,builderCatalogueNoticeFields,builderCatalogueNotice,builderCataloguePreviewText} from '~/shared/cms/builder-catalogue.mjs'
-import {cataloguePreviewHref,productCatalogueDocument,productCatalogueText,productCatalogueTitle,seriesCatalogueDocument} from '~/shared/cms/product-catalogue.mjs'
+import {cataloguePreviewHref,productCatalogueDocument,productCataloguePdfUrl,productCatalogueText,productCatalogueTitle,seriesCatalogueDocument} from '~/shared/cms/product-catalogue.mjs'
 import {pagePositionContent,newsBreadcrumbPosition} from '~/shared/cms/workbench.mjs'
 import {linkSetting} from '~/shared/cms/link-settings.mjs'
 import {valueAt} from '~/shared/cms/page-editors.mjs'
@@ -501,7 +501,7 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
     <article v-for="(item,index) in catalogueCards" :key="item.value.id">
      <div class="cms-builder-catalogue-cover">
       <AdminThumbnail :src="item.image" :alt="item.title+'封面'" :class="{'is-focused':highlighted(catalogueItemPath(item.value.id)+'.cover')}" />
-      <a v-if="item.value.pdfUrl" :href="cataloguePreviewHref(item.value.pdfUrl)" target="_blank" rel="noopener noreferrer" class="cms-button" :class="{'is-focused':index===0&&highlighted('copy.text3')||highlighted(catalogueItemPath(item.value.id)+'.pdfUrl')}">{{ cataloguePageCopy.text3 }} <ArrowUpRight :size="14" aria-hidden="true" /></a>
+      <a v-if="item.value.pdfUrl" :href="cataloguePreviewHref(productCataloguePdfUrl(item.value))" target="_blank" rel="noopener noreferrer" class="cms-button" :class="{'is-focused':index===0&&highlighted('copy.text3')||highlighted(catalogueItemPath(item.value.id)+'.pdfUrl')}">{{ cataloguePageCopy.text3 }} <ArrowUpRight :size="14" aria-hidden="true" /></a>
      </div>
      <div class="cms-builder-catalogue-title">
       <h3 :class="{'is-focused':highlighted(catalogueItemPath(item.value.id)+'.title')&&(!isProductCatalogue||item.value.id!=='kitchenware-2026')||item.value.id==='kitchenware-2026'&&highlighted('copy.kitchenwareTitle')}">{{ item.title }}</h3>
@@ -639,7 +639,9 @@ const tableValueFocus=(row:number,index:number)=>highlighted('systemCabinetMater
    </template>
    <template v-else>
     <header v-if="scene.fixedAction" class="cms-scene-heading">
+     <small v-if="scene.catalogue">{{ scene.catalogue.catalogueLabel }}</small>
      <h3>{{ scene.catalogueTitle||'延伸閱讀' }}</h3>
+     <strong v-if="scene.catalogue">{{ scene.catalogue.catalogueFirst }}<br>{{ scene.catalogue.catalogueLast }}</strong>
      <div class="cms-scene-buttons"><span :class="{'is-focused':scene.destination&&highlighted(scene.destination.path)||highlighted('copy.moreDestination')}">{{ scene.fixedAction }}<ArrowRight :size="13" /></span></div>
     </header>
     <header v-else-if="seriesHeading" class="cms-scene-series-heading" :class="{'cms-scene-services-heading':block?.id==='home:廚房產品'}">

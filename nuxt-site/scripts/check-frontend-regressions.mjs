@@ -563,8 +563,8 @@ for(const [index,[model,route]] of Object.entries(expectedCleverRoutes).entries(
 }
 console.log('PASS Clever推薦五筆詳細頁API與整卡SSR連結')
 const productBrandHeadingSource=headingMarkup(await readFile(new URL('../components/internal/ProductBrandPage.vue',import.meta.url),'utf8'))
-assert(productBrandHeadingSource.includes('class="sakura-product-story__eyebrow">Kitchen Appliances</InternalSectionPill>')&&productBrandHeadingSource.includes('class="sakura-product-story__chinese-title">廚房產品</span>'),'三品牌需統一英文眉標及中文主標')
-assert(productBrandHeadingSource.includes('Enjoy <span>Kitchen<br>Living</span> With<br>{{ info.name }}')&&!productBrandHeadingSource.includes('Elevate Your'),'三品牌採Enjoy Kitchen／Living With／動態品牌三行，僅Kitchen Living金色且With大寫')
+assert(productBrandHeadingSource.includes('class="sakura-product-story__eyebrow">Kitchen Appliances</InternalSectionPill>')&&productBrandHeadingSource.includes('class="sakura-product-story__chinese-title">{{ copy.storyChineseTitle }}</span>'),'保留英文眉標並讀取中文主標題')
+assert(/{{ copy.storyEnglishFirst }}<br>\s*{{ copy.storyEnglishSecond }}<br>\s*{{ copy.storyEnglishThird }}/.test(productBrandHeadingSource),'三品牌依序顯示可編輯的三段英文主標題')
 assert(/\.sakura-product-story h2 \{[^}]*font-size: 50px;[^}]*text-transform: none;/.test(productBrandHeadingSource)&&/\.sakura-product-story__chinese-title \{[^}]*font-size: 40px;[^}]*font-weight: 600;/.test(productBrandHeadingSource)&&productBrandHeadingSource.includes('.sakura-product-story__copy { min-width: 0; padding-right: 0; }'),'品牌標題桌機50／40px600及With大小寫保留，手機內容取消右側避讓')
 console.log('PASS 廚電品牌介紹中英文案與動態品牌保留')
 const relatedBrandFontSource=headingMarkup(await readFile(new URL('../components/internal/ProductDetailPage.vue',import.meta.url),'utf8'))
@@ -576,7 +576,10 @@ const productListHeadingSource=headingMarkup(await readFile(new URL('../componen
 assert(productListHeadingSource.includes('<em>{{ copy.listEnglish }}</em>')&&productListHeadingSource.includes("brand === 'sakura' && category === 6 && !heading.endsWith('系列') ? '系列' : ''"),'三品牌全部商品列表統一Smart Kitchen Living，原中文分類／系列副標保留')
 assert(/\.near-suction-products h2 em \{[^}]*text-transform: none;/.test(productListHeadingSource)&&productListHeadingSource.includes('v-if="!category" class="product-search"'),'保留標題大小寫及原分類頁無搜尋')
 console.log('PASS SAKURA除油煙機列表標題')
-assert(productListHeadingSource.includes('class="near-suction-catalogue__chinese">{{ copy.catalogueTitle }}</span>')&&productListHeadingSource.includes(`<span>{{ copy.catalogueEnglish + ' ' }}<em>{{ copy.catalogueAccent }}<br>{{ copy.catalogueLast }}</em></span>`),'型錄介紹需新增中文及複數Catalogues並依來源分行')
+for(const [source,prefix] of [[productListHeadingSource,'near-suction'],[relatedBrandFontSource,'product']]){
+ assert(source.includes('id="product-catalogue-heading"')&&source.includes('<InternalSectionPill>{{ copy.catalogueLabel }}</InternalSectionPill>'),'列表與商品內頁預覽從型錄英文標籤開始')
+ assert(source.includes('class="'+prefix+'-catalogue__chinese">{{ copy.catalogueTitle }}</span>')&&source.includes('<span>{{ copy.catalogueFirst }}<br>{{ copy.catalogueLast }}</span>'),'型錄中文主標題及兩段英文使用同一組設定')
+}
 assert(/\.near-suction-catalogue__copy h2 span \{[^}]*font-size: 50px;/.test(productListHeadingSource)&&/\.near-suction-catalogue__copy h2 \.near-suction-catalogue__chinese \{[^}]*font-size: 40px;[^}]*font-weight: 600;/.test(productListHeadingSource)&&productListHeadingSource.includes("const catalogueDestination = copy.catalogueDestination")&&productListHeadingSource.includes(':to="catalogueDestination" class="site-content-cta near-suction-catalogue__cta"'),'型錄介紹50／40px600及原CTA入口需保留')
 console.log('PASS 廚電列表型錄介绍雙語標題')
 const guideHeadingSource=await readFile(new URL('../pages/knowledge/index.vue',import.meta.url),'utf8')

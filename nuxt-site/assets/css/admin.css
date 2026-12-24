@@ -522,10 +522,9 @@
 /* Keep short copy compact; longer copy grows without changing its input type or line breaks. */
 @supports (field-sizing:content){.cms .cms-field textarea {field-sizing:content;min-height:44px;max-height:240px;resize:vertical;overflow:auto;}}
 .cms .cms-field {display:grid;gap:6px;margin:0;min-width:0;}
-.cms .cms-field label {display:grid;gap:4px;font-size:13px;font-weight:500;}
+.cms .cms-field label {display:grid;gap:4px;}
 .cms .cms-field .cms-checkbox {display:flex;align-items:center;gap:9px;min-height:44px;}
 .cms .cms-field input[type=checkbox] {width:18px;height:18px;}
-.cms .cms-field>strong {font-size:13px;font-weight:500;}
 .cms .cms-field-thumbnail {max-height:160px;max-width:100%;width:auto;object-fit:contain;justify-self:start;}
 .cms .cms-field .cms-button {justify-self:start;}
 .cms .cms-secondary {padding:12px 14px;}
@@ -641,6 +640,11 @@
 .cms .cms-page-editor .cms-edit-form {gap:14px;align-items:start;}
 .cms .cms-page-editor .cms-fields {border:0;margin:0;padding:0;align-items:start;}
 .cms .cms-page-editor .cms-fields>legend {font-size:15px;font-weight:600;margin:12px 0 8px;}
+/* A multi-part field uses a legend for its label. Keep section headings separate. */
+.cms .cms-field label,
+.cms label.cms-field,
+.cms .cms-field>strong,
+.cms .cms-field-node>.cms-fields>legend {font-size:13px;font-weight:500;}
 .cms .cms-items {min-width:0;display:grid;gap:10px;}
 .cms .cms-items-tools,.cms .cms-item-editor-heading {display:flex;align-items:center;gap:10px;min-width:0;}
 .cms .cms-items-tools>strong {flex:1;font-size:15px;}

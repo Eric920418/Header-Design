@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { commonKey, copyInfo, copyValue, isCustom, productDoc, productNames } from '~/shared/cms/shared-copy.mjs'
+import { commonKey, copyInfo, inheritedCopy, isCustom, productDoc, productNames } from '~/shared/cms/shared-copy.mjs'
 import { pageEditorLink } from '~/shared/cms/page-editors.mjs'
 const props = defineProps<{ documentId:string, path:string, modelValue?:string, schema:any }>()
 const emit = defineEmits<{ 'update:modelValue':[value?:string] }>()
@@ -9,7 +9,11 @@ const id = useId()
 const pavilion=computed(()=>props.schema.pavilionSource)
 const spec = computed<any>(()=>pavilion.value?{label:props.schema.label,common:false,image:props.schema.format==='media'}:copyInfo(props.documentId,props.path))
 const source = computed(()=>pavilion.value?'品牌館共用設定':props.documentId===productDoc?'廚房產品共用設定':'品牌系列共用設定')
-const inherited = computed(()=>pavilion.value?bodies.value[props.documentId]?.brandPavilions?.[Number(props.path.split('.')[1])]?.[pavilion.value]:copyValue(bodies.value[props.documentId], spec.value, undefined))
+const inherited = computed(()=>{
+ const body=bodies.value[props.documentId]
+ if(pavilion.value)return body?.brandPavilions?.[Number(props.path.split('.')[1])]?.[pavilion.value]
+ return inheritedCopy(body,spec.value,body?.PRODUCT_BRANDS?.[spec.value.row])
+})
 const picker=ref(false)
 const editing = ref(false)
 watch(()=>props.path,()=>{editing.value=false;picker.value=false})
@@ -41,6 +45,12 @@ function focusSource(){
    <span>{{ documentId===productDoc?'三個廚電品牌預設沿用此欄位。':'所有系列預設沿用此欄位。' }}</span>
    <span v-if="exceptions.length">保留自訂值的有{{ exceptions.join('、') }}。</span>
   </p>
+  <p v-else-if="spec.key==='catalogueLabel'" class="cms-field-help" :id="id+'-hint'">
+   {{ locked?'沿用品牌名稱加上「Product Catalogue」。':'已個別自訂。' }}顯示在本品牌商品列表與內頁的型錄標題上方。
+  </p>
+  <p v-else-if="spec.brandSource" class="cms-field-help" :id="id+'-hint'">
+   {{ locked?'沿用下方的品牌名稱。':'已個別自訂。' }}修改第三段只影響本品牌介紹標題。
+  </p>
   <p v-else class="cms-field-help" :id="id+'-hint'">
    {{ locked?'沿用'+source:'已個別自訂，後續共用更新會保留此值。' }}
    <NuxtLink v-if="pavilion" :to="pageEditorLink('pavilions',route.query,'pavilions:品牌館地址與時間')">前往共用設定</NuxtLink>
@@ -63,7 +73,6 @@ function focusSource(){
 </template>
 <style scoped>
 .shared-field { display:grid; gap:6px; margin-block:8px 16px; overflow-wrap:anywhere }
-.shared-field label { font-weight:600 }
 .shared-field a { text-decoration:underline }
 .shared-field :read-only:is(input,textarea) { background:#f6f5f2; color:#57544d }
 .shared-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap }

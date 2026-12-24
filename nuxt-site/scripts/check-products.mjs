@@ -82,8 +82,9 @@ for (const [brand,total] of Object.entries(totals)) {
   assert.equal((await get(`/api/products/${brand}/items?q=${encodeURIComponent("' OR 1=1 --")}`)).total,0)
   const html = await get(`/products/${brand}`)
   const brandHeading=html.match(/<h2\b[^>]*id="sakura-product-story-title"[\s\S]*?<\/h2>/)?.[0]||''
-  assert.equal(brandHeading.replaceAll(/<br\b[^>]*>/g,' ').replaceAll(/<[^>]*>/g,'').replaceAll(/\s+/g,' ').trim(),`廚房產品 Enjoy Kitchen Living With ${brand.toUpperCase()}`)
-  assert(/Enjoy <span[^>]*>Kitchen<br\b[^>]*>Living<\/span> With<br\b[^>]*>/.test(brandHeading),'保留Kitchen Living金色、With黑色大寫及三行結構')
+  const lines=brandHeading.split(/<br\b[^>]*>/).map(line=>line.match(/content-heading-text--english[^>]*>([^<]*)</)?.[1])
+  assert.match(brandHeading,/content-heading-text--chinese[^>]*>廚房產品</)
+  assert.deepEqual(lines,['Enjoy Kitchen','Living With',brand.toUpperCase()],'三行英文皆沿用官網英文標題樣式')
   assert(!html.includes('分類快照'))
   console.log(`PASS ${brand}: ${total} 項，${first.pages} 頁，${categories.allCategories.length} 分類，搜尋／SSR／參數驗證`)
 }

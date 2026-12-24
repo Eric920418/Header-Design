@@ -1,7 +1,7 @@
 import { query, transaction, fail, passwordHash, checkPassword, digest, randomUUID, audit, throttle } from '../../cms/database.mjs'
 import { documentSchema } from '../../../shared/cms/document-schema.mjs'
 import { withdrawalColumn } from '../../cms/publication.mjs'
-import { changeDocument, alignSource } from '../../cms/content.mjs'
+import { changeDocument, alignSource, parseVersionBody } from '../../cms/content.mjs'
 import { caseLibrary } from '../../cms/case-library.mjs'
 import { cmsHandler, cmsUser, cmsWrite, sameOrigin, cmsSession } from '../../utils/cms'
 import {workspaceSummaries,changeWorkspace} from '../../cms/workspaces.mjs'
@@ -45,7 +45,7 @@ export default defineEventHandler(event=>cmsHandler(event,async()=>{
    if(!d)fail(404,'找不到內容')
    const v=(await query('SELECT body FROM cms.Versions WHERE id=@id',{id:d.draftId})).recordset[0]
    const versions=(await query('SELECT v.id,v.createdAt,u.name AS actor FROM cms.Versions v LEFT JOIN cms.Users u ON u.id=v.actor WHERE documentId=@id ORDER BY createdAt DESC',{id:d.id})).recordset
-   const body=v?JSON.parse(v.body):{}
+   const body=v?parseVersionBody(d.id,v.body):{}
    return{...d,schema:documentSchema(d.id,JSON.parse(d.schemaJson)),body:d.id.startsWith('catalog-')?await alignSource(d.id,body):body,versions}
   }
   if(path[1]&&method==='POST')return changeDocument(path[1],await readBody(event),user)

@@ -1,5 +1,5 @@
 import {pavilionEditor} from './pavilion-sharing.mjs'
-import {copyInfo,productDoc,productFields,commonKey,productPreview} from './shared-copy.mjs'
+import {copyInfo,productDoc,productSharedPaths,productPreview} from './shared-copy.mjs'
 import {brandPageFields,defaultPavilionVideoId} from './brand-pages.mjs'
 import {auxiliaryFieldLabel} from './auxiliary-labels.mjs'
 import {headerDocument,headerSeriesFields} from './header-submenus.mjs'
@@ -41,7 +41,7 @@ export const pageEditors=[
  page('inspiration','design','設計靈感',['custom-cases',view('design-inspiration-index'),view('design-inspiration-id-')],{href:'/design-inspiration'}),
  page('knowledge','design','廚房裝修指南',['knowledge-articles',view('knowledge-design-systemcabinet'),view('knowledge-index'),view('knowledge-design-slug-')],{href:'/knowledge'}),
  page('series-catalogue','design','品牌系列型錄',[view('catalogues-kitchenware-catalog')],{href:'/catalogues/kitchenware-catalog'}),
- page('products-shared','products','廚房產品共用設定',[productDoc],{href:'/products/sakura/all',description:'主視覺、列表、商品內頁與型錄共用欄位',scopes:{[productDoc]:Object.keys(productFields).map(commonKey)},unpublishIds:[]}),
+ page('products-shared','products','廚房產品共用設定',[productDoc],{href:'/products/sakura/all',description:'主視覺、品牌介紹、列表、商品內頁與型錄共用欄位',scopes:{[productDoc]:productSharedPaths},unpublishIds:[]}),
  ...['sakura','svago','teka'].map((brand,i)=>page('products-'+brand,'products',['SAKURA 廚電','SVAGO','TEKA'][i],['catalog-'+brand],{href:'/products/'+brand,extra:['data-productBrands'],unpublishIds:['catalog-'+brand],brand})),
  page('product-catalogue','products','廚房商品型錄',[view('catalogues-catalog')],{href:'/catalogues/catalog',unpublishIds:[view('catalogues-catalog')]}),
  page('service','service','服務流程',[view('service-process')],{href:'/service-process',extra:['site-visuals'],scopes:{'site-visuals':['serviceVideoSrc','serviceVideoCover']}}),
@@ -327,7 +327,10 @@ export function pageBlocks(p,documents){
   if(p.scopes?.[d.id]){for(const path of p.scopes[d.id]){const s=path.split('.').reduce((s,key)=>s?.fields?.[key],schema);if(s)add(path,s)}continue}
   for(const[key,s]of Object.entries(schema.fields||{})){
    if(key==='copy')for(const[k,v]of Object.entries(s.fields||{}))add('copy.'+k,v)
-   else if(d.id==='data-productBrands'&&key==='PRODUCT_BRANDS')for(const[k,v]of Object.entries(s.fields?.[p.brand]?.fields||{}))add(key+'.'+p.brand+'.'+k,v)
+   else if(d.id===productDoc&&key==='PRODUCT_BRANDS'){
+    const {description,image,name,label,...headings}=s.fields?.[p.brand]?.fields||{}
+    for(const[k,v]of Object.entries({...headings,description,image,name,label}))if(v)add(key+'.'+p.brand+'.'+k,v)
+   }
    else if(d.id!==productDoc)add(key,s)
   }
  }

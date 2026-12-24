@@ -41,7 +41,7 @@ export const PRODUCT_CATALOGUES: ProductCatalogue[] = [
     title: '五金收納／水槽／龍頭／把手型錄',
     description: '2026',
     cover: '/section-2/catalogues/catalog/covers/kitchenware-2026.jpg',
-    pdfUrl: 'https://www.sakura-kitchenlife.com.tw/uploads/files/shares/Catalogue/2026_kitchenware_DM_0730.pdf',
+    pdfUrl: '/section-2/catalogues/catalog/files/kitchenware-2026-20260930.pdf',
   },
   {
     id: 'sakura-stone-2024',

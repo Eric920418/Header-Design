@@ -10,7 +10,7 @@ import {editingSchema} from '../shared/cms/presentation.mjs'
 import {publicContent} from '../shared/cms/public-content.mjs'
 import {checkPageBody} from '../server/cms/page-editors.mjs'
 import {savedPublication,projectPublication} from '../server/cms/publication.mjs'
-import {alignCatalogue,validate} from '../server/cms/content.mjs'
+import {alignCatalogue,parseVersionBody,validate} from '../server/cms/content.mjs'
 
 function fixture(id){
  const {data,schema:raw}=seed.find(d=>d.id===id)
@@ -35,10 +35,74 @@ assert.equal(alignCatalogue(source,null),null)
 assert.deepEqual(projectPublication(aligned,aligned,aligned),aligned)
 assert.equal(old.items[0].id,'shine')
 
+const story=fixture(productDoc)
+const storyBlock=key=>pageBlocks(pageEditor('products-'+key),seed).find(b=>b.name==='品牌介紹')
+const sharedStory=['storyChineseTitle','storyEnglishFirst','storyEnglishSecond']
+assert.deepEqual(storyBlock('shared').fields.map(f=>f.path),sharedStory.map(k=>'shared_'+k))
+for(const brand of ['sakura','svago','teka']){
+ const block=storyBlock(brand)
+ assert.equal(block.previewPage,'/products/'+brand+'#sakura-product-story-title')
+ assert.deepEqual(block.fields.map(f=>f.path.split('.').at(-1)),[...sharedStory,'storyEnglishThird','description','image','name','label'])
+ const row=story.draft.PRODUCT_BRANDS[brand]
+ const read=()=>resolvedCopy(productFields,story.draft,row)
+ assert.deepEqual([...sharedStory,'storyEnglishThird'].map(key=>read()[key]),['廚房產品','Enjoy Kitchen','Living With',brand.toUpperCase()])
+ row.storyEnglishThird='Other line'
+ story.check('products-'+brand)
+ assert.equal(read().storyEnglishThird,'Other line')
+ assert.deepEqual(copyScope(productDoc,'PRODUCT_BRANDS.'+brand+'.storyEnglishThird',story.draft).targets.map(t=>t.href),[block.previewPage])
+ assert.throws(()=>story.check('products-shared'))
+ delete row.storyEnglishThird
+ assert.equal(read().storyEnglishThird,row.name)
+}
+story.draft.shared_storyEnglishFirst='Enjoy Cooking'
+story.check('products-shared')
+story.draft.PRODUCT_BRANDS.svago.storyEnglishFirst='Custom'
+const scope=copyScope(productDoc,'shared_storyEnglishFirst',story.draft,{teka:'/products/teka/example'})
+assert.deepEqual(scope.targets.map(t=>t.href),['/products/sakura#sakura-product-story-title','/products/teka#sakura-product-story-title'])
+assert.deepEqual(scope.retained,['SVAGO'])
+assert.equal(resolvedCopy(productFields,story.draft,story.draft.PRODUCT_BRANDS.svago).storyEnglishFirst,'Custom')
+delete story.draft.PRODUCT_BRANDS.svago.storyEnglishFirst
+assert.equal(resolvedCopy(productFields,story.draft,story.draft.PRODUCT_BRANDS.svago).storyEnglishFirst,'Enjoy Cooking')
+assert.deepEqual(story.draft.PRODUCT_BRANDS,story.data.PRODUCT_BRANDS)
+console.log('PASS 廚電品牌介紹欄位順序、品牌名稱沿用、標題分行、自訂還原及發布位置')
+
 const products=fixture(productDoc)
 const defaults=resolvedCopy(productFields,{},undefined)
-assert.deepEqual([defaults.catalogueTitle,defaults.catalogueEnglish,defaults.catalogueAccent,defaults.catalogueLast,defaults.listEnglish,defaults.catalogueDestination],
- ['廚房商品型錄','Kitchen','Product','Catalogues','Smart Kitchen Living','/catalogues/catalog'])
+assert.deepEqual([defaults.catalogueTitle,defaults.catalogueFirst,defaults.catalogueLast,defaults.listEnglish,defaults.catalogueDestination],
+ ['廚房商品型錄','Kitchen Product','Catalogues','Smart Kitchen Living','/catalogues/catalog'])
+const legacy=structuredClone(products.data)
+legacy.shared_catalogueEnglish='Home'
+legacy.shared_catalogueAccent='Appliance'
+legacy.shared_catalogueLast='Booklets'
+Object.assign(legacy.PRODUCT_BRANDS.sakura,{catalogueEnglish:'Smart',catalogueDestination:'/existing'})
+Object.assign(legacy.PRODUCT_BRANDS.svago,{catalogueAccent:'Design',catalogueLast:'Collection'})
+const original=JSON.stringify(legacy)
+const converted=parseVersionBody(productDoc,original)
+assert.deepEqual(publicContent(productDoc,legacy),converted)
+assert.equal(JSON.stringify(legacy),original)
+assert.deepEqual(parseVersionBody(productDoc,JSON.stringify(converted)),converted)
+assert.deepEqual(parseVersionBody(productDoc,'null'),null)
+assert.equal(converted.PRODUCT_BRANDS.sakura.catalogueDestination,'/existing')
+const prodSchema=documentSchema(productDoc,seed.find(s=>s.id===productDoc).schema)
+validate(converted,prodSchema)
+const lines={sakura:['Smart Appliance','Booklets'],svago:['Home Design','Collection'],teka:['Home Appliance','Booklets']}
+for(const [brand,expected] of Object.entries(lines)){
+ const row=converted.PRODUCT_BRANDS[brand],copy=resolvedCopy(productFields,converted,row)
+ assert.deepEqual([copy.catalogueFirst,copy.catalogueLast],expected)
+ assert.equal(copy.catalogueLabel,brand.toUpperCase()+' Product Catalogue')
+ assert.equal(copy.previewLabel,'Catalogue Preview')
+ const next=structuredClone(converted)
+ next.PRODUCT_BRANDS[brand].catalogueLabel='Brand Book'
+ checkPageBody(pageEditor('products-'+brand),productDoc,converted,next,prodSchema)
+ assert.throws(()=>checkPageBody(pageEditor('products-shared'),productDoc,converted,next,prodSchema))
+ const path='PRODUCT_BRANDS.'+brand+'.catalogueLabel',root='/products/'+brand
+ assert.deepEqual(copyScope(productDoc,path,next,{[brand]:root+'/item/1'}).targets.map(t=>t.href),
+   [root+'/all#product-catalogue-heading',root+'/item/1#product-catalogue-heading'])
+}
+assert.deepEqual(copyScope(productDoc,'shared_catalogueFirst',converted).retained,['SAKURA 廚電','SVAGO'])
+delete converted.PRODUCT_BRANDS.sakura.catalogueFirst
+assert.equal(resolvedCopy(productFields,converted,converted.PRODUCT_BRANDS.sakura).catalogueFirst,'Home Appliance')
+console.log('PASS 型錄兩段標題、舊版片段與連結、品牌標籤、沿用及列表與內頁定位')
 const {draft:p}=products
 const sakura=p.PRODUCT_BRANDS.sakura
 sakura.catalogueDestination=defaults.catalogueDestination

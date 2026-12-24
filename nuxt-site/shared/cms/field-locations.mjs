@@ -40,7 +40,7 @@ export function fieldLocationPresentation(id,path){
  const normalized=path.replace(/\.\d+(?=\.|$)/g,'.*')
  const brand=/^PRODUCT_BRANDS\.(sakura|svago|teka)\.(label|image|name|description)$/.exec(path)
  if(id==='data-productBrands'&&brand){
-  const labels={label:['位置導覽文字','品牌頁、商品列表與商品內頁上方的位置導覽名稱。'],image:['品牌介紹圖片','品牌首頁介紹段落旁的品牌圖片。'],name:['品牌名稱','品牌首頁介紹標題與商品列表標題中的品牌名稱。'],description:['品牌介紹文字','品牌首頁介紹段落，也用於該品牌頁與商品列表的搜尋引擎摘要。']}
+  const labels={label:['位置導覽文字','品牌頁、商品列表與商品內頁上方的位置導覽名稱。'],image:['品牌介紹圖片','品牌首頁介紹段落旁的品牌圖片。'],name:['品牌名稱','用於商品分類卡片與列表標題。品牌介紹的英文第三段未自訂時也沿用這個名稱。'],description:['品牌介紹文字','品牌首頁介紹段落，也用於該品牌頁與商品列表的搜尋引擎摘要。']}
   const [label,help]=labels[brand[2]]
   return{label:brand[1].toUpperCase()+' '+label,help,...(['label','name'].includes(brand[2])?{singleLine:true}:{})}
  }
@@ -54,7 +54,13 @@ export function fieldLocationTarget(id,path,bodies={}){
   if(path.startsWith('copy.storeSecond'))return{href:'/about/advantage#brand-store-second'}
  }
  const brand=/^PRODUCT_BRANDS\.(sakura|svago|teka)\.(label|image|name|description)$/.exec(path)
- if(id==='data-productBrands'&&brand)return{href:'/products/'+brand[1]+'#'+({label:'product-brand-breadcrumb',image:'product-brand-image',name:'sakura-product-story-title',description:'product-brand-description'}[brand[2]]),label:fieldLocationPresentation(id,path)?.label||'品牌介紹',note:brand[2]==='label'?'同一名稱也用於商品列表與商品內頁的位置導覽。':''}
+ if(id==='data-productBrands'&&brand){
+  const [,key,field]=brand
+  const separateName=field==='name'&&bodies[id]?.PRODUCT_BRANDS?.[key]?.storyEnglishThird?.trim()
+  const anchor={label:'product-brand-breadcrumb',image:'product-brand-image',name:separateName?'sakura-product-list-title':'sakura-product-story-title',description:'product-brand-description'}[field]
+  const note=separateName?'英文第三段已自訂，這裡預覽分類卡片上的品牌名稱。':field==='label'?'同一名稱也用於商品列表與商品內頁的位置導覽。':''
+  return{href:'/products/'+key+'#'+anchor,label:fieldLocationPresentation(id,path)?.label||'品牌介紹',note}
+ }
  if(id==='data-kitchenSystemCabinet'&&/^systemCabinetSelectionSteps\.\d+\.bullets(?:\.|$)/.test(path)){const index=Number(path.split('.')[1]);if(bodies[id]?.systemCabinetSelectionSteps?.[index]?.title?.startsWith('STEP6'))return{href:'/knowledge/design/systemcabinet#system-cabinet-steps',label:'第六步的條列說明',note:'這份舊版條列內容目前未顯示於官網；第六步使用「挑選步驟與推薦連結」中的文字、設計風格與廚房系列設定。'}}
  if(id==='data-kitchenSystemCabinet'&&path.startsWith('systemCabinetMaterials'))return{href:'/knowledge/design/systemcabinet#system-cabinet-materials',label:'板材比較表'}
  if(id==='view-pages-franchising-download'&&/^brochurePages\.\d+\.(label|image)$/.test(path))return{href:'/franchising/download#franchise-catalogue-preview',label:fieldLocationPresentation(id,path)?.label,note:path.endsWith('.label')?'這是後台清單的辨識名稱；官網只顯示圖片與頁碼。':''}

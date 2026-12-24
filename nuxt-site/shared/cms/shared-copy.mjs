@@ -1,24 +1,30 @@
 import {pavilionSchema} from './pavilion-sharing.mjs'
+import {headingLabels} from './heading-labels.mjs'
 // Optional scalar fields keep source selection and value in a single publication change.
 // Absence means inherit. Empty text is meaningful for optional descriptions only.
 export const productDoc = 'data-productBrands'
 export const seriesDoc = 'data-kitchenSeries'
 export const productNames = { sakura:'SAKURA 廚電', svago:'SVAGO', teka:'TEKA' }
 const field = (section, label, fallback, area, anchor) => ({section,label,fallback,area,anchor})
-const catalogue = (label, value) => field('商品型錄', label, value, 'catalogue', 'near-suction-catalogue-title')
+const catalogue = (label, value) => field('商品型錄', label, value, 'catalogue', 'product-catalogue-heading')
 const list = (label, value) => field('商品列表', label, value, 'list', 'near-suction-products-title')
 const detail = (label, value, anchor) => field('商品內頁', label, value, 'detail', anchor)
+const story = (label, value) => field('品牌介紹', label, value, 'story', 'sakura-product-story-title')
 export const productFields = {
-  catalogueTitle: catalogue('型錄中文標題','廚房商品型錄'),
-  catalogueEnglish: catalogue('型錄英文標題（第一段）','Kitchen'),
-  catalogueAccent: catalogue('型錄英文標題（第二段）','Product'),
-  catalogueLast: catalogue('型錄英文標題（第三段）','Catalogues'),
+  catalogueLabel: {...catalogue(headingLabels.englishLabel,'Product Catalogue'),brandSource:'name',suffix:' Product Catalogue'},
+  catalogueTitle: catalogue(headingLabels.chineseTitle,'廚房商品型錄'),
+  catalogueFirst: catalogue(headingLabels.englishTitleFirst,'Kitchen Product'),
+  catalogueLast: catalogue(headingLabels.englishTitleSecond,'Catalogues'),
   catalogueButton: catalogue('型錄按鈕文字','廚房商品型錄下載'),
   catalogueDestination: {...catalogue('型錄按鈕與卡片連結','/catalogues/catalog'), url:true},
   catalogueDescription: {...catalogue('型錄說明文字','集中查看五大商品型錄與產品保養重點。'),blank:true},
   previewLabel: catalogue('型錄卡片英文標籤','Catalogue Preview'),
   heroTitle: field('主視覺與麵包屑','品牌首頁與列表主視覺標題','Kitchen Appliances','hero','sakura-product-title'),
   homeLabel: field('主視覺與麵包屑','麵包屑首頁文字','首頁','breadcrumb','product-brand-breadcrumb'),
+  storyChineseTitle: story(headingLabels.chineseTitle,'廚房產品'),
+  storyEnglishFirst: story(headingLabels.englishTitleFirst,'Enjoy Kitchen'),
+  storyEnglishSecond: story(headingLabels.englishTitleSecond,'Living With'),
+  storyEnglishThird: {...story('區塊英文主標題（第三段）',''),brandSource:'name'},
   listEnglish: list('列表英文主標題','Smart Kitchen Living'),
   searchLabel: list('搜尋欄名稱','搜尋產品名稱／型號'),
   searchHint: list('搜尋輸入提示','輸入產品名稱或型號'),
@@ -40,13 +46,33 @@ export const seriesFields = {
   moreCasesLabel: field('風格廚房實例','無案例時的按鈕文字','探索設計靈感','cases','cases-heading'),
 }
 export const commonKey = key => 'shared_' + key
+// The old first line was two independently inherited fragments. Resolve each
+// against the same version before joining, including partial brand overrides.
+export function withCatalogueLines(body) {
+  if(!body?.PRODUCT_BRANDS)return body
+  const left=body.shared_catalogueEnglish??'Kitchen'
+  const right=body.shared_catalogueAccent??'Product'
+  const {shared_catalogueEnglish,shared_catalogueAccent,...result}=body
+  if(shared_catalogueEnglish!==undefined||shared_catalogueAccent!==undefined){
+    result.shared_catalogueFirst??=left+' '+right
+  }
+  result.PRODUCT_BRANDS=Object.fromEntries(Object.entries(body.PRODUCT_BRANDS).map(([key,row])=>{
+    const {catalogueEnglish,catalogueAccent,...brand}=row
+    if(catalogueEnglish!==undefined||catalogueAccent!==undefined){
+      brand.catalogueFirst??=(catalogueEnglish??left)+' '+(catalogueAccent??right)
+    }
+    return [key,brand]
+  }))
+  return result
+}
+export const productSharedPaths = Object.keys(productFields).filter(key=>!productFields[key].brandSource).map(commonKey)
 export const copyFieldsFor = id => id === productDoc ? productFields : id === seriesDoc ? seriesFields : undefined
 export function copyInfo(id,path) {
   const fields=copyFieldsFor(id)
   if(!fields || !path) return
   const common=path.startsWith('shared_')
   const key=common ? path.slice(7) : path.split('.').at(-1)
-  if(!Object.hasOwn(fields,key))return
+  if(!Object.hasOwn(fields,key) || (common && fields[key].brandSource))return
   if(!common && path.split('.').length!==3)return
   const row=path.split('.')[1]
   if(!common && (id===productDoc ? !path.startsWith('PRODUCT_BRANDS.') : !path.startsWith('KITCHEN_SERIES_PAGES.')))return
@@ -55,9 +81,13 @@ export function copyInfo(id,path) {
 export function isCustom(info, value) {
   return typeof value==='string' && (info.blank || !!value.trim())
 }
-export function copyValue(body,info,row) {
+export function inheritedCopy(body,info,row) {
+  if(info.brandSource)return row?.[info.brandSource] ? row[info.brandSource]+(info.suffix||'') : info.fallback
   const shared=body?.[commonKey(info.key)]
-  return isCustom(info,row?.[info.key]) ? row[info.key] : isCustom(info,shared) ? shared : info.fallback
+  return isCustom(info,shared) ? shared : info.fallback
+}
+export function copyValue(body,info,row) {
+  return isCustom(info,row?.[info.key]) ? row[info.key] : inheritedCopy(body,info,row)
 }
 export function resolvedCopy(fields,body,row) {
   return Object.fromEntries(Object.entries(fields).map(([key,info])=>[key,copyValue(body,{...info,key},row)]))
@@ -70,10 +100,14 @@ export function sharedCopySchema(id,schema) {
   for(const [key,info] of Object.entries(defs)){
     const spec={type:'string',optional:true,label:info.label,singleLine:!info.blank,sharedCopy:true,
       ...(info.url?{format:'url',destination:true}:info.blank?{}:{format:'nav-label'})}
-    fields[commonKey(key)]=spec
+    if(!info.brandSource)fields[commonKey(key)]=spec
     overrides[key]=spec
   }
-  const extend=s=>({...s,fields:{...s.fields,...overrides}})
+  const extend=s=>{
+    // Older schemas already include the destination before the heading.
+    const original=Object.entries(s.fields).filter(([key])=>!Object.hasOwn(overrides,key))
+    return {...s,fields:{...Object.fromEntries(original),...overrides}}
+  }
   if(id===productDoc){
     const brands=fields.PRODUCT_BRANDS
     if(!brands?.fields)return schema
@@ -92,7 +126,7 @@ function listPreview(root,info) {
 export function productPreview(brand,info,example='') {
   const root='/products/'+brand
   if(info.area==='detail')return example ? example+'#'+info.anchor : root+'/all'
-  return ['hero','breadcrumb'].includes(info.area)?root+'#'+info.anchor:listPreview(root,info)
+  return ['hero','breadcrumb','story'].includes(info.area)?root+'#'+info.anchor:listPreview(root,info)
 }
 export const catalogueCards = items => (items||[]).filter(i=>['sakura-kitchen-2026','kitchenware-2026'].includes(i.id))
   .map(i=>i.id==='kitchenware-2026'?{...i,title:'櫻花整廚廚房配備型錄'}:i)
@@ -114,6 +148,10 @@ export function copyScope(id,path,body,examples={}) {
   }
   if(id===productDoc){
     for(const [key,name] of Object.entries(productNames)){
+      if(spec.area==='story'){
+        add(key,name,body?.PRODUCT_BRANDS?.[key],[[spec.section,productPreview(key,spec)]])
+        continue
+      }
       const root='/products/'+key, detail=examples[key], links=[]
       if(['hero','breadcrumb'].includes(spec.area))links.push(['品牌首頁',root+'#'+spec.anchor])
       const listLabel=spec.area==='catalogue'
@@ -121,7 +159,7 @@ export function copyScope(id,path,body,examples={}) {
         : spec.key.startsWith('search')?'全部商品搜尋欄':spec.key==='noResults'?'無搜尋結果的商品列表':'全部商品、分類及系列列表'
       if(spec.area!=='detail')links.push([listLabel,listPreview(root,spec)])
       if(spec.area==='detail'&&!detail)links.push(['商品內頁',root+'/all'])
-      if(spec.area!=='hero'&&spec.area!=='list'&&detail)links.push(['商品內頁',detail+'#'+(spec.area==='catalogue'?'product-catalogue-title':spec.anchor)])
+      if(spec.area!=='hero'&&spec.area!=='list'&&detail)links.push(['商品內頁',detail+'#'+spec.anchor])
       add(key,name,body?.PRODUCT_BRANDS?.[key],links)
     }
   }else{

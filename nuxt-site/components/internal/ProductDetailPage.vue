@@ -219,11 +219,11 @@ useSeoMeta({
 
     <section class="product-catalogue" aria-labelledby="product-catalogue-title">
       <div class="product-detail-rail internal-rail-safe product-catalogue__grid">
-        <div v-reveal="{ anim: 'opalMoveRight' }" class="product-catalogue__copy">
-          <InternalSectionPill>{{ info.name }} Product Catalogue</InternalSectionPill>
+        <div id="product-catalogue-heading" v-reveal="{ anim: 'opalMoveRight' }" class="product-catalogue__copy">
+          <InternalSectionPill>{{ copy.catalogueLabel }}</InternalSectionPill>
           <h2 id="product-catalogue-title">
             <span class="product-catalogue__chinese"><InternalHeadingText :text="copy.catalogueTitle" /></span>
-            <span><InternalHeadingText :text="copy.catalogueEnglish + ' '" /><em><InternalHeadingText :text="copy.catalogueAccent" /><br><InternalHeadingText :text="copy.catalogueLast" /></em></span>
+            <span><InternalHeadingText :text="copy.catalogueFirst" /><br><InternalHeadingText :text="copy.catalogueLast" /></span>
           </h2>
           <NuxtLink :to="catalogueDestination" class="site-content-cta product-catalogue__cta" :aria-label="copy.catalogueButton">
             <span>{{ copy.catalogueButton }}</span>
@@ -394,7 +394,7 @@ useSeoMeta({
 
 .product-catalogue { padding: 120px 30px 130px; background: #fff; }
 .product-catalogue__grid { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); align-items: center; gap: 70px; }
-.product-catalogue__copy h2 em { color: #caa05c; font-style: normal; }
+.product-catalogue__copy { overflow-wrap: anywhere; }
 .product-catalogue__copy h2 { display: flex; margin: 27px 0 38px; color: #1c1c1d; flex-direction: column; font-weight: 500; }
 .product-catalogue__copy h2 span { font-family: var(--font-display); font-size: 50px; font-weight: 400; line-height: 1.1; }
 .product-catalogue__copy h2 .product-catalogue__chinese { margin-bottom: 8px; color: #caa05c; font-family: var(--font-cjk-serif); font-size: 40px; font-weight: 600; line-height: 1.2; }

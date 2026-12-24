@@ -139,11 +139,11 @@ useSeoMeta({ title: () => `${heading.value}｜${info.name} 廚房產品`, descri
 
     <section class="near-suction-catalogue" aria-labelledby="near-suction-catalogue-title">
       <div class="near-suction-rail internal-rail-safe near-suction-catalogue__grid">
-        <div v-reveal="{ anim: 'opalMoveRight' }" class="near-suction-catalogue__copy">
-          <InternalSectionPill>{{ info.name }} Product Catalogue</InternalSectionPill>
+        <div id="product-catalogue-heading" v-reveal="{ anim: 'opalMoveRight' }" class="near-suction-catalogue__copy">
+          <InternalSectionPill>{{ copy.catalogueLabel }}</InternalSectionPill>
           <h2 id="near-suction-catalogue-title">
             <span class="near-suction-catalogue__chinese"><InternalHeadingText :text="copy.catalogueTitle" /></span>
-            <span><InternalHeadingText :text="copy.catalogueEnglish + ' '" /><em><InternalHeadingText :text="copy.catalogueAccent" /><br><InternalHeadingText :text="copy.catalogueLast" /></em></span>
+            <span><InternalHeadingText :text="copy.catalogueFirst" /><br><InternalHeadingText :text="copy.catalogueLast" /></span>
           </h2>
           <NuxtLink :to="catalogueDestination" class="site-content-cta near-suction-catalogue__cta" :aria-label="copy.catalogueButton">
             <span>{{ copy.catalogueButton }}</span>
@@ -180,7 +180,7 @@ useSeoMeta({ title: () => `${heading.value}｜${info.name} 廚房產品`, descri
 .product-search input { min-width: 0; flex: 1; border: 1px solid #c8c8cc; border-radius: 999px; padding: 12px 22px; background: #fff; }
 .product-search button { border-radius: 999px; padding: 12px 24px; background: #1c1c1d; color: #fff; cursor: pointer; }
 
-.near-suction-catalogue__copy h2 em { color: #caa05c; font-style: normal; }
+.near-suction-catalogue__copy { overflow-wrap: anywhere; }
 .near-suction-page { overflow: clip; color: #59585d; background: #fafafa; }
 .near-suction-rail { width: min(1410px, 100%); margin-inline: auto; box-sizing: border-box; }
 .near-suction-rail.internal-rail-safe { padding-inline: 43px; }

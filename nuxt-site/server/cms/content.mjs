@@ -1,3 +1,4 @@
+import {productDoc,withCatalogueLines} from '../../shared/cms/shared-copy.mjs'
 import {catalogProductFilter} from './catalog-source.mjs'
 import {loadStaticAssetPaths} from '#cms-static-assets'
 import {isDeepStrictEqual} from 'node:util'
@@ -124,6 +125,11 @@ export function alignCatalogue(live,body){
 }
 export async function alignSource(id,body,tx){return alignCatalogue(await sourceItems(id,tx),body)}
 export async function getDocument(id,tx){const d=(await query('SELECT * FROM cms.Documents WHERE id=@id',{id},tx)).recordset[0];if(!d)fail(404,'找不到內容');return d}
+// Normalize both sides of a draft comparison without editing stored versions.
+export function parseVersionBody(id,json){
+ const body=JSON.parse(json)
+ return id===productDoc?withCatalogueLines(body):body
+}
 export async function readContent(id,preview=false){
  const shared=Object.hasOwn(sharedSources,id)
  const source=shared?sharedSources[id]:contentAliases[id]||id
@@ -147,7 +153,7 @@ export async function changeDocument(id,input,user,connection,publication){
  let draft=d.draftId,published=d.publishedId
  if(input.action==='save'||input.action==='restore'){
  let body=input.body
- if(input.action==='restore'){const v=(await query('SELECT body FROM cms.Versions WHERE id=@version AND documentId=@id',{version:input.version,id},tx)).recordset[0];if(!v)fail(404,'版本不存在');body=JSON.parse(v.body)}
+ if(input.action==='restore'){const v=(await query('SELECT body FROM cms.Versions WHERE id=@version AND documentId=@id',{version:input.version,id},tx)).recordset[0];if(!v)fail(404,'版本不存在');body=parseVersionBody(d.id,v.body)}
  await validateEditorialLinks(d.id,body,tx)
  body=normalizeVideos(body,schema);validate(body,schema)
  if(d.id==='data-builders'&&input.action==='save'){
@@ -166,7 +172,7 @@ export async function changeDocument(id,input,user,connection,publication){
  }else if(input.action==='publish'){
  if(!draft)fail(400,'請先儲存草稿')
  // Only the locked group operation can supply a partial version, never the HTTP payload.
- const saved=JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:draft},tx)).recordset[0].body)
+ const saved=parseVersionBody(d.id,(await query('SELECT body FROM cms.Versions WHERE id=@id',{id:draft},tx)).recordset[0].body)
  const body=publication??saved
  await validateEditorialLinks(d.id,body,tx);validate(body,schema)
  if(publication&&published)checkIdentities(JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:published},tx)).recordset[0].body),body,schema)

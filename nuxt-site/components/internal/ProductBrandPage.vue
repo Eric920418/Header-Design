@@ -38,7 +38,10 @@ useSeoMeta({ title: `${info.name} 廚房產品｜櫻花整體廚房`, descriptio
         <div v-reveal="{ anim: 'opalMoveUp' }" class="sakura-product-story__copy">
           <InternalSectionPill class="sakura-product-story__eyebrow">Kitchen Appliances</InternalSectionPill>
           <h2 id="sakura-product-story-title">
-            <span class="sakura-product-story__chinese-title"><InternalHeadingText text="廚房產品" /></span><InternalHeadingText text=" Enjoy " /><span><InternalHeadingText text="Kitchen" /><br><InternalHeadingText text="Living" /></span><InternalHeadingText text=" With" /><br><InternalHeadingText :text="info.name" />
+            <span class="sakura-product-story__chinese-title"><InternalHeadingText :text="copy.storyChineseTitle" /></span>
+            <InternalHeadingText :text="copy.storyEnglishFirst" /><br>
+            <InternalHeadingText :text="copy.storyEnglishSecond" /><br>
+            <InternalHeadingText :text="copy.storyEnglishThird" />
           </h2>
           <p id="product-brand-description">{{ info.description }}</p>
         </div>
@@ -157,6 +160,7 @@ useSeoMeta({ title: `${info.name} 廚房產品｜櫻花整體廚房`, descriptio
 
 .sakura-product-story h2 {
   max-width: 620px;
+  overflow-wrap: anywhere;
   margin: 0 0 25px;
   color: #1c1c1d;
   font-family: var(--font-display);

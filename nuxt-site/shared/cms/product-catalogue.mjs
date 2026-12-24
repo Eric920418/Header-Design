@@ -1,6 +1,13 @@
 export const productCatalogueDocument = 'view-pages-catalogues-catalog'
 export const seriesCatalogueDocument = 'view-pages-catalogues-kitchenware-catalog'
 
+// Resolve only the retired supplier link. Never replace a PDF selected in the CMS.
+export function productCataloguePdfUrl({ id, pdfUrl }) {
+  return id === 'kitchenware-2026' && pdfUrl === 'https://www.sakura-kitchenlife.com.tw/uploads/files/shares/Catalogue/2026_kitchenware_DM_0730.pdf'
+    ? '/section-2/catalogues/catalog/files/kitchenware-2026-20260930.pdf'
+    : pdfUrl
+}
+
 export function cataloguePreviewHref(url) {
   return /^\/media\/[a-f0-9-]{36}$/i.test(url) ? url + '?preview=1' : url
 }

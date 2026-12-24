@@ -15,7 +15,7 @@ import {franchisePartnersDocument,franchisePartnerHeadingFields,franchisePartner
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {runInNewContext} from 'node:vm'
-import {randomUUID} from 'node:crypto'
+import {createHash,randomUUID} from 'node:crypto'
 import ts from 'typescript'
 import {ref,reactive,computed,watch,nextTick,effectScope} from 'vue'
 import {pageEditors,pageBlocks,searchResultLink,activityArticleRedirect,newsArticleRedirect,seriesCardRedirect} from '../shared/cms/page-editors.mjs'
@@ -479,6 +479,26 @@ assert.equal(productCatalogueTitle({id:'kitchenware-2026',title:'推薦卡片名
 assert.deepEqual(changeImpacts([{documentId:productDoc.id,path:'copy.careChineseTitle'}]).map(i=>i.href),[productCare.href])
 assert.equal(cataloguePreviewHref('/media/4c8ad00e-af11-43b1-856c-a49569fe3681'),'/media/4c8ad00e-af11-43b1-856c-a49569fe3681?preview=1')
 assert.equal(cataloguePreviewHref('https://example.test/file.pdf'),'https://example.test/file.pdf')
+{
+ const id='data-productCatalogues',original=structuredClone(seed.find(doc=>doc.id===id).data)
+ const equipment=original.PRODUCT_CATALOGUES.find(item=>item.id==='kitchenware-2026')
+ const retired='https://www.sakura-kitchenlife.com.tw/uploads/files/shares/Catalogue/2026_kitchenware_DM_0730.pdf'
+ equipment.pdfUrl=retired
+ const before=structuredClone(original),current=publicContent(id,original)
+ assert.deepEqual(original,before,'預覽不得修改草稿')
+ const pdfUrl=current.PRODUCT_CATALOGUES.find(item=>item.id===equipment.id).pdfUrl
+ assert.equal(pdfUrl,'/section-2/catalogues/catalog/files/kitchenware-2026-20260930.pdf')
+ assert.equal(createHash('sha256').update(await readFile(new URL('../../public'+pdfUrl,import.meta.url))).digest('hex'),'7a9ae10cf562c07ff438c15dead5e94b9f2f424ae65cfb94b625a8205d5d0596','配備型錄必須與 2026 年 9 月 30 日官網公開版一致')
+ equipment.pdfUrl=pdfUrl
+ assert.deepEqual(current,original,'只替換已失效的配備型錄網址')
+ for(const url of [pdfUrl,'/media/4c8ad00e-af11-43b1-856c-a49569fe3681','https://www.sakura-kitchenlife.com.tw/replacement.pdf']){
+  equipment.pdfUrl=url
+  assert.deepEqual(publicContent(id,original),original,'保留已更新的型錄網址')
+ }
+ equipment.id='another-catalogue'
+ equipment.pdfUrl=retired
+ assert.deepEqual(publicContent(id,original),original,'不更動其他型錄')
+}
 const [builderCatalogueHero,builderCatalogueTrail,builderCatalogueCards]=pageBlocks(builderCataloguePage,docs)
 assert.deepEqual([builderCatalogueHero.name,builderCatalogueTrail.name,builderCatalogueCards.name],['主視覺標題','麵包屑編輯設定','型錄管理'])
 assert(builderCatalogueCards.aliases.includes('builder-catalogues:型錄封面與下載'))
@@ -1012,6 +1032,9 @@ for(const brand of ['sakura','svago','teka']){
  assert.equal(listing.fields[0].schema.searchLabel,'搜尋商品名稱或型號')
  assert.equal(listing.fields[0].schema.source,true)
  const block=brandBlocks.find(b=>b.name==='商品頁型錄按鈕')
+ assert.deepEqual(block.fields.slice(0,4).map(f=>f.label),['區塊英文標籤','區塊中文主標題','區塊英文主標題（第一段）','區塊英文主標題（第二段）'])
+ assert.equal(block.fields.filter(f=>f.schema.format==='url').length,1)
+ assert.equal(block.previewPage,'/products/'+brand+'/all#product-catalogue-heading')
  const catalogueCovers=[{title:'已公開型錄',image:'/real-cover.webp'}]
  const position=pagePositionContent(block,previewBodies,{catalogueCovers})
  assert.equal(position.fixedAction,'廚房商品型錄下載')

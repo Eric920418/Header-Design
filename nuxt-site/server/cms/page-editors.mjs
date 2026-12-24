@@ -6,7 +6,7 @@ import {BUILDER_SERIES_ID} from '../../shared/cms/builder-series.mjs'
 import {withdrawalColumn} from './publication.mjs'
 import {query,fail} from './database.mjs'
 import { documentSchema } from '../../shared/cms/document-schema.mjs'
-import {alignSource,normalizeVideos,validate,readContent} from './content.mjs'
+import {parseVersionBody,alignSource,normalizeVideos,validate,readContent} from './content.mjs'
 import {changeDocumentGroup,workspaceSummaries,readableError} from './workspaces.mjs'
 import {changedItems} from '../../shared/cms/workflow.mjs'
 import {resourceGuide} from '../../shared/cms/presentation.mjs'
@@ -27,9 +27,9 @@ import {knowledgeListArticles} from '../../shared/cms/knowledge-list-heading.mjs
 export const editorSchema=d=>documentSchema(d.id,JSON.parse(d.schemaJson))
 export async function pageEditorSummaries(){
  const [rows,schemas]=await Promise.all([workspaceSummaries(),query(`SELECT d.id,d.publishedId,${withdrawalColumn},d.schemaJson,COALESCE(p.body,v.body) AS body,p.body AS publishedBody,v.body AS draftBody FROM cms.Documents d LEFT JOIN cms.Versions p ON p.id=d.publishedId LEFT JOIN cms.Versions v ON v.id=d.draftId WHERE d.id<>N'catalog-cases'`)])
- const documents=schemas.recordset.map(d=>({id:d.id,schema:editorSchema(d),body:d.body?JSON.parse(d.body):{}}))
- const bodies=Object.fromEntries(await Promise.all(schemas.recordset.map(async d=>{const body=JSON.parse(d.draftBody||d.body||'{}');return[d.id,d.id.startsWith('catalog-')?await alignSource(d.id,body):body]})))
- const published=Object.fromEntries(await Promise.all(schemas.recordset.map(async d=>{const body=d.publishedBody?JSON.parse(d.publishedBody):null;return[d.id,body&&d.id.startsWith('catalog-')?sameContent(body,JSON.parse(d.draftBody||'null'))?bodies[d.id]:await alignSource(d.id,body):body]})))
+ const documents=schemas.recordset.map(d=>({id:d.id,schema:editorSchema(d),body:d.body?parseVersionBody(d.id,d.body):{}}))
+ const bodies=Object.fromEntries(await Promise.all(schemas.recordset.map(async d=>{const body=parseVersionBody(d.id,d.draftBody||d.body||'{}');return[d.id,d.id.startsWith('catalog-')?await alignSource(d.id,body):body]})))
+ const published=Object.fromEntries(await Promise.all(schemas.recordset.map(async d=>{const body=d.publishedBody?parseVersionBody(d.id,d.publishedBody):null;return[d.id,body&&d.id.startsWith('catalog-')?sameContent(body,JSON.parse(d.draftBody||'null'))?bodies[d.id]:await alignSource(d.id,body):body]})))
  return orderNewsPages(pageEditors,published).map(p=>{const summary=pageSummary(p,rows,documents);return{...summary,withdrawal:withdrawalLabel(schemas.recordset,p),pending:hasPageChanges(summary.blocks,published,bodies),blocks:summary.blocks.map(b=>({...b,items:pageSearchItems(b,bodies),fields:b.fields.map(({documentId,path,label,searchTerms})=>({documentId,path,label,searchTerms}))}))}})
 }
 // The page editor keeps its template field paths. Only the backing document varies.
@@ -57,7 +57,7 @@ async function menuSeriesCards(){
 async function positionPresentation(p){
  const definition=pagePositions[p.id],ids=[...new Set(['site-visuals',...p.ids,...(p.category?['view-pages-news-index']:[]),...(p.ids.includes(productDoc)?['data-productCatalogues']:[]),...(p.id==='inspiration'?['data-storeCases','custom-cases']:[]),...(definition?.sections||[]).flatMap(s=>Array.isArray(s.image)?[s.image[0]]:[])])]
  const rows=(await query(`SELECT d.id,v.body FROM cms.Documents d JOIN cms.Versions v ON v.id=d.publishedId WHERE d.id IN (${ids.map((_,i)=>'@context'+i).join(',')})`,Object.fromEntries(ids.map((id,i)=>['context'+i,id])))).recordset
- const bodies=Object.fromEntries(rows.map(d=>[d.id,JSON.parse(d.body)])),heroImage=firstImage(positionImage(definition?.hero,bodies))
+ const bodies=Object.fromEntries(rows.map(d=>[d.id,parseVersionBody(d.id,d.body)])),heroImage=firstImage(positionImage(definition?.hero,bodies))
  const result={heroImage,blockImages:Object.fromEntries((definition?.sections||[]).map(s=>[p.id+':'+s.name,firstImage(positionImage(s.image,bodies))])),sections:definition?.sections||[]}
  if(p.ids.includes(productDoc)){
   result.catalogueCovers=catalogueCards(bodies['data-productCatalogues']?.PRODUCT_CATALOGUES).map(i=>({title:i.title,image:i.cover}))
@@ -149,8 +149,8 @@ export async function readPageEditor(id,brand){
  const [rows,history,summaries]=await Promise.all([pageRows(p,undefined,brand),query(`SELECT v.documentId,v.id,v.createdAt,u.name AS actor FROM cms.Versions v LEFT JOIN cms.Users u ON u.id=v.actor WHERE v.documentId IN (${p.ids.map((_,i)=>'@id'+i).join(',')}) ORDER BY createdAt DESC`,parameters(p,brand)),workspaceSummaries()])
  const documents=await Promise.all(p.ids.map(async id=>{
   const d=rows.find(d=>d.id===id);if(!d)fail(404,'本頁內容尚未備齊，請聯絡維護人員；既有內容未變更。')
-  const body=d.body?JSON.parse(d.body):{}
-  const published=d.publishedBody?JSON.parse(d.publishedBody):null,aligned=id.startsWith('catalog-')?await alignSource(id,body):body
+  const body=d.body?parseVersionBody(d.id,d.body):{}
+  const published=d.publishedBody?parseVersionBody(d.id,d.publishedBody):null,aligned=id.startsWith('catalog-')?await alignSource(id,body):body
   return{id,revision:d.revision,draftId:d.draftId,publishedId:d.publishedId,withdrawn:d.withdrawn,updatedAt:d.updatedAt,schema:editorSchema(d),body:aligned,publishedBody:published&&id.startsWith('catalog-')?sameContent(body,published)?aligned:await alignSource(id,published):published,versions:history.recordset.filter(v=>v.documentId===(brand??id))}
  }))
  const [rowsForDisplay,position,seriesCards]=await Promise.all([rowPresentation(p),positionPresentation(p),p.id==='menu'?menuSeriesCards():undefined]),summary=pageSummary(p,summaries,documents)
@@ -248,11 +248,11 @@ export async function changePageEditor(id,input,user,connection,brand){
   const documents=await Promise.all(input.documents.map(async item=>{
    const d=rows.find(d=>d.id===item.id);if(!d)fail(404,'此內容已不存在')
    if(d.revision!==item.revision)fail(409,'有人已修改本頁內容。你的輸入仍保留，請查看最新內容後再調整。')
-   const schema=editorSchema(d),previous=d.body?JSON.parse(d.body):{}
+   const schema=editorSchema(d),previous=d.body?parseVersionBody(d.id,d.body):{}
    await validateEditorialLinks(d.id,item.body,connection)
-   try{checkPageBody(p,d.id,d.id.startsWith('catalog-')?await alignSource(d.id,previous,connection):previous,item.body,schema);const body=normalizeVideos(structuredClone(item.body),schema);validate(body,schema);return{id:d.id,revision:d.revision,body,title:resourceGuide(d.id).tabTitle||resourceGuide(d.id).location[0],changes:changedItems(d.publishedBody?JSON.parse(d.publishedBody):null,body,editingSchema(schema,d.id))}}catch(e){throw readableError(e,d.id,editingSchema(schema,d.id),item.body)}
+   try{checkPageBody(p,d.id,d.id.startsWith('catalog-')?await alignSource(d.id,previous,connection):previous,item.body,schema);const body=normalizeVideos(structuredClone(item.body),schema);validate(body,schema);return{id:d.id,revision:d.revision,body,title:resourceGuide(d.id).tabTitle||resourceGuide(d.id).location[0],changes:changedItems(d.publishedBody?parseVersionBody(d.id,d.publishedBody):null,body,editingSchema(schema,d.id))}}catch(e){throw readableError(e,d.id,editingSchema(schema,d.id),item.body)}
   }))
-  const stored=await Promise.all(rows.map(async d=>{let body=JSON.parse(d.body||'{}'),publishedBody=d.publishedBody?JSON.parse(d.publishedBody):null;if(d.id.startsWith('catalog-')){body=await alignSource(d.id,body,connection);if(publishedBody)publishedBody=await alignSource(d.id,publishedBody,connection)}return{id:d.id,schema:editorSchema(d),body,publishedBody}})),blocks=pageBlocks(p,stored)
+  const stored=await Promise.all(rows.map(async d=>{let body=parseVersionBody(d.id,d.body||'{}'),publishedBody=d.publishedBody?parseVersionBody(d.id,d.publishedBody):null;if(d.id.startsWith('catalog-')){body=await alignSource(d.id,body,connection);if(publishedBody)publishedBody=await alignSource(d.id,publishedBody,connection)}return{id:d.id,schema:editorSchema(d),body,publishedBody}})),blocks=pageBlocks(p,stored)
   const context=brand?{brandRoute:rows[0].route,brandTitle:rows[0].title}:await pageImpactContext(p,connection)
   const review=publishReview(workbenchBlocks(p.id,blocks),stored,Object.fromEntries(documents.map(d=>[d.id,d.body])),context)
   return{documents,review,previewToken:await createDraftPreview(user.id,brand?documents.map(d=>({...d,id:brand})):documents,connection),impacts:review.impacts}

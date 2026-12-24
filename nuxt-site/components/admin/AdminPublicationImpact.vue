@@ -26,8 +26,8 @@ function rows(change:any){
   if(change.documentId!==productDoc||!spec)return [item]
   const key=href?.split('/')[2], detail=props.examples?.[key]
   if(!detail&&spec.area==='detail')return [{...item,label:item.label+'（目前沒有可預覽的商品）',href:''}]
-  if(!detail||['list','hero'].includes(spec.area))return [item]
-  const example={...item,label:item.label.split(' → ')[0]+' → 商品內頁',href:detail+'#'+(spec.area==='catalogue'?'product-catalogue-title':spec.anchor)}
+  if(!detail||['list','hero','story'].includes(spec.area))return [item]
+  const example={...item,label:item.label.split(' → ')[0]+' → 商品內頁',href:detail+'#'+spec.anchor}
   return spec.area==='detail'?[example]:[item,example]
  }).map(item=>({...item,url:link(item.href)}))
 }

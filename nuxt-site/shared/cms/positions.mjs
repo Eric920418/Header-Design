@@ -210,12 +210,13 @@ export const pagePositions={
  'products-shared':{hero:commonHero,sections:[
   section('商品型錄','各品牌的列表、商品內頁及推薦卡片','catalogue'),
   section('主視覺與麵包屑','品牌首頁及各層商品導覽','shared-copy'),
+  section('品牌介紹','三個品牌首頁的中文主標題及英文前兩段','shared-copy'),
   section('商品列表','列表標題、搜尋與無結果提示','shared-copy'),
   section('商品內頁','特色、附件、規格與返回按鈕','shared-copy'),
  ]},
  ...Object.fromEntries(['sakura','svago','teka'].map(brand=>['products-'+brand,{hero:['data-productBrands','PRODUCT_BRANDS.'+brand+'.image'],sections:[
-   section('品牌介紹','品牌名稱、介紹文字與圖片','cards','sakura-product-story-title'),
-   {...section('商品頁型錄按鈕','列表與商品內頁的型錄文案和連結','catalogue'),previewPage:'/products/'+brand+'/all#near-suction-catalogue-title',fixedAction:'廚房商品型錄下載'},
+   section('品牌介紹','中英文主標題、介紹文字與圖片','cards','sakura-product-story-title'),
+   {...section('商品頁型錄按鈕','列表與商品內頁的型錄標題、按鈕和連結','catalogue'),previewPage:'/products/'+brand+'/all#product-catalogue-heading',fixedAction:'廚房商品型錄下載'},
    section('主視覺與麵包屑','沿用或自訂主標題及導覽文字','shared-copy'),
    section('商品列表','列表標題、搜尋與空白提示','shared-copy'),
    section('商品內頁','特色、附件、規格與返回按鈕','shared-copy'),

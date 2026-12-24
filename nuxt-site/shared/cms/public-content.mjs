@@ -1,3 +1,5 @@
+import {productDoc,withCatalogueLines} from './shared-copy.mjs'
+import {productCataloguePdfUrl} from './product-catalogue.mjs'
 export const contentAliases={'data-kitchenGuides':'knowledge-articles','data-kitchenGuideDetails':'knowledge-articles','data-news':'news-articles','data-latestArticles':'news-articles','data-activityArticles':'news-articles','data-mediaVideos':'news-articles'}
 export const compareNewsDates=(a,b)=>(b||'').localeCompare(a||'')
 export const franchiseNewsIds=['franchise-seminar-2026','kaohsiung-brand-hall','franchise-expo-2025']
@@ -14,6 +16,11 @@ export function sharedProjection(id,body){
 // Keep saved, published and unsaved previews on the same data projection.
 export function publicContent(id,input){
  const body=JSON.parse(JSON.stringify(input))
+ if(id===productDoc)return withCatalogueLines(body)
+ if(id==='data-productCatalogues'){
+  for(const item of body.PRODUCT_CATALOGUES)item.pdfUrl=productCataloguePdfUrl(item)
+  return body
+ }
  if(Object.hasOwn(sharedSources,id))return sharedProjection(id,body)
  if(id==='custom-cases')body.items=body.items.filter(i=>i.enabled!==false)
  if(contentAliases[id]){

@@ -6,7 +6,7 @@ import {pageBlocks} from '../../shared/cms/page-editors.mjs'
 import {workspaceNames} from '../../shared/cms/navigation.mjs'
 import { documentSchema } from '../../shared/cms/document-schema.mjs'
 import {query,transaction,fail} from './database.mjs'
-import {sourceItems,alignCatalogue,getDocument,changeDocument,validate,normalizeVideos,readableError} from './content.mjs'
+import {parseVersionBody,sourceItems,alignCatalogue,getDocument,changeDocument,validate,normalizeVideos,readableError} from './content.mjs'
 import {editingSchema,resourceGuide} from '../../shared/cms/presentation.mjs'
 import {workspaceFor,workspaces,firstImage,changedItems} from '../../shared/cms/workflow.mjs'
 import {createDraftPreview} from './previews.mjs'
@@ -49,7 +49,7 @@ export async function changeDocumentGroup(w,input,user,connection,checkScope,bra
    const validationSchema=documentSchema(d.id,JSON.parse(d.schemaJson)),schema=editingSchema(validationSchema,d.id)
    try{
     const versions=(await query('SELECT id,body FROM cms.Versions WHERE id=@draft OR id=@published',{draft:d.draftId,published:d.publishedId},tx)).recordset
-    const read=id=>JSON.parse(versions.find(v=>v.id===id)?.body||'null')
+    const read=id=>parseVersionBody(d.id,versions.find(v=>v.id===id)?.body||'null')
     // Compare both versions with the same live catalogue. A source update isn't a CMS edit.
     const live=d.id.startsWith('catalog-')?await sourceItems(d.id,tx):null
     const versionBody=id=>live?alignCatalogue(live,read(id)):read(id)

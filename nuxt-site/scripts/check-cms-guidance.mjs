@@ -334,6 +334,8 @@ for(const brand of ['sakura','svago','teka']){
  assert(!schema.label.linkCaption&&!schema.label.destination)
  assert.equal(schema.name.label,brand.toUpperCase()+' 品牌名稱')
  assert.equal(schema.image.label,brand.toUpperCase()+' 品牌介紹圖片')
+ const customTitle={[doc.id]:{PRODUCT_BRANDS:{[brand]:{storyEnglishThird:'Custom'}}}}
+ assert.equal(fieldLocationTarget(doc.id,'PRODUCT_BRANDS.'+brand+'.name',customTitle).href,'/products/'+brand+'#sakura-product-list-title')
  for(const name of ['label','image','name','description']){
   const target=fieldLocationTarget(doc.id,'PRODUCT_BRANDS.'+brand+'.'+name)
   assert(target.href.startsWith('/products/'+brand+'#'))
