@@ -175,6 +175,8 @@ export function placeDestinations(fields, keyOf, afterOf) {
 
 // Optional titles can appear late in inferred schemas; editor order follows the rendered content.
 const contentFieldOrder={
+ 'data-aboutUs:brandValues.*':['id','title','eyebrow','description','image'],
+ 'data-brandAdvantage:brandFamilies.*':['id','title','englishTitle','image'],
  [productCatalogueDocument+':copy']:Object.keys(productCareFields),
  'view-pages-builders-sakura-kitchen:copy':['field2','field5','field7','text3'],
  'data-productCatalogues:PRODUCT_CARE_CATEGORIES.*.questions.*.details.*':['title','body'],
@@ -401,7 +403,8 @@ export function editingSchema(schema,resourceId,path=''){
  if(resourceId==='news-articles'&&schema.format==='youtube')Object.assign(result,{inlineHelp:true,help:'請貼上完整 YouTube 分享網址或 11 碼影片 ID，並確認影片允許嵌入播放。'})
  if(result.label){const label=auxiliaryFieldLabel(headingFieldLabel(result.label));if(label!==result.label){result.positionLegacyLabel ||= result.label;result.label=label}}
  if(resourceId==='site-visuals'&&path==='brandVideoId')Object.assign(result,{label:'YouTube 影片連結',advanced:true,disclosureTitle:'首頁舊版影片（保留資料）',help:'目前首頁使用影片檔案；此欄保留舊設定，不會取代目前播放的影片。'})
- if(result.imageReading&&result.readingGroup!=='圖片')result.singleLine=false
+ if(resourceId==='data-aboutUs'&&path==='brandValues.*.title')result.singleLine=false
+ else if(result.imageReading&&result.readingGroup!=='圖片')result.singleLine=false
  else if(result.type==='string'&&!result.format&&/名稱|標題|英文標籤|按鈕|日期/.test(result.label))result.singleLine=true
  if(path==='copy')result.hidden=Object.values(result.fields||{}).every(f=>f.hidden)
  return result

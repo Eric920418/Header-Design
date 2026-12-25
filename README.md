@@ -61,6 +61,8 @@ IF COL_LENGTH('cms.Documents','sharedVersionId') IS NULL
 
 ### 本機驗收紀錄
 
+本機連線排查時，先用 `docker ps` 確認 Docker 有回應，再確認 `sakura-website-dev-sqlserver-1` 正在運行。只看到 14333 連接埠開啟，仍需實際查詢 `SakuraWebsiteDev`。若編輯器回報 `Invalid column name 'sharedVersionId'`，請先核對環境、備份資料庫與媒體，再依上方 SQL 補欄位。
+
 以 `20141d79` 為基準，在兩個隔離 SQL Server 測試庫分開檢查現有內容與初始範本。執行目錄為 `nuxt-site`。此階段的寫入測試僅使用隔離資料庫。
 
 - `pnpm typecheck`、`pnpm build`、`git diff --check` 通過。純程式檢查含 `node scripts/check-shared-copy.mjs`、`node scripts/check-publication-isolation.mjs`、`node scripts/check-shared-settings.mjs`、欄位指引、內嵌預覽及媒體等 19 組。新範本測試庫執行 `pnpm test:cms` 通過 41 個伺服器渲染頁面與 65 個內容 API。此指令包含種子衝突及寫入測試，只在獨立測試環境執行。
@@ -80,6 +82,10 @@ IF COL_LENGTH('cms.Documents','sharedVersionId') IS NULL
 輪播圖片有自訂標題時優先顯示，否則取首頁對應的系列標題，首頁未設定時使用系列名稱。檢查涵蓋輪播切換、型錄及探索設計案例的自訂連結與預設導向。啟動本機網站後，在 nuxt-site 目錄設定 TEST_BASE_URL 和 PREVIEW_PASSWORD，執行 `node scripts/check-kitchen-series.mjs` 與 `node scripts/check-frontend-regressions.mjs`。全站檢查會核對本機已發布的標題、換行與強調文字，請使用本機測試資料。
 
 ## 品牌承諾・關於我們與品牌館標題
+
+「品牌優勢 → 家庭情境」及「關於我們 → 品牌承諾」的卡片都先編輯「卡片中文標題」，再編輯「卡片英文標題」，最後更換「卡片圖片」。「品牌承諾」在圖片前另有「卡片介紹文字」。中文標題可保留原有換行，英文標題沿用原本的英文小標（例如 Our Brand）。只調整後台欄位，官網呈現順序與既有資料不變。
+
+驗收時用獨立測試庫逐張檢查 5 張家庭情境與 4 張品牌承諾卡片，改字、換圖、儲存草稿後重新載入，並確認已發布內容維持原值。
 
 「關於我們 → 專屬品牌識別」的圖片清單下方，展開「本區塊共用設定」，在「主標題設定」依序編輯英文標籤、前置英文、中文主標題與兩段英文主標題，最後是原有的「介紹文字」。桌機兩段英文分行，手機依寬度換行。未設定時沿用前台的 Signature Details 和 That Reflect Our Identity，保留原有圖片、排序和介紹文字。
 

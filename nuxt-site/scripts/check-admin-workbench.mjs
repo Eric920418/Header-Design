@@ -1766,7 +1766,12 @@ for(const plan of [
  assert.deepEqual(page('pavilions').unpublishIds,['view-pages-about-exhibition'])
  const aboutBlocks=blocks('about').filter(b=>!b.secondary)
  assert.deepEqual(aboutBlocks.map(b=>b.displayName||b.name),['主視覺設定','麵包屑編輯設定','品牌歷程','品牌承諾','專屬品牌識別'])
- const [aboutHero,aboutTrail,historyBlock,,identityBlock]=aboutBlocks
+ const [aboutHero,aboutTrail,historyBlock,valuesBlock,identityBlock]=aboutBlocks
+ const valuesCard=valuesBlock.fields.find(f=>f.path==='brandValues').schema.item.fields
+ assert.deepEqual(Object.keys(valuesCard).filter(k=>k!=='id'),['title','eyebrow','description','image'])
+ assert.deepEqual([valuesCard.title.label,valuesCard.eyebrow.label,valuesCard.description.label,valuesCard.image.label],['卡片中文標題','卡片英文標題','卡片介紹文字','卡片圖片'])
+ assert.equal(valuesCard.title.singleLine,false,'品牌承諾的中文標題需保留原本的換行')
+ assert.equal(valuesCard.image.format,'media')
  assert.equal(aboutHero.heroEditing.path,'images.asset_44761f00')
  assert.equal(aboutHero.href,'/about/introduce#about-us-page-title')
  assert.equal(aboutTrail.href,'/about/introduce#about-breadcrumb')
@@ -1788,6 +1793,10 @@ for(const plan of [
  const advantageBlocks=blocks('advantage').filter(b=>!b.secondary)
  assert.deepEqual(advantageBlocks.map(b=>b.name),['主視覺設定','家庭情境','品牌優勢','廚具通路','品牌優勢問答'])
  const [hero,family,benefits,stores,faq]=advantageBlocks
+ const familyCard=family.fields.find(f=>f.path==='brandFamilies').schema.item.fields
+ assert.deepEqual(Object.keys(familyCard).filter(k=>k!=='id'),['title','englishTitle','image'])
+ assert.deepEqual([familyCard.title.label,familyCard.englishTitle.label,familyCard.image.label],['卡片中文標題','卡片英文標題','卡片圖片'])
+ assert.equal(familyCard.image.format,'media')
  assert.equal(family.fields.find(f=>f.path==='copy.text3').label,'介紹文字')
  assert.deepEqual(benefits.fields.filter(f=>f.schema.sharedSetting).map(f=>f.label),['區塊中文主標題','區塊英文主標題（第一段）','區塊英文主標題（第二段）','介紹文字'])
  const card=benefits.fields.find(f=>f.path==='brandBenefits').schema.item.fields
