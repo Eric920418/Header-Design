@@ -1781,6 +1781,9 @@ for(const plan of [
  assert.equal(historyBlock.href,'/about/introduce#about-services-title')
  assert.equal(identityBlock.href,'/about/introduce#about-identity-title')
  assert.equal(identityBlock.sharedSettingsTitle,'本區塊共用設定')
+ const identityCard=identityBlock.fields.find(f=>f.path==='brandIdentities').schema.item.fields
+ assert.deepEqual([identityCard.title.label,identityCard.image.label],['卡片中文標題','卡片圖片'])
+ assert.equal(identityCard.image.format,'media')
  const identitySettings=identityBlock.fields.filter(f=>f.schema.sharedSetting)
  assert.deepEqual(identitySettings.map(f=>f.path),['copy.identityLabel','copy.identityLead','copy.identityChinese','copy.identityEnglishFirst','copy.identityEnglishSecond','copy.text9'])
  assert.deepEqual(identitySettings.map(f=>f.label),['區塊英文標籤','主標題前置英文','區塊中文主標題','區塊英文主標題（第一段）','區塊英文主標題（第二段）','介紹文字'])

@@ -106,7 +106,8 @@ export function clarifySharedBlock(page,block){
   const label=answerSetting?.label||clarifiedLabel(field,context)
   const href=hero?.href||(!common&&field.documentId==='view-pages-builders-index'&&field.path==='copy.homeOneServicesImage'?'/builders#builder-dedicated-services':field.documentId==='view-pages-franchising-intro'&&field.path==='copy.text47'?'/franchising/intro#franchise-qualification-title':undefined)
   const sharedSetting={href,sourceLabel:field.label,location,scope,retainSelection:system||page==='menu'||hardware||block.id==='franchise:專業品牌實力'&&field.path==='copy.text31',role:previewFieldRole(field)}
-  const help=[answerSetting?.help||field.schema.help,'官網位置：'+location+'。'+scope+'。'].filter(Boolean).join(' ')
+  const locationHelp=block.id==='about:專屬品牌識別'?'':'官網位置：'+location+'。'+scope+'。'
+  const help=[answerSetting?.help||field.schema.help,locationHelp].filter(Boolean).join(' ')
   return {...field,label,searchTerms:(field.searchTerms||'')+' '+field.label,schema:{...field.schema,label,help,sharedSetting}}
  })
  return {...block,fields,sharedSettingsTitle:sharedSettingsTitles[block.id]||'本區塊共用設定'}

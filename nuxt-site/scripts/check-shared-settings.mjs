@@ -21,7 +21,8 @@ for(const page of pageEditors)for(const block of workbenchBlocks(page.id,pageBlo
   assert(f.schema.sharedSetting,block.id+':'+f.path)
   const meta=f.schema.sharedSetting
   assert(meta.sourceLabel&&meta.scope&&meta.location)
-  assert(f.schema.help.includes('官網位置：'))
+  if(block.id==='about:專屬品牌識別')assert.equal(f.schema.help,'',f.path)
+  else assert(f.schema.help.includes('官網位置：'),block.id+':'+f.path)
   const target=focusedSharedSetting(clarified,bodies,f.path,f.documentId)
   assert.equal(target.path,f.path)
   assert.equal(target.documentId,f.documentId)
