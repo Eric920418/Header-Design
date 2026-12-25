@@ -39,6 +39,29 @@ export const productCareFields = {
   careEnglishMiddle: { label: '英文標題第三段', fallback: 'To Your' },
   careEnglishEnd: { label: '英文標題第四段（金色）', fallback: 'Questions' },
 }
+// Group only the controls. Each line still edits and previews its original copy path.
+const careEnglishLabels = {
+  'copy.careEnglishStart': '第一行文字',
+  'copy.careEnglishAccent': '第二行文字',
+  'copy.careEnglishMiddle': '第三行文字',
+  'copy.careEnglishEnd': '第四行文字',
+}
+
+export function productCareTitleLabel(path) {
+  const line = careEnglishLabels[path]
+  return line ? '區塊英文主標題（' + line + '）' : undefined
+}
+
+export function groupProductCareTitle(fields) {
+  const lines = Object.keys(careEnglishLabels).map(path => fields.find(f => f.documentId === productCatalogueDocument && f.path === path))
+  if (lines.some(line => !line)) return fields
+  const title = {
+    ...lines[0],
+    titleLines: lines.map(f => ({ ...f, schema: { ...f.schema, label: careEnglishLabels[f.path], help: '' } })),
+  }
+  return fields.flatMap(f => f === lines[0] ? [title] : lines.includes(f) ? [] : [f])
+}
+
 export const productCatalogueFields = {
   ...productCareFields,
   careFallback: { label: '圖文區預設說明', fallback: '查看本題的產品保養重點與使用注意事項。', help: '問答沒有介紹、說明、步驟或小提醒時，顯示在右側圖片下方。' },

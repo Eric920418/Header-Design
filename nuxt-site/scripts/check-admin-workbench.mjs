@@ -41,7 +41,7 @@ import {knowledgeSearchExample,knowledgeListSearchDefaults} from '../shared/cms/
 import {serviceHeading,serviceHeadingDocument} from '../shared/cms/service-headings.mjs'
 import {pageFieldValue} from '../shared/cms/page-editors.mjs'
 import {headingFieldLabel} from '../shared/cms/heading-labels.mjs'
-import {cataloguePreviewHref,productCatalogueDocument,productCatalogueText,productCatalogueFields,productCatalogueTitle} from '../shared/cms/product-catalogue.mjs'
+import {cataloguePreviewHref,groupProductCareTitle,productCatalogueDocument,productCatalogueText,productCatalogueFields,productCatalogueTitle} from '../shared/cms/product-catalogue.mjs'
 import {builderStrengthsCopy,builderStrengthsDocument} from '../shared/cms/builder-strengths.mjs'
 import {builderHomeOneImage,builderHomeOneImages} from '../shared/cms/builder-home-one.mjs'
 import {builderAppointmentHeading,builderAppointmentHeadingFields} from '../shared/cms/builder-appointment.mjs'
@@ -475,6 +475,27 @@ validate(productEdit,productDoc.schema)
 checkPageBody(productCataloguePage,productDoc.id,productDoc.body,productEdit,productDoc.schema)
 assert(productCare.fields.some(f=>f.path==='copy.careChineseTitle'&&sourceFieldLabel(f)===headingFieldLabel(productCatalogueFields.careChineseTitle.label)))
 assert.equal(productCatalogueText(productDoc.body.copy,'careChineseTitle'),'廚房選購指南')
+{
+ const original=structuredClone(productCare.fields)
+ const groups=groupProductCareTitle(productCare.fields)
+ const title=groups.find(f=>f.titleLines)
+ assert.equal(groups.length,original.length-3)
+ assert.deepEqual(title.titleLines.map(f=>f.path),['copy.careEnglishStart','copy.careEnglishAccent','copy.careEnglishMiddle','copy.careEnglishEnd'])
+ assert.deepEqual(title.titleLines.map(f=>f.schema.label),['第一行文字','第二行文字','第三行文字','第四行文字'])
+ assert(title.titleLines.every(f=>f.schema.singleLine&&!f.schema.help))
+ assert.deepEqual(title.titleLines.map(f=>pageFieldValue({[productDoc.id]:productDoc.body},f)),['Clear','Answers','To Your','Questions'])
+ for(const line of title.titleLines){
+  const next=withValue(productDoc.body,line.path,'Custom Text')
+  validate(next,productDoc.schema)
+  checkPageBody(productCataloguePage,productDoc.id,productDoc.body,next,productDoc.schema)
+  const changes=pageChanges([productCare],[productDoc],{[productDoc.id]:productDoc.body},{[productDoc.id]:next})
+  assert.deepEqual(changes.map(c=>c.path),[line.path])
+  assert.equal(changes[0].label,'區塊英文主標題（'+line.schema.label+'）')
+  assert.deepEqual(changeImpacts(changes).map(i=>i.href),[productCare.href])
+ }
+ assert.deepEqual(productCare.fields,original)
+ assert.equal(groupProductCareTitle(productCards.fields),productCards.fields)
+}
 assert.equal(productCatalogueTitle({id:'kitchenware-2026',title:'推薦卡片名稱'},productEdit.copy),'配備型錄測試')
 assert.deepEqual(changeImpacts([{documentId:productDoc.id,path:'copy.careChineseTitle'}]).map(i=>i.href),[productCare.href])
 assert.equal(cataloguePreviewHref('/media/4c8ad00e-af11-43b1-856c-a49569fe3681'),'/media/4c8ad00e-af11-43b1-856c-a49569fe3681?preview=1')
