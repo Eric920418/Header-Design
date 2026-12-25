@@ -37,15 +37,15 @@ assert.equal(old.items[0].id,'shine')
 
 const story=fixture(productDoc)
 const storyBlock=key=>pageBlocks(pageEditor('products-'+key),seed).find(b=>b.name==='品牌介紹')
-const sharedStory=['storyChineseTitle','storyEnglishFirst','storyEnglishSecond']
+const sharedStory=['storyLabel','storyChineseTitle','storyEnglishFirst','storyEnglishSecond']
 assert.deepEqual(storyBlock('shared').fields.map(f=>f.path),sharedStory.map(k=>'shared_'+k))
 for(const brand of ['sakura','svago','teka']){
  const block=storyBlock(brand)
  assert.equal(block.previewPage,'/products/'+brand+'#sakura-product-story-title')
- assert.deepEqual(block.fields.map(f=>f.path.split('.').at(-1)),[...sharedStory,'storyEnglishThird','description','image','name','label'])
+ assert.deepEqual(block.fields.map(f=>f.path.split('.').at(-1)),[...sharedStory,'storyEnglishThird','description','image','name'])
  const row=story.draft.PRODUCT_BRANDS[brand]
  const read=()=>resolvedCopy(productFields,story.draft,row)
- assert.deepEqual([...sharedStory,'storyEnglishThird'].map(key=>read()[key]),['廚房產品','Enjoy Kitchen','Living With',brand.toUpperCase()])
+ assert.deepEqual([...sharedStory,'storyEnglishThird'].map(key=>read()[key]),['Kitchen Appliances','廚房產品','Enjoy Kitchen','Living With',brand.toUpperCase()])
  row.storyEnglishThird='Other line'
  story.check('products-'+brand)
  assert.equal(read().storyEnglishThird,'Other line')
@@ -66,6 +66,21 @@ assert.equal(resolvedCopy(productFields,story.draft,story.draft.PRODUCT_BRANDS.s
 assert.deepEqual(story.draft.PRODUCT_BRANDS,story.data.PRODUCT_BRANDS)
 console.log('PASS 廚電品牌介紹欄位順序、品牌名稱沿用、標題分行、自訂還原及發布位置')
 
+const levels=fixture(productDoc)
+const defaultsByLevel={allLabel:'全部產品',detailLabel:'產品介紹',storyLabel:'Kitchen Appliances',relatedLabel:'KITCHEN PRODUCT',relatedSuffix:'廚電'}
+for(const [key,fallback] of Object.entries(defaultsByLevel)){
+ const shared='shared_'+key, rows=levels.draft.PRODUCT_BRANDS
+ assert.equal(resolvedCopy(productFields,levels.data,rows.teka)[key],fallback)
+ levels.draft[shared]='共用設定'
+ levels.check('products-shared')
+ assert.equal(resolvedCopy(productFields,levels.draft,rows.svago)[key],'共用設定')
+ rows.teka[key]='品牌自訂'
+ assert.deepEqual(copyScope(productDoc,shared,levels.draft).retained,['TEKA'])
+ assert.equal(resolvedCopy(productFields,levels.draft,rows.teka)[key],'品牌自訂')
+ delete rows.teka[key]
+ delete levels.draft[shared]
+}
+assert.deepEqual(levels.data,levels.draft)
 const products=fixture(productDoc)
 for(const key of ['shared','sakura','svago','teka']){
  const common=key==='shared', prefix=common?'shared_':'PRODUCT_BRANDS.'+key+'.'

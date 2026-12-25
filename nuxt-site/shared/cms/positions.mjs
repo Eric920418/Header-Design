@@ -207,21 +207,20 @@ export const pagePositions={
   section('麵包屑編輯設定','型錄頁上方的位置導覽文字','page-breadcrumb','series-catalogue-breadcrumb'),
   {...section('型錄管理','管理型錄封面、預覽與下載檔案','download-catalogue','brand-series-catalogues'),aliases:['series-catalogue:型錄封面與下載']},
  ]},
- 'products-shared':{hero:commonHero,sections:[
-  section('商品型錄','各品牌的列表、商品內頁及推薦卡片','catalogue'),
-  section('主視覺與麵包屑','品牌首頁及各層商品導覽','shared-copy'),
-  section('品牌介紹','三個品牌首頁的中文主標題及英文前兩段','shared-copy'),
-  section('商品列表','列表標題、搜尋與無結果提示','shared-copy'),
-  section('商品內頁','特色、附件、規格與返回按鈕','shared-copy'),
- ]},
- ...Object.fromEntries(['sakura','svago','teka'].map(brand=>['products-'+brand,{hero:['data-productBrands','PRODUCT_BRANDS.'+brand+'.image'],sections:[
-   section('品牌介紹','中英文主標題、介紹文字與圖片','cards','sakura-product-story-title'),
-   {...section('商品頁型錄按鈕','列表與商品內頁的型錄標題、按鈕和連結','catalogue'),previewPage:'/products/'+brand+'/all#product-catalogue-heading',fixedAction:'廚房商品型錄下載'},
-   section('主視覺與麵包屑','沿用或自訂主標題及導覽文字','shared-copy'),
-   section('商品列表','列表標題、搜尋與空白提示','shared-copy'),
-   section('商品內頁','特色、附件、規格與返回按鈕','shared-copy'),
-   {...section('商品清單','外部系統同步，僅供查詢與預覽','products'),displayName:'同步商品清單',aliases:['products-'+brand+':商品顯示與排序'],href:'/products/'+brand+'/all#near-suction-products-title'},
-  ]}])),
+ ...Object.fromEntries(['shared','sakura','svago','teka'].map(key=>{
+  const id='products-'+key,shared=key==='shared',root='/products/'+(shared?'sakura':key)
+  return [id,{hero:commonHero,sections:[
+   {...section('主視覺標題','品牌首頁、分類、系列與商品列表的頁首','hero','sakura-product-title'),aliases:[id+':主視覺與麵包屑',id+':主視覺設定']},
+   section('麵包屑編輯設定','首頁、品牌及各層頁面的位置導覽','page-breadcrumb','product-brand-breadcrumb'),
+   section('品牌介紹',shared?'品牌首頁的英文標籤與中英文標題':'品牌首頁的標題、介紹、圖片與品牌名稱','cards','sakura-product-story-title',shared?undefined:['data-productBrands','PRODUCT_BRANDS.'+key+'.image']),
+   {...section('商品列表','各層列表共用的英文主標題','shared-copy'),displayName:'分類、系列與商品列表'},
+   section('全部商品搜尋','搜尋欄、按鈕與查無商品的提示','shared-copy'),
+   ...(shared?[]:[{...section('商品清單','外部系統同步，僅供查詢與預覽','products'),displayName:'同步商品清單',aliases:[id+':商品顯示與排序'],href:root+'/all#near-suction-products-title'}]),
+   section('商品內頁','產品特色、附件、規格與返回按鈕','shared-copy'),
+   section('相關商品','商品內頁下方的推薦區標籤與標題','shared-copy'),
+   {...section(shared?'商品型錄':'商品頁型錄按鈕','各層列表與商品內頁底部共用','catalogue'),displayName:'商品型錄',previewPage:root+'/all#product-catalogue-heading',fixedAction:'廚房商品型錄下載'},
+  ]}]
+ })),
  'product-catalogue':{hero:commonHero,sections:[
   {...section('主視覺標題','商品型錄頁最上方的大標題','hero','product-catalogue-title'),aliases:['product-catalogue:頁面最上方']},
   section('麵包屑編輯設定','商品型錄頁上方的位置導覽文字','page-breadcrumb','product-catalogue-breadcrumb'),
@@ -410,5 +409,6 @@ export function heroImageGuidance(block){
  const [documentId,path]=reference,own=block.fields.some(f=>f.documentId===documentId&&f.path===path)
  if(own)return {mode:'page',documentId,path,title:'主視覺設定',description:'這裡可修改本頁主視覺的圖片與文字。只改文字時不必更換圖片；未更換會保留原圖。',scope:'圖片只影響本頁主視覺。'}
  if(documentId!=='site-visuals'||!Object.hasOwn(sharedHeroImages,path))return
+ if(page.startsWith('products-'))return {mode:'shared',documentId,path,title:'主視覺設定',description:'標題顯示在品牌首頁、分類、系列和商品列表。商品內頁只顯示背景與麵包屑。只改標題時不必換圖。',scope:sharedHeroImages[path].scope+'。',block:'visuals:'+sharedHeroBackground}
  return {mode:'shared',documentId,path,title:'主視覺設定',description:'這裡修改本頁標題。背景圖片請從下方的共用設定更換；只改標題時不必換圖。',scope:sharedHeroImages[path].scope+'。',block:'visuals:'+sharedHeroBackground}
 }

@@ -22,7 +22,7 @@ const listPath = computed(() => {
 })
 const returnQuery = computed(() => Object.fromEntries(['q','page'].flatMap(key => typeof route.query[key] === 'string' ? [[key,route.query[key]]] : [])))
 const breadcrumbs = computed(() => [{ label: copy.homeLabel, to: '/' }, { label: info.label, to: `/products/${brand}` },
-  ...(product.value?.categories.map(category => ({ label: category.title, to: category.route })) ?? []), { label: '產品介紹' }])
+  ...(product.value?.categories.map(category => ({ label: category.title, to: category.route })) ?? []), { label: copy.detailLabel }])
 const activeImageIndex = ref(0)
 const specificationsDialog = ref<HTMLDialogElement | null>(null)
 const [relatedViewport, relatedApi] = emblaCarouselVue({ loop: true, align: 'start' })
@@ -120,7 +120,7 @@ useSeoMeta({
 
         <div v-reveal="{ anim: 'opalMoveUp', delay: 100 }" class="product-overview__content">
           <InternalSectionPill>{{ info.name }} Product</InternalSectionPill>
-          <h1 id="product-overview-title"><InternalHeadingText :text="product.title" /></h1>
+          <h1 id="product-overview-title"><InternalHeadingText :text="product.title" :monochrome="brand === 'sakura'" /></h1>
           <p class="product-model">{{ product.model }}</p>
 
           <div class="product-features">
@@ -184,9 +184,9 @@ useSeoMeta({
       <div class="product-detail-rail internal-rail-safe">
         <div v-reveal="{ anim: 'opalMoveUp' }" class="related-products__heading">
           <div>
-            <InternalSectionPill>KITCHEN PRODUCT</InternalSectionPill>
+            <InternalSectionPill>{{ copy.relatedLabel }}</InternalSectionPill>
             <h2 id="related-products-title">
-              <strong><span class="related-products__brand"><InternalHeadingText :text="info.name" /></span><InternalHeadingText text=" 廚電" /></strong>
+              <strong><span class="related-products__brand"><InternalHeadingText :text="info.name" /></span> <InternalHeadingText :text="copy.relatedSuffix" /></strong>
             </h2>
           </div>
           <div class="related-products__controls" aria-label="切換相關產品">

@@ -4,10 +4,11 @@ import {runInNewContext} from 'node:vm'
 import {createRequire} from 'node:module'
 import {createServer} from 'node:http'
 import ts from 'typescript'
-import {ref,computed,watch,nextTick} from 'vue'
+import {ref,computed,watch,nextTick,reactive} from 'vue'
 import {valueAt} from '../shared/cms/page-editors.mjs'
 import {itemPublication} from '../shared/cms/changes.mjs'
 import {itemWebsitePath} from '../shared/cms/workbench.mjs'
+import {productLevels,productPreviewOptions,productPreviewSteps} from '../shared/cms/product-levels.mjs'
 import {copyInfo,productDoc,productPreview} from '../shared/cms/shared-copy.mjs'
 import {contentAliases,publicContent,sharedSources} from '../shared/cms/public-content.mjs'
 
@@ -107,9 +108,9 @@ assert.match(pageSource,/<aside v-if="previewOpen"/)
 console.log('PASS: actual page editor is idle until preview is opened, defaults to phone on narrow screens, cancels on close, keeps confirmation separate, and retains input on malformed save responses')
 // Execute the header's actual route decisions: new/hidden rows use private preview only.
 const selection=ref({documentId:'news-articles',path:'items',index:0,value:{id:'new',slug:'new-test',enabled:true,summary:{category:'latest'}}})
-const routeState={computed,itemPublication,itemWebsitePath,props:{id:'news-latest'},workbench:{selection},positionSelection:selection,docs:ref([{id:'news-articles',publishedBody:{items:[]}}]),active:ref({href:'/news/latest'}),activeDocs:ref([{publishedBody:{copy:{}}}]),pageData:ref({href:'/news/latest'}),caseManagement:ref(false),newsArticleList:ref(false),franchiseNews:ref(false),knowledgeArticles:ref(false),focusedLink:ref(null),positionBlock:ref(null),seriesLocation:path=>path,storeCasesPageId:'store-cases'}
-Object.assign(routeState,{focusedDocument:ref(''),focusedField:ref(''),productDoc,copyInfo,productPreview,sampleBrand:ref('sakura')})
-const routing=pageParsed.statements.filter(s=>ts.isVariableStatement(s)&&['const locationHref=','const publicLocation='].some(start=>s.getText(pageParsed).startsWith(start))).map(s=>s.getText(pageParsed)).join('\n')
+const routeState={computed,itemPublication,itemWebsitePath,props:reactive({id:'news-latest'}),workbench:{selection},positionSelection:selection,docs:ref([{id:'news-articles',publishedBody:{items:[]}}]),active:ref({href:'/news/latest'}),activeDocs:ref([{publishedBody:{copy:{}}}]),pageData:ref({href:'/news/latest'}),caseManagement:ref(false),newsArticleList:ref(false),franchiseNews:ref(false),knowledgeArticles:ref(false),focusedLink:ref(null),positionBlock:ref(null),seriesLocation:path=>path,storeCasesPageId:'store-cases'}
+Object.assign(routeState,{focusedDocument:ref(''),focusedField:ref(''),productDoc,copyInfo,productPreview,productPreviewOptions,sampleBrand:ref('sakura'),selectedProductPage:ref(''),})
+const routing=pageParsed.statements.filter(s=>ts.isVariableStatement(s)&&['const productBrand=','const productLevels=','const productField=','const productPages=','const productPage=','const locationHref=','const publicLocation='].some(start=>s.getText(pageParsed).startsWith(start))).map(s=>s.getText(pageParsed)).join('\n')
 runInNewContext(ts.transpileModule(routing+'\nthis.privatePath=locationHref;this.publicPath=publicLocation;',{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,routeState)
 assert.equal(routeState.publicPath.value,'');assert.equal(routeState.privatePath.value,'/news/latest/new-test')
 routeState.docs.value[0].publishedBody.items=[JSON.parse(JSON.stringify(selection.value.value))];assert.equal(routeState.publicPath.value,'/news/latest/new-test')
@@ -137,6 +138,42 @@ for(const brand of ['sakura','svago','teka']){
  assert.equal(routeState.publicPath.value,'')
 }
 console.log('PASS: read-only product lists open the requested product preview and avoid hidden detail links')
+selection.value=null
+for(const [brand,id,parentId] of [['sakura',5,83301],['svago',82001,81002],['teka',83314,83312]]){
+ const root='/products/'+brand,cat=root+'/category/'+id,child=root+'/category/81111',leaf=root+'/category/81112'
+ const levels=productLevels(brand,[
+  {id,parentId,name:'家電'},{id:81111,parentId:id,name:'--- 電器'},{id:81112,parentId:81111,name:'系列A'},
+  {id:81113,parentId:id,name:'隱藏'},{id:81114,parentId:81114,name:'循環'},
+ ],[{id:1,classPath:id+',81111,81112'},{id:2,classPath:id+',81111,81112'},{id:3,classPath:id+',81113',enabled:false}])
+ assert.equal(levels.related,true)
+ assert.deepEqual(levels.pages.map(p=>p.path),[cat,child,leaf])
+ assert.deepEqual(levels.pages.map(p=>p.label),['分類 · 家電','系列 · 電器','商品列表 · 系列A'])
+ const options=productPreviewOptions(brand,'breadcrumb',levels)
+ assert.deepEqual(productPreviewSteps(options,leaf).map(s=>s.value),[cat,child,leaf])
+ assert.deepEqual(productPreviewSteps(options,cat).map(s=>s.value),[cat,cat])
+ for(const common of [false,true]){
+  routeState.props.id='products-'+(common?'shared':brand)
+  routeState.sampleBrand.value=brand
+  routeState.pageData.value={positionPresentation:{productLevels:{[brand]:{...levels,published:true}}}}
+  routeState.activeDocs.value=[{publishedBody:{}}]
+  for(const [key,page,expected] of [
+    ['heroTitle',root,root+'#sakura-product-title'],['heroTitle',child,child+'#near-suction-page-title'],
+    ['homeLabel',leaf,leaf+'#product-brand-breadcrumb'],['allLabel',leaf,root+'/all#product-brand-breadcrumb'],
+    ['detailLabel',child,levels.detail+'#product-brand-breadcrumb'],['listEnglish',leaf,leaf+'#near-suction-products-title'],
+    ['catalogueButton',child,child+'#product-catalogue-heading'],['catalogueTitle',levels.detail,levels.detail+'#product-catalogue-heading'],
+    ['noResults',leaf,root+'/all?q=NO_MATCH_PREVIEW_000000#near-suction-products-title'],
+    ['relatedLabel',leaf,levels.detail+'#related-products-title'],['specsLabel',root,levels.detail+'#product-attachments-title'],
+  ]){
+   routeState.selectedProductPage.value=page
+   routeState.active.value={fields:[{documentId:productDoc,path:(common?'shared_':'PRODUCT_BRANDS.'+brand+'.')+key,schema:{sharedCopy:true}}]}
+   assert.equal(routeState.privatePath.value,expected,key)
+   assert.equal(routeState.publicPath.value,expected,key)
+  }
+  routeState.pageData.value.positionPresentation.productLevels[brand].published=false
+  assert.equal(routeState.publicPath.value,'')
+ }
+}
+console.log('PASS: category hierarchy, shared and custom fields, correct public and preview links for all three brands')
 // A lazy fetch query may run after setup, outside the active Nuxt request context.
 const productListSource=await readFile(new URL('../components/internal/ProductListPage.vue',import.meta.url),'utf8')
 const productQuery=productListSource.slice(productListSource.indexOf('const route = useRoute()'),productListSource.indexOf('const search = ref('))

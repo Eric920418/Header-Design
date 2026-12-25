@@ -41,7 +41,7 @@ export const pageEditors=[
  page('inspiration','design','設計靈感',['custom-cases',view('design-inspiration-index'),view('design-inspiration-id-')],{href:'/design-inspiration'}),
  page('knowledge','design','廚房裝修指南',['knowledge-articles',view('knowledge-design-systemcabinet'),view('knowledge-index'),view('knowledge-design-slug-')],{href:'/knowledge'}),
  page('series-catalogue','design','品牌系列型錄',[view('catalogues-kitchenware-catalog')],{href:'/catalogues/kitchenware-catalog'}),
- page('products-shared','products','廚房產品共用設定',[productDoc],{href:'/products/sakura/all',description:'主視覺、品牌介紹、列表、商品內頁與型錄共用欄位',scopes:{[productDoc]:productSharedPaths},unpublishIds:[]}),
+ page('products-shared','products','廚房產品共用設定',[productDoc],{href:'/products/sakura',description:'主視覺、麵包屑、品牌介紹、分類與列表、商品內頁及型錄共用欄位',scopes:{[productDoc]:productSharedPaths},unpublishIds:[]}),
  ...['sakura','svago','teka'].map((brand,i)=>page('products-'+brand,'products',['SAKURA 廚電','SVAGO','TEKA'][i],['catalog-'+brand],{href:'/products/'+brand,extra:['data-productBrands'],unpublishIds:['catalog-'+brand],brand})),
  page('product-catalogue','products','廚房商品型錄',[view('catalogues-catalog')],{href:'/catalogues/catalog',unpublishIds:[view('catalogues-catalog')]}),
  page('service','service','服務流程',[view('service-process')],{href:'/service-process',extra:['site-visuals'],scopes:{'site-visuals':['serviceVideoSrc','serviceVideoCover']}}),
@@ -259,7 +259,7 @@ function fieldGroup(p,id,path,schema){
   const number=Number(path.match(/\d+$/)?.[0]);if(number<=2)return '整頁共用文字';if(number===3)return '系統櫃介紹';if(number<=7)return '系統櫃材質';if(number<=14)return '系統櫃挑選步驟';if(number===15)return '系統櫃推薦案例';if(number>=16)return '文章結語'
  }
  if(p.id==='home')return resourceGuide(workspaceFor(id)?.id)?.tabTitle||'整頁共用文字'
- if(id==='data-productBrands')return path.endsWith('.catalogueDestination')?'商品頁型錄按鈕':'品牌介紹'
+ if(id==='data-productBrands')return path.endsWith('.label')?'麵包屑編輯設定':path.endsWith('.catalogueDestination')?'商品頁型錄按鈕':'品牌介紹'
  if(id.startsWith('catalog-'))return groups[id]?.[path]||'商品顯示與順序'
  if(id===view('design-inspiration-id-')||/-slug-$/.test(id))return '整頁共用文字'
  if(id===view('design-inspiration-index')||id===view('knowledge-index')||id===view('gallery-index')||/^view-pages-news-(latest|activities|video)-index$/.test(id))return '列表標題與按鈕'
@@ -311,9 +311,9 @@ export function pageBlocks(p,documents){
    const id=p.id+':'+name,location=positionField(d.id,path)
    let block=blocks.find(b=>b.id===id)
    if(!block){block={id,name,secondary:name==='顯示與搜尋設定',href:p.id==='home'?resourceGuide(workspaceFor(d.id).id).href:p.href,...(p.id==='inspiration'?inspirationSections[name]:{}),fields:[]};blocks.push(block)}
-   if(copy&&d.id===productDoc){
+   if(copy&&d.id===productDoc&&!block.previewPage){
     const href=productPreview(p.brand||'sakura',copy)
-    Object.assign(block,{href,previewPage:href,kind:'shared-copy',hint:copy.common?'沿用設定的品牌會同步更新':'可逐欄沿用或自訂',displayName:copy.section})
+    Object.assign(block,{href,previewPage:href,kind:'shared-copy',hint:copy.common?'沿用設定的品牌會同步更新':'可逐欄沿用或自訂'})
    }
    const aliases=copy?[]:[previous,positionName,...(displaySettings&&systemArticle?['文章顯示設定']:[])].filter(alias=>alias!==name&&(!related||alias!=='整頁共用文字')&&(!systemArticle||!['顯示與搜尋設定','整頁共用文字'].includes(alias)))
    if(aliases.length)block.aliases=[...new Set([...(block.aliases||[]),...aliases.map(alias=>p.id+':'+alias)])]
@@ -335,6 +335,11 @@ export function pageBlocks(p,documents){
   }
  }
  if(p.category&&!blocks.some(b=>b.name==='頁面共用設定'))blocks.push({id:p.id+':頁面共用設定',name:'頁面共用設定',href:p.href,aliases:[p.id+':文章旁的分類選單'],fields:[]})
+ if(p.brand){
+  const crumbs=blocks.find(b=>b.name==='麵包屑編輯設定')?.fields
+  const label=crumbs?.findIndex(f=>f.path.endsWith('.label'))
+  if(label>1)crumbs.splice(1,0,...crumbs.splice(label,1))
+ }
  for(const block of blocks)block.fields=placeDestinations(block.fields,f=>f.documentId+':'+f.path,f=>f.schema.inlineAfter||f.schema.destinationAfter)
  const sorted=pagePositions[p.id]?.sections.length?pagePositions[p.id].sections.map(s=>s.name):order[p.id]||[]
  return blocks.map(b=>{const positioned=decoratePosition(p.id,b),located=positioned.anchor?{...positioned,href:p.href.split('#')[0]+'#'+positioned.anchor}:positioned;const heroEditing=heroImageGuidance(located);return {...clarifySharedBlock(p.id,located),...(heroEditing?{displayName:heroEditing.title,heroEditing}:{})}}).sort((a,b)=>Number(a.secondary)-Number(b.secondary)||(sorted.includes(a.name)?sorted.indexOf(a.name):99)-(sorted.includes(b.name)?sorted.indexOf(b.name):99))

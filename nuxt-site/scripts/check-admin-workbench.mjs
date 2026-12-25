@@ -1027,6 +1027,12 @@ for(const brand of ['sakura','svago','teka']){
  const brandBlocks=workbenchBlocks(p.id,pageBlocks(p,docs))
  assert.deepEqual(p.unpublishIds,['catalog-'+brand])
  assert.equal(brandBlocks.find(b=>b.name==='品牌介紹').href,'/products/'+brand+'#sakura-product-story-title')
+ assert.deepEqual(brandBlocks.map(b=>b.displayName||b.name),['主視覺設定','麵包屑編輯設定','品牌介紹','分類、系列與商品列表','全部商品搜尋','同步商品清單','商品內頁','相關商品','商品型錄'])
+ assert(brandBlocks[0].aliases.includes(p.id+':主視覺與麵包屑'))
+ assert.deepEqual(brandBlocks[1].fields.map(f=>f.path.split('.').at(-1)),['homeLabel','label','allLabel','detailLabel'])
+ assert.equal(brandBlocks[1].href,'/products/'+brand+'#product-brand-breadcrumb')
+ assert.deepEqual(brandBlocks[3].fields.map(f=>f.path.split('.').at(-1)),['listEnglish'])
+ assert.deepEqual(brandBlocks[4].fields.map(f=>f.path.split('.').at(-1)),['searchLabel','searchHint','searchButton','noResults'])
  const listing=brandBlocks.find(b=>b.name==='商品清單')
  assert.equal(listing.href,'/products/'+brand+'/all#near-suction-products-title')
  assert.equal(listing.fields[0].schema.searchLabel,'搜尋商品名稱或型號')
@@ -1433,9 +1439,9 @@ for(const page of pageEditors){
  }
  heroSettings.push(mode)
 }
-assert.equal(heroSettings.length,17);assert.equal(heroSettings.filter(mode=>mode==='page').length,4)
+assert.equal(heroSettings.length,21);assert.equal(heroSettings.filter(mode=>mode==='page').length,4)
 assert.equal(JSON.stringify(docs),heroSnapshot,'Hero guidance must never change source data, schemas or images')
-console.log('PASS 17 clear hero editors, four existing page images, 13 shared image shortcuts, explicit impact scopes and unchanged source data')
+console.log('PASS 21 clear hero editors, four existing page images, 17 shared image shortcuts, explicit impact scopes and unchanged source data')
 
 const partnerDoc=docs.find(d=>d.id===franchisePartnersDocument),partnerPage=pageEditors.find(p=>p.id==='franchise'),partnerBlock=franchise.find(b=>b.id==='franchise:加盟夥伴真實分享'),partnerBefore=JSON.stringify(partnerDoc)
 assert.equal(partnerBlock.kind,'franchise-partners')

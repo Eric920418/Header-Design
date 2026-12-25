@@ -36,7 +36,7 @@ useSeoMeta({ title: `${info.name} 廚房產品｜櫻花整體廚房`, descriptio
     <section class="sakura-product-story" aria-labelledby="sakura-product-story-title">
       <div class="sakura-product-story__rail internal-rail-safe">
         <div v-reveal="{ anim: 'opalMoveUp' }" class="sakura-product-story__copy">
-          <InternalSectionPill class="sakura-product-story__eyebrow">Kitchen Appliances</InternalSectionPill>
+          <InternalSectionPill class="sakura-product-story__eyebrow">{{ copy.storyLabel }}</InternalSectionPill>
           <h2 id="sakura-product-story-title">
             <span class="sakura-product-story__chinese-title"><InternalHeadingText :text="copy.storyChineseTitle" /></span>
             <InternalHeadingText :text="copy.storyEnglishFirst" /><br>
@@ -75,7 +75,7 @@ useSeoMeta({ title: `${info.name} 廚房產品｜櫻花整體廚房`, descriptio
                 </div>
                 <div class="sakura-product-card__text">
                   <span>{{ info.name }} · {{ category.count }} 項產品</span>
-                  <h3><InternalHeadingText :text="category.title" /></h3>
+                  <h3><InternalHeadingText :text="category.title" :monochrome="brand === 'sakura'" /></h3>
                 </div>
               </article>
             </NuxtLink>

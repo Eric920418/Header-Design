@@ -115,11 +115,25 @@ for(const brand of ['sakura','svago','teka']){
   const categories=(await(await get('/api/products/'+brand+'/categories')).json()).categories
   const grid=page.match(/<ul[^>]*aria-label="廚房產品分類"[^>]*>([\s\S]*?)<\/ul>/)?.[1]||''
   assert(categories.length>0,brand+' 分類資料需保留')
+  if(brand==='sakura'){
+    assert.match(grid,/content-heading-text--plain[^>]*>IH\s*感應爐<\/span>/,'IH 與中文應同色')
+    assert(!grid.includes('content-heading-text--english'),'分類名稱不應分色')
+  }else assert(!grid.includes('content-heading-text--plain'),brand+' 沿用原本的標題分色')
   assert.equal((grid.match(/<li\b/g)||[]).length,categories.length,brand+' 分類卡片數需與API一致')
   for(const category of categories)assert(grid.includes(`href="${category.route}"`)&&grid.includes(category.title)&&grid.includes(`${category.count} 項產品`),brand+' 分類連結、名稱與數量需保留')
   assert(!page.includes('查看全部'),'分類頁 SSR 不得留下舊 CTA')
 }
 console.log('PASS 三品牌切換列及空白移除、分類卡片／連結／數量保留與錯誤重試')
+const heaterList=await(await get('/products/sakura/category/83229')).text()
+const heaterGrid=heaterList.match(/<ul[^>]*aria-label="產品清單"[^>]*>([\s\S]*?)<\/ul>/)?.[1]||''
+assert.match(heaterGrid,/content-heading-text--plain[^>]*>10L\s*屋外型熱水器<\/span>/)
+assert.match(heaterGrid,/content-heading-text--plain[^>]*>12L/)
+assert(!heaterGrid.includes('content-heading-text--english'),'容量單位與商品名稱應同色')
+const heater=(await(await get('/api/products/sakura/items?category=83229')).json()).items.find(item=>item.model==='GH1005')
+assert(heater,'標準系列應保留 GH1005')
+const heaterDetail=await(await get(heater.route)).text()
+assert.match(heaterDetail,/<h1[^>]*id="product-overview-title"[^>]*><span[^>]*content-heading-text--plain[^>]*>10L\s*屋外型熱水器<\/span>/)
+console.log('PASS SAKURA 分類、商品清單及內頁名稱的英文與容量單位不分色')
 const productListSource=await readFile(new URL('../components/internal/ProductListPage.vue',import.meta.url),'utf8')
 assert(productListSource.includes('<form v-if="!category" class="product-search"'),'只移除分類／系列內頁搜尋，保留全部產品搜尋')
 assert(!productListSource.includes('product-subcategories')&&!productListSource.includes('aria-label="產品子分類"'),'移除上方子分類按鈕及原佔位間距')
@@ -563,12 +577,12 @@ for(const [index,[model,route]] of Object.entries(expectedCleverRoutes).entries(
 }
 console.log('PASS Clever推薦五筆詳細頁API與整卡SSR連結')
 const productBrandHeadingSource=headingMarkup(await readFile(new URL('../components/internal/ProductBrandPage.vue',import.meta.url),'utf8'))
-assert(productBrandHeadingSource.includes('class="sakura-product-story__eyebrow">Kitchen Appliances</InternalSectionPill>')&&productBrandHeadingSource.includes('class="sakura-product-story__chinese-title">{{ copy.storyChineseTitle }}</span>'),'保留英文眉標並讀取中文主標題')
+assert(productBrandHeadingSource.includes('class="sakura-product-story__eyebrow">{{ copy.storyLabel }}</InternalSectionPill>')&&productBrandHeadingSource.includes('class="sakura-product-story__chinese-title">{{ copy.storyChineseTitle }}</span>'),'保留英文眉標並讀取中文主標題')
 assert(/{{ copy.storyEnglishFirst }}<br>\s*{{ copy.storyEnglishSecond }}<br>\s*{{ copy.storyEnglishThird }}/.test(productBrandHeadingSource),'三品牌依序顯示可編輯的三段英文主標題')
 assert(/\.sakura-product-story h2 \{[^}]*font-size: 50px;[^}]*text-transform: none;/.test(productBrandHeadingSource)&&/\.sakura-product-story__chinese-title \{[^}]*font-size: 40px;[^}]*font-weight: 600;/.test(productBrandHeadingSource)&&productBrandHeadingSource.includes('.sakura-product-story__copy { min-width: 0; padding-right: 0; }'),'品牌標題桌機50／40px600及With大小寫保留，手機內容取消右側避讓')
 console.log('PASS 廚電品牌介紹中英文案與動態品牌保留')
 const relatedBrandFontSource=headingMarkup(await readFile(new URL('../components/internal/ProductDetailPage.vue',import.meta.url),'utf8'))
-assert(relatedBrandFontSource.includes('<strong><span class="related-products__brand">{{ info.name }}</span> 廚電</strong>'),'相關產品只包住動態英文品牌，中文廚電保留')
+assert(relatedBrandFontSource.includes('<strong><span class="related-products__brand">{{ info.name }}</span> {{ copy.relatedSuffix }}</strong>'),'相關產品只包住動態英文品牌，中文廚電保留')
 assert(relatedBrandFontSource.includes('.related-products__brand { font-family: var(--font-cjk-sans); }')&&/\.related-products__heading h2 strong \{[^}]*font-family: var\(--font-cjk-serif\);[^}]*font-size: 40px;/.test(relatedBrandFontSource),'英文用既有Noto Sans TC token，中文與原字級維持不變')
 assert(relatedBrandFontSource.includes('@click="moveRelated(-1)"')&&relatedBrandFontSource.includes('@click="moveRelated(1)"')&&relatedBrandFontSource.includes('v-for="item in relatedProducts"'),'相關商品及原輪播控制保留')
 console.log('PASS 相關產品英文品牌Noto Sans TC、原中文／字級／輪播保留')

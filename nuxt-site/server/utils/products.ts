@@ -1,3 +1,4 @@
+import {brandRoots, productClassIds, productRootCategories} from '../../shared/cms/product-levels.mjs'
 import {catalogProductFilter} from '../cms/catalog-source.mjs'
 import {cmsCatalog,applyCatalog} from './cmsCatalog'
 import sql from 'mssql'
@@ -7,9 +8,6 @@ import type { ProductBrand, ProductSummary, ProductCategory, ProductCategories, 
 import { withDesignDb } from './designCloud'
 
 const sourceBrands = { sakura: '櫻花', svago: 'SVAGO', teka: 'TEKA' }
-const brandRoots = { sakura: [83301,83300], svago: [81002], teka: [83312] }
-// SAKURA 入口依提案保留九張廚電分類卡片，順序對齊客戶確認的版面。
-const sakuraDisplayCategories = [6, 7, 162, 8, 48, 83307, 5, 83227, 9]
 // SPA kitchen-products.vue 的專用分類封面，不以濾芯、皂液器或色樣代表整個分類。
 const sakuraCategoryCovers: Record<number, string> = {
   9: 'menu-water-purifier.png', 83097: 'menu-hardware.jpg', 83098: 'menu-faucet.png',
@@ -37,7 +35,7 @@ export async function productCatalog(event: H3Event, brand: ProductBrand) {
       (SELECT MIN(price) FROM sync.BuyKitchenProductPrices WHERE product_id=p.id AND price>0) AS price
       FROM sync.BuyKitchenProducts p WHERE ${catalogProductFilter} ORDER BY p.name,p.model,p.id`)).recordset
     const sourceItems: ProductSummary[] = rows.map(row => ({ id: row.id, model: row.model.trim(), title: row.title.trim(), image: fileUrl(row.image), price: row.price,
-      route: `/products/${brand}/item/${row.id}`, classIds: String(row.classPath ?? '').split(',').filter(id => /^\d+$/.test(id.trim())).map(Number) }))
+      route: `/products/${brand}/item/${row.id}`, classIds: productClassIds(row.classPath) }))
     const items = applyCatalog(sourceItems, await cmsCatalog(brand,event))
     const classes = (await pool.query("SELECT id,parent_id,name,description,sort FROM sync.BuyKitchenClasses WHERE channel=N'展板' ORDER BY sort,id")).recordset
     const categories: ProductCategory[] = classes.map(row => {
@@ -63,11 +61,7 @@ export async function productCatalog(event: H3Event, brand: ProductBrand) {
 }
 export async function getProductCategories(event: H3Event, brand: ProductBrand): Promise<ProductCategories> {
   const { items, categories } = await productCatalog(event, brand)
-  const roots = brandRoots[brand]
-  return { brand, total: items.length, allCategories: categories,
-    categories: brand === 'sakura'
-      ? sakuraDisplayCategories.flatMap(id => categories.filter(category => category.id === id))
-      : categories.filter(category => roots.includes(category.parentId)) }
+  return { brand, total: items.length, allCategories: categories, categories: productRootCategories(brand, categories) }
 }
 function ancestry(category: ProductCategory, categories: ProductCategory[], brand: ProductBrand) {
   const result: ProductCategory[] = [], seen = new Set<number>()

@@ -110,6 +110,7 @@ const workbench={focused:ref(''),editing:ref(''),selection:ref<any>(null),rows:r
 provide('cms-workbench',workbench)
 provide('cms-shared-bodies',bodies)
 import {sourceGuide} from '~/shared/cms/source-guide.mjs'
+import {productPreviewOptions,productPreviewSteps} from '~/shared/cms/product-levels.mjs'
 import {copyInfo,productDoc,productNames,productPreview} from '~/shared/cms/shared-copy.mjs'
 const seriesPart=computed(()=>props.id==='series'?seriesEditorSection(route.query.seriesPart):null)
 const focusedGroup=ref(''),focusedDocument=ref('')
@@ -256,6 +257,31 @@ const faqCover=computed(()=>bodies.value[franchiseMarqueeDocument]?.copy?.field5
 const editableBlockFields=(block:any)=>block?.fields||[]
 const guidance=computed(()=>sourceGuide(active.value?.id,active.value?.kind))
 const sampleBrand=ref('sakura')
+const productBrand=computed(()=>props.id==='products-shared'?sampleBrand.value:props.id.slice(9))
+const productLevels=computed(()=>pageData.value?.positionPresentation?.productLevels?.[productBrand.value])
+const productField=computed(()=>{
+ const fields=active.value?.fields?.filter((f:any)=>f.documentId===productDoc&&f.schema.sharedCopy)
+ const field=fields?.find((f:any)=>f.path===focusedField.value)||fields?.[0]
+ return field&&copyInfo(productDoc,field.path)
+})
+const productPages=computed(()=>productPreviewOptions(productBrand.value,productField.value?.area,productLevels.value))
+const selectedProductPage=ref('')
+const productPage=computed(()=>{
+ const pages=productPages.value
+ if(productField.value?.page==='all')return '/products/'+productBrand.value+'/all'
+ if(productField.value?.page==='detail')return productLevels.value?.detail||''
+ return pages.find(p=>p.path===selectedProductPage.value)?.path||pages[0]?.path||''
+})
+const productSteps=computed(()=>productPreviewSteps(productPages.value,productPage.value))
+function changeProductPage(event:Event){
+ selectedProductPage.value=(event.target as HTMLSelectElement).value
+ if(productField.value?.page){focusedField.value='';focusedDocument.value=''}
+}
+watch([productBrand,()=>active.value?.id],()=>{selectedProductPage.value=''})
+watch(()=>pageData.value?.positionPresentation?.productLevels,levels=>{
+ if(props.id!=='products-shared'||!levels||levels[sampleBrand.value]?.published)return
+ sampleBrand.value=Object.keys(levels).find(key=>levels[key].published)||'sakura'
+})
 const visibleFields=computed(()=>editableBlockFields(active.value))
 const hardwareTitleField=computed(()=>props.id==='product-catalogue'?visibleFields.value.find((f:any)=>f.path==='copy.kitchenwareTitle'):undefined)
 function catalogueDisplayName(row:any){return productCatalogueTitle(row,bodies.value[productCatalogueDocument]?.copy)}
@@ -475,20 +501,16 @@ const choices=computed(()=>docs.value.flatMap(d=>{
  return(items||[]).filter((i:any)=>i.enabled!==false&&(!pageData.value?.category||i.summary?.category===pageData.value.category)).map((i:any)=>({label:i.summary?.title||i.title||i.name||i.slug,path:seriesLocation(itemWebsitePath(d.id,i)||'')}))
 }))
 const locationHref=computed(()=>{
- if(focusedDocument.value===productDoc&&positionBlock.value?.fieldLocation)return positionBlock.value.fieldLocation.href
- const sample=pageData.value?.positionPresentation?.productExamples
- const brand=props.id.slice(9)
- const copy=active.value?.fields?.find((f:any)=>f.documentId===productDoc && f.schema.sharedCopy && f.path===focusedField.value) || active.value?.fields?.find((f:any)=>f.documentId===productDoc&&f.schema.sharedCopy)
- if(copy){
-  const info=copyInfo(productDoc,copy.path)!
-  const key=info.common?sampleBrand.value:brand
-  return productPreview(key,info,sample?.[key])
+ if(productField.value){
+  if(focusedDocument.value===productDoc&&positionBlock.value?.fieldLocation&&productField.value.area==='story')return positionBlock.value.fieldLocation.href
+  return productPreview(productBrand.value,productField.value,productLevels.value?.detail,productPage.value)
  }
  const selected=positionSelection.value,item=selected?.value
  if(positionBlock.value?.kind==='products')return item?.enabled===false?positionBlock.value.href:selected?.href||positionBlock.value.href
  if(item?.enabled===false||item?.available===false)return pageData.value?.href||'/';return seriesLocation(positionBlock.value?.previewPage||(props.id==='home'?'':selected?.href||itemWebsitePath(selected?.documentId,item))||positionBlock.value?.href||pageData.value?.href||'/')})
 provide('cms-live-position-preview',{editorApi,pageId:computed(()=>props.id),documents:computed(()=>docs.value.map(d=>({id:d.id,revision:d.revision,body:bodies.value[d.id]}))),href:locationHref,enabled:computed(()=>!previewOpen.value),slide:computed(()=>props.id==='home'&&active.value?.id==='home:主視覺輪播'?workbench.selection.value?.index||0:undefined)})
 const publicLocation=computed(()=>{
+ if(productField.value)return productLevels.value?.published&&activeDocs.value.every(d=>d.publishedBody)?locationHref.value:''
  const selected=positionSelection.value
  if(caseManagement.value&&selected?.source&&selected.href)return selected.href
  if(newsArticleList.value&&!workbench.editing.value){
@@ -602,10 +624,21 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
    </section>
    <div v-if="id==='products-shared'" class="cms-field">
     <label>預覽品牌
-     <select v-model="sampleBrand"><option v-for="(name,key) in productNames" :key="key" :value="key">{{ name }}</option></select>
+     <select v-model="sampleBrand"><option v-for="(name,key) in productNames" :key="key" :value="key" :disabled="pageData.positionPresentation?.productLevels?.[key]?.published===false">{{ name }}{{ pageData.positionPresentation?.productLevels?.[key]?.published===false?'（已下架）':'' }}</option></select>
     </label>
     <p class="cms-field-help">只切換右側預覽。發布後各品牌會沿用共用值，已自訂的欄位會保留。</p>
    </div>
+   <div v-if="productSteps.length" class="cms-field">
+    <label v-for="(step,index) in productSteps" :key="step.parent">{{ ['預覽頁面','子分類或系列','下一層系列'][index]||'下一層' }}
+     <select :value="step.value" @change="changeProductPage">
+      <option v-if="step.parent" :value="step.parent">停在上一層</option>
+      <option v-for="page in step.options" :key="page.path" :value="page.path">{{ page.label }}</option>
+     </select>
+    </label>
+    <p class="cms-field-help">只切換預覽，修改共用內容會套用到使用該欄位的頁面。</p>
+   </div>
+   <p v-if="productField&&['detail','related'].includes(productField.area)&&!productLevels?.detail" class="cms-field-help" role="status">目前沒有可預覽的商品，先顯示全部商品頁。</p>
+   <p v-else-if="productField?.area==='related'&&!productLevels?.related" class="cms-field-help" role="status">目前沒有同系列的其他商品，官網不會顯示相關商品。</p>
    <div v-if="homeStoreField" class="cms-form">
     <AdminCopyLink label="錨點網址" path="/#contact" />
     <p class="cms-field-help">複製後可貼到文章連結。這裡的門市與區域篩選和「案例門市」分開管理。</p>

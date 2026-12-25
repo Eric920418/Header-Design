@@ -7,7 +7,9 @@ export const seriesDoc = 'data-kitchenSeries'
 export const productNames = { sakura:'SAKURA 廚電', svago:'SVAGO', teka:'TEKA' }
 const field = (section, label, fallback, area, anchor) => ({section,label,fallback,area,anchor})
 const catalogue = (label, value) => field('商品型錄', label, value, 'catalogue', 'product-catalogue-heading')
-const list = (label, value) => field('商品列表', label, value, 'list', 'near-suction-products-title')
+const breadcrumb = (label, value) => field('麵包屑編輯設定',label,value,'breadcrumb','product-brand-breadcrumb')
+const search = (label, value) => field('全部商品搜尋', label, value, 'search', 'near-suction-products-title')
+const related = (label, value) => field('相關商品',label,value,'related','related-products-title')
 const detail = (label, value, anchor) => field('商品內頁', label, value, 'detail', anchor)
 const story = (label, value) => field('品牌介紹', label, value, 'story', 'sakura-product-story-title')
 export const productFields = {
@@ -22,21 +24,26 @@ export const productFields = {
   catalogueDescription: {...catalogue('介紹文字','集中查看五大商品型錄與產品保養重點。'),blank:true,
     help:'顯示在商品列表與商品內頁的型錄按鈕下方。留白時隱藏這段文字。'},
   previewLabel: catalogue('型錄卡片英文標籤','Catalogue Preview'),
-  heroTitle: field('主視覺與麵包屑','品牌首頁與列表主視覺標題','Kitchen Appliances','hero','sakura-product-title'),
-  homeLabel: field('主視覺與麵包屑','麵包屑首頁文字','首頁','breadcrumb','product-brand-breadcrumb'),
+  heroTitle: field('主視覺標題','主視覺標題','Kitchen Appliances','hero','sakura-product-title'),
+  homeLabel: breadcrumb('首頁連結文字','首頁'),
+  allLabel: {...breadcrumb('全部商品頁目前位置文字','全部產品'),page:'all'},
+  detailLabel: {...breadcrumb('商品內頁目前位置文字','產品介紹'),page:'detail'},
+  storyLabel: story(headingLabels.englishLabel,'Kitchen Appliances'),
   storyChineseTitle: story(headingLabels.chineseTitle,'廚房產品'),
   storyEnglishFirst: story(headingLabels.englishTitleFirst,'Enjoy Kitchen'),
   storyEnglishSecond: story(headingLabels.englishTitleSecond,'Living With'),
   storyEnglishThird: {...story('區塊英文主標題（第三段）',''),brandSource:'name'},
-  listEnglish: list('列表英文主標題','Smart Kitchen Living'),
-  searchLabel: list('搜尋欄名稱','搜尋產品名稱／型號'),
-  searchHint: list('搜尋輸入提示','輸入產品名稱或型號'),
-  searchButton: list('搜尋按鈕文字','搜尋'),
-  noResults: list('沒有搜尋結果時的提示','沒有符合條件的產品，請更換搜尋文字。'),
+  listEnglish: field('商品列表','列表英文主標題','Smart Kitchen Living','list','near-suction-products-title'),
+  searchLabel: search('搜尋欄名稱','搜尋產品名稱／型號'),
+  searchHint: search('搜尋輸入提示','輸入產品名稱或型號'),
+  searchButton: search('搜尋按鈕文字','搜尋'),
+  noResults: search('沒有搜尋結果時的提示','沒有符合條件的產品，請更換搜尋文字。'),
   featuresTitle: detail('產品特色標題','產品特色','product-features-title'),
   attachmentsTitle: detail('附件區標題','產品資料','product-attachments-title'),
   specsLabel: detail('規格按鈕與彈窗標題','詳細規格','product-attachments-title'),
   backLabel: detail('返回列表按鈕文字','返回商品列表','product-back-link'),
+  relatedLabel: related(headingLabels.englishLabel,'KITCHEN PRODUCT'),
+  relatedSuffix: {...related('品牌名稱後方文字','廚電'),help:'品牌名稱沿用「品牌介紹」。只有同系列還有其他商品時才會出現這一區。'},
 }
 export const seriesFields = {
   exploreLabel: field('主視覺輪播','探索案例按鈕文字','探索設計案例','hero','ai-kitchen-hero-title'),
@@ -126,9 +133,11 @@ function listPreview(root,info) {
   const query=info.key==='noResults'?'?q=NO_MATCH_PREVIEW_000000':''
   return root+'/all'+query+'#'+(info.area==='hero'?'near-suction-page-title':info.anchor)
 }
-export function productPreview(brand,info,example='') {
+export function productPreview(brand,info,example='',page='') {
   const root='/products/'+brand
-  if(info.area==='detail')return example ? example+'#'+info.anchor : root+'/all'
+  if(info.area==='detail'||info.area==='related'||info.page==='detail')return example ? example+'#'+info.anchor : root+'/all'
+  if(info.area==='search'||info.page==='all')return listPreview(root,info)
+  if(page) return page+'#'+(info.area==='hero'&&page!==root?'near-suction-page-title':info.anchor)
   return ['hero','breadcrumb','story'].includes(info.area)?root+'#'+info.anchor:listPreview(root,info)
 }
 export const catalogueCards = items => (items||[]).filter(i=>['sakura-kitchen-2026','kitchenware-2026'].includes(i.id))
@@ -156,13 +165,15 @@ export function copyScope(id,path,body,examples={}) {
         continue
       }
       const root='/products/'+key, detail=examples[key], links=[]
-      if(['hero','breadcrumb'].includes(spec.area))links.push(['品牌首頁',root+'#'+spec.anchor])
+      if(spec.area==='hero'||spec.area==='breadcrumb'&&!spec.page)links.push(['品牌首頁',root+'#'+spec.anchor])
       const listLabel=spec.area==='catalogue'
         ? '全部商品、搜尋、分類及系列列表 → '+(spec.url?'型錄按鈕及卡片':'商品型錄')
-        : spec.key.startsWith('search')?'全部商品搜尋欄':spec.key==='noResults'?'無搜尋結果的商品列表':'全部商品、分類及系列列表'
-      if(spec.area!=='detail')links.push([listLabel,listPreview(root,spec)])
-      if(spec.area==='detail'&&!detail)links.push(['商品內頁',root+'/all'])
-      if(spec.area!=='hero'&&spec.area!=='list'&&detail)links.push(['商品內頁',detail+'#'+spec.anchor])
+        : spec.area==='search'?spec.key==='noResults'?'無搜尋結果的商品列表':'全部商品搜尋欄'
+        : spec.page==='all'?'全部商品頁麵包屑':'全部商品、分類及系列列表'
+      const detailOnly=['detail','related'].includes(spec.area)||spec.page==='detail'
+      if(!detailOnly)links.push([listLabel,listPreview(root,spec)])
+      if(detailOnly&&!detail)links.push(['商品內頁',root+'/all'])
+      if((detailOnly||spec.area==='catalogue'||spec.area==='breadcrumb'&&!spec.page)&&detail)links.push(['商品內頁',detail+'#'+spec.anchor])
       add(key,name,body?.PRODUCT_BRANDS?.[key],links)
     }
   }else{

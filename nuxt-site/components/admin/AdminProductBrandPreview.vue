@@ -11,7 +11,7 @@ const focus=(key:string)=>props.focusedField===`PRODUCT_BRANDS.${props.brand}.${
   <section v-if="info" class="cms-scene-target" aria-label="品牌首頁介紹與位置導覽">
    <div class="cms-scene-hero cms-product-brand-hero"><div class="cms-scene-hero-copy"><h3>{{ copy.heroTitle }}</h3><nav aria-label="品牌位置導覽示意" data-product-brand="label" :class="{'is-focused':focus('label')}">{{ copy.homeLabel }} ／ {{ info.label }}</nav></div></div>
    <section>
-    <small>Kitchen Appliances</small>
+    <small>{{ copy.storyLabel }}</small>
     <h3>
      <span data-product-brand="storyChineseTitle" :class="{'is-focused':focus('storyChineseTitle')}">{{ copy.storyChineseTitle }}</span><br>
      <span data-product-brand="storyEnglishFirst" :class="{'is-focused':focus('storyEnglishFirst')}">{{ copy.storyEnglishFirst }}</span><br>

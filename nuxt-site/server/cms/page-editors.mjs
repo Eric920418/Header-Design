@@ -1,4 +1,5 @@
 import {pavilionValues} from '../../shared/cms/pavilion-sharing.mjs'
+import {productLevels} from '../../shared/cms/product-levels.mjs'
 import {catalogueCards,productDoc} from '../../shared/cms/shared-copy.mjs'
 import {catalogBrands,catalogProductFilter,editorVersionColumn,syncedProductMessage} from './catalog-source.mjs'
 import {isKitchenBrand} from './kitchen-brands.mjs'
@@ -61,13 +62,20 @@ async function positionPresentation(p){
  const result={heroImage,blockImages:Object.fromEntries((definition?.sections||[]).map(s=>[p.id+':'+s.name,firstImage(positionImage(s.image,bodies))])),sections:definition?.sections||[]}
  if(p.ids.includes(productDoc)){
   result.catalogueCovers=catalogueCards(bodies['data-productCatalogues']?.PRODUCT_CATALOGUES).map(i=>({title:i.title,image:i.cover}))
-  const products=await query(`SELECT d.id,v.body FROM cms.Documents d JOIN cms.Versions v ON v.id=d.publishedId WHERE d.id IN ('catalog-sakura','catalog-svago','catalog-teka')`)
+  const [catalogues,classes]=await Promise.all([
+   query(`SELECT d.id,d.publishedId,v.body FROM cms.Documents d JOIN cms.Versions v ON v.id=${editorVersionColumn} WHERE d.id IN ('catalog-sakura','catalog-svago','catalog-teka')`),
+   query("SELECT id,parent_id AS parentId,name FROM sync.BuyKitchenClasses WHERE channel=N'展板' ORDER BY sort,id"),
+  ])
   result.productExamples={}
-  for(const row of products.recordset){
+  result.productLevels={}
+  for(const row of catalogues.recordset){
    const key=row.id.slice(8)
-   const live=await alignSource(row.id,JSON.parse(row.body))
-   const example=live.items.find(item=>item.enabled!==false)
-   if(example)result.productExamples[key]='/products/'+key+'/item/'+encodeURIComponent(example.id)
+   if(p.brand&&key!==p.brand)continue
+   const hidden=new Set(JSON.parse(row.body).items.filter(item=>item.enabled===false).map(item=>String(item.id)))
+   const live=await query(`SELECT CONVERT(nvarchar(80),p.id) AS id,p.product_class_id_group AS classPath FROM sync.BuyKitchenProducts p WHERE ${catalogProductFilter} ORDER BY p.name,p.id`,{brand:catalogBrands[row.id]})
+   const levels=productLevels(key,classes.recordset,live.recordset.filter(item=>!hidden.has(item.id)))
+   result.productLevels[key]={...levels,published:!!row.publishedId}
+   if(levels.detail&&row.publishedId)result.productExamples[key]=levels.detail
   }
  }
  if(p.id==='service'||p.id==='visuals')result.serviceVideoCover=bodies['site-visuals']?.serviceVideoCover||'/section-3/service-process/video/service-guide-2027-20261027-poster.webp'

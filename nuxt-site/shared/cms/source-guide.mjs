@@ -25,8 +25,11 @@ export function sourceGuide(id,kind) {
  if(kind==='news-shared')return ['分類標籤及總覽入口由優惠消息統一設定。文章內容及排序各分類獨立。','news','頁面共用設定']
  if(id?.startsWith('products-')){
   if(kind==='catalogue')return ['全部商品、分類、系列與內頁共用型錄。兩張卡片沿用型錄封面，配備型錄在商品頁使用專屬名稱。','product-catalogue','型錄管理','前往型錄封面及 PDF']
-  if(id.endsWith(':主視覺與麵包屑'))return ['主視覺文字套用在品牌首頁和列表，商品內頁保留商品名稱。導覽層級依分類自動產生。','visuals','共用主視覺背景','前往共用背景']
-  if(id.endsWith(':商品列表'))return ['搜尋欄只在全部商品頁顯示。點選「沒有搜尋結果時的提示」可預覽查無商品的畫面。']
+  if(id.endsWith(':麵包屑編輯設定'))return ['分類及系列名稱由商品系統帶入，層級會隨瀏覽路徑變化。修改文字不會改變連結。']
+  if(id.endsWith(':品牌介紹'))return ['顯示在品牌首頁的分類卡片上方。下方分類卡片的名稱、圖片和商品數由系統帶入。']
+  if(id.endsWith(':商品列表'))return ['分類、系列、商品列表和全部商品共用英文標題。中文分類名稱與商品數由系統帶入。']
+  if(id.endsWith(':全部商品搜尋'))return ['搜尋欄只在全部商品頁顯示。點選「沒有搜尋結果時的提示」可預覽查無商品的畫面。']
+  if(id.endsWith(':相關商品'))return ['顯示在商品介紹與型錄之間。推薦商品由系統依同系列自動帶入。']
   if(id.endsWith(':商品內頁'))return ['商品沒有附件時會顯示提示。修改按鈕文字不會改變型號、售價或規格。']
   if(kind==='products')return ['商品資料由外部系統帶入，請回原系統修改。這裡只能查詢與預覽商品。','products-shared','商品列表','前往廚房產品共用設定']
  }

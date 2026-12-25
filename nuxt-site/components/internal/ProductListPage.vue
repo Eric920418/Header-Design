@@ -30,7 +30,7 @@ const catalogueHighlights = catalogueCards(PRODUCT_CATALOGUES)
 const productCategories = computed(() => data.value?.children.map(item => ({ ...item, groupLabel: info.name })) ?? [])
 const showSeries = computed(() => productCategories.value.length > 0 && !route.query.q)
 const breadcrumbs = computed(() => [{ label: copy.homeLabel, to: '/' }, { label: info.label, to: `/products/${brand}` },
-  ...(data.value?.ancestors.length ? data.value.ancestors.map((item, index, list) => ({ label: item.title, to: index < list.length - 1 ? item.route : undefined })) : [{ label: '全部產品' }])])
+  ...(data.value?.ancestors.length ? data.value.ancestors.map((item, index, list) => ({ label: item.title, to: index < list.length - 1 ? item.route : undefined })) : [{ label: copy.allLabel }])])
 const productRoute = (item: { route: string }) => ({ path: item.route, query: { ...(category ? { category: String(category) } : {}), ...(route.query.q ? { q: route.query.q } : {}), page: String(data.value?.page ?? 1) } })
 function submitSearch() { return navigateTo({ path: route.path, query: search.value.trim() ? { q: search.value.trim() } : {} }) }
 if (import.meta.server && error.value) setResponseStatus(error.value.statusCode ?? 500)
@@ -59,7 +59,7 @@ useSeoMeta({ title: () => `${heading.value}｜${info.name} 廚房產品`, descri
       <div class="near-suction-rail internal-rail-safe">
         <h2 id="near-suction-products-title" v-reveal="{ anim: 'opalMoveUp' }">
           <em><InternalHeadingText :text="copy.listEnglish" /></em>
-          <span><InternalHeadingText :text="heading" /><InternalHeadingText :text="brand === 'sakura' && category === 6 && !heading.endsWith('系列') ? '系列' : ''" /></span>
+          <span><InternalHeadingText :text="heading" :monochrome="brand === 'sakura' && !!category" /><InternalHeadingText :text="brand === 'sakura' && category === 6 && !heading.endsWith('系列') ? '系列' : ''" /></span>
         </h2>
         <form v-if="!category" class="product-search" role="search" @submit.prevent="submitSearch">
           <label for="product-search">{{ copy.searchLabel }}</label>
@@ -80,7 +80,7 @@ useSeoMeta({ title: () => `${heading.value}｜${info.name} 廚房產品`, descri
                 <span class="near-suction-product-card__action" aria-hidden="true"><ArrowRight /></span>
               </div>
               <div class="near-suction-product-card__text">
-                <h3><InternalHeadingText :text="series.title" /></h3>
+                <h3><InternalHeadingText :text="series.title" :monochrome="brand === 'sakura'" /></h3>
                 <p>{{ series.count }} 項產品</p>
               </div>
             </NuxtLink>
@@ -107,7 +107,7 @@ useSeoMeta({ title: () => `${heading.value}｜${info.name} 廚房產品`, descri
                 <span class="near-suction-product-card__action" aria-hidden="true"><ArrowRight /></span>
               </div>
               <div class="near-suction-product-card__text">
-                <h3><InternalHeadingText :text="product.title" /></h3>
+                <h3><InternalHeadingText :text="product.title" :monochrome="brand === 'sakura'" /></h3>
                 <p>{{ product.model }}</p>
                 <span v-if="product.price !== null">參考售價 <strong>NT$ {{ product.price.toLocaleString('en-US') }} 起</strong></span><span v-else>售價請洽門市</span>
               </div>
