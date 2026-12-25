@@ -1,5 +1,5 @@
 import {productDoc,withCatalogueLines} from '../../shared/cms/shared-copy.mjs'
-import {catalogProductFilter} from './catalog-source.mjs'
+import {catalogBrands,catalogProductFilter,editorVersionId,syncedProductMessage} from './catalog-source.mjs'
 import {loadStaticAssetPaths} from '#cms-static-assets'
 import {isDeepStrictEqual} from 'node:util'
 import { documentSchema } from '../../shared/cms/document-schema.mjs'
@@ -112,9 +112,8 @@ async function version(tx,doc,body,schema,actor){
  }return id
 }
 export async function sourceItems(id,tx){
- const brands={'catalog-sakura':'櫻花','catalog-svago':'SVAGO','catalog-teka':'TEKA'}
- if(!brands[id])fail(400,'未知來源')
- return(await query(`SELECT CONVERT(nvarchar(80),p.id) AS id,p.name FROM sync.BuyKitchenProducts p WHERE ${catalogProductFilter} ORDER BY p.name,p.id`,{brand:brands[id]},tx)).recordset
+ if(!Object.hasOwn(catalogBrands,id))fail(400,'未知來源')
+ return(await query(`SELECT CONVERT(nvarchar(80),p.id) AS id,p.name FROM sync.BuyKitchenProducts p WHERE ${catalogProductFilter} ORDER BY p.name,p.id`,{brand:catalogBrands[id]},tx)).recordset
 }
 export function alignCatalogue(live,body){
  if(!body)return null
@@ -133,7 +132,7 @@ export function parseVersionBody(id,json){
 export async function readContent(id,preview=false){
  const shared=Object.hasOwn(sharedSources,id)
  const source=shared?sharedSources[id]:contentAliases[id]||id
- const d=await getDocument(source);const vid=preview?d.draftId:d.publishedId||(shared?d.sharedVersionId:null);if(!vid)fail(404,'內容未發布')
+ const d=await getDocument(source);const vid=preview?editorVersionId(d):d.publishedId||(shared?d.sharedVersionId:null);if(!vid)fail(404,'內容未發布')
  const v=(await query('SELECT body FROM cms.Versions WHERE id=@id',{id:vid})).recordset[0]
  return publicContent(id,JSON.parse(v.body))
 }
@@ -149,6 +148,9 @@ export async function changeDocument(id,input,user,connection,publication){
  const run=async tx=>{
  const d=(await query('SELECT * FROM cms.Documents WITH(UPDLOCK,HOLDLOCK) WHERE id=@id',{id},tx)).recordset[0];if(!d)fail(404,'找不到內容')
  if(input.revision!==d.revision)fail(409,'內容已被其他人修改，請先重新載入；本次輸入尚未覆蓋')
+ // The catalogue document still controls withdrawal and relisting of the whole brand.
+ const synced=Object.hasOwn(catalogBrands,d.id)
+ if(synced&&(input.action==='save'||input.action==='restore'||input.action==='publish'&&d.publishedId))fail(403,syncedProductMessage)
  const schema=documentSchema(d.id,JSON.parse(d.schemaJson))
  let draft=d.draftId,published=d.publishedId
  if(input.action==='save'||input.action==='restore'){
@@ -161,19 +163,15 @@ export async function changeDocument(id,input,user,connection,publication){
   if(!isDeepStrictEqual(body.builderPartners,previous.builderPartners))fail(400,'合作夥伴已停止編輯，請重新載入建商專區後再調整。')
  }
  if(d.id===HOME_STORES_ID){const issue=storeLocationIssue(body);if(issue)fail(400,issue)}
- if(d.id.startsWith('catalog-')){
-  if(input.action==='restore')body=await alignSource(id,body,tx)
-  const live=await sourceItems(id,tx)
-  if(body.items.length!==live.length||body.items.some(i=>!live.some(o=>o.id===i.id&&o.name===i.name)))fail(400,'來源商品已變更或識別碼與名稱遭修改，請重新載入；僅允許調整上架、排序與推薦')
- }
 
  if(published){const previous=JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:published},tx)).recordset[0].body);checkIdentities(previous,body,schema)}
  draft=await version(tx,d,body,schema,user.id)
  }else if(input.action==='publish'){
- if(!draft)fail(400,'請先儲存草稿')
+ const versionId=editorVersionId(d)
+ if(!versionId)fail(400,'請先儲存草稿')
  // Only the locked group operation can supply a partial version, never the HTTP payload.
- const saved=parseVersionBody(d.id,(await query('SELECT body FROM cms.Versions WHERE id=@id',{id:draft},tx)).recordset[0].body)
- const body=publication??saved
+ const saved=parseVersionBody(d.id,(await query('SELECT body FROM cms.Versions WHERE id=@id',{id:versionId},tx)).recordset[0].body)
+ const body=synced?saved:publication??saved
  await validateEditorialLinks(d.id,body,tx);validate(body,schema)
  if(publication&&published)checkIdentities(JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:published},tx)).recordset[0].body),body,schema)
  if(d.id===HOME_STORES_ID){const issue=storeLocationIssue(body,true);if(issue)fail(400,issue)}
@@ -189,9 +187,9 @@ export async function changeDocument(id,input,user,connection,publication){
  await validatePublicationMedia(d.id,body,schema)
  // Validate every local media reference again at publication time.
  for(const mid of mediaIds(body)){const m=(await query('SELECT archived FROM cms.Media WHERE id=@id',{id:mid},tx)).recordset[0];if(!m||m.archived)managedMediaError(d.id,body,schema,mid,undefined,'發布內容包含不存在或封存素材')}
- published=isDeepStrictEqual(body,saved)?draft:await version(tx,d,body,schema,user.id)
+ published=isDeepStrictEqual(body,saved)?versionId:await version(tx,d,body,schema,user.id)
  }else{
-  if(published&&Object.values(sharedSources).includes(d.id)){
+  if(published&&(synced||Object.values(sharedSources).includes(d.id))){
    if(!Object.hasOwn(d,'sharedVersionId'))fail(409,'資料庫尚未啟用共用欄位保留功能，請先套用 sharedVersionId 欄位。此頁仍在線上。')
    await query('UPDATE cms.Documents SET sharedVersionId=publishedId WHERE id=@id',{id},tx)
   }

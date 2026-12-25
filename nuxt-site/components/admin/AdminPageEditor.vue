@@ -485,13 +485,11 @@ const locationHref=computed(()=>{
   return productPreview(key,info,sample?.[key])
  }
  const selected=positionSelection.value,item=selected?.value
- // The product list auto-selects its first row. Show ordering until a product is opened.
- if(positionBlock.value?.kind==='products'&&(!workbench.editing.value||item?.enabled===false))return positionBlock.value.href
+ if(positionBlock.value?.kind==='products')return item?.enabled===false?positionBlock.value.href:selected?.href||positionBlock.value.href
  if(item?.enabled===false||item?.available===false)return pageData.value?.href||'/';return seriesLocation(positionBlock.value?.previewPage||(props.id==='home'?'':selected?.href||itemWebsitePath(selected?.documentId,item))||positionBlock.value?.href||pageData.value?.href||'/')})
 provide('cms-live-position-preview',{editorApi,pageId:computed(()=>props.id),documents:computed(()=>docs.value.map(d=>({id:d.id,revision:d.revision,body:bodies.value[d.id]}))),href:locationHref,enabled:computed(()=>!previewOpen.value),slide:computed(()=>props.id==='home'&&active.value?.id==='home:主視覺輪播'?workbench.selection.value?.index||0:undefined)})
 const publicLocation=computed(()=>{
  const selected=positionSelection.value
- if(positionBlock.value?.kind==='products'&&!workbench.editing.value)return activeDocs.value.every(d=>d.publishedBody)?positionBlock.value.href:''
  if(caseManagement.value&&selected?.source&&selected.href)return selected.href
  if(newsArticleList.value&&!workbench.editing.value){
   const listId=franchiseNews.value?franchiseMarqueeDocument:props.id==='news-latest'?'view-pages-news-latest-index':'view-pages-news-index'
@@ -595,7 +593,8 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
   <nav class="cms-block-nav cms-panel" aria-label="官網區塊"><h2>選擇{{ title==='首頁'?'首頁':'官網' }}區塊</h2><button v-for="b in navigationBlocks.filter(b=>!('secondary' in b&&b.secondary))" :key="b.id" type="button" :aria-current="currentLocation===b.id?'location':undefined" @click="chooseLocation(b.id)"><AdminThumbnail :src="blockPicture(b)" :alt="b.name+'區塊縮圖'" /><span><strong>{{ b.displayName||b.name }}</strong><small>{{ b.hint }}</small><span v-if="modified.some(m=>m.id===b.id)" class="cms-block-unsaved">未儲存</span></span></button><details v-if="blocks.some(b=>b.secondary)"><summary>其他設定</summary><button v-for="b in blocks.filter(b=>b.secondary)" :key="b.id" type="button" @click="selectBlock(b.id)"><AdminThumbnail :src="blockPicture(b)" :alt="b.name+'區塊縮圖'" /><span>{{ b.displayName||b.name }}<span v-if="modified.some(m=>m.id===b.id)" class="cms-block-unsaved">未儲存</span></span></button></details></nav>
   <div class="cms-page-form cms-panel">
    <div class="cms-block-heading"><div><h2 class="cms-block-title" tabindex="-1">{{ seriesPart?.name||active?.editorTitle||active?.displayName||active?.name }}</h2></div><button type="button" class="cms-button cms-position-toggle" data-cms-keep-field @click="positionOpen=true">看位置</button></div>
-   <section v-if="guidance" class="cms-hero-guidance cms-case-scope" aria-label="共用欄位使用範圍">
+   <section v-if="guidance" class="cms-hero-guidance cms-case-scope" :class="{'cms-product-source':active.kind==='products'}" :aria-label="active.kind==='products'?'商品資料來源':'共用欄位使用範圍'">
+    <strong v-if="active.kind==='products'">外部系統同步 <span class="cms-count">{{ pageFieldValue(bodies,active.fields[0])?.length??0 }}</span> · 唯讀</strong>
     <p>{{ guidance[0] }}</p>
     <p v-if="id==='inspiration'">官網目前使用 {{ pageData.positionPresentation?.bookingUrl }}</p>
     <p v-if="active.kind==='franchise-support'">{{ bodies['view-pages-franchising-intro']?.copy?.supportDestination?'已自訂':'沿用共用申請連結' }} · {{ bodies['view-pages-franchising-intro']?.copy?.supportDestination||bodies['data-franchise']?.FRANCHISE_FORM_URL }}</p>

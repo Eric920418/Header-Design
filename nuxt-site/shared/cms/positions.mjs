@@ -220,7 +220,7 @@ export const pagePositions={
    section('主視覺與麵包屑','沿用或自訂主標題及導覽文字','shared-copy'),
    section('商品列表','列表標題、搜尋與空白提示','shared-copy'),
    section('商品內頁','特色、附件、規格與返回按鈕','shared-copy'),
-   {...section('商品顯示與排序','調整商品顯示、優先推薦與順序','products'),href:'/products/'+brand+'/all#near-suction-products-title'},
+   {...section('商品清單','外部系統同步，僅供查詢與預覽','products'),displayName:'同步商品清單',aliases:['products-'+brand+':商品顯示與排序'],href:'/products/'+brand+'/all#near-suction-products-title'},
   ]}])),
  'product-catalogue':{hero:commonHero,sections:[
   {...section('主視覺標題','商品型錄頁最上方的大標題','hero','product-catalogue-title'),aliases:['product-catalogue:頁面最上方']},
@@ -377,7 +377,7 @@ export function positionGroup(page,id,path){
  if(id==='knowledge-articles')return '文章管理'
  if(page==='news-latest'&&id===view('news-latest-index')&&path.startsWith('copy.breadcrumb'))return '麵包屑編輯設定'
  if(id==='news-articles')return page==='franchise'?'最新加盟資訊':page==='news'?'優惠消息列表':['news-latest','news-activities'].includes(page)?'文章管理':'影音管理'
- if(id.startsWith('catalog-'))return '商品顯示與排序'
+ if(id.startsWith('catalog-'))return '商品清單'
  if(path==='metaLabels')return '案例規格'
  if(id===view('news-index')&&path==='newsCategories')return '頁面共用設定'
  if(id===view('news-index')&&path==='newsOverviewEntry')return '頁面共用設定'

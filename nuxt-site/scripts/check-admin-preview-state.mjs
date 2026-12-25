@@ -8,6 +8,7 @@ import {ref,computed,watch,nextTick} from 'vue'
 import {valueAt} from '../shared/cms/page-editors.mjs'
 import {itemPublication} from '../shared/cms/changes.mjs'
 import {itemWebsitePath} from '../shared/cms/workbench.mjs'
+import {copyInfo,productDoc,productPreview} from '../shared/cms/shared-copy.mjs'
 import {contentAliases,publicContent,sharedSources} from '../shared/cms/public-content.mjs'
 
 // Exercise the editor's actual handlers without a browser, SQL or content writes.
@@ -107,6 +108,7 @@ console.log('PASS: actual page editor is idle until preview is opened, defaults 
 // Execute the header's actual route decisions: new/hidden rows use private preview only.
 const selection=ref({documentId:'news-articles',path:'items',index:0,value:{id:'new',slug:'new-test',enabled:true,summary:{category:'latest'}}})
 const routeState={computed,itemPublication,itemWebsitePath,props:{id:'news-latest'},workbench:{selection},positionSelection:selection,docs:ref([{id:'news-articles',publishedBody:{items:[]}}]),active:ref({href:'/news/latest'}),activeDocs:ref([{publishedBody:{copy:{}}}]),pageData:ref({href:'/news/latest'}),caseManagement:ref(false),newsArticleList:ref(false),franchiseNews:ref(false),knowledgeArticles:ref(false),focusedLink:ref(null),positionBlock:ref(null),seriesLocation:path=>path,storeCasesPageId:'store-cases'}
+Object.assign(routeState,{focusedDocument:ref(''),focusedField:ref(''),productDoc,copyInfo,productPreview,sampleBrand:ref('sakura')})
 const routing=pageParsed.statements.filter(s=>ts.isVariableStatement(s)&&['const locationHref=','const publicLocation='].some(start=>s.getText(pageParsed).startsWith(start))).map(s=>s.getText(pageParsed)).join('\n')
 runInNewContext(ts.transpileModule(routing+'\nthis.privatePath=locationHref;this.publicPath=publicLocation;',{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,routeState)
 assert.equal(routeState.publicPath.value,'');assert.equal(routeState.privatePath.value,'/news/latest/new-test')
@@ -117,6 +119,37 @@ routeState.docs.value[0].publishedBody.items[0].enabled=true;selection.value.val
 routeState.focusedLink.value={path:'items.0.detail.sections.0.links.0.url'};routeState.positionBlock.value={previewPage:'/news/latest/new-test#cms-article-links-1'}
 assert.equal(routeState.publicPath.value,'/news/latest/new-test#cms-article-links-1');assert.equal(routeState.privatePath.value,'/news/latest/new-test#cms-article-links-1')
 console.log('PASS: new and hidden content cannot expose a public 404 link; published links use the actual published identity')
+for(const brand of ['sakura','svago','teka']){
+ const id='catalog-'+brand,href='/products/'+brand+'/all#near-suction-products-title'
+ const product={id:'1',enabled:true},detail='/products/'+brand+'/item/1'
+ routeState.props.id='products-'+brand
+ routeState.focusedLink.value=null
+ routeState.positionBlock.value=routeState.active.value={kind:'products',href}
+ routeState.docs.value=routeState.activeDocs.value=[{id,publishedBody:{items:[product]}}]
+ selection.value=null
+ assert.equal(routeState.privatePath.value,href)
+ assert.equal(routeState.publicPath.value,href)
+ selection.value={documentId:id,path:'items',value:product,index:0,href:detail}
+ assert.equal(routeState.privatePath.value,detail)
+ assert.equal(routeState.publicPath.value,detail)
+ selection.value.value.enabled=false
+ assert.equal(routeState.privatePath.value,href)
+ assert.equal(routeState.publicPath.value,'')
+}
+console.log('PASS: read-only product lists open the requested product preview and avoid hidden detail links')
+// A lazy fetch query may run after setup, outside the active Nuxt request context.
+const productListSource=await readFile(new URL('../components/internal/ProductListPage.vue',import.meta.url),'utf8')
+const productQuery=productListSource.slice(productListSource.indexOf('const route = useRoute()'),productListSource.indexOf('const search = ref('))
+const capturedRoute=ref({page:'2',q:'GH',cmsPreview:'page:products-sakura',cmsDraft:'snapshot'})
+let settingUp=true
+const options=await runInNewContext(ts.transpileModule(`(async()=>{${productQuery};return data})()`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,{
+ computed,category:29,brand:'sakura',useFetch:(_url,config)=>({data:config}),
+ useRoute(){assert(settingUp,'useRoute must run during setup');return {get query(){return capturedRoute.value}}},
+})
+settingUp=false
+assert.deepEqual({...options.query.value},{category:29,...capturedRoute.value})
+capturedRoute.value={cmsDraft:'ignored'}
+assert.deepEqual({...options.query.value},{category:29,page:'1',q:''})
 const lateMessages=[],lateFrame={postMessage:m=>lateMessages.push(m)}
 idle.previewFrame.value={contentWindow:lateFrame};idle.api=async()=>({previewToken:'late-ready',documents:[{id:'home',body:JSON.parse(JSON.stringify(idle.bodies.value.home))}]})
 idle.open();await nextTick();await new Promise(resolve=>setImmediate(resolve));idle.fail('官網畫面載入超過 20 秒')

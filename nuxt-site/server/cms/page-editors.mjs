@@ -1,6 +1,6 @@
 import {pavilionValues} from '../../shared/cms/pavilion-sharing.mjs'
 import {catalogueCards,productDoc} from '../../shared/cms/shared-copy.mjs'
-import {catalogProductFilter} from './catalog-source.mjs'
+import {catalogBrands,catalogProductFilter,editorVersionColumn,syncedProductMessage} from './catalog-source.mjs'
 import {isKitchenBrand} from './kitchen-brands.mjs'
 import {BUILDER_SERIES_ID} from '../../shared/cms/builder-series.mjs'
 import {withdrawalColumn} from './publication.mjs'
@@ -26,7 +26,7 @@ import {knowledgeListArticles} from '../../shared/cms/knowledge-list-heading.mjs
 
 export const editorSchema=d=>documentSchema(d.id,JSON.parse(d.schemaJson))
 export async function pageEditorSummaries(){
- const [rows,schemas]=await Promise.all([workspaceSummaries(),query(`SELECT d.id,d.publishedId,${withdrawalColumn},d.schemaJson,COALESCE(p.body,v.body) AS body,p.body AS publishedBody,v.body AS draftBody FROM cms.Documents d LEFT JOIN cms.Versions p ON p.id=d.publishedId LEFT JOIN cms.Versions v ON v.id=d.draftId WHERE d.id<>N'catalog-cases'`)])
+ const [rows,schemas]=await Promise.all([workspaceSummaries(),query(`SELECT d.id,d.publishedId,${withdrawalColumn},d.schemaJson,COALESCE(p.body,v.body) AS body,p.body AS publishedBody,v.body AS draftBody FROM cms.Documents d LEFT JOIN cms.Versions p ON p.id=d.publishedId LEFT JOIN cms.Versions v ON v.id=${editorVersionColumn} WHERE d.id<>N'catalog-cases'`)])
  const documents=schemas.recordset.map(d=>({id:d.id,schema:editorSchema(d),body:d.body?parseVersionBody(d.id,d.body):{}}))
  const bodies=Object.fromEntries(await Promise.all(schemas.recordset.map(async d=>{const body=parseVersionBody(d.id,d.draftBody||d.body||'{}');return[d.id,d.id.startsWith('catalog-')?await alignSource(d.id,body):body]})))
  const published=Object.fromEntries(await Promise.all(schemas.recordset.map(async d=>{const body=d.publishedBody?parseVersionBody(d.id,d.publishedBody):null;return[d.id,body&&d.id.startsWith('catalog-')?sameContent(body,JSON.parse(d.draftBody||'null'))?bodies[d.id]:await alignSource(d.id,body):body]})))
@@ -40,7 +40,7 @@ function parameters(p,brand){
 async function rowPresentation(p){
  const result={}
  for(const id of p.ids.filter(id=>id.startsWith('catalog-'))){
-  const brand={'catalog-sakura':'櫻花','catalog-svago':'SVAGO','catalog-teka':'TEKA'}[id]
+  const brand=catalogBrands[id]
   const rows=brand?(await query(`SELECT CONVERT(nvarchar(80),p.id) AS id,p.model,(SELECT TOP(1) url FROM sync.BuyKitchenPublicFiles WHERE product_id=p.id AND type IN ('main','product_images') ORDER BY CASE WHEN type='main' THEN 0 ELSE 1 END,COALESCE(sort,2147483647),id) AS image FROM sync.BuyKitchenProducts p WHERE ${catalogProductFilter}`,{brand})).recordset:[]
   result[id]=Object.fromEntries(rows.map(r=>[r.id,{model:r.model?.trim()||'',image:r.image||'',href:'/products/'+id.slice(8)+'/item/'+r.id}]))
  }
@@ -143,7 +143,7 @@ async function homeImpactContext(connection){
  const pages=JSON.parse(rows[0]?.body||'{}').KITCHEN_SERIES_PAGES||[]
  return {heroTitlePages:pages.filter(page=>page.heroSlides?.some(image=>!kitchenHeroStory(page,image)?.title)).map(page=>({href:'/home-style/'+encodeURIComponent(page.slug),title:page.name,fallbackTitle:page.name}))}
 }
-async function pageRows(p,connection,brand){return(await query(`SELECT d.*,${withdrawalColumn},v.body,p.body AS publishedBody FROM cms.Documents d LEFT JOIN cms.Versions v ON v.id=d.draftId LEFT JOIN cms.Versions p ON p.id=d.publishedId WHERE d.id IN (${p.ids.map((_,i)=>'@id'+i).join(',')})`,parameters(p,brand),connection)).recordset.map(d=>brand?{...d,id:BUILDER_SERIES_ID}:d)}
+async function pageRows(p,connection,brand){return(await query(`SELECT d.*,${withdrawalColumn},v.body,p.body AS publishedBody FROM cms.Documents d LEFT JOIN cms.Versions v ON v.id=${editorVersionColumn} LEFT JOIN cms.Versions p ON p.id=d.publishedId WHERE d.id IN (${p.ids.map((_,i)=>'@id'+i).join(',')})`,parameters(p,brand),connection)).recordset.map(d=>brand?{...d,id:BUILDER_SERIES_ID}:d)}
 export async function readPageEditor(id,brand){
  const p=pageEditor(id);if(!p)fail(404,'找不到要修改的頁面')
  const [rows,history,summaries]=await Promise.all([pageRows(p,undefined,brand),query(`SELECT v.documentId,v.id,v.createdAt,u.name AS actor FROM cms.Versions v LEFT JOIN cms.Users u ON u.id=v.actor WHERE v.documentId IN (${p.ids.map((_,i)=>'@id'+i).join(',')}) ORDER BY createdAt DESC`,parameters(p,brand)),workspaceSummaries()])
@@ -196,6 +196,10 @@ function editable(previous,next,schema,newItem=false){
 }
 export function checkPageBody(p,id,previous,next,schema){
  if(!next||typeof next!=='object'||Array.isArray(next))fail(400,'修改內容格式不正確')
+ if(Object.hasOwn(catalogBrands,id)){
+  if(!sameContent(previous,next))fail(403,syncedProductMessage)
+  return
+ }
  const blocks=pageBlocks(p,[{id,schema}]),fields=blocks.flatMap(b=>b.fields)
  let merged=structuredClone(previous)
  for(const f of fields){

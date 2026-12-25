@@ -62,9 +62,8 @@ function focusSource(){
    <button v-if="!locked" type="button" class="cms-button" @click="picker=true">更換照片</button>
    <AdminDialog :open="picker" title="選擇館別照片" wide @close="picker=false"><AdminMediaGrid picking kind="image" :selected="value" @select="emit('update:modelValue',$event.src);picker=false" /></AdminDialog>
   </template>
-  <component v-else type="text" :is="spec.blank?'textarea':'input'" :id="id" :value="value" :readonly="locked" :aria-describedby="id+'-hint'" :placeholder="spec.url?'請輸入站內路徑或完整網址':''" @input="emit('update:modelValue',($event.target as HTMLInputElement).value)" />
-  <p v-if="spec.blank" class="cms-field-help">留白時隱藏說明文字。{{ spec.common?'':'若要同步共用內容，請按「恢復沿用」。' }}</p>
-  <p v-if="spec.url" class="cms-field-help">列表和商品內頁的型錄按鈕與兩張推薦卡片會使用同一個網址。</p>
+  <component v-else type="text" :is="spec.blank?'textarea':'input'" :id="id" :value="value" :readonly="locked" :aria-describedby="spec.help ? id+'-hint '+id+'-help' : id+'-hint'" :placeholder="spec.url?'請輸入站內路徑或完整網址':''" @input="emit('update:modelValue',($event.target as HTMLInputElement).value)" />
+  <p v-if="spec.help" :id="id+'-help'" class="cms-field-help">{{ spec.help }}<span v-if="spec.blank && !spec.common && !locked">若要同步共用內容，請按「恢復沿用」。</span></p>
   <div v-if="!spec.common" class="shared-actions">
    <button type="button" class="cms-button" @click="toggle">{{ locked?'個別自訂':'恢復沿用' }}</button>
    <span v-if="!locked&&!spec.image" class="cms-field-help">恢復後將沿用「{{ inherited || '空白' }}」</span>

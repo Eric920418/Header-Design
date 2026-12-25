@@ -1,7 +1,7 @@
 // Pure regression tests against the existing, pre-inheritance documents.
 import assert from 'node:assert/strict'
 import seed from '../shared/cms/seed.json' with {type:'json'}
-import {copyScope,productDoc,productFields,resolvedCopy,seriesDoc,seriesFields} from '../shared/cms/shared-copy.mjs'
+import {copyChange,copyScope,productDoc,productFields,resolvedCopy,seriesDoc,seriesFields} from '../shared/cms/shared-copy.mjs'
 import {builderPavilion,pavilionDoc,pavilionImpact} from '../shared/cms/pavilion-sharing.mjs'
 import {fieldImpacts} from '../shared/cms/impact-targets.mjs'
 import {pageEditor,pageBlocks} from '../shared/cms/page-editors.mjs'
@@ -67,6 +67,25 @@ assert.deepEqual(story.draft.PRODUCT_BRANDS,story.data.PRODUCT_BRANDS)
 console.log('PASS 廚電品牌介紹欄位順序、品牌名稱沿用、標題分行、自訂還原及發布位置')
 
 const products=fixture(productDoc)
+for(const key of ['shared','sakura','svago','teka']){
+ const common=key==='shared', prefix=common?'shared_':'PRODUCT_BRANDS.'+key+'.'
+ const block=pageBlocks(pageEditor('products-'+key),seed).find(b=>b.name===(common?'商品型錄':'商品頁型錄按鈕'))
+ const start=block.fields.findIndex(f=>f.path===prefix+'catalogueButton')
+ const fields=block.fields.slice(start,start+3)
+ assert.deepEqual(fields.map(f=>[f.path,f.label]),[
+  [prefix+'catalogueButton','按鈕文字'],[prefix+'catalogueDestination','按鈕連結'],[prefix+'catalogueDescription','介紹文字'],
+ ])
+ const draft=structuredClone(products.data),row=common?undefined:draft.PRODUCT_BRANDS[key]
+ const values={catalogueButton:'查看型錄',catalogueDestination:'/catalogues/catalog#product-catalogue-list',catalogueDescription:'查看最新型錄與保養重點'}
+ for(const [field,value] of Object.entries(values)){
+  if(common)draft['shared_'+field]=value
+  else row[field]=value
+ }
+ for(const f of fields)assert(copyChange(productDoc,f.path,products.data,draft).label.endsWith('商品型錄 › '+f.label))
+ const copy=resolvedCopy(productFields,draft,row)
+ for(const [field,value] of Object.entries(values))assert.equal(copy[field],value)
+}
+console.log('PASS 三品牌與共用設定的型錄按鈕文字、連結、介紹文字順序及變更摘要')
 const defaults=resolvedCopy(productFields,{},undefined)
 assert.deepEqual([defaults.catalogueTitle,defaults.catalogueFirst,defaults.catalogueLast,defaults.listEnglish,defaults.catalogueDestination],
  ['廚房商品型錄','Kitchen Product','Catalogues','Smart Kitchen Living','/catalogues/catalog'])

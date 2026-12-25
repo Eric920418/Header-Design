@@ -107,8 +107,15 @@ try{
    }
    await restoreReal(id)
   }
-  const d=await call('/api/admin/documents/catalog-sakura'),body=structuredClone(d.body),product=body.items.find(i=>i.enabled);product.enabled=false
-  await saveReal(d.id,body);await call('/api/products/sakura/items/'+product.id,'GET',null,'guest');await call('/api/products/sakura/items/'+product.id+'?cmsPreview=catalog-sakura','GET',null,'admin',404);await publishReal(d.id);await call('/api/products/sakura/items/'+product.id,'GET',null,'guest',404);await restoreReal(d.id)
+  for(const brand of ['sakura','svago','teka']){
+   const path='/api/admin/documents/catalog-'+brand,d=await call(path),body=structuredClone(d.body)
+   const product=body.items.find(i=>i.enabled)
+   product.enabled=false
+   await call(path,'POST',{action:'save',revision:d.revision,body},'admin',403)
+   await call(path,'POST',{action:'restore',revision:d.revision,version:d.draftId},'admin',403)
+   assert.equal((await call(path)).revision,d.revision)
+   await call('/api/products/'+brand+'/items/'+product.id,'GET',null,'guest')
+  }
  }
  const sources=(await query("SELECT COUNT(*) AS total,CHECKSUM_AGG(BINARY_CHECKSUM(*)) AS checksum FROM sync.BuyKitchenProducts;SELECT COUNT(*) AS total,CHECKSUM_AGG(BINARY_CHECKSUM(*)) AS checksum FROM sync.DesignCloudCases")).recordsets
  assert.deepEqual(sources,sourceBefore)

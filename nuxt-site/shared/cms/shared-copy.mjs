@@ -15,9 +15,12 @@ export const productFields = {
   catalogueTitle: catalogue(headingLabels.chineseTitle,'廚房商品型錄'),
   catalogueFirst: catalogue(headingLabels.englishTitleFirst,'Kitchen Product'),
   catalogueLast: catalogue(headingLabels.englishTitleSecond,'Catalogues'),
-  catalogueButton: catalogue('型錄按鈕文字','廚房商品型錄下載'),
-  catalogueDestination: {...catalogue('型錄按鈕與卡片連結','/catalogues/catalog'), url:true},
-  catalogueDescription: {...catalogue('型錄說明文字','集中查看五大商品型錄與產品保養重點。'),blank:true},
+  catalogueButton: {...catalogue('按鈕文字','廚房商品型錄下載'),
+    help:'顯示在商品列表與商品內頁的型錄標題下方，僅修改按鈕上的文字。'},
+  catalogueDestination: {...catalogue('按鈕連結','/catalogues/catalog'), url:true,
+    help:'商品列表與商品內頁的型錄按鈕和兩張型錄卡片共用此連結。'},
+  catalogueDescription: {...catalogue('介紹文字','集中查看五大商品型錄與產品保養重點。'),blank:true,
+    help:'顯示在商品列表與商品內頁的型錄按鈕下方。留白時隱藏這段文字。'},
   previewLabel: catalogue('型錄卡片英文標籤','Catalogue Preview'),
   heroTitle: field('主視覺與麵包屑','品牌首頁與列表主視覺標題','Kitchen Appliances','hero','sakura-product-title'),
   homeLabel: field('主視覺與麵包屑','麵包屑首頁文字','首頁','breadcrumb','product-brand-breadcrumb'),
@@ -182,5 +185,6 @@ export function copyChange(id,path,previous,next) {
     return source+' · '+(copyValue(body,spec,item)||'空白')
   }
   const name=spec.common?(id===productDoc?'廚房產品共用設定':'品牌系列共用設定'):id===productDoc?productNames[spec.row]:row(next)?.name
-  return {label:name+' › '+spec.label,before:describe(previous),after:describe(next)}
+  const label=['catalogueButton','catalogueDestination','catalogueDescription'].includes(spec.key) ? spec.section+' › '+spec.label : spec.label
+  return {label:name+' › '+label,before:describe(previous),after:describe(next)}
 }

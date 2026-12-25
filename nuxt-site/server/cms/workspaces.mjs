@@ -1,4 +1,5 @@
 import {pavilionImpact,pavilionDoc} from '../../shared/cms/pavilion-sharing.mjs'
+import {editorVersionColumn,editorVersionId,syncedProductMessage} from './catalog-source.mjs'
 import {copyChange,copyScope} from '../../shared/cms/shared-copy.mjs'
 import {fieldImpacts} from '../../shared/cms/impact-targets.mjs'
 import {projectPublication,savedPublication,withdrawalColumn} from './publication.mjs'
@@ -25,7 +26,7 @@ export function workspaceSummariesFromRows(rows){
  return workspaceNames(workspaces,published).map(w=>{const docs=w.ids.map(id=>rows.find(d=>d.id===id)).filter(Boolean);return{...w,thumbnail:docs.map(d=>d.body?firstImage(JSON.parse(d.body)):'').find(Boolean)||'',updatedAt:docs.map(d=>d.updatedAt).sort((a,b)=>new Date(b)-new Date(a))[0],pending:docs.some(d=>!sameContent(d.body?JSON.parse(d.body):null,d.publishedBody?JSON.parse(d.publishedBody):null)),published:docs.some(d=>d.publishedId),missing:docs.length!==w.ids.length}})
 }
 export async function workspaceSummaries(){
- const rows=(await query('SELECT d.id,d.revision,d.draftId,d.publishedId,d.updatedAt,v.body,p.body AS publishedBody FROM cms.Documents d LEFT JOIN cms.Versions v ON v.id=d.draftId LEFT JOIN cms.Versions p ON p.id=d.publishedId')).recordset
+ const rows=(await query(`SELECT d.id,d.revision,d.draftId,d.publishedId,d.updatedAt,v.body,p.body AS publishedBody FROM cms.Documents d LEFT JOIN cms.Versions v ON v.id=${editorVersionColumn} LEFT JOIN cms.Versions p ON p.id=d.publishedId`)).recordset
  return workspaceSummariesFromRows(rows)
 }
 
@@ -48,13 +49,15 @@ export async function changeDocumentGroup(w,input,user,connection,checkScope,bra
    if(d.revision!==item.revision)fail(409,'有人已修改這個區塊。你的輸入已保留，請先查看最新內容再決定如何調整。')
    const validationSchema=documentSchema(d.id,JSON.parse(d.schemaJson)),schema=editingSchema(validationSchema,d.id)
    try{
-    const versions=(await query('SELECT id,body FROM cms.Versions WHERE id=@draft OR id=@published',{draft:d.draftId,published:d.publishedId},tx)).recordset
+    const versionId=editorVersionId(d)
+    const versions=(await query('SELECT id,body FROM cms.Versions WHERE id=@draft OR id=@published',{draft:versionId,published:d.publishedId},tx)).recordset
     const read=id=>parseVersionBody(d.id,versions.find(v=>v.id===id)?.body||'null')
     // Compare both versions with the same live catalogue. A source update isn't a CMS edit.
     const live=d.id.startsWith('catalog-')?await sourceItems(d.id,tx):null
     const versionBody=id=>live?alignCatalogue(live,read(id)):read(id)
-    const previous=versionBody(d.draftId)??{},publishedBody=versionBody(d.publishedId)
+    const previous=versionBody(versionId)??{},publishedBody=versionBody(d.publishedId)
     const changed=!sameContent(previous,item.body)
+    if(live&&changed)fail(403,syncedProductMessage)
     if(checkScope&&changed)await checkScope(d,previous,item.body,validationSchema,tx)
     const body=changed?normalizeVideos(structuredClone(item.body),validationSchema):previous
     if(action==='preview'||changed){
@@ -75,7 +78,7 @@ export async function changeDocumentGroup(w,input,user,connection,checkScope,bra
     if(publishing&&changed){
      target=brand&&!publishedBody?body:projectPublication(publishedBody,previous,body)
      if(review)changes.push(...contentChanges(publishedBody,target,schema).map(c=>({...c,...copyChange(id,c.path,publishedBody,target),documentId:id,location:title})))
-    }else if(publishing&&!current&&d.draftId&&(publishedBody||!w.unpublishIds||w.unpublishIds.includes(id))&&!sameContent(publishedBody,body)){
+    }else if(publishing&&!current&&editorVersionId(d)&&(publishedBody||!w.unpublishIds||w.unpublishIds.includes(id))&&!sameContent(publishedBody,body)){
      const fields=checkScope?pageBlocks(w,[{id,schema:validationSchema}]).flatMap(b=>b.fields):undefined
      const plan=savedPublication({id,revision:d.revision,publishedBody,body,schema,title},fields,selected)
      target=plan.target

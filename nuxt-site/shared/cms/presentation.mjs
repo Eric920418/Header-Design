@@ -101,7 +101,7 @@ for(const[key,title,contents,href,visual]of [
  ['SiteFooter','頁尾','網站地圖、版權文字與社群連結','/#footer-navigation','footer'],
  ['FloatingButtons','浮動服務入口','側邊按鈕、圖示與連結','/','navigation'],
 ])guides['view-components-'+key]={title:title+'・'+contents,location:['全站設定',title,contents],href,visual,summary:'共用元件：發布後會同步影響所有使用此元件的官網頁面。',impacts:[target('所有官網頁面 → '+title,href)],related:key==='SiteHeader'?['data-kitchenStyles']:[]}
-for(const[key,name]of [['sakura','櫻花'],['svago','SVAGO'],['teka','TEKA'],['cases','來源設計案例']]){const cases=key==='cases',href=cases?'/design-inspiration':'/products/'+key+'/all';guides['catalog-'+key]={title:cases?'串接案例（由原系統管理）':name+'・上架、推薦與排序',location:[cases?'設計案例':'廚房產品',cases?name:name+'商品',cases?'由原系統管理':'上架狀態與順序'],href,visual:'cards',summary:cases?'官網依原系統資料與既有發布設定顯示串接案例。':'僅調整上架、推薦及顯示順序。來源名稱、價格、規格與圖片由原系統提供。',impacts:[target(name+' → 分類、列表與搜尋結果',href),target(name+' → 內容內頁的公開狀態',href)],related:cases?['custom-cases']:['data-productBrands']}}
+for(const[key,name]of [['sakura','櫻花'],['svago','SVAGO'],['teka','TEKA'],['cases','來源設計案例']]){const cases=key==='cases',href=cases?'/design-inspiration':'/products/'+key+'/all';guides['catalog-'+key]={title:cases?'串接案例（由原系統管理）':name+'・商品清單（唯讀）',location:[cases?'設計案例':'廚房產品',cases?name:name+'商品',cases?'由原系統管理':'外部系統同步'],href,visual:'cards',summary:cases?'官網依原系統資料與既有發布設定顯示串接案例。':'商品資料由外部系統同步，僅供查詢與預覽。請回原系統修改。',impacts:[target(name+' → 分類、列表與搜尋結果',href),target(name+' → 內容內頁的公開狀態',href)],related:cases?['custom-cases']:['data-productBrands']}}
 
 guides['view-components-home-HomeProject'].summary='修改首頁品牌系列的標題、介紹與系列卡片。'
 guides['view-components-home-HomeProject'].relatedLabels={'data-kitchenStyles':'修改卡片圖片與文字','data-kitchenSeries':'修改系列內頁內容'}
@@ -186,9 +186,8 @@ export function fieldPresentation(resourceId,path,schema={}){
  const normalized=path.replace(/^\./,'').replace(/\.\d+(?=\.|$)/g,'.*'),key=normalized.split('.').at(-1)
  if(normalized.startsWith('copy.')&&brandPageFields[resourceId]?.[key])return {label:brandPageFields[resourceId][key].label}
  if(/^catalog-(sakura|svago|teka)$/.test(resourceId)){
-  if(normalized==='items')return{label:'商品清單',searchLabel:'搜尋商品名稱或型號'}
+  if(normalized==='items')return{label:'商品清單',searchLabel:'搜尋商品名稱或型號',readOnly:true}
   if(normalized==='items.*.name')return{label:'商品名稱',help:'商品名稱由產品系統同步。'}
-  if(normalized==='items.*.sort')return{label:'顯示順序',help:'優先推薦的商品會排在前面，同一組內按數字由小到大排列。'}
  }
  if(resourceId==='data-storeCases'&&normalized==='storeCases.*.address')return{label:'門市地址'}
  if(['knowledge-articles','news-articles'].includes(resourceId)&&/^items\.\*\.detail\.sections\.\*\.table(?:\.|$)/.test(normalized))return{label:schema.label||'表格列'}

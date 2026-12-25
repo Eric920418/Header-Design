@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {randomUUID} from 'node:crypto'
+import {editorVersionId} from '../server/cms/catalog-source.mjs'
 import {workspaces,workspaceFor,changedItems,firstImage} from '../shared/cms/workflow.mjs'
 import {editingSchema,fieldPresentation} from '../shared/cms/presentation.mjs'
 import {publicContent,contentAliases} from '../shared/cms/public-content.mjs'
@@ -72,8 +73,23 @@ checkPageBody(testPage,newsDoc.id,newsDoc.body,newsNext,newsDoc.schema)
 newsNext.items.find(i=>i.summary.category==='activities').summary.title='不允許修改另一分類'
 assert.throws(()=>checkPageBody(testPage,newsDoc.id,newsDoc.body,newsNext,newsDoc.schema),e=>e.statusCode===400)
 const brandDoc=pageDocuments.find(d=>d.id==='data-productBrands'),brandNext=structuredClone(brandDoc.body)
+const versions={draftId:'draft',publishedId:'live',sharedVersionId:'last-live'}
+assert.equal(editorVersionId({id:brandDoc.id,...versions}),'draft')
 brandNext.PRODUCT_BRANDS.teka.name='其他品牌不可改'
 assert.throws(()=>checkPageBody(pageEditor('products-sakura'),brandDoc.id,brandDoc.body,brandNext,brandDoc.schema))
+for(const brand of ['sakura','svago','teka']){
+ const p=pageEditor('products-'+brand),doc=pageDocuments.find(d=>d.id==='catalog-'+brand)
+ assert.equal(editorVersionId({id:doc.id,...versions}),'live')
+ assert.equal(editorVersionId({id:doc.id,...versions,publishedId:null}),'last-live')
+ assert.equal(editorVersionId({id:doc.id,draftId:'seed'}),'seed')
+ const before={items:[{id:'one',name:'商品一',enabled:true,featured:false,sort:0},{id:'two',name:'商品二',enabled:true,featured:false,sort:1}]}
+ checkPageBody(p,doc.id,before,structuredClone(before),doc.schema)
+ for(const update of [items=>items.reverse(),items=>items.pop(),items=>items.push({...items[0],id:'extra'}),items=>items[0].enabled=false,items=>items[0].featured=true,items=>items[0].sort=3]){
+  const next=structuredClone(before)
+  update(next.items)
+  assert.throws(()=>checkPageBody(p,doc.id,before,next,doc.schema),e=>e.statusCode===403&&e.message.includes('原系統'))
+ }
+}
 const seriesDoc=pageDocuments.find(d=>d.id==='data-kitchenSeries'),fixedNext=structuredClone(seriesDoc.body)
 fixedNext.AI_KITCHEN_PAGE.name='不可改隱藏副本'
 assert.throws(()=>checkPageBody(pageEditor('series'),seriesDoc.id,seriesDoc.body,fixedNext,seriesDoc.schema))

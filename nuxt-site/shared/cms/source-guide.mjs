@@ -28,7 +28,7 @@ export function sourceGuide(id,kind) {
   if(id.endsWith(':主視覺與麵包屑'))return ['主視覺文字套用在品牌首頁和列表，商品內頁保留商品名稱。導覽層級依分類自動產生。','visuals','共用主視覺背景','前往共用背景']
   if(id.endsWith(':商品列表'))return ['搜尋欄只在全部商品頁顯示。點選「沒有搜尋結果時的提示」可預覽查無商品的畫面。']
   if(id.endsWith(':商品內頁'))return ['商品沒有附件時會顯示提示。修改按鈕文字不會改變型號、售價或規格。']
-  if(kind==='products')return ['商品名稱與型號來自商品資料。這裡只調整顯示與排序，列表及內頁文字可由品牌逐欄自訂。','products-shared','商品列表']
+  if(kind==='products')return ['商品資料由外部系統帶入，請回原系統修改。這裡只能查詢與預覽商品。','products-shared','商品列表','前往廚房產品共用設定']
  }
  return sources[id]
 }
