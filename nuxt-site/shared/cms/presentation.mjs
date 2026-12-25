@@ -344,7 +344,7 @@ export function editingSchema(schema,resourceId,path=''){
  if(!path)schema=newsOverviewSchema(resourceId,schema)
  if(!path)schema=builderCommonSchema(resourceId,builderBrandsSchema(resourceId,franchiseNewsSchema(resourceId,franchiseFaqSchema(resourceId,franchiseSupportSchema(resourceId,franchiseMarketingSchema(resourceId,franchiseInvitationSchema(resourceId,franchiseAdvantagesSchema(resourceId,franchisePartnersSchema(resourceId,serviceHeadingSchema(resourceId,pageDestinationSchema(resourceId,homeHeadingSchema(resourceId,homeGallerySchema(resourceId,homeHeroSchema(resourceId,schema))))))))))))))
  if(!path)schema=sharedCopySchema(resourceId,schema)
- if(schema.sharedCopy||schema.pavilionSource)return {...schema,inlineHelp:true}
+ if(schema.sharedCopy||schema.categoryHeadings||schema.pavilionSource)return {...schema,inlineHelp:true}
  const result={...schema},info=schema.editor==='article-table'?{label:'內文表格'}:fieldPresentation(resourceId,path,schema)
  if(path)Object.assign(result,info)
  const caption=copyButtonText[resourceId.slice(5)]?.[path.match(/^copy\.field(\d+)$/)?.[1]]

@@ -70,7 +70,7 @@ const visuals = {
 export function fieldImpacts({ documentId, path = '', category, slug, rowId, blockHref }, context = {}, previous, next) {
  const pavilion=documentId===pavilionDoc&&pavilionImpact(path,next)
  if(pavilion)return pavilion.targets
- const copy=copyScope(documentId,path,next||context[documentId],context.productExamples)
+ const copy=copyScope(documentId,path,next||context[documentId],context.productExamples,context.productLevels)
  if(copy)return copy.targets
  if(documentId==='view-pages-knowledge-design-systemcabinet'&&path.startsWith('articleSections'))return[target('系統櫃文章 → 文章內容與順序','/knowledge/design/systemcabinet#system-cabinet-title')]
  if(documentId===knowledgeRelatedDocument&&isKnowledgeRelatedField(path)&&path!=='copy.moreDestination')return[target('知識文章 → 文章下方延伸閱讀',knowledgeRelatedHref)]

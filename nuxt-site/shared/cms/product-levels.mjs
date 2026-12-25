@@ -31,7 +31,7 @@ export function productLevels(brand, classes, products) {
     const children = categories.filter(c => c.parentId === category.id)
     const kind = !children.length ? '商品列表' : parent ? '系列' : '分類'
     const path = '/products/'+brand+'/category/'+category.id
-    pages.push({label:kind+' · '+title, path, parent})
+    pages.push({label:kind+' · '+title, path, parent, id:category.id, title, hasChildren:!!children.length})
     for (const child of children) visit(child, path)
   }
   for (const category of productRootCategories(brand, categories)) visit(category)
@@ -53,7 +53,7 @@ export function productPreviewOptions(brand, area, levels) {
 
 export function productPreviewSteps(pages, selected) {
   const steps = []
-  if (pages.length < 2) return steps
+  if (!pages.length) return steps
   const trail = []
   let current = pages.find(page => page.path === selected)
   while (current && !trail.includes(current.path)) {

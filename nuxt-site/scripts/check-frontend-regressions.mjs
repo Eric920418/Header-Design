@@ -587,7 +587,10 @@ assert(relatedBrandFontSource.includes('.related-products__brand { font-family: 
 assert(relatedBrandFontSource.includes('@click="moveRelated(-1)"')&&relatedBrandFontSource.includes('@click="moveRelated(1)"')&&relatedBrandFontSource.includes('v-for="item in relatedProducts"'),'相關商品及原輪播控制保留')
 console.log('PASS 相關產品英文品牌Noto Sans TC、原中文／字級／輪播保留')
 const productListHeadingSource=headingMarkup(await readFile(new URL('../components/internal/ProductListPage.vue',import.meta.url),'utf8'))
-assert(productListHeadingSource.includes('<em>{{ copy.listEnglish }}</em>')&&productListHeadingSource.includes("brand === 'sakura' && category === 6 && !heading.endsWith('系列') ? '系列' : ''"),'三品牌全部商品列表統一Smart Kitchen Living，原中文分類／系列副標保留')
+assert(productListHeadingSource.includes('<em>{{ listEnglish }}</em>')&&productListHeadingSource.includes('listChinese')&&productListHeadingSource.includes('categoryHeading(info, brand, category'),'三品牌列表使用分層標題')
+const {categoryHeading}=await import('../shared/cms/product-headings.mjs')
+assert.equal(categoryHeading({},'sakura',6,'zh','Smart Kitchen Living','除油煙機'),'除油煙機系列')
+assert.equal(categoryHeading({categoryHeadings:{c6_zh:'我的標題'}},'sakura',6,'zh','Smart Kitchen Living','除油煙機'),'我的標題')
 assert(/\.near-suction-products h2 em \{[^}]*text-transform: none;/.test(productListHeadingSource)&&productListHeadingSource.includes('v-if="!category" class="product-search"'),'保留標題大小寫及原分類頁無搜尋')
 console.log('PASS SAKURA除油煙機列表標題')
 for(const [source,prefix] of [[productListHeadingSource,'near-suction'],[relatedBrandFontSource,'product']]){

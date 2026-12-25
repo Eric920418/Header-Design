@@ -1,4 +1,5 @@
 import {productDoc,withCatalogueLines} from '../../shared/cms/shared-copy.mjs'
+import {checkHeadingTargets,validateHeadingMap} from './product-headings.mjs'
 import {catalogBrands,catalogProductFilter,editorVersionId,syncedProductMessage} from './catalog-source.mjs'
 import {loadStaticAssetPaths} from '#cms-static-assets'
 import {isDeepStrictEqual} from 'node:util'
@@ -33,6 +34,7 @@ export function normalizeVideos(value,schema,path='內容'){
  }return value
 }
 export function validate(value,schema,path='內容') {
+ if(schema.categoryHeadings)return validateHeadingMap(value)
  if(schema.type==='nullable'){if(value!==null&&typeof value!=='string')fail(400,`${path} 格式錯誤`);return}
  if(schema.type==='array'){
   if(!Array.isArray(value)||value.length<(schema.min||0)||value.length>2000)fail(400,`${path} 項目數不符（至少 ${schema.min||0} 項）`)
@@ -158,6 +160,10 @@ export async function changeDocument(id,input,user,connection,publication){
  if(input.action==='restore'){const v=(await query('SELECT body FROM cms.Versions WHERE id=@version AND documentId=@id',{version:input.version,id},tx)).recordset[0];if(!v)fail(404,'版本不存在');body=parseVersionBody(d.id,v.body)}
  await validateEditorialLinks(d.id,body,tx)
  body=normalizeVideos(body,schema);validate(body,schema)
+ if(d.id===productDoc&&input.action==='save'){
+  const previous=draft?JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:draft},tx)).recordset[0].body):null
+  await checkHeadingTargets(previous,body,tx)
+ }
  if(d.id==='data-builders'&&input.action==='save'){
   const previous=draft?JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:draft},tx)).recordset[0].body):{}
   if(!isDeepStrictEqual(body.builderPartners,previous.builderPartners))fail(400,'合作夥伴已停止編輯，請重新載入建商專區後再調整。')
@@ -173,6 +179,10 @@ export async function changeDocument(id,input,user,connection,publication){
  const saved=parseVersionBody(d.id,(await query('SELECT body FROM cms.Versions WHERE id=@id',{id:versionId},tx)).recordset[0].body)
  const body=synced?saved:publication??saved
  await validateEditorialLinks(d.id,body,tx);validate(body,schema)
+ if(d.id===productDoc){
+  const previous=published?JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:published},tx)).recordset[0].body):null
+  await checkHeadingTargets(previous,body,tx)
+ }
  if(publication&&published)checkIdentities(JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:published},tx)).recordset[0].body),body,schema)
  if(d.id===HOME_STORES_ID){const issue=storeLocationIssue(body,true);if(issue)fail(400,issue)}
  if(d.id==='view-components-home-HomeHero'&&body.slides.some(i=>!i.image.trim()))fail(400,'每張輪播都需要桌機圖片；手機圖片可留空以沿用桌機圖')

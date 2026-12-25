@@ -1,6 +1,7 @@
 import {pavilionImpact,pavilionDoc} from '../../shared/cms/pavilion-sharing.mjs'
 import {editorVersionColumn,editorVersionId,syncedProductMessage} from './catalog-source.mjs'
-import {copyChange,copyScope} from '../../shared/cms/shared-copy.mjs'
+import {copyChange,copyScope,productDoc} from '../../shared/cms/shared-copy.mjs'
+import {readProductLevels,checkHeadingTargets} from './product-headings.mjs'
 import {fieldImpacts} from '../../shared/cms/impact-targets.mjs'
 import {projectPublication,savedPublication,withdrawalColumn} from './publication.mjs'
 import {pageBlocks} from '../../shared/cms/page-editors.mjs'
@@ -71,20 +72,22 @@ export async function changeDocumentGroup(w,input,user,connection,checkScope,bra
   const current=documents.some(doc=>doc.changed)
   if(current&&selected.size)fail(400,'本次輸入與已儲存草稿請分開發布。')
   const plans=[],result=[],changes=[]
+  const levels=review&&documents.some(({d})=>d.id===productDoc)?await readProductLevels(tx,w.brand):undefined
   for(const {d,previous,body,publishedBody,validationSchema,schema,changed} of documents){
    const id=d.id,title=id==='data-productBrands'?w.name||'廚房產品':resourceGuide(id).tabTitle||resourceGuide(id).title
    try{
     let target=publishedBody
     if(publishing&&changed){
      target=brand&&!publishedBody?body:projectPublication(publishedBody,previous,body)
-     if(review)changes.push(...contentChanges(publishedBody,target,schema).map(c=>({...c,...copyChange(id,c.path,publishedBody,target),documentId:id,location:title})))
+     if(review)changes.push(...contentChanges(publishedBody,target,schema).map(c=>({...c,...copyChange(id,c.path,publishedBody,target,levels),documentId:id,location:title})))
     }else if(publishing&&!current&&editorVersionId(d)&&(publishedBody||!w.unpublishIds||w.unpublishIds.includes(id))&&!sameContent(publishedBody,body)){
      const fields=checkScope?pageBlocks(w,[{id,schema:validationSchema}]).flatMap(b=>b.fields):undefined
-     const plan=savedPublication({id,revision:d.revision,publishedBody,body,schema,title},fields,selected)
+     const plan=savedPublication({id,revision:d.revision,publishedBody,body,schema,title},fields,selected,levels)
      target=plan.target
      options.push(...plan.options)
     }
     const publish=publishing&&!sameContent(target,publishedBody)
+    if(review&&publish&&id===productDoc)await checkHeadingTargets(publishedBody,target,tx,levels)
     if(publish&&checkScope&&publishedBody)await checkScope(d,publishedBody,target,validationSchema,tx)
     plans.push({d,body,changed,publish,target,schema,title,publishedBody})
    }catch(e){throw readableError(e,id,schema,body)}
@@ -105,13 +108,13 @@ export async function changeDocumentGroup(w,input,user,connection,checkScope,bra
      const {path}=change, [key,index]=path.split('.')
      const row=(change.kind==='remove'?publishedBody:target)?.[key]?.[index]
      const scope={documentId:id,path,slug:row?.slug,category:row?.summary?.category,rowId:row?.id}
-     const copy=copyScope(id,path,target)
+     const copy=copyScope(id,path,target,{},levels)
      const impact=copy||(id===pavilionDoc&&pavilionImpact(path,target))||{targets:fieldImpacts(scope,context,publishedBody,target)}
      if(id==='data-franchise'&&path==='FRANCHISE_FORM_URL'&&supportDestination){
       impact.retained=['總部支援']
       impact.unchanged=[{label:'總部支援',href:'/franchising/intro#franchise-support-action'}]
      }
-     return {...scope,label:copyChange(id,path,publishedBody,target).label||change.label,...impact}
+     return {...scope,label:copyChange(id,path,publishedBody,target,levels).label||change.label,...impact}
     })
    })
    const previewToken=projected.length?await createDraftPreview(user.id,projected.map(p=>({id:brand??p.d.id,body:p.target})),tx):null

@@ -1052,7 +1052,7 @@ for(const brand of ['sakura','svago','teka']){
  assert(brandBlocks[0].aliases.includes(p.id+':主視覺與麵包屑'))
  assert.deepEqual(brandBlocks[1].fields.map(f=>f.path.split('.').at(-1)),['homeLabel','label','allLabel','detailLabel'])
  assert.equal(brandBlocks[1].href,'/products/'+brand+'#product-brand-breadcrumb')
- assert.deepEqual(brandBlocks[3].fields.map(f=>f.path.split('.').at(-1)),['listEnglish'])
+ assert.deepEqual(brandBlocks[3].fields.map(f=>f.path.split('.').at(-1)),['listEnglish','categoryHeadings'])
  assert.deepEqual(brandBlocks[4].fields.map(f=>f.path.split('.').at(-1)),['searchLabel','searchHint','searchButton','noResults'])
  const listing=brandBlocks.find(b=>b.name==='商品清單')
  assert.equal(listing.href,'/products/'+brand+'/all#near-suction-products-title')

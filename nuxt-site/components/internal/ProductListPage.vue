@@ -5,6 +5,7 @@ import { PRODUCT_BRANDS as cmsSeed_PRODUCT_BRANDS } from '~/data/productBrands'
 import type { ProductBrand, ProductList } from '~/types/products'
 const { PRODUCT_CATALOGUES } = await useCmsResource('data-productCatalogues', { PRODUCT_CATALOGUES: cmsSeed_PRODUCT_CATALOGUES })
 import { productFields, resolvedCopy, catalogueCards } from '~/shared/cms/shared-copy.mjs'
+import { categoryHeading } from '~/shared/cms/product-headings.mjs'
 const brandContent = await useCmsResource('data-productBrands', { PRODUCT_BRANDS: cmsSeed_PRODUCT_BRANDS })
 
 
@@ -26,6 +27,8 @@ const { data, error, status, refresh } = await useFetch<ProductList>(`/api/produ
 const search = ref(typeof route.query.q === 'string' ? route.query.q : '')
 watch(() => route.query.q, q => { search.value = typeof q === 'string' ? q : '' })
 const heading = computed(() => data.value?.category?.title ?? `${info.name} 全部產品`)
+const listEnglish = computed(() => categoryHeading(info, brand, category, 'en', copy.listEnglish, heading.value))
+const listChinese = computed(() => categoryHeading(info, brand, category, 'zh', copy.listEnglish, heading.value))
 const catalogueHighlights = catalogueCards(PRODUCT_CATALOGUES)
 const productCategories = computed(() => data.value?.children.map(item => ({ ...item, groupLabel: info.name })) ?? [])
 const showSeries = computed(() => productCategories.value.length > 0 && !route.query.q)
@@ -58,8 +61,8 @@ useSeoMeta({ title: () => `${heading.value}｜${info.name} 廚房產品`, descri
     <section class="near-suction-products" aria-labelledby="near-suction-products-title">
       <div class="near-suction-rail internal-rail-safe">
         <h2 id="near-suction-products-title" v-reveal="{ anim: 'opalMoveUp' }">
-          <em><InternalHeadingText :text="copy.listEnglish" /></em>
-          <span><InternalHeadingText :text="heading" :monochrome="brand === 'sakura' && !!category" /><InternalHeadingText :text="brand === 'sakura' && category === 6 && !heading.endsWith('系列') ? '系列' : ''" /></span>
+          <em><InternalHeadingText :text="listEnglish" /></em>
+          <span><InternalHeadingText :text="listChinese" :monochrome="brand === 'sakura' && !!category" /></span>
         </h2>
         <form v-if="!category" class="product-search" role="search" @submit.prevent="submitSearch">
           <label for="product-search">{{ copy.searchLabel }}</label>

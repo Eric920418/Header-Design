@@ -1,5 +1,5 @@
 import {pavilionValues} from '../../shared/cms/pavilion-sharing.mjs'
-import {productLevels} from '../../shared/cms/product-levels.mjs'
+import {readProductLevels,validateHeadingMap,checkHeadingTargets} from './product-headings.mjs'
 import {catalogueCards,productDoc} from '../../shared/cms/shared-copy.mjs'
 import {catalogBrands,catalogProductFilter,editorVersionColumn,syncedProductMessage} from './catalog-source.mjs'
 import {isKitchenBrand} from './kitchen-brands.mjs'
@@ -62,20 +62,10 @@ async function positionPresentation(p){
  const result={heroImage,blockImages:Object.fromEntries((definition?.sections||[]).map(s=>[p.id+':'+s.name,firstImage(positionImage(s.image,bodies))])),sections:definition?.sections||[]}
  if(p.ids.includes(productDoc)){
   result.catalogueCovers=catalogueCards(bodies['data-productCatalogues']?.PRODUCT_CATALOGUES).map(i=>({title:i.title,image:i.cover}))
-  const [catalogues,classes]=await Promise.all([
-   query(`SELECT d.id,d.publishedId,v.body FROM cms.Documents d JOIN cms.Versions v ON v.id=${editorVersionColumn} WHERE d.id IN ('catalog-sakura','catalog-svago','catalog-teka')`),
-   query("SELECT id,parent_id AS parentId,name FROM sync.BuyKitchenClasses WHERE channel=N'展板' ORDER BY sort,id"),
-  ])
+  result.productLevels=await readProductLevels(undefined,p.brand)
   result.productExamples={}
-  result.productLevels={}
-  for(const row of catalogues.recordset){
-   const key=row.id.slice(8)
-   if(p.brand&&key!==p.brand)continue
-   const hidden=new Set(JSON.parse(row.body).items.filter(item=>item.enabled===false).map(item=>String(item.id)))
-   const live=await query(`SELECT CONVERT(nvarchar(80),p.id) AS id,p.product_class_id_group AS classPath FROM sync.BuyKitchenProducts p WHERE ${catalogProductFilter} ORDER BY p.name,p.id`,{brand:catalogBrands[row.id]})
-   const levels=productLevels(key,classes.recordset,live.recordset.filter(item=>!hidden.has(item.id)))
-   result.productLevels[key]={...levels,published:!!row.publishedId}
-   if(levels.detail&&row.publishedId)result.productExamples[key]=levels.detail
+  for(const [key,levels] of Object.entries(result.productLevels)){
+   if(levels.detail&&levels.published)result.productExamples[key]=levels.detail
   }
  }
  if(p.id==='service'||p.id==='visuals')result.serviceVideoCover=bodies['site-visuals']?.serviceVideoCover||'/section-3/service-process/video/service-guide-2027-20261027-poster.webp'
@@ -189,6 +179,7 @@ export async function readPageEditor(id,brand){
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 function editable(previous,next,schema,newItem=false){
  if(equal(previous,next))return
+ if(schema.categoryHeadings)return validateHeadingMap(next)
  if(!newItem&&(schema.hidden||schema.readOnly||schema.identity&&!schema.articleSlug||Object.hasOwn(schema,'fixed')))fail(400,'這項內容的固定資料不可從此位置修改；目前輸入仍保留。')
  if(schema.fields&&next&&Object.keys(next).some(k=>!Object.hasOwn(schema.fields,k)))fail(400,'修改包含不支援的欄位；目前輸入仍保留。')
  if(schema.fields)for(const[k,s]of Object.entries(schema.fields)){
@@ -261,6 +252,7 @@ export async function changePageEditor(id,input,user,connection,brand){
    const d=rows.find(d=>d.id===item.id);if(!d)fail(404,'此內容已不存在')
    if(d.revision!==item.revision)fail(409,'有人已修改本頁內容。你的輸入仍保留，請查看最新內容後再調整。')
    const schema=editorSchema(d),previous=d.body?parseVersionBody(d.id,d.body):{}
+   if(d.id===productDoc)await checkHeadingTargets(previous,item.body,connection)
    await validateEditorialLinks(d.id,item.body,connection)
    try{checkPageBody(p,d.id,d.id.startsWith('catalog-')?await alignSource(d.id,previous,connection):previous,item.body,schema);const body=normalizeVideos(structuredClone(item.body),schema);validate(body,schema);return{id:d.id,revision:d.revision,body,title:resourceGuide(d.id).tabTitle||resourceGuide(d.id).location[0],changes:changedItems(d.publishedBody?parseVersionBody(d.id,d.publishedBody):null,body,editingSchema(schema,d.id))}}catch(e){throw readableError(e,d.id,editingSchema(schema,d.id),item.body)}
   }))

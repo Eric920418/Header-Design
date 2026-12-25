@@ -54,6 +54,10 @@ const display=value=>value==null||value===''?'尚未設定':typeof value==='bool
 // Keep values separate from labels so Vue can render untrusted text without HTML.
 export function contentChanges(previous,next,schema,path='',labels=[]){
  if(sameContent(previous,next))return []
+ if(schema?.categoryHeadings){
+  const keys=new Set([...Object.keys(previous||{}),...Object.keys(next||{})])
+  return [...keys].flatMap(key=>contentChanges(previous?.[key],next?.[key],null,path+'.'+key,labels))
+ }
  if(schema?.item&&(Array.isArray(previous)||Array.isArray(next))){
   const before=previous||[],after=next||[],identity=v=>v&&typeof v==='object'?(v.id??v.slug):undefined
   const result=[]
@@ -128,7 +132,7 @@ export function pageChanges(blocks,documents,previous,next,context={}){
    change.before=display(pageFieldValue(previous,field))
    change.after=display(pageFieldValue(next,field))
   }
-  Object.assign(change,copyChange(d.id,change.path,previous[d.id],next[d.id]))
+  Object.assign(change,copyChange(d.id,change.path,previous[d.id],next[d.id],context.productLevels))
   return {...change,label:headingFieldLabel(change.label),keyParts,stable,...scope,blockId:block?.id,location:block?.name||(owner?owner.page.name+' › '+owner.block.name:'其他已儲存內容'),impacts:fieldImpacts({...scope,path:change.path},context,previous[d.id],next[d.id])}
  }))
 }

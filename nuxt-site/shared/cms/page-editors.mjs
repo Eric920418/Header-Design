@@ -288,7 +288,7 @@ export function pageBlocks(p,documents){
   const add=(path,s)=>{
    if(s.hidden||Object.hasOwn(s,'fixed'))return
    const copy=copyInfo(d.id,path)
-   if(d.id===productDoc && !(p.id==='products-shared' ? copy?.common : p.brand && path.startsWith('PRODUCT_BRANDS.'+p.brand+'.')))return
+   if(d.id===productDoc && !(p.id==='products-shared' ? copy?.common||copy?.area==='list' : p.brand && path.startsWith('PRODUCT_BRANDS.'+p.brand+'.')))return
    if(['builders','pavilions'].includes(p.id)&&d.id==='data-brandPavilions'&&path==='brandPavilions'){
     const fields=s.item.fields
     s={...s,item:{...s.item,fields:{

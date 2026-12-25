@@ -85,7 +85,7 @@ function projectRows(live,before,after,choose,path){
 
 // The client only selects keys. Paths, labels and values come from the locked
 // versions, with revision checks performed before any selection is applied.
-export function savedPublication({id,revision,publishedBody,body,schema,title},fields,selected){
+export function savedPublication({id,revision,publishedBody,body,schema,title},fields,selected,levels){
  const options=[]
  const changes=contentChanges(publishedBody,body,schema)
  const choose=(path,kind)=>{
@@ -103,7 +103,7 @@ export function savedPublication({id,revision,publishedBody,body,schema,title},f
   const entries=matches.length?matches:[{label:kind==='order'?'排列順序':field?.schema.label||title,before:'目前官網',after:'已儲存的版本'}]
   options.push({key,changes:entries.map(c=>{
    const article=Array.isArray(source?.[c.path?.split('.')[0]])?source[c.path.split('.')[0]][c.path.split('.')[1]]:null
-   return {...c,...copyChange(id,c.path,publishedBody,body),documentId:id,location:title,category:article?.summary?.category,slug:article?.slug,rowId:article?.id}
+   return {...c,...copyChange(id,c.path,publishedBody,body,levels),documentId:id,location:title,category:article?.summary?.category,slug:article?.slug,rowId:article?.id}
   })})
   return selected.has(key)
  }

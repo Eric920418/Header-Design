@@ -213,7 +213,7 @@ export const pagePositions={
    {...section('主視覺標題','品牌首頁、分類、系列與商品列表的頁首','hero','sakura-product-title'),aliases:[id+':主視覺與麵包屑',id+':主視覺設定']},
    section('麵包屑編輯設定','首頁、品牌及各層頁面的位置導覽','page-breadcrumb','product-brand-breadcrumb'),
    section('品牌介紹',shared?'品牌首頁的英文標籤與中英文標題':'品牌首頁的標題、介紹、圖片與品牌名稱','cards','sakura-product-story-title',shared?undefined:['data-productBrands','PRODUCT_BRANDS.'+key+'.image']),
-   {...section('商品列表','各層列表共用的英文主標題','shared-copy'),displayName:'分類、系列與商品列表'},
+   {...section('商品列表','列表英文預設與各層中英文標題','shared-copy'),displayName:'分類、系列與商品列表',aliases:[id+':商品分類頁',id+':商品系列列表頁']},
    section('全部商品搜尋','搜尋欄、按鈕與查無商品的提示','shared-copy'),
    ...(shared?[]:[{...section('商品清單','外部系統同步，僅供查詢與預覽','products'),displayName:'同步商品清單',aliases:[id+':商品顯示與排序'],href:root+'/all#near-suction-products-title'}]),
    section('商品內頁','產品特色、附件、規格與返回按鈕','shared-copy'),

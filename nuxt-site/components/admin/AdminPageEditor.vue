@@ -257,6 +257,7 @@ const faqCover=computed(()=>bodies.value[franchiseMarqueeDocument]?.copy?.field5
 const editableBlockFields=(block:any)=>block?.fields||[]
 const guidance=computed(()=>sourceGuide(active.value?.id,active.value?.kind))
 const sampleBrand=ref('sakura')
+const productHeadingScope=ref<'common'|'brand'|'page'>('page')
 const productBrand=computed(()=>props.id==='products-shared'?sampleBrand.value:props.id.slice(9))
 const productLevels=computed(()=>pageData.value?.positionPresentation?.productLevels?.[productBrand.value])
 const productField=computed(()=>{
@@ -278,6 +279,7 @@ function changeProductPage(event:Event){
  if(productField.value?.page){focusedField.value='';focusedDocument.value=''}
 }
 watch([productBrand,()=>active.value?.id],()=>{selectedProductPage.value=''})
+watch(()=>active.value?.id,()=>{productHeadingScope.value='page'})
 watch(()=>pageData.value?.positionPresentation?.productLevels,levels=>{
  if(props.id!=='products-shared'||!levels||levels[sampleBrand.value]?.published)return
  sampleBrand.value=Object.keys(levels).find(key=>levels[key].published)||'sakura'
@@ -446,7 +448,7 @@ const modified=computed(()=>blocks.value.filter(b=>editableBlockFields(b).some((
  return JSON.stringify(value(bodies.value))!==JSON.stringify(value(baseline.value))
 })))
 const dirty=computed(()=>modified.value.length>0),pending=computed(()=>hasPageChanges(blocks.value,Object.fromEntries(docs.value.map(d=>[d.id,d.publishedBody])),baseline.value))
-const impactContext=computed(()=>({supportDestination:bodies.value['view-pages-franchising-intro']?.copy?.supportDestination,productExamples:pageData.value?.positionPresentation?.productExamples,[productDoc]:bodies.value[productDoc],'data-kitchenSeries':bodies.value['data-kitchenSeries'],brandRoute:brand?pageData.value?.href:undefined,brandTitle:pageData.value?.title,heroTitlePages:pageData.value?.positionPresentation?.heroTitlePages,caseDetailRoute:pageData.value?.positionPresentation?.detailCase?.route,newsDetailRoute:pageData.value?.positionPresentation?.detailPath,knowledgeListArticles:knowledgeListAvailableArticles.value}))
+const impactContext=computed(()=>({supportDestination:bodies.value['view-pages-franchising-intro']?.copy?.supportDestination,productExamples:pageData.value?.positionPresentation?.productExamples,productLevels:pageData.value?.positionPresentation?.productLevels,[productDoc]:bodies.value[productDoc],'data-kitchenSeries':bodies.value['data-kitchenSeries'],brandRoute:brand?pageData.value?.href:undefined,brandTitle:pageData.value?.title,heroTitlePages:pageData.value?.positionPresentation?.heroTitlePages,caseDetailRoute:pageData.value?.positionPresentation?.detailCase?.route,newsDetailRoute:pageData.value?.positionPresentation?.detailPath,knowledgeListArticles:knowledgeListAvailableArticles.value}))
 const changeDetails=computed(()=>pageChanges(blocks.value,docs.value,baseline.value,bodies.value,impactContext.value)),changesOpen=ref(false)
 const withdrawal=computed(()=>withdrawalLabel(docs.value,pageData.value))
 const status=computed(()=>dirty.value?`尚未儲存 · ${changeDetails.value.length} 處修改`:pending.value?'已儲存，官網尚未更新':'官網已更新')
@@ -456,6 +458,14 @@ const activeDocs=computed(()=>docs.value.filter(d=>visibleFields.value.some((f:a
 const unpublishDocuments=computed(()=>docs.value.filter(d=>d.publishedId&&(!pageData.value?.unpublishIds||pageData.value.unpublishIds.includes(d.id))))
 const impacts=computed(()=>{
  const block=storeCaseContentPosition(active.value,workbench.selection.value,focusedField.value)
+ if(productField.value?.area==='list'){
+  if(productHeadingScope.value==='page'){
+   const page=productLevels.value?.pages?.find((p:any)=>p.path===productPage.value)
+   return page?[{label:productNames[productBrand.value as keyof typeof productNames]+' → '+page.title,href:locationHref.value}]:[]
+  }
+  const path=productHeadingScope.value==='common'?'shared_listEnglish':'PRODUCT_BRANDS.'+productBrand.value+'.listEnglish'
+  return blockImpacts({...block,fields:block.fields.filter((f:any)=>f.path===path)},[],impactContext.value)
+ }
  const impactDocs=knowledgeArticles.value?docs.value:activeDocs.value
  const changes=pending.value?pageChanges(blocks.value,impactDocs,Object.fromEntries(impactDocs.map(d=>[d.id,d.publishedBody??d.body])),bodies.value,impactContext.value):changeDetails.value
  if(knowledgeArticles.value&&changes.length&&changes.every((change:any)=>change.documentId===knowledgeListDocument&&isKnowledgeListSelection(change.path)))return changeImpacts(changes)
@@ -552,7 +562,10 @@ async function save(action='save'){
  const request=action==='publish'?{...payload(action),selected:selectedChanges.value}:payload(action)
  const r=await api(editorApi,{method:'POST',body:request,timeout:20000,retry:0});if(!Array.isArray(r?.documents)||r.documents.length!==docs.value.length||new Set(r.documents.map((d:any)=>d.id)).size!==docs.value.length||r.documents.some((d:any)=>!docs.value.some(x=>x.id===d.id)||!Number.isSafeInteger(d.revision)||!d.body||typeof d.body!=='object'||Array.isArray(d.body)))throw Error('伺服器未回傳完整儲存結果，請確認連線後重試；目前輸入仍保留。');for(const d of r.documents){bodies.value[d.id]=d.body;const saved=docs.value.find(x=>x.id===d.id);Object.assign(saved,d);if(action==='unpublish'&&!d.publishedId)saved.publishedBody=null}baseline.value=JSON.parse(JSON.stringify(bodies.value));for(const [scope,state]of Object.entries(workbench.rows.value)){const [id,...parts]=scope.split(':');const rows=valueAt(baseline.value[id],parts.join(':'))||[];state.saved=Object.fromEntries(state.order.map((key:string,i:number)=>[key,JSON.parse(JSON.stringify(rows[i]??null))]))}confirming.value=false;fieldErrors.value=[];notice.value=action==='publish'?'官網已更新。':action==='unpublish'?'本頁已下架，無需再按「重新上架」。':pending.value?'本頁修改已儲存，官網尚未更新。':'本頁內容已儲存，與官網相同。';await refreshNuxtData(['cms-pages','cms-workspaces','cms-documents','cms-overview']);return true}catch(e:any){confirming.value=false;error.value=message(e);fieldErrors.value=e.data?.data?.fieldErrors||[];await focusError();return false}finally{busy.value=false}
 }
-async function requestSave(){if(!shared.value.length)return save();confirmMode.value='save';confirmation.value={current:changeDetails.value,saved:[],impacts:shared.value};confirming.value=true}
+async function requestSave(){
+ if(!shared.value.length||changeDetails.value.every((c:{documentId:string;path:string})=>c.documentId===productDoc&&c.path.includes('.categoryHeadings.')))return save()
+ confirmMode.value='save';confirmation.value={current:changeDetails.value,saved:[],impacts:shared.value};confirming.value=true
+}
 const selectedChanges=ref<string[]>([])
 const repost=computed(()=>reviewingRepost(withdrawal.value,docs.value,confirmation.value,selectedChanges.value))
 const confirmationImpacts=computed(()=>{
@@ -624,13 +637,13 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     <p v-if="active.kind==='franchise-support'">{{ bodies['view-pages-franchising-intro']?.copy?.supportDestination?'已自訂':'沿用共用申請連結' }} · {{ bodies['view-pages-franchising-intro']?.copy?.supportDestination||bodies['data-franchise']?.FRANCHISE_FORM_URL }}</p>
     <NuxtLink v-if="guidance[1]" :to="pageEditorLink(guidance[1],route.query,guidance[1]+':'+guidance[2])" class="cms-button">{{ guidance[3]||'前往共用設定' }} →</NuxtLink>
    </section>
-   <div v-if="id==='products-shared'" class="cms-field">
+   <div v-if="id==='products-shared'&&productField?.area!=='list'" class="cms-field">
     <label>預覽品牌
      <select v-model="sampleBrand"><option v-for="(name,key) in productNames" :key="key" :value="key" :disabled="pageData.positionPresentation?.productLevels?.[key]?.published===false">{{ name }}{{ pageData.positionPresentation?.productLevels?.[key]?.published===false?'（已下架）':'' }}</option></select>
     </label>
     <p class="cms-field-help">只切換右側預覽。發布後各品牌會沿用共用值，已自訂的欄位會保留。</p>
    </div>
-   <div v-if="productSteps.length" class="cms-field">
+   <div v-if="productSteps.length&&productField?.area!=='list'" class="cms-field">
     <label v-for="(step,index) in productSteps" :key="step.parent">{{ ['預覽頁面','子分類或系列','下一層系列'][index]||'下一層' }}
      <select :value="step.value" @change="changeProductPage">
       <option v-if="step.parent" :value="step.parent">停在上一層</option>
@@ -871,6 +884,10 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
      </fieldset>
     </section>
    </template>
+   <AdminProductHeadings v-else-if="productField?.area==='list'" :shared="id==='products-shared'"
+    :brand="productBrand" :levels="pageData.positionPresentation.productLevels" :page="productPage" :scope="productHeadingScope"
+    :body="bodies[productDoc]" :baseline="baseline[productDoc]" :busy="busy" :save-draft="save"
+    @scope="productHeadingScope=$event" @brand="sampleBrand=$event" @page="selectedProductPage=$event" @edit="update" />
    <template v-else-if="!collections.length&&!homeSingleCommon">
     <fieldset :disabled="busy" class="cms-edit-form" :class="{'cms-franchise-download-fields':brochureSettings.length}">
      <legend v-if="mainSectionSettings&&!franchiseDownloadCommon">本區塊共用設定</legend>
@@ -928,7 +945,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
   <p v-else-if="reportError" class="cms-error" role="alert">{{ reportError }} <button type="button" class="cms-button" @click="retryReport++">重新計算</button></p>
   <p v-else role="status">正在核對沿用範圍與預覽…</p>
  </template>
- <details v-else-if="confirmationImpacts.length" open><summary>這些內容的官網使用位置</summary><ul><li v-for="i in confirmationImpacts" :key="i.href+i.label">{{ i.label }}</li></ul></details><p v-if="error" class="cms-error" role="alert">{{ error }}</p><div class="cms-actions"><button type="button" class="cms-button" :disabled="busy" @click="confirming=false">返回修改</button><button type="button" class="cms-button cms-button-gold" :disabled="busy||(confirmMode==='publish'&&(!needsReport||!publicationReport))" @click="save(confirmMode)">{{ busy?'處理中…':confirmMode==='unpublish'?'確認暫停':confirmMode==='save'?'確認儲存':repost?'確認重新上架':'確認更新官網' }}</button></div></AdminDialog>
+ <details v-else-if="confirmationImpacts.length" :open="confirmationImpacts.length<=6"><summary>這些內容的官網使用位置（{{ confirmationImpacts.length }}）</summary><ul><li v-for="i in confirmationImpacts" :key="i.href+i.label">{{ i.label }}</li></ul></details><p v-if="error" class="cms-error" role="alert">{{ error }}</p><div class="cms-actions"><button type="button" class="cms-button" :disabled="busy" @click="confirming=false">返回修改</button><button type="button" class="cms-button cms-button-gold" :disabled="busy||(confirmMode==='publish'&&(!needsReport||!publicationReport))" @click="save(confirmMode)">{{ busy?'處理中…':confirmMode==='unpublish'?'確認暫停':confirmMode==='save'?'確認儲存':repost?'確認重新上架':'確認更新官網' }}</button></div></AdminDialog>
 </section></template>
 
 <style scoped>
