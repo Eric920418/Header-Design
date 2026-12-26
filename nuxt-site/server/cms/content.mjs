@@ -1,5 +1,6 @@
+import {validateProductDetails} from './product-details.mjs'
 import {productDoc,withCatalogueLines} from '../../shared/cms/shared-copy.mjs'
-import {checkHeadingTargets,validateHeadingMap} from './product-headings.mjs'
+import {checkProductTargets,validateHeadingMap} from './product-headings.mjs'
 import {catalogBrands,catalogProductFilter,editorVersionId,syncedProductMessage} from './catalog-source.mjs'
 import {loadStaticAssetPaths} from '#cms-static-assets'
 import {isDeepStrictEqual} from 'node:util'
@@ -34,6 +35,7 @@ export function normalizeVideos(value,schema,path='內容'){
  }return value
 }
 export function validate(value,schema,path='內容') {
+ if(schema.productDetails)return validateProductDetails(value)
  if(schema.categoryHeadings)return validateHeadingMap(value)
  if(schema.type==='nullable'){if(value!==null&&typeof value!=='string')fail(400,`${path} 格式錯誤`);return}
  if(schema.type==='array'){
@@ -162,7 +164,7 @@ export async function changeDocument(id,input,user,connection,publication){
  body=normalizeVideos(body,schema);validate(body,schema)
  if(d.id===productDoc&&input.action==='save'){
   const previous=draft?JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:draft},tx)).recordset[0].body):null
-  await checkHeadingTargets(previous,body,tx)
+  await checkProductTargets(previous,body,tx)
  }
  if(d.id==='data-builders'&&input.action==='save'){
   const previous=draft?JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:draft},tx)).recordset[0].body):{}
@@ -181,7 +183,7 @@ export async function changeDocument(id,input,user,connection,publication){
  await validateEditorialLinks(d.id,body,tx);validate(body,schema)
  if(d.id===productDoc){
   const previous=published?JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:published},tx)).recordset[0].body):null
-  await checkHeadingTargets(previous,body,tx)
+  await checkProductTargets(previous,body,tx)
  }
  if(publication&&published)checkIdentities(JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:published},tx)).recordset[0].body),body,schema)
  if(d.id===HOME_STORES_ID){const issue=storeLocationIssue(body,true);if(issue)fail(400,issue)}

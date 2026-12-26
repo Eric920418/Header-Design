@@ -54,7 +54,7 @@ const display=value=>value==null||value===''?'尚未設定':typeof value==='bool
 // Keep values separate from labels so Vue can render untrusted text without HTML.
 export function contentChanges(previous,next,schema,path='',labels=[]){
  if(sameContent(previous,next))return []
- if(schema?.categoryHeadings){
+ if(schema?.categoryHeadings||schema?.productDetails){
   const keys=new Set([...Object.keys(previous||{}),...Object.keys(next||{})])
   return [...keys].flatMap(key=>contentChanges(previous?.[key],next?.[key],null,path+'.'+key,labels))
  }

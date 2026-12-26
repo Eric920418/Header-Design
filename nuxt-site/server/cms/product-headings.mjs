@@ -1,3 +1,4 @@
+import {checkDetailTargets} from './product-details.mjs'
 import { productLevels } from '../../shared/cms/product-levels.mjs'
 import { headingKeyPattern, headingIssue } from '../../shared/cms/product-headings.mjs'
 import { productNames } from '../../shared/cms/shared-copy.mjs'
@@ -14,9 +15,9 @@ export async function readProductLevels(connection, brand) {
     const key=row.id.slice(8)
     if(brand&&key!==brand)continue
     const hidden=new Set(JSON.parse(row.body).items.filter(item=>item.enabled===false).map(item=>String(item.id)))
-    const live=await query(`SELECT CONVERT(nvarchar(80),p.id) AS id,p.product_class_id_group AS classPath FROM sync.BuyKitchenProducts p WHERE ${catalogProductFilter} ORDER BY p.name,p.id`,{brand:catalogBrands[row.id]},connection)
+    const live=await query(`SELECT CONVERT(nvarchar(80),p.id) AS id,p.model,p.product_class_id_group AS classPath FROM sync.BuyKitchenProducts p WHERE ${catalogProductFilter} ORDER BY p.name,p.id`,{brand:catalogBrands[row.id]},connection)
     const levels=productLevels(key,classes.recordset,live.recordset.filter(item=>!hidden.has(item.id)))
-    result[key]={...levels,published:!!row.publishedId}
+    result[key]={...levels,published:!!row.publishedId,models:Object.fromEntries(live.recordset.map(item=>[item.id,item.model?.trim()]))}
   }
   return result
 }
@@ -31,6 +32,11 @@ export function validateHeadingMap(value) {
 
 // Allow a previously stored exception to remain dormant after a sync removes
 // its category. Only new or changed text needs a live target.
+export async function checkProductTargets(previous,next,connection,levels) {
+  await checkDetailTargets(previous,next,connection)
+  await checkHeadingTargets(previous,next,connection,levels)
+}
+
 export async function checkHeadingTargets(previous,next,connection,levels) {
   for(const [brand,name] of Object.entries(productNames)){
     const before=previous?.PRODUCT_BRANDS?.[brand]?.categoryHeadings

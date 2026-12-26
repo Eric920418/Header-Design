@@ -1,7 +1,7 @@
 import {pavilionImpact,pavilionDoc} from '../../shared/cms/pavilion-sharing.mjs'
 import {editorVersionColumn,editorVersionId,syncedProductMessage} from './catalog-source.mjs'
 import {copyChange,copyScope,productDoc} from '../../shared/cms/shared-copy.mjs'
-import {readProductLevels,checkHeadingTargets} from './product-headings.mjs'
+import {readProductLevels,checkProductTargets} from './product-headings.mjs'
 import {fieldImpacts} from '../../shared/cms/impact-targets.mjs'
 import {projectPublication,savedPublication,withdrawalColumn} from './publication.mjs'
 import {pageBlocks} from '../../shared/cms/page-editors.mjs'
@@ -87,7 +87,7 @@ export async function changeDocumentGroup(w,input,user,connection,checkScope,bra
      options.push(...plan.options)
     }
     const publish=publishing&&!sameContent(target,publishedBody)
-    if(review&&publish&&id===productDoc)await checkHeadingTargets(publishedBody,target,tx,levels)
+    if(review&&publish&&id===productDoc)await checkProductTargets(publishedBody,target,tx,levels)
     if(publish&&checkScope&&publishedBody)await checkScope(d,publishedBody,target,validationSchema,tx)
     plans.push({d,body,changed,publish,target,schema,title,publishedBody})
    }catch(e){throw readableError(e,id,schema,body)}

@@ -48,7 +48,7 @@ export function mediaLibrary(records,versions){
   const brand=version.id.startsWith('builder-brand-')
   const templateId=brand?BUILDER_SERIES_ID:version.id
   const raw=typeof version.schemaJson==='string'?JSON.parse(version.schemaJson):version.schema
-  const schema=['site-visuals','custom-cases'].includes(templateId)?documentSchema(templateId,raw):raw
+  const schema=['site-visuals','custom-cases','data-productBrands'].includes(templateId)?documentSchema(templateId,raw):raw
   const docs=[...published.values()].filter(v=>v.id!==templateId&&!v.id.startsWith('builder-brand-')).map(v=>({id:v.id,schema:typeof v.schemaJson==='string'?JSON.parse(v.schemaJson):v.schema,body:typeof v.body==='string'?JSON.parse(v.body):v.body}))
   docs.push({id:templateId,schema,body})
   for(const page of pageEditors.filter(p=>p.ids.includes(templateId))){

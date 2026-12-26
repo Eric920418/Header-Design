@@ -1,3 +1,4 @@
+import {detailPattern,detailLabels,detailLines} from './product-details.mjs'
 import {pavilionSchema} from './pavilion-sharing.mjs'
 import {headingLabels} from './heading-labels.mjs'
 import {categoryPath,defaultCategoryTitle,headingKey,headingKeyPattern,headingLabel,headingParent,productTrail} from './product-headings.mjs'
@@ -73,6 +74,7 @@ export function withCatalogueLines(body) {
     // Normalize older revisions on read so the first override can be
     // published one language at a time, without inserting default titles.
     brand.categoryHeadings??={}
+    brand.productDetails??={}
     if(catalogueEnglish!==undefined||catalogueAccent!==undefined){
       brand.catalogueFirst??=(catalogueEnglish??left)+' '+(catalogueAccent??right)
     }
@@ -88,6 +90,14 @@ export const copyFieldsFor = id => id === productDoc ? productFields : id === se
 export function copyInfo(id,path) {
   const fields=copyFieldsFor(id)
   if(!fields || !path) return
+  if(id===productDoc && path.includes('.productDetails')){
+    const [root,row,key,child,...other]=path.split('.')
+    if(root!=='PRODUCT_BRANDS'||!Object.hasOwn(productNames,row)||key!=='productDetails'||other.length)return
+    const match=child&&detailPattern.exec(child)
+    if(child!==undefined&&!match)return
+    return {key,row,common:false,section:'商品清單',area:'product',child,item:match?.[1],field:match?.[2],
+      label:match?detailLabels[match[2]]:'商品詳情'}
+  }
   if(id===productDoc && path.includes('.categoryHeadings')){
     const [root,row,key,child,...other]=path.split('.')
     if(root!=='PRODUCT_BRANDS'||!Object.hasOwn(productNames,row)||key!=='categoryHeadings'||other.length)return
@@ -138,6 +148,7 @@ export function sharedCopySchema(id,schema) {
   if(id===productDoc){
     const brands=fields.PRODUCT_BRANDS
     if(!brands?.fields)return schema
+    overrides.productDetails={type:'object',fields:{},productDetails:true,optional:true,label:'商品詳情'}
     overrides.categoryHeadings={type:'object',fields:{},categoryHeadings:true,optional:true,label:'分類與系列中英文主標題'}
     fields.PRODUCT_BRANDS={...brands,fields:Object.fromEntries(Object.entries(brands.fields).map(([k,v])=>[k,extend(v)]))}
   }else{
@@ -167,6 +178,14 @@ export function copyScope(id,path,body,examples={},levels={}) {
   const spec=copyInfo(id,path)
   if(!spec)return
   const included=[], retained=[], hidden=[], targets=[], unchanged=[]
+  if(id===productDoc&&spec.key==='productDetails'){
+    if(spec.item){
+      const label=detailName(spec,levels)
+      if(levels?.[spec.row]?.published===false)hidden.push(label)
+      else {included.push(label);targets.push({label,href:'/products/'+spec.row+'/item/'+spec.item})}
+    }
+    return {included,retained,hidden,targets,unchanged}
+  }
   if(id===productDoc&&spec.key==='categoryHeadings'){
     const brand=spec.row, group=levels?.[brand]
     if(spec.categoryId){
@@ -230,10 +249,23 @@ export function copyScope(id,path,body,examples={},levels={}) {
   return {included,retained,hidden,targets,unchanged}
 }
 
+function detailName(spec,levels){
+  const model=levels?.[spec.row]?.models?.[spec.item]
+  return productNames[spec.row]+' › '+(model?model+' · ':'')+'商品編號 '+spec.item
+}
+
 export function copyChange(id,path,previous,next,levels={}) {
   const spec=copyInfo(id,path)
   if(!spec)return {}
   const row=body=>id===productDoc?body?.PRODUCT_BRANDS?.[spec.row]:body?.KITCHEN_SERIES_PAGES?.[spec.row]
+  if(id===productDoc&&spec.key==='productDetails'&&spec.child){
+    const describe=body=>{
+      const text=row(body)?.productDetails?.[spec.child]
+      if(text===undefined)return '沿用商品系統'
+      return '自訂 · '+(spec.field==='gallery'?detailLines(text).length+' 張圖片':text)
+    }
+    return {label:detailName(spec,levels)+' › '+spec.label,before:describe(previous),after:describe(next)}
+  }
   if(id===productDoc&&spec.categoryId){
     const brand=spec.row, route=categoryPath(brand,spec.categoryId), pages=levels?.[brand]?.pages
     const page=pages?.find(p=>p.path===route)

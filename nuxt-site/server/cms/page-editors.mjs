@@ -1,5 +1,6 @@
+import {validateProductDetails} from './product-details.mjs'
 import {pavilionValues} from '../../shared/cms/pavilion-sharing.mjs'
-import {readProductLevels,validateHeadingMap,checkHeadingTargets} from './product-headings.mjs'
+import {readProductLevels,validateHeadingMap,checkProductTargets} from './product-headings.mjs'
 import {catalogueCards,productDoc} from '../../shared/cms/shared-copy.mjs'
 import {catalogBrands,catalogProductFilter,editorVersionColumn,syncedProductMessage} from './catalog-source.mjs'
 import {isKitchenBrand} from './kitchen-brands.mjs'
@@ -179,6 +180,7 @@ export async function readPageEditor(id,brand){
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 function editable(previous,next,schema,newItem=false){
  if(equal(previous,next))return
+ if(schema.productDetails)return validateProductDetails(next)
  if(schema.categoryHeadings)return validateHeadingMap(next)
  if(!newItem&&(schema.hidden||schema.readOnly||schema.identity&&!schema.articleSlug||Object.hasOwn(schema,'fixed')))fail(400,'這項內容的固定資料不可從此位置修改；目前輸入仍保留。')
  if(schema.fields&&next&&Object.keys(next).some(k=>!Object.hasOwn(schema.fields,k)))fail(400,'修改包含不支援的欄位；目前輸入仍保留。')
@@ -252,7 +254,7 @@ export async function changePageEditor(id,input,user,connection,brand){
    const d=rows.find(d=>d.id===item.id);if(!d)fail(404,'此內容已不存在')
    if(d.revision!==item.revision)fail(409,'有人已修改本頁內容。你的輸入仍保留，請查看最新內容後再調整。')
    const schema=editorSchema(d),previous=d.body?parseVersionBody(d.id,d.body):{}
-   if(d.id===productDoc)await checkHeadingTargets(previous,item.body,connection)
+   if(d.id===productDoc)await checkProductTargets(previous,item.body,connection)
    await validateEditorialLinks(d.id,item.body,connection)
    try{checkPageBody(p,d.id,d.id.startsWith('catalog-')?await alignSource(d.id,previous,connection):previous,item.body,schema);const body=normalizeVideos(structuredClone(item.body),schema);validate(body,schema);return{id:d.id,revision:d.revision,body,title:resourceGuide(d.id).tabTitle||resourceGuide(d.id).location[0],changes:changedItems(d.publishedBody?parseVersionBody(d.id,d.publishedBody):null,body,editingSchema(schema,d.id))}}catch(e){throw readableError(e,d.id,editingSchema(schema,d.id),item.body)}
   }))

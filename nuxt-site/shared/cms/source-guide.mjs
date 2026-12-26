@@ -31,7 +31,7 @@ export function sourceGuide(id,kind) {
   if(id.endsWith(':全部商品搜尋'))return ['搜尋欄只在全部商品頁顯示。點選「沒有搜尋結果時的提示」可預覽查無商品的畫面。']
   if(id.endsWith(':相關商品'))return ['顯示在商品介紹與型錄之間。推薦商品由系統依同系列自動帶入。']
   if(id.endsWith(':商品內頁'))return ['商品沒有附件時會顯示提示。修改按鈕文字不會改變型號、售價或規格。']
-  if(kind==='products')return ['商品資料由外部系統帶入，請回原系統修改。這裡只能查詢與預覽商品。','products-shared','商品列表','前往廚房產品共用設定']
+  if(kind==='products')return ['選「編輯詳情」可自訂官網商品內頁的名稱、圖片與特色說明。型號、售價、規格與附件請回商品系統修改。','products-shared','商品列表','前往廚房產品共用設定']
  }
  return sources[id]
 }

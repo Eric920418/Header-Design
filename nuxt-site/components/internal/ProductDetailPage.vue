@@ -6,16 +6,16 @@ import { PRODUCT_BRANDS as cmsSeed_PRODUCT_BRANDS } from '~/data/productBrands'
 import type { ProductBrand, ProductDetail } from '~/types/products'
 const { PRODUCT_CATALOGUES } = await useCmsResource('data-productCatalogues', { PRODUCT_CATALOGUES: cmsSeed_PRODUCT_CATALOGUES })
 import { productFields, resolvedCopy, catalogueCards } from '~/shared/cms/shared-copy.mjs'
-const brandContent = await useCmsResource('data-productBrands', { PRODUCT_BRANDS: cmsSeed_PRODUCT_BRANDS })
-
-
+import { displayProduct } from '~/shared/cms/product-details.mjs'
 const { brand, identifier } = defineProps<{ brand: ProductBrand; identifier: string }>()
+const route = useRoute()
+const { data: source, error, status, refresh } = await useFetch<ProductDetail>(`/api/products/${brand}/items/${encodeURIComponent(identifier)}`, {query:useRoute().query.cmsPreview?{cmsPreview:useRoute().query.cmsPreview,...(useRoute().query.cmsDraft?{cmsDraft:useRoute().query.cmsDraft}:{})}:{}})
+if (import.meta.server && error.value) setResponseStatus(error.value.statusCode ?? 500)
+const brandContent = await useCmsResource('data-productBrands', { PRODUCT_BRANDS: cmsSeed_PRODUCT_BRANDS }, brand+':'+source.value?.id)
 const info = brandContent.PRODUCT_BRANDS[brand]
 const copy = resolvedCopy(productFields, brandContent, info)
 const catalogueDestination = copy.catalogueDestination
-const route = useRoute()
-const { data: product, error, status, refresh } = await useFetch<ProductDetail>(`/api/products/${brand}/items/${encodeURIComponent(identifier)}`, {query:useRoute().query.cmsPreview?{cmsPreview:useRoute().query.cmsPreview,...(useRoute().query.cmsDraft?{cmsDraft:useRoute().query.cmsDraft}:{})}:{}})
-if (import.meta.server && error.value) setResponseStatus(error.value.statusCode ?? 500)
+const product = computed<ProductDetail|null>(()=>displayProduct(source.value,(info as { productDetails?:Record<string,string> }).productDetails))
 const listPath = computed(() => {
   const id = Number(route.query.category)
   return product.value?.categories.some(category => category.id === id) ? `/products/${brand}/category/${id}` : `/products/${brand}/all`

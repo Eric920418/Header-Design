@@ -311,7 +311,7 @@ export function pageBlocks(p,documents){
    const id=p.id+':'+name,location=positionField(d.id,path)
    let block=blocks.find(b=>b.id===id)
    if(!block){block={id,name,secondary:name==='顯示與搜尋設定',href:p.id==='home'?resourceGuide(workspaceFor(d.id).id).href:p.href,...(p.id==='inspiration'?inspirationSections[name]:{}),fields:[]};blocks.push(block)}
-   if(copy&&d.id===productDoc&&!block.previewPage){
+   if(copy&&d.id===productDoc&&!s.productDetails&&!block.previewPage){
     const href=productPreview(p.brand||'sakura',copy)
     Object.assign(block,{href,previewPage:href,kind:'shared-copy',hint:copy.common?'沿用設定的品牌會同步更新':'可逐欄沿用或自訂'})
    }

@@ -257,6 +257,12 @@ const faqCover=computed(()=>bodies.value[franchiseMarqueeDocument]?.copy?.field5
 const editableBlockFields=(block:any)=>block?.fields||[]
 const guidance=computed(()=>sourceGuide(active.value?.id,active.value?.kind))
 const sampleBrand=ref('sakura')
+const detailId=ref('')
+watch(()=>active.value?.id,()=>{detailId.value=''})
+function openDetail(id:string){
+ detailId.value=id
+ nextTick(()=>document.querySelector('.detail-editor')?.scrollIntoView({block:'nearest'}))
+}
 const productHeadingScope=ref<'common'|'brand'|'page'>('page')
 const productBrand=computed(()=>props.id==='products-shared'?sampleBrand.value:props.id.slice(9))
 const productLevels=computed(()=>pageData.value?.positionPresentation?.productLevels?.[productBrand.value])
@@ -321,7 +327,7 @@ watch([()=>route.query,()=>bodies.value[headerId]?.leftNav],()=>{if(props.id!=='
 const commonFields=computed<any[]>(()=>{
  const body=bodies.value[franchiseMarqueeDocument]
  const repeated=active.value?.kind==='franchise-marquee'?franchiseMarqueeRows.filter(row=>valueAt(body,row.image)===valueAt(body,row.loop)).map(row=>row.loop):[]
- return visibleFields.value.filter((f:any)=>(!seriesPart.value||!f.schema.sharedCopy||copyInfo(f.documentId,f.path)?.area===seriesPart.value.id)&&f.schema.type!=='array'&&!f.schema.advanced&&f!==hardwareTitleField.value&&!catalogueFields.value.includes(f)&&!seriesMenuFields.value.includes(f)&&!systemCabinetFields.value.includes(f)&&!homeOneSettings.value.includes(f)&&!builderNoticeFields.value.includes(f)&&!repeated.includes(f.path))
+ return visibleFields.value.filter((f:any)=>!f.schema.productDetails&&(!seriesPart.value||!f.schema.sharedCopy||copyInfo(f.documentId,f.path)?.area===seriesPart.value.id)&&f.schema.type!=='array'&&!f.schema.advanced&&f!==hardwareTitleField.value&&!catalogueFields.value.includes(f)&&!seriesMenuFields.value.includes(f)&&!systemCabinetFields.value.includes(f)&&!homeOneSettings.value.includes(f)&&!builderNoticeFields.value.includes(f)&&!repeated.includes(f.path))
 })
 const careTitleHelpId=useId()
 const listCommonFields=computed<any[]>(()=>active.value?.kind==='product-care'?groupProductCareTitle(commonFields.value):commonFields.value)
@@ -458,6 +464,7 @@ const activeDocs=computed(()=>docs.value.filter(d=>visibleFields.value.some((f:a
 const unpublishDocuments=computed(()=>docs.value.filter(d=>d.publishedId&&(!pageData.value?.unpublishIds||pageData.value.unpublishIds.includes(d.id))))
 const impacts=computed(()=>{
  const block=storeCaseContentPosition(active.value,workbench.selection.value,focusedField.value)
+ if(block?.kind==='products'&&detailId.value)return [{label:workbench.selection.value?.caption||'商品內頁',href:locationHref.value}]
  if(productField.value?.area==='list'){
   if(productHeadingScope.value==='page'){
    const page=productLevels.value?.pages?.find((p:any)=>p.path===productPage.value)
@@ -563,7 +570,7 @@ async function save(action='save'){
  const r=await api(editorApi,{method:'POST',body:request,timeout:20000,retry:0});if(!Array.isArray(r?.documents)||r.documents.length!==docs.value.length||new Set(r.documents.map((d:any)=>d.id)).size!==docs.value.length||r.documents.some((d:any)=>!docs.value.some(x=>x.id===d.id)||!Number.isSafeInteger(d.revision)||!d.body||typeof d.body!=='object'||Array.isArray(d.body)))throw Error('伺服器未回傳完整儲存結果，請確認連線後重試；目前輸入仍保留。');for(const d of r.documents){bodies.value[d.id]=d.body;const saved=docs.value.find(x=>x.id===d.id);Object.assign(saved,d);if(action==='unpublish'&&!d.publishedId)saved.publishedBody=null}baseline.value=JSON.parse(JSON.stringify(bodies.value));for(const [scope,state]of Object.entries(workbench.rows.value)){const [id,...parts]=scope.split(':');const rows=valueAt(baseline.value[id],parts.join(':'))||[];state.saved=Object.fromEntries(state.order.map((key:string,i:number)=>[key,JSON.parse(JSON.stringify(rows[i]??null))]))}confirming.value=false;fieldErrors.value=[];notice.value=action==='publish'?'官網已更新。':action==='unpublish'?'本頁已下架，無需再按「重新上架」。':pending.value?'本頁修改已儲存，官網尚未更新。':'本頁內容已儲存，與官網相同。';await refreshNuxtData(['cms-pages','cms-workspaces','cms-documents','cms-overview']);return true}catch(e:any){confirming.value=false;error.value=message(e);fieldErrors.value=e.data?.data?.fieldErrors||[];await focusError();return false}finally{busy.value=false}
 }
 async function requestSave(){
- if(!shared.value.length||changeDetails.value.every((c:{documentId:string;path:string})=>c.documentId===productDoc&&c.path.includes('.categoryHeadings.')))return save()
+ if(!shared.value.length||changeDetails.value.every((c:{documentId:string;path:string})=>c.documentId===productDoc&&(c.path.includes('.categoryHeadings.')||c.path.includes('.productDetails.'))))return save()
  confirmMode.value='save';confirmation.value={current:changeDetails.value,saved:[],impacts:shared.value};confirming.value=true
 }
 const selectedChanges=ref<string[]>([])
@@ -630,8 +637,9 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
   <nav class="cms-block-nav cms-panel" aria-label="官網區塊"><h2>選擇{{ title==='首頁'?'首頁':'官網' }}區塊</h2><button v-for="b in navigationBlocks.filter(b=>!('secondary' in b&&b.secondary))" :key="b.id" type="button" :aria-current="currentLocation===b.id?'location':undefined" @click="chooseLocation(b.id)"><AdminThumbnail :src="blockPicture(b)" :alt="b.name+'區塊縮圖'" /><span><strong>{{ b.displayName||b.name }}</strong><small>{{ b.hint }}</small><span v-if="modified.some(m=>m.id===b.id)" class="cms-block-unsaved">未儲存</span></span></button><details v-if="blocks.some(b=>b.secondary)"><summary>其他設定</summary><button v-for="b in blocks.filter(b=>b.secondary)" :key="b.id" type="button" @click="selectBlock(b.id)"><AdminThumbnail :src="blockPicture(b)" :alt="b.name+'區塊縮圖'" /><span>{{ b.displayName||b.name }}<span v-if="modified.some(m=>m.id===b.id)" class="cms-block-unsaved">未儲存</span></span></button></details></nav>
   <div class="cms-page-form cms-panel">
    <div class="cms-block-heading"><div><h2 class="cms-block-title" tabindex="-1">{{ seriesPart?.name||active?.editorTitle||active?.displayName||active?.name }}</h2></div><button type="button" class="cms-button cms-position-toggle" data-cms-keep-field @click="positionOpen=true">看位置</button></div>
-   <section v-if="guidance" class="cms-hero-guidance cms-case-scope" :class="{'cms-product-source':active.kind==='products'}" :aria-label="active.kind==='products'?'商品資料來源':'共用欄位使用範圍'">
-    <strong v-if="active.kind==='products'">外部系統同步 <span class="cms-count">{{ pageFieldValue(bodies,active.fields[0])?.length??0 }}</span> · 唯讀</strong>
+   <button v-if="productField?.area==='detail'&&id!=='products-shared'" class="cms-button" type="button" @click="selectBlock(id+':商品清單')">前往同步商品清單編輯個別商品 →</button>
+   <section v-if="guidance&&!detailId" class="cms-hero-guidance cms-case-scope" :class="{'cms-product-source':active.kind==='products'}" :aria-label="active.kind==='products'?'商品資料來源':'共用欄位使用範圍'">
+    <strong v-if="active.kind==='products'">外部系統同步 <span class="cms-count">{{ pageFieldValue(bodies,active.fields[0])?.length??0 }}</span> · 來源資料唯讀</strong>
     <p>{{ guidance[0] }}</p>
     <p v-if="id==='inspiration'">官網目前使用 {{ pageData.positionPresentation?.bookingUrl }}</p>
     <p v-if="active.kind==='franchise-support'">{{ bodies['view-pages-franchising-intro']?.copy?.supportDestination?'已自訂':'沿用共用申請連結' }} · {{ bodies['view-pages-franchising-intro']?.copy?.supportDestination||bodies['data-franchise']?.FRANCHISE_FORM_URL }}</p>
@@ -713,7 +721,12 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
      </div>
     </fieldset>
    </section>
-   <fieldset v-if="active?.kind!=='builders-brand-intro'" :disabled="busy" class="cms-edit-form cms-collection-fields"><template v-for="f in collections" :key="f.documentId+':'+f.path+(newsRecent?':recent':'')"><div v-if="f.documentId===headerId&&f.path==='leftNav'" class="cms-block-field">
+   <fieldset v-if="active?.kind!=='builders-brand-intro'" :disabled="busy" class="cms-edit-form cms-collection-fields"><template v-for="f in collections" :key="f.documentId+':'+f.path+(newsRecent?':recent':'')"><div v-if="active.kind==='products'" class="cms-block-field cms-block-field-long">
+    <AdminItems v-show="!detailId" :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" editable-details @edit-detail="openDetail" />
+    <AdminProductDetails v-if="detailId" :key="productBrand+detailId" :brand="productBrand as keyof typeof productNames" :id="detailId"
+     :values="bodies[productDoc].PRODUCT_BRANDS[productBrand].productDetails" :baseline="baseline[productDoc].PRODUCT_BRANDS[productBrand].productDetails"
+     :busy="busy" :save-draft="save" @edit="update" @close="detailId=''" />
+   </div><div v-else-if="f.documentId===headerId&&f.path==='leftNav'" class="cms-block-field">
     <AdminItems :model-value="pageFieldValue(bodies,f)" :schema="f.schema" :document-id="f.documentId" :path="f.path" :has-related-changes="catalogueChanged" @update:model-value="update(f,$event)" @cancel-related="restoreCatalogue">
      <template #item-settings="{row}"><fieldset v-if="usesDesktopCatalogue(row.value)&&catalogueFields.length" class="cms-fields">
       <legend>型錄按鈕</legend>

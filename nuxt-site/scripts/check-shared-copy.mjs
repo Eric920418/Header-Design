@@ -14,6 +14,8 @@ import {savedPublication,projectPublication} from '../server/cms/publication.mjs
 import {alignCatalogue,parseVersionBody,validate} from '../server/cms/content.mjs'
 import {categoryHeading,headingPath} from '../shared/cms/product-headings.mjs'
 import {productLevels} from '../shared/cms/product-levels.mjs'
+import {detailKey,displayProduct,forProduct} from '../shared/cms/product-details.mjs'
+import {checkDetailTargets} from '../server/cms/product-details.mjs'
 import {checkHeadingTargets} from '../server/cms/product-headings.mjs'
 
 function fixture(id){
@@ -136,6 +138,41 @@ assert.deepEqual(parseVersionBody(productDoc,'null'),null)
 assert.equal(converted.PRODUCT_BRANDS.sakura.catalogueDestination,'/existing')
 const prodSchema=documentSchema(productDoc,seed.find(s=>s.id===productDoc).schema)
 validate(converted,prodSchema)
+for(const brand of ['sakura','svago','teka']){
+ const before=parseVersionBody(productDoc,JSON.stringify(products.data))
+ const draft=structuredClone(before),row=draft.PRODUCT_BRANDS[brand]
+ const gallery='/media/ab04884f-f54d-4447-806c-4db6c73fcab7'
+ Object.assign(row.productDetails,{p12_title:'官網品名',p12_features:'特色一\n特色二',p12_gallery:gallery,p13_title:'另一件商品'})
+ validate(draft,prodSchema)
+ const page=pageEditor('products-'+brand)
+ checkPageBody(page,productDoc,before,draft,prodSchema)
+ for(const other of ['products-shared',brand==='sakura'?'products-teka':'products-sakura'])
+  assert.throws(()=>checkPageBody(pageEditor(other),productDoc,before,draft,prodSchema))
+ const source={id:12,title:'原名',features:['同步'],image:'來源',gallery:['來源'],price:100,model:'A',variants:[{price:100}],properties:[{label:'尺寸',value:'大'}],attachments:[]}
+ const details=forProduct(draft,brand+':12').PRODUCT_BRANDS[brand].productDetails
+ assert.deepEqual(Object.keys(details),['p12_title','p12_features','p12_gallery'])
+ assert.deepEqual(forProduct(draft).PRODUCT_BRANDS[brand].productDetails,{})
+ assert.deepEqual(displayProduct(source,{...details,p12_price:1,p12_model:'B',p12_properties:[]}),{...source,title:'官網品名',features:['特色一','特色二'],image:gallery,gallery:[gallery]})
+ assert.equal(source.title,'原名')
+ const path='PRODUCT_BRANDS.'+brand+'.productDetails.'+detailKey(12,'title')
+ assert.deepEqual(copyScope(productDoc,path,draft).targets.map(t=>t.href),['/products/'+brand+'/item/12'])
+ const fields=pageBlocks(page,[{id:productDoc,schema:prodSchema}]).flatMap(b=>b.fields)
+ const plan=keys=>savedPublication({id:productDoc,revision:2,publishedBody:before,body:draft,schema:editingSchema(prodSchema,productDoc)},fields,new Set(keys))
+ const options=plan([]).options
+ assert.equal(options.length,4)
+ const one=plan([options.find(o=>o.changes[0].path===path).key]).target
+ assert.deepEqual(one.PRODUCT_BRANDS[brand].productDetails,{p12_title:'官網品名'})
+ const restore=structuredClone(draft)
+ delete restore.PRODUCT_BRANDS[brand].productDetails.p12_title
+ assert.deepEqual(projectPublication(one,draft,restore),before)
+ for(const [key,value] of [['p12_price','0'],['p12_model','A'],['p12_properties','改規格'],['p12_features',' '],['p12_gallery','https://example.com/x.png'],['p12_title','a\nb'],['p012_title','錯誤編號']]){
+  const bad=structuredClone(before)
+  bad.PRODUCT_BRANDS[brand].productDetails[key]=value
+  assert.throws(()=>validate(bad,prodSchema))
+ }
+ await checkDetailTargets(draft,draft)
+}
+console.log('PASS 三品牌詳情、來源保護、單欄發布、恢復沿用及商品隔離')
 {
  const base=parseVersionBody(productDoc,JSON.stringify(products.data))
  const next=structuredClone(base),tree={}
