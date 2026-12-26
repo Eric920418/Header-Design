@@ -1803,7 +1803,7 @@ for(const plan of [
  assert.equal(identityBlock.href,'/about/introduce#about-identity-title')
  assert.equal(identityBlock.sharedSettingsTitle,'本區塊共用設定')
  const identityCard=identityBlock.fields.find(f=>f.path==='brandIdentities').schema.item.fields
- assert.deepEqual([identityCard.title.label,identityCard.image.label],['卡片中文標題','卡片圖片'])
+ assert.deepEqual([identityCard.title.label,identityCard.image.label],['卡片標題','卡片圖片'])
  assert.equal(identityCard.image.format,'media')
  const identitySettings=identityBlock.fields.filter(f=>f.schema.sharedSetting)
  assert.deepEqual(identitySettings.map(f=>f.path),['copy.identityLabel','copy.identityLead','copy.identityChinese','copy.identityEnglishFirst','copy.identityEnglishSecond','copy.text9'])
@@ -1812,8 +1812,9 @@ for(const plan of [
  assert.deepEqual(identitySettings.map(f=>pageFieldValue({[aboutDoc.id]:aboutDoc.body},f)),['DISTINCTIVE BRAND IDENTITY','Explore Our','專屬品牌識別','Signature Details','That Reflect Our Identity',aboutDoc.body.copy.text9])
  for(const {documentId,path} of identitySettings)assert.deepEqual(changeImpacts([{documentId,path}]).map(i=>i.href),[identityBlock.href])
  const history=blocks('about').find(b=>b.name==='品牌歷程').fields.find(f=>f.path==='brandHistory').schema.item.fields
- assert.equal(history.templateQuestion.label,'歷程標題')
- assert.equal(history.summary.label,'歷程圖片替代文字')
+ assert.deepEqual([history.year.label,history.templateQuestion.label,history.summary.label,history.description.label,history.image.label,history.icon.label],
+  ['年份','卡片標題','卡片圖片替代文字','卡片介紹文字','卡片圖片','圖示圖片'])
+ assert.equal(history.image.format,'media')
  const advantageBlocks=blocks('advantage').filter(b=>!b.secondary)
  assert.deepEqual(advantageBlocks.map(b=>b.name),['主視覺設定','家庭情境','品牌優勢','廚具通路','品牌優勢問答'])
  const [hero,family,benefits,stores,faq]=advantageBlocks
