@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { galleryCaseRoute, galleryCaseLabel, galleryCaseEntry } from '~/shared/cms/gallery-cases.mjs'
 import { caseSourceDisplayLabel } from '~/shared/cms/case-management.mjs'
-const props=defineProps<{modelValue:any[];label:string;schema?:any;documentId?:string;path?:string}>()
+const props=defineProps<{modelValue:any[];label:string;schema:any;documentId?:string;path?:string}>()
 const selections=inject<any>('cms-item-selections',ref({})),workbench=inject<any>('cms-workbench',null)
-const listSchema=computed(()=>({...props.schema,label:props.label,min:1,rowLabel:'store',rowImage:'image',item:props.schema?.item||{type:'object',fields:{}}}))
+const listSchema=computed(()=>({...props.schema,label:props.label,min:1,rowLabel:'store',rowImage:'image'}))
 const emit=defineEmits<{'update:modelValue':[value:any[]]}>()
 const {api,message}=useCmsAdmin()
 const hintId=useId()
@@ -25,11 +25,11 @@ function remove(index:number){if(props.modelValue.length>1&&window.confirm('移�
       <template #add><button type="button" class="cms-button" @click="open(-1,$event)">新增案例</button></template>
       <template #editor="{row}">
         <div class="cms-actions"><button type="button" class="cms-button" @click="open(row.index,$event)">更換案例</button><a :href="galleryCaseRoute(row.value)" target="_blank" rel="noopener noreferrer" class="cms-button">查看案例 ↗</a></div>
-        <div class="cms-fields cms-home-case-fields">
-          <label v-if="row.value.title" class="cms-field">案例標題<input :value="row.value.title" readonly /></label>
-          <label class="cms-field">門市名稱<input :value="row.value.store" @input="set(row.index,'store',($event.target as HTMLInputElement).value)" /></label>
-          <AdminFields :model-value="row.value.image" :schema="{type:'string',format:'media',label:'案例圖片'}" :document-id="documentId" :path="`${path}.${row.index}.image`" label="image" @update:model-value="set(row.index,'image',$event)" />
-          <label class="cms-field" :data-cms-document="documentId" :data-cms-path="`${path}.${row.index}.route`">首頁案例卡片連結（隨選取案例帶入）<input :value="galleryCaseRoute(row.value)" readonly /></label>
+        <div class="cms-fields cms-home-case-fields cms-card-fields">
+          <label v-if="row.value.title" class="cms-field">{{ listSchema.item.fields.title.label }}<input :value="row.value.title" readonly /></label>
+          <label class="cms-field">{{ listSchema.item.fields.store.label }}<input :value="row.value.store" @input="set(row.index,'store',($event.target as HTMLInputElement).value)" /></label>
+          <AdminFields :model-value="row.value.image" :schema="listSchema.item.fields.image" :document-id="documentId" :path="`${path}.${row.index}.image`" label="image" @update:model-value="set(row.index,'image',$event)" />
+          <label class="cms-field" :data-cms-document="documentId" :data-cms-path="`${path}.${row.index}.route`">{{ listSchema.item.fields.route.label }}<input :value="galleryCaseRoute(row.value)" readonly /></label>
         </div>
       </template>
     </AdminItems>

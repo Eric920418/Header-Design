@@ -1,3 +1,4 @@
+import {cardFieldLabel} from './card-fields.mjs'
 import {copyInfo,copyValue,productDoc,productFields} from './shared-copy.mjs'
 import {knowledgeRelatedDocument,knowledgeRelatedHeading} from './knowledge-related.mjs'
 import {effectiveBuilderBrandsBody} from './builder-brands.mjs'
@@ -75,7 +76,10 @@ export function linkSetting(id,path){
  const defs=linkSettings[id]||{},key=normalized(path)
  // Sitemap rows are stored as [text, URL], so only the URL cell is a destination.
  if(id==='view-components-SiteFooter'&&/^sitemapGroups\.\d+\.links\.\d+\.1$/.test(path))return defs['sitemapGroups.*.links.*.1']
- if(defs[key])return defs[key]
+ if(defs[key]){
+  const label=cardFieldLabel(id,key)
+  return label?{...defs[key],label}:defs[key]
+ }
  const product=id===productDoc&&copyInfo(id,key)
  if(product?.url)return link(product.label,'near-suction-catalogue-title','',{button:'廚房商品型錄下載',fallback:'/catalogues/catalog',shared:true})
  if(/(?:^|\.)(?:pdfUrl|brochureUrl)$/.test(key))return link('型錄預覽與下載 PDF 檔案','','',{file:true})

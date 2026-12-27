@@ -198,7 +198,7 @@ watch(()=>route.query.create,async target=>{if(!workbench||props.schema.source||
    </slot>
   </template>
   <Teleport v-if="editing&&active" to="#cms-item-editor" :disabled="!workbench">
-   <fieldset class="cms-item-form" :data-article-level="articleActions?.level" :disabled="workbench?.busy.value">
+   <fieldset class="cms-item-form" :class="{'cms-card-editor':itemSchema.cardEditor}" :data-article-level="articleActions?.level" :disabled="workbench?.busy.value">
     <legend v-if="articleActions" class="cms-level-name">{{ articleActions.level==='article'?'文章管理':articleActions.level==='section'?(active.value?.table||active.value?.content?.table?'文章內文 › 表格':'文章內文 › 段落'):'段落 › 文字項目' }}</legend>
     <div class="cms-item-editor-heading" tabindex="-1" :data-cms-path="`${path?path+'.':''}${active.index}`"><AdminThumbnail :src="thumbnail(active)" :alt="caption(active)+'正在修改的圖片'" :contain="/標誌|標識|圖示/.test(label)" /><div><small>正在修改<span v-if="seriesPart"> · {{ seriesEditorSection(seriesPart).name }}</span><span v-if="typeof active.value?.enabled==='boolean'"> · {{ publication(active).label }}</span></small><strong>{{ caption(active) }}</strong></div><button type="button" class="cms-button" @click="back">{{ articleActions?.back||'返回清單' }}</button></div>
     <div v-if="workbench" class="cms-actions cms-item-primary"><button type="button" class="cms-button" data-cms-keep-field @click="workbench.position()">看位置</button><button v-if="changed(active)" type="button" class="cms-button" @click="cancelOpen=true">取消本筆修改</button><slot name="item-actions" :row="active" /></div>

@@ -25,7 +25,7 @@ export const productFields = {
     help:'商品列表與商品內頁的型錄按鈕和兩張型錄卡片共用此連結。'},
   catalogueDescription: {...catalogue('介紹文字','集中查看五大商品型錄與產品保養重點。'),blank:true,
     help:'顯示在商品列表與商品內頁的型錄按鈕下方。留白時隱藏這段文字。'},
-  previewLabel: {...catalogue('型錄卡片英文標籤','Catalogue Preview'), commonLabel:'卡片英文標籤'},
+  previewLabel: catalogue('卡片英文標籤','Catalogue Preview'),
   heroTitle: field('主視覺標題','主視覺標題','Kitchen Appliances','hero','sakura-product-title'),
   homeLabel: breadcrumb('首頁連結文字','首頁'),
   allLabel: {...breadcrumb('全部商品頁目前位置文字','全部產品'),page:'all'},

@@ -22,6 +22,8 @@
     "cms:reset": "node --env-file=.env scripts/cms-db.mjs reset-password",
     "cms:backup": "node --env-file=.env scripts/cms-db.mjs backup",
     "cms:restore": "node --env-file=../.env.design-db.local --env-file=.env scripts/cms-db.mjs restore",
+    "test:cards": "node scripts/check-card-fields.mjs",
+    "test:cards:ui": "node scripts/check-card-display.cjs",
     "test:cms": "node --env-file=.env scripts/check-cms.mjs"
   },
   "dependencies": {

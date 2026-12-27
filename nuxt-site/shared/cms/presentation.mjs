@@ -3,6 +3,7 @@ import {brandPageSchema,brandPageFields} from './brand-pages.mjs'
 import {headerSubmenuSchema} from './header-submenus.mjs'
 import {articleUrlSchema} from './article-urls.mjs'
 import {articleTablesSchema} from './article-tables.mjs'
+import {presentCardFields} from './card-fields.mjs'
 import {fieldLocationPresentation} from './field-locations.mjs'
 import {isRetiredNewsCategoryField,newsOverviewSchema} from './news-categories.mjs'
 import {auxiliaryFieldLabel,auxiliarySettingsFieldLabel,imageDescriptionTitle,imageDescriptionHelp,videoCoverDescriptionHelp} from './auxiliary-labels.mjs'
@@ -175,8 +176,6 @@ export function placeDestinations(fields, keyOf, afterOf) {
 
 // Optional titles can appear late in inferred schemas; editor order follows the rendered content.
 const contentFieldOrder={
- 'data-aboutUs:brandValues.*':['id','title','eyebrow','description','image'],
- 'data-brandAdvantage:brandFamilies.*':['id','title','englishTitle','image'],
  [productCatalogueDocument+':copy']:Object.keys(productCareFields),
  'view-pages-builders-sakura-kitchen:copy':['field2','field5','field7','text3'],
  'data-productCatalogues:PRODUCT_CARE_CATEGORIES.*.questions.*.details.*':['title','body'],
@@ -406,6 +405,7 @@ export function editingSchema(schema,resourceId,path=''){
  if(resourceId==='data-aboutUs'&&path==='brandValues.*.title')result.singleLine=false
  else if(result.imageReading&&result.readingGroup!=='圖片')result.singleLine=false
  else if(result.type==='string'&&!result.format&&/名稱|標題|英文標籤|按鈕|日期/.test(result.label))result.singleLine=true
+ if(schema.fields)presentCardFields(resourceId,path,result)
  if(path==='copy')result.hidden=Object.values(result.fields||{}).every(f=>f.hidden)
  return result
 }

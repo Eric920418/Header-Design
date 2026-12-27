@@ -99,7 +99,7 @@ for(const key of ['shared','sakura','svago','teka']){
  ])
  const block=blocks.find(b=>b.name===(common?'商品型錄':'商品頁型錄按鈕'))
  const linkLabel=common?'按鈕與卡片連結':'按鈕連結'
- const cardLabel=common?'卡片英文標籤':'型錄卡片英文標籤'
+ const cardLabel='卡片英文標籤'
  assert.deepEqual(block.fields.filter(f=>f.path!==prefix+'catalogueLabel').map(f=>f.schema.label),[
   '區塊中文主標題','區塊英文主標題（第一段）','區塊英文主標題（第二段）','按鈕文字',linkLabel,'介紹文字',cardLabel,
  ])

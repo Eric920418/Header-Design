@@ -1,3 +1,4 @@
+import {cardFieldLabel} from './card-fields.mjs'
 import {headingLabels} from './heading-labels.mjs'
 import {builderStrengthsFields} from './builder-strengths.mjs'
 import {builderAppointmentHeadingFields} from './builder-appointment.mjs'
@@ -19,7 +20,7 @@ export function builderCommonSchema(id,schema){
 }
 export const effectiveBuilderCommonBody=(id,body)=>id===builderCataloguesDocument&&body?.copy?{...body,copy:{...body.copy,previewButtonText:body.copy.previewButtonText??''}}:id===builderSeriesDocument&&body?.copy?{...body,copy:{...body.copy,...builderSeriesHeading(body.copy)}}:body
 export const builderCommonFields={[builderIndexDocument]:{},[builderSeriesDocument]:{},[builderCataloguesDocument]:{}}
-function add(documentId,block,rows){for(const[path,label,anchor,place]of rows)builderCommonFields[documentId][path]={label,anchor,block,location:block+' → '+place,scope:'僅'+block+'區塊使用'}}
+function add(documentId,block,rows){for(const[path,label,anchor,place]of rows)builderCommonFields[documentId][path]={label:cardFieldLabel(documentId,path)||label,anchor,block,location:block+' → '+place,scope:'僅'+block+'區塊使用'}}
 add(builderIndexDocument,'主視覺設定',[
  ['copy.text1',headingLabels.englishLabel,'builders-hero-label','頁首英文標籤'],['copy.text2','區塊中文主標題（第一段）','builders-hero-chinese-first','頁首中文主標題第一行'],['copy.text3','區塊中文主標題（第二段）','builders-hero-chinese-second','頁首中文主標題第二行'],['copy.text5','預約按鈕文字','builders-hero-booking','頁首預約按鈕'],['copy.field6','主圖片','builders-hero-image','頁首廚房大圖'],['copy.field7','圖片說明','builders-hero-image','頁首廚房大圖的替代文字'],
 ])

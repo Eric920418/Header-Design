@@ -1414,3 +1414,47 @@
 .cms .cms-item-form[data-article-level="article"] { padding-block:12px; }
 .cms .cms-item-form[data-article-level="section"] { margin-block:16px; }
 .cms .cms-form video { width:100%; max-height:360px; background:#1c1c1c; }
+
+/* Shared rhythm for card editors, including nested lists and slot-based editors. */
+.cms {
+  --cms-card-label-size:14px;
+  --cms-card-input-size:16px;
+  --cms-card-field-gap:16px;
+  --cms-card-control-gap:6px;
+}
+.cms .cms-workbench .cms-inspector .cms-store-case-form > .cms-field-node > .cms-fields {
+  row-gap:var(--cms-card-field-gap);
+}
+.cms .cms-workbench .cms-inspector .cms-fields.cms-card-fields,
+.cms .cms-page-editor .cms-card-fields,
+.cms .cms-item-form.cms-card-editor,
+.cms .cms-fields.cms-card-fields {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:var(--cms-card-field-gap);
+}
+.cms :is(.cms-card-fields,.cms-card-field) .cms-field,
+.cms :is(.cms-card-fields,.cms-card-field) .cms-field label:not(.cms-checkbox) {
+  gap:var(--cms-card-control-gap);
+}
+.cms :is(.cms-card-fields,.cms-card-field) :is(.cms-field,.cms-field label,.cms-field>strong,.cms-items-tools>strong) {
+  font-size:var(--cms-card-label-size);
+  line-height:1.5;
+  font-weight:500;
+}
+.cms :is(.cms-card-fields,.cms-card-field) .cms-field :is(input:not([type=checkbox],[type=radio]),textarea,select) {
+  font-size:var(--cms-card-input-size);
+  line-height:1.5;
+  min-width:0;
+}
+.cms :is(.cms-card-fields,.cms-card-field) .cms-field-help {
+  margin:0;
+  font-size:13px;
+  font-weight:400;
+  line-height:1.6;
+}
+.cms .cms-card-field:has(>.cms-field) {
+  display:grid;
+  gap:var(--cms-card-control-gap);
+  min-width:0;
+}

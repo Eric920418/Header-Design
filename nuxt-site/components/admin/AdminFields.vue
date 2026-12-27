@@ -35,10 +35,10 @@ function set(key:string,value:any){
 }
 </script>
 <template>
- <div class="cms-field-node" :data-cms-document="documentId" :data-cms-path="path">
+ <div class="cms-field-node" :class="{'cms-card-field':schema.cardField}" :data-cms-document="documentId" :data-cms-path="path">
  <AdminSharedField v-if="(schema.sharedCopy || schema.pavilionSource) && path && documentId" :schema="schema" :model-value="modelValue" :document-id="documentId" :path="path" @update:model-value="emit('update:modelValue',$event)" />
  <AdminArticleTable v-else-if="schema.editor==='article-table'||schema.editor==='material-table'" :model-value="modelValue" :document-id="documentId" :path="path" :legacy="schema.editor==='material-table'" @update:model-value="emit('update:modelValue',$event)" />
- <fieldset v-else-if="schema.type==='object'" class="cms-fields">
+ <fieldset v-else-if="schema.type==='object'" class="cms-fields" :class="{'cms-card-fields':schema.cardEditor}">
   <legend v-if="label&&!schema.hideLegend">{{ title }}</legend>
   <AdminStoreLocation v-if="schema.editor==='store-location'" :model-value="modelValue" @update:model-value="emit('update:modelValue',$event)" />
   <template v-for="[key,field] in contentFields" :key="key">

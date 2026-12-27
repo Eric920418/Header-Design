@@ -4,6 +4,7 @@ import {brandPageFields,defaultPavilionVideoId} from './brand-pages.mjs'
 import {auxiliaryFieldLabel} from './auxiliary-labels.mjs'
 import {headerDocument,headerSeriesFields} from './header-submenus.mjs'
 import {newsCategoryDocument,newsOverviewEntry} from './news-categories.mjs'
+import {navigationCardKeys} from './card-fields.mjs'
 import {builderSeriesDocument,builderSeriesHeadingFields,builderSeriesHeading,builderCommonField} from './builder-common.mjs'
 import {builderBrandCards,builderBrandHeadingDocument,isBuilderBrandHeading,builderBrandHeadings} from './builder-brands.mjs'
 import {effectiveFranchiseNewsBody} from './franchise-news-headings.mjs'
@@ -319,7 +320,7 @@ export function pageBlocks(p,documents){
    if(aliases.length)block.aliases=[...new Set([...(block.aliases||[]),...aliases.map(alias=>p.id+':'+alias)])]
    if(p.id==='visuals'&&path.startsWith('images.'))block.aliases=[...new Set([...(block.aliases||[]),'visuals:圖片集'])]
    if(p.id==='home'&&d.id==='data-kitchenStyles'&&path==='KITCHEN_STYLES')block.aliases=[...(block.aliases||[]),'home:首頁與選單系列卡片']
-   const cleanLabel=copy?.label||auxiliaryFieldLabel((s.destination||s.imageReading||s.readingGroup||s.linkCaption||builderCommonField(d.id,path)?s.label:location?.label)||(displaySettings?(resourceGuide(d.id)?.tabTitle||resourceGuide(d.id)?.location[0]||p.name)+'的顯示與搜尋設定':(s.label||'內容').replace(/^.*?・/,'')))
+   const cleanLabel=copy?.label||auxiliaryFieldLabel((s.cardField||s.destination||s.imageReading||s.readingGroup||s.linkCaption||builderCommonField(d.id,path)?s.label:location?.label)||(displaySettings?(resourceGuide(d.id)?.tabTitle||resourceGuide(d.id)?.location[0]||p.name)+'的顯示與搜尋設定':(s.label||'內容').replace(/^.*?・/,'')))
    const labels=s=>[s.label||'',s.positionLegacyLabel||'',s.readingGroup?'朗讀 輔助閱讀 螢幕閱讀器':'',s.imageReading?'圖片說明 圖片替代文字':'',...(s.destination?[s.help]:[]),...Object.values(s.fields||{}).flatMap(labels),...(s.item?labels(s.item):[])]
    const newsList=d.id==='news-articles'&&(p.id==='franchise'?{newsOverview:true,rowIds:franchiseNewsIds}:p.category?{rowFilter:{path:'summary.category',value:p.category},newCategory:p.category,...(p.id==='news-latest'?{newsOverview:true}:{})}:{newsOverview:true,newCategory:'latest'})
    block.fields.push({documentId:d.id,path,label:cleanLabel,...(formGroup?{formGroup}:{}),searchTerms:labels(s).join(' '),schema:{...s,label:cleanLabel,...(d.id===builderCatalogueDocument&&path==='copy.previewButtonText'?{placeholder:builderCataloguePreviewPlaceholder(d.body||d.data)}:{}),...(location?{singleLine:location.singleLine}:{}),...(location?.readingGroup?{advanced:true,readingGroup:location.readingGroup,help:location.help}:{}),...newsList}})
@@ -339,6 +340,11 @@ export function pageBlocks(p,documents){
   const crumbs=blocks.find(b=>b.name==='麵包屑編輯設定')?.fields
   const label=crumbs?.findIndex(f=>f.path.endsWith('.label'))
   if(label>1)crumbs.splice(1,0,...crumbs.splice(label,1))
+ }
+ if(p.id==='builder-series'){
+  const navigation=blocks.find(b=>b.id==='builder-series:品牌承諾導覽卡片')
+  const rank=f=>navigationCardKeys.indexOf(f.path.slice(5))
+  navigation?.fields.sort((a,b)=>rank(a)-rank(b))
  }
  for(const block of blocks)block.fields=placeDestinations(block.fields,f=>f.documentId+':'+f.path,f=>f.schema.inlineAfter||f.schema.destinationAfter)
  const sorted=pagePositions[p.id]?.sections.length?pagePositions[p.id].sections.map(s=>s.name):order[p.id]||[]

@@ -902,7 +902,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
     :body="bodies[productDoc]" :baseline="baseline[productDoc]" :busy="busy" :save-draft="save"
     @scope="productHeadingScope=$event" @brand="sampleBrand=$event" @page="selectedProductPage=$event" @edit="update" />
    <template v-else-if="!collections.length&&!homeSingleCommon">
-    <fieldset :disabled="busy" class="cms-edit-form" :class="{'cms-franchise-download-fields':brochureSettings.length}">
+    <fieldset :disabled="busy" class="cms-edit-form" :class="{'cms-franchise-download-fields':brochureSettings.length,'cms-card-fields':active.id==='builder-series:品牌承諾導覽卡片'}">
      <legend v-if="mainSectionSettings&&!franchiseDownloadCommon">本區塊共用設定</legend>
      <template v-for="f in mainFields" :key="f.documentId+':'+f.path">
       <h3 v-if="franchiseDownloadCommon&&f.path==='copy.text10'" class="cms-franchise-file-info-title cms-block-field-long">檔案資訊</h3>

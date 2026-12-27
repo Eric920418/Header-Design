@@ -82,7 +82,7 @@ assert.equal(JSON.stringify(visualSource),visualBefore,'Editor changes must pres
 console.log('PASS shared hero image destinations, fixed decorations, scoped banner and video cover editing, and preserved original data')
 const builderReadingGroups={
  '主視覺標題':{group:'主視覺',fields:{field2:'主圖片辨識名稱',field5:'英文品牌標誌辨識名稱',field7:'中文品牌標誌辨識名稱',text3:'品牌頁首區域辨識名稱'}},
- '品牌承諾導覽卡片':{group:'品牌承諾導覽卡片',fields:{field14:'卡片圖片辨識名稱'}},
+ '品牌承諾導覽卡片':{group:'品牌承諾導覽卡片',fields:{field14:'卡片圖片替代文字'}},
  '品牌優勢':{group:'品牌優勢',fields:{field23:'品牌優勢圖片辨識名稱'}},
 }
 const builderReadingLabels={}
@@ -177,7 +177,7 @@ function checkDestinationLabel(schema,id,path){
 }
 for(const b of blocks)for(const f of b.fields)checkDestinationLabel(f.schema,f.documentId,f.path)
 const logoField=blocks.find(b=>b.id==='home:集團品牌標誌').fields.find(f=>f.path==='logos')
-assert.equal(logoField.schema.item.fields.to.label,'集團品牌標誌連結')
+assert.equal(logoField.schema.item.fields.to.label,'品牌連結')
 assert(logoField.searchTerms.includes('按鈕連結'))
 const footerField=blocks.find(b=>b.id==='footer:數位展板與社群連結').fields.find(f=>f.path==='copy.field4')
 assert.equal(footerField.schema.help,'數位展板')
@@ -187,7 +187,7 @@ const styleSchema=editingSchema(seed.find(d=>d.id==='view-components-home-HomeSt
 assert.equal(styleSchema.label,'設計風格')
 assert.equal(styleSchema.rowLabel,'zh')
 assert.equal(styleSchema.rowImage,'images')
-assert.equal(styleSchema.item.fields.route.label,'設計風格選項連結')
+assert.equal(styleSchema.item.fields.route.label,'卡片連結')
 assert(styleSchema.item.fields.route.autoDestination)
 assert(editingSchema(seed.find(d=>d.id==='view-components-home-HomeStyleMarquee').schema,'view-components-home-HomeStyleMarquee').fields.copy.hidden,'Preview teleport target is a template setting, not editable website copy')
 const storeSchema=editingSchema(seed.find(d=>d.id==='view-components-home-HomeStoreLocation').schema,'view-components-home-HomeStoreLocation')
@@ -205,8 +205,8 @@ assert(resourceGuide('site-visuals').impacts.some(i=>i.href==='/about/exhibition
 const brands=editingSchema(seed.find(d=>d.id==='view-components-home-HomeServices').schema,'view-components-home-HomeServices').fields.services
 assert.equal(brands.label,'廚電品牌')
 assert.equal(brands.rowLabel,'alt','Brand captions follow the actual brand field, including after sorting')
-assert.equal(brands.item.fields.n.label,'顯示編號')
-assert.equal(brands.item.fields.img.label,'產品圖片')
+assert.equal(brands.item.fields.n.label,'卡片編號')
+assert.equal(brands.item.fields.img.label,'卡片圖片')
 assert.equal(brands.item.fields.logo.label,'品牌標誌')
 assert.equal(brands.item.fields.logo.previewTone,'dark')
 assert.equal(brands.item.fields.logoClass.label,'標誌尺寸')
@@ -216,7 +216,7 @@ assert.equal(brands.item.fields.captionTop.label,'品牌標誌與介紹置於圖
 assert(brands.item.fields.captionTop.help.includes('569px'))
 assert.equal(brands.item.fields.alt.label,'品牌名稱')
 assert(!brands.item.fields.alt.imageReading)
-assert.equal(brands.item.fields.route.label,'廚電品牌卡片連結')
+assert.equal(brands.item.fields.route.label,'卡片連結')
 assert(brands.item.fields.route.autoDestination)
 for(const brand of seed.find(d=>d.id==='view-components-home-HomeServices').data.services)assert(brands.item.fields.logoClass.enum.includes(brand.logoClass),'Existing brand sizes must retain their original values')
 for(const [name,title]of [['HomeServices','廚房產品'],['HomeGallery','設計案例'],['HomeStyleMarquee','設計風格']]){
