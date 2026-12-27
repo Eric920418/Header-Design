@@ -69,7 +69,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
             </div>
           </article>
 
-          <div v-reveal="{ anim: 'opalMoveUp', delay: 100 }" class="kitchen-guide-list">
+          <div v-if="sidebarArticles.length" v-reveal="{ anim: 'opalMoveUp', delay: 100 }" class="kitchen-guide-list">
             <article v-for="article in sidebarArticles" :key="article.id" class="kitchen-guide-list-item">
               <NuxtLink :to="article.detailRoute ?? article.legacyUrl" class="kitchen-guide-list-item__image-link" :aria-label="`閱讀文章：${article.title}`">
                 <InternalGuideImage :src="article.cover" :alt="`${article.title}文章封面`" class="kitchen-guide-list-item__image" />
@@ -335,7 +335,23 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 @media (max-width: 1024px) {
   .kitchen-guide-newsroom { padding-top: 80px; padding-bottom: 80px; }
   .kitchen-guide-heading { margin-bottom: 45px; }
-  .kitchen-guide-featured { display: none; }
+  /* The sidebar excludes the featured article. Keep it first in the single column. */
+  .kitchen-guide-featured { display: flex; }
+  .kitchen-guide-featured:not(:only-child) {
+    margin-bottom: 29px;
+    padding-bottom: 29px;
+    border-bottom: 1px solid #e3e3e8;
+  }
+  .kitchen-guide-featured__image-link { flex: 0 0 46%; margin-right: 30px; }
+  .kitchen-guide-featured__image { height: auto; aspect-ratio: 1.4; }
+  .kitchen-guide-featured__content { min-width: 0; padding-top: 0; }
+  .kitchen-guide-featured h3 {
+    display: -webkit-box;
+    margin: 0 0 20px;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
   .kitchen-guide-posts { display: block; }
   .kitchen-guide-list { width: 100%; }
 }
@@ -389,6 +405,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
   }
   .kitchen-guide-heading__chinese { margin-right: 0; font-size: 28px; }
 
+  .kitchen-guide-featured,
   .kitchen-guide-list-item {
     display: block;
     padding-bottom: 29px;
@@ -401,7 +418,9 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
     width: 100%;
   }
 
+  .kitchen-guide-featured__image-link,
   .kitchen-guide-list-item__image-link { margin: 0; }
+  .kitchen-guide-featured__content,
   .kitchen-guide-list-item__content { margin-top: 15px; }
 
   .kitchen-guide-list-item h3 {

@@ -176,7 +176,7 @@ const taichungHero=['site-visuals','images.asset_44761f00']
 const pavilionVideoCover='images.asset_daa09d8d'
 const sharedHeroBackground='共用主視覺背景'
 export const sharedHeroImages={
- 'images.asset_7692def0':{href:'/news#news-page-title',location:'消息、案例、知識與型錄頁首',scope:'優惠消息、優惠活動、最新消息列表、媒體影音、設計靈感、案例門市、門市案例、廚房裝修指南與系統櫃專題、品牌系列型錄、廚房商品型錄、建商專區型錄及廚電商品頁'},
+ 'images.asset_7692def0':{href:'/news#news-page-title',location:'消息、案例、知識與型錄頁首',scope:'優惠消息、優惠活動、最新消息列表、媒體影音、設計靈感、案例門市、門市案例、廚房裝修指南列表與所有文章、品牌系列型錄、廚房商品型錄、建商專區型錄及廚電商品頁'},
  'images.asset_44761f00':{href:'/service-process#service-page-title',location:'頁首背景',scope:'關於我們、服務流程與最新消息文章內頁共用'},
  'images.asset_809f4bbe':{href:'/about/advantage#brand-h8-title',location:'品牌優勢 → 頁首背景',scope:'此背景顯示於桌機版'},
 }

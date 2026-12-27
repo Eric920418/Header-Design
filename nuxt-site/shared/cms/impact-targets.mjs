@@ -41,7 +41,7 @@ const visuals = {
   ...['latest','activities','video'].map((category,i)=>target(['最新消息','優惠活動','媒體影音'][i]+' → 列表背景','/news/'+category)),
   ...['activities','video'].map((category,i)=>target(['優惠活動','媒體影音'][i]+' → 文章背景',resourceGuide('view-pages-news-'+category+'-slug-').href)),
   target('設計靈感 → 列表及案例背景','/design-inspiration'),target('案例門市 → 列表及案例背景','/gallery'),
-  target('廚房裝修指南 → 列表及系統櫃專題背景','/knowledge'),
+  target('廚房裝修指南 → 列表及所有文章背景','/knowledge'),
   target('品牌系列型錄 → 頁首背景','/catalogues/kitchenware-catalog'),target('廚房商品型錄 → 頁首背景','/catalogues/catalog'),
   target('建商專區 → 型錄背景','/builders/catalogues'),
   ...['sakura','svago','teka'].map(key=>target(key.toUpperCase()+' → 品牌、列表及商品內頁背景','/products/'+key)),
@@ -55,7 +55,7 @@ const visuals = {
  'images.asset_38bb39f2': [franchise],
  [franchiseInvitationImagePath]: [target('加盟介紹 → 加盟邀請橫幅背景', '/franchising/intro#franchise-conversion-title')],
  'images.asset_1795db00': [target('加盟介紹 → 總部支援背景','/franchising/intro#franchise-support')],
- 'images.asset_98d304fd': [target('一般廚房知識文章 → 頁首背景', '/knowledge/design/kitchen-outlet-planning')],
+ 'images.asset_98d304fd': [],
  'images.asset_44761f00': [
   target('服務流程 → 頁首背景', '/service-process#service-page-title'),
   target('關於我們 → 頁首背景', '/about/introduce#about-us-page-title'),
@@ -237,7 +237,7 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
   return [target(name+' → '+label,context.newsDetailRoute?context.newsDetailRoute+'#'+anchor:'/news/'+category)]
  }
  if (documentId === 'view-pages-knowledge-design-slug-' && key === 'copy' && index === 'moreDestination')
-  return [target('系統櫃與指定知識文章 → 延伸文章按鈕','/knowledge/design/systemcabinet#knowledge-related-heading')]
+  return [target('所有廚房知識文章 → 延伸文章按鈕',knowledgeRelatedHref)]
  if (documentId === 'view-pages-design-inspiration-index' && ['cmsSettings','seo'].includes(key)) return targets
  if (documentId === 'view-pages-design-inspiration-index' && path.startsWith('copy.breadcrumb')) {
   const list=target('設計靈感列表 → 麵包屑導覽','/design-inspiration#design-inspiration-breadcrumb')

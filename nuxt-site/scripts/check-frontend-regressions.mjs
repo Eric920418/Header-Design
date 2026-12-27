@@ -253,6 +253,23 @@ assert.deepEqual(guideHeroRules,['line-height: 20px;'],'指南文章需沿用案
 assert(brandHeroGlobalStyles.includes('padding-block: var(--hero-copy-top) calc(32px + var(--hero-title-lift));')&&brandHeroGlobalStyles.includes('padding-bottom: calc(24px + var(--hero-title-lift));'),'案例與指南共用桌機／手機留白及招牌安全區')
 assert(brandHeroGlobalStyles.includes('section.hero-includes-header:is(.knowledge-article-breadcrumb, .knowledge-detail-breadcrumb)[data-hero-photo] { display: block; }'),'指南網格需停用，避免隱含header空列撐高Hero')
 console.log('PASS 指南文章Hero沿用案例招牌安全區與共同留白，無額外標題佔位')
+
+// Exercise every published guide, including CMS slugs absent from the seed and list.
+const guides=(await content('data-kitchenGuides')).KITCHEN_GUIDE_ARTICLES
+assert(guides.length,'本機需有已發布的廚房裝修指南')
+for(const guide of guides){
+ const html=await(await get(guide.detailRoute)).text()
+ const main=html.match(/<main\b[^>]*class="knowledge-(?:detail|article)-page[^"]*"[\s\S]*?<\/main>/)?.[0]
+ assert(main,guide.detailRoute)
+ assert.match(main,/<section [^>]*data-hero-photo="songzhu"/,guide.detailRoute)
+ assert.match(main,/id="knowledge-related-heading"/,guide.detailRoute)
+ assert.match(main,/class="knowledge-related-home07__cta /,guide.detailRoute)
+ const cards=[...main.matchAll(/<a\b[^>]*class="knowledge-related-home07__card"[^>]*>/g)]
+ const expected=guides.filter(item=>item.id!==guide.id).slice(0,2)
+ assert.deepEqual(cards.map(([tag])=>tag.match(/href="([^"]+)"/)?.[1]),expected.map(item=>item.detailRoute),guide.detailRoute)
+ assert(!main.includes('knowledge-related__track'),guide.detailRoute+' 不可回到舊式輪播')
+}
+console.log('PASS',guides.length,'篇指南的共用頁首、延伸閱讀按鈕與排除當篇的推薦順序')
 const activityHeroSource=await readFile(new URL('../pages/news/activities/[slug].vue',import.meta.url),'utf8')
 assert(/@media \(min-width: 1024px\) \{\s*\.activity-detail-breadcrumb__title \{ font-size: 80px; line-height: 1\.1; \}/.test(activityHeroSource),'優惠活動內頁Promotions桌機80px，行高需容納大字且不得擴大全站p')
 assert(activityHeroSource.includes('<p class="activity-detail-breadcrumb__title">{{ cmsCopy.copy.text1 }}</p>'),'優惠活動頁首需讀取CMS文案')
