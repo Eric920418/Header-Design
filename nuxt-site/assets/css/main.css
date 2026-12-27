@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../../../src/styles/globals.css";
+@import "./editorial-content.css";
 @source "../../**/*.{vue,ts}";
 
 @media (min-width: 768px) {

@@ -30,7 +30,10 @@ const reducedMotion = useReducedMotion()
 const catalogueHighlights = catalogueCards(PRODUCT_CATALOGUES)
 
 const activeImage = computed(() => product.value?.gallery[activeImageIndex.value] ?? product.value?.image)
-const relatedProducts = computed(() => product.value?.related ?? [])
+const relatedProducts = computed(() => {
+  const current = product.value
+  return current?.related?.filter(entry => entry.id !== current.id) ?? []
+})
 
 
 watch(() => product.value?.id, () => {

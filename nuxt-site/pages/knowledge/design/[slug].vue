@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { visibleSections } from '~/shared/cms/editorial-content.mjs'
 const cmsCopy = await useCmsResource('view-pages-knowledge-design-slug-', {"copy":{"field1":"/knowledge","text2":"廚房裝修指南"},"cmsSettings":{"visible":true,"seoTitle":"","seoDescription":""}})
 import { knowledgeRelatedArticles } from '~/shared/cms/knowledge-related.mjs'
 import { knowledgeBreadcrumb } from '~/shared/cms/page-breadcrumbs.mjs'
@@ -22,6 +23,7 @@ if (!detail || !article) {
   throw createError({ statusCode: 404, message: `廚房裝修指南「${slug}」不存在或尚未公開。` })
 }
 
+const sections = visibleSections(detail.sections)
 const relatedGuideArticles = knowledgeRelatedArticles(KITCHEN_GUIDE_ARTICLES, article.id)
 
 useSeoMeta({
@@ -77,7 +79,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 
       <div class="knowledge-detail__content">
         <section
-          v-for="(section, sectionIndex) in detail.sections"
+          v-for="{ section, index: sectionIndex } in sections"
           :id="'cms-article-section-'+(sectionIndex+1)"
           :key="sectionIndex"
           class="knowledge-detail-section"
@@ -95,7 +97,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           </figure>
 
           <div v-for="(point, pointIndex) in section.points" :key="pointIndex" class="knowledge-detail-point">
-            <h3>
+            <h3 v-if="point.title?.trim()">
               <a v-if="point.url" :href="point.url" target="_blank" rel="noopener noreferrer"><InternalHeadingText :text="point.title" /></a>
               <template v-else><InternalHeadingText :text="point.title" /></template>
             </h3>

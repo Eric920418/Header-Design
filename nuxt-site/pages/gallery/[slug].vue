@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { visibleSections } from '~/shared/cms/editorial-content.mjs'
 const cmsCopy = await useCmsResource('view-pages-gallery-slug-', {"metaLabels":{"style":"設計風格","color":"設計顏色","series":"設計系列","form":"設計形式","size":"設計尺寸","kitchenArea":"廚房坪數","budget":"廚具預算","countertop":"檯面材質","household":"家的組成","designer":"設計師"},"copy":{"field1":"https://pse.is/9kq37z","text2":"到店預約","text3":"案例規格","text4":"門市資訊","text5":"LINE 諮詢","text6":"Google Map","text7":"Previous Post","text8":"Next Post","text9":"顧客評論","text10":"Take a look at ","text11":"our latest blog","text12":" & articles."},"cmsSettings":{"visible":true,"seoTitle":"","seoDescription":""}})
 
 import {storeCaseBreadcrumb} from '~/shared/cms/page-breadcrumbs.mjs'
@@ -20,6 +21,8 @@ if (!item) {
   throw createError({ statusCode: 404, message: `案例「${slug}」不存在或尚未公開。` })
 }
 
+const sections = visibleSections(item.article)
+const relatedCases = storeCases.filter(entry => entry.slug !== item.slug)
 const index = storeCases.findIndex(entry => entry.slug === item.slug)
 const previous = storeCases[(index - 1 + storeCases.length) % storeCases.length]!
 const next = storeCases[(index + 1) % storeCases.length]!
@@ -31,7 +34,7 @@ const metaOrder = ['style', 'color', 'series', 'form', 'size', 'kitchenArea', 'b
 const metaEntries = metaOrder
   .map(key => [key, item.meta?.[key as keyof typeof item.meta]] as const)
   .filter((entry): entry is readonly [string, string] => Boolean(entry[1]))
-const description = item.article?.[0]?.paragraphs[0] ?? `${item.storeName}設計案例，設計師 ${item.designer}。`
+const description = sections[0]?.section.paragraphs[0] ?? `${item.storeName}設計案例，設計師 ${item.designer}。`
 const fromDesignInspiration = computed(() => route.query.from === 'inspiration')
 const detailRoute = (slug: string) => fromDesignInspiration.value
   ? { path: `/gallery/${slug}`, query: { ...route.query, from: 'inspiration' } }
@@ -122,21 +125,21 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
             </div>
           </aside>
 
-          <article v-if="item.article?.length" class="case-detail-story" aria-label="案例設計故事">
+          <article v-if="sections.length" class="case-detail-story" aria-label="案例設計故事">
             <section
-              v-for="(block, blockIndex) in item.article"
-              :key="block.title ?? `intro-${blockIndex}`"
+              v-for="{ section: block, index: blockIndex } in sections"
+              :key="blockIndex"
               :id="`case-article-${blockIndex+1}`"
               class="case-detail-story-block"
               v-reveal="{ anim: 'opalMoveUp' }"
             >
               <h2 v-if="block.title"><InternalHeadingText :text="block.title" /></h2>
-              <p v-for="paragraph in block.paragraphs" :key="paragraph">{{ paragraph }}</p>
+              <p v-for="(paragraph, i) in block.paragraphs" :key="i">{{ paragraph }}</p>
               <div
                 v-if="block.images?.length"
                 :id="`case-article-images-${blockIndex+1}`"
                 class="case-detail-story-media"
-                :class="{ 'case-detail-story-media--pair': block.imageLayout === 'pair' }"
+                :class="{ 'case-detail-story-media--pair': block.imageLayout === 'pair' && block.images.length > 1 }"
                 v-reveal="{ anim: 'opalScaleUp', delay: 100 }"
               >
                 <InternalCaseImage
@@ -153,7 +156,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
             </section>
           </article>
 
-          <nav id="case-navigation" aria-label="前後案例" class="case-detail-navigation" v-reveal="{ anim: 'opalMoveUp' }">
+          <nav v-if="relatedCases.length" id="case-navigation" aria-label="前後案例" class="case-detail-navigation" v-reveal="{ anim: 'opalMoveUp' }">
             <NuxtLink :to="detailRoute(previous.slug)" class="case-detail-navigation__previous">
               <span><ArrowLeft aria-hidden="true" />{{ cmsCopy.copy.text7 }}</span>
               <strong>{{ previous.title }}</strong>
@@ -175,14 +178,14 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           </section>
         </div>
 
-        <section class="case-detail-related" aria-labelledby="related-cases-title">
+        <section v-if="relatedCases.length" class="case-detail-related" aria-labelledby="related-cases-title">
           <div class="case-detail-related__heading">
             <InternalTemplateHeadingRail v-reveal="{ anim: 'opalMoveRight' }" label="FEATURED PROJECTS" class="case-detail-related__label-wrap" />
             <h2 id="related-cases-title" v-reveal="{ anim: 'opalMoveLeft' }"><span class="bilingual-heading-lead"><span class="case-related-eyebrow">Explore Our</span><b class="case-related-chinese"><InternalHeadingText text="精選廚房案例" /></b></span><span class="bilingual-heading-english" style="color: inherit"><InternalHeadingText text="Real " /><span><InternalHeadingText text="Spaces" /></span><br /> <span><InternalHeadingText text="That" /></span><InternalHeadingText text=" Inspire Living" /></span></h2>
           </div>
           <div ref="relatedViewport" class="case-detail-related__viewport" aria-label="相關案例輪播">
             <div class="case-detail-related__track">
-              <div v-for="(related, relatedIndex) in storeCases" :key="related.slug" class="case-detail-related__slide">
+              <div v-for="(related, relatedIndex) in relatedCases" :key="related.slug" class="case-detail-related__slide">
                 <InternalCaseRecommendationCard
                   :item="related"
                   :featured="relatedIndex === 1"

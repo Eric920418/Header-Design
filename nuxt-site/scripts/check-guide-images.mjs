@@ -1,3 +1,4 @@
+import { visibleSections } from '../shared/cms/editorial-content.mjs'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {createSSRApp} from 'vue'
@@ -31,7 +32,7 @@ async function render(image,closing='',links=[]){
  detail.links=links
  detail.sections=[{heading:'廚房插座設計案例介紹',paragraphs:['段落內容'],image,points:[{title:'重點',paragraphs:['文字內容'],image}]}]
  delete detail.video
- const app=createSSRApp({template,data:()=>({article:article.summary,detail,cmsCopy:{copy:{}},isKitchenOutletArticle:true})})
+ const app=createSSRApp({template,data:()=>({article:article.summary,detail,sections:visibleSections(detail.sections),cmsCopy:{copy:{}},isKitchenOutletArticle:true})})
  app.directive('reveal',{})
  app.component('InternalHeadingText',{props:['text'],template:'<span>{{text}}</span>'})
  app.component('NuxtLink',{template:'<a><slot /></a>'})

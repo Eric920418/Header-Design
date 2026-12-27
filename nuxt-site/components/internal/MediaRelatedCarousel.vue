@@ -4,7 +4,6 @@ import type { NewsArticleSummary } from '~/types/content'
 
 defineProps<{
   articles: NewsArticleSummary[]
-  currentId: string
 }>()
 
 const [viewport] = emblaCarouselVue({ loop: true, align: 'start', duration: 24 })
@@ -18,7 +17,6 @@ const [viewport] = emblaCarouselVue({ loop: true, align: 'start', duration: 24 }
           <NuxtLink
             :to="article.legacyPath"
             class="media-related__card"
-            :aria-current="article.id === currentId ? 'page' : undefined"
           >
             <div class="media-related__transition">
               <div class="media-related__media">

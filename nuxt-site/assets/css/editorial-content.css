@@ -1,0 +1,65 @@
+/* Preserve line breaks inside a CMS paragraph without changing headings, tables or navigation. */
+:is(.knowledge-detail__content, .knowledge-article__content, .case-detail-layout > article, .news-copy) :is(p, li) {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.news-copy :is(h2, h4) {
+  margin: 60px 0 32px;
+  color: #1c1c1d;
+  font-family: var(--font-cjk-serif);
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 32px;
+  overflow-wrap: anywhere;
+}
+
+.news-copy :is(p, li) {
+  color: #59585d;
+  font-family: var(--font-cjk-sans);
+  font-size: 15px;
+  line-height: 26px;
+}
+
+.news-copy :is(p, ul) { margin: 0 0 30px; }
+.news-copy ul { padding-left: 22px; list-style: disc; }
+.news-copy li { padding-left: 3px; }
+.news-copy li:not(:last-child) { margin-bottom: 8px; }
+.news-copy li.has-marker { list-style: none; }
+.news-copy a { overflow-wrap: anywhere; }
+
+.news-copy-media {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  gap: 30px;
+  margin: 35px 0 30px;
+}
+
+.news-copy-media--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.news-copy-media figure {
+  display: flex;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #e3e3e8;
+}
+.news-copy-media .antra-news-image,
+.news-copy-media .antra-news-image img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 767px) {
+  .news-copy :is(h2, h4) { margin: 45px 0 24px; }
+  .news-copy-media { grid-template-columns: minmax(0, 1fr); gap: 15px; margin-top: 28px; }
+  .news-copy-media figure { border-radius: 18px; }
+}
+
+/* Leave overflowing carousels aligned to the first card. */
+@media (min-width: 768px) {
+  .activity-related__track,
+  .latest-related__track,
+  .media-related__track,
+  .case-detail-related__track { justify-content: safe center; }
+}

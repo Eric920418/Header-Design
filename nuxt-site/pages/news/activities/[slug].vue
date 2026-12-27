@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { hasListMarker, relatedNewsArticles, visibleSections } from '~/shared/cms/editorial-content.mjs'
 const cmsCopy = await useCmsResource('view-pages-news-activities-slug-', {"copy":{"text1":"Promotions","field2":"/news","text3":"優惠消息","field4":"/news/activities","text5":"優惠活動","field6":"/news/activities","text7":"優惠活動","field8":"/news/latest","text9":"最新消息","field10":"/news/video","text11":"媒體影音"},"cmsSettings":{"visible":true,"seoTitle":"","seoDescription":""}})
 
 import { Camera, Images, PlaySquare } from 'lucide-vue-next'
@@ -22,7 +23,8 @@ if (!detail || !article) {
 
 const articleCategory = computed(() => newsCategories.value.find(category => category.id === article.category))
 
-const activityArticles = newsArticles.filter(entry => entry.category === 'activities')
+const relatedArticles = relatedNewsArticles(newsArticles, article)
+const sections = visibleSections(detail.sections)
 
 useSeoMeta({
   title: `${article.title}｜SAKURA 整體廚房`,
@@ -74,20 +76,20 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           <h1 :id="`activity-title-${article.id}`" class="entry-title"><InternalHeadingText :text="article.title" /></h1>
         </header>
 
-        <div class="activity-detail-cover post-thumbnail" v-reveal="{ anim: 'opalScaleUp', delay: 100 }">
+        <div v-if="article.cover?.trim()" class="activity-detail-cover post-thumbnail" v-reveal="{ anim: 'opalScaleUp', delay: 100 }">
           <InternalNewsImage :src="article.cover" :alt="`${article.title}文章主圖`" eager />
         </div>
 
-        <div class="activity-detail-body entry-content" v-reveal="{ anim: 'opalMoveUp' }">
+        <div class="activity-detail-body entry-content news-copy" v-reveal="{ anim: 'opalMoveUp' }">
           <template
-            v-for="(section, sectionIndex) in detail.sections"
-            :key="section.heading ?? `section-${sectionIndex}`"
+            v-for="{ section, index: sectionIndex } in sections"
+            :key="sectionIndex"
           >
             <h4 v-if="section.heading"><InternalHeadingText :text="section.heading" /></h4>
-            <p v-for="paragraph in section.paragraphs" :key="paragraph">{{ paragraph }}</p>
-          <InternalArticleTable v-if="section.table" :table="section.table" />
+            <p v-for="(paragraph, i) in section.paragraphs" :key="i">{{ paragraph }}</p>
+            <InternalArticleTable v-if="section.table" :table="section.table" />
             <ul v-if="section.bullets?.length">
-              <li v-for="bullet in section.bullets" :key="bullet">{{ bullet }}</li>
+              <li v-for="(bullet, i) in section.bullets" :key="i" :class="{ 'has-marker': hasListMarker(bullet) }">{{ bullet }}</li>
             </ul>
 
             <div v-if="section.links?.length" :id="'cms-article-links-'+(sectionIndex+1)" class="activity-detail-links">
@@ -104,8 +106,8 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 
             <div
               v-if="section.images?.length"
-              class="activity-detail-media"
-              :class="{ 'activity-detail-media--pair': section.images.length === 2 }"
+              class="activity-detail-media news-copy-media"
+              :class="{ 'news-copy-media--pair': section.images.length === 2 }"
               v-reveal="{ anim: 'opalScaleUp', delay: 100 }"
             >
               <figure v-for="image in section.images" :key="image.src">
@@ -121,7 +123,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
       </div>
     </article>
 
-    <InternalActivityRelatedCarousel :articles="activityArticles" :current-id="article.id" />
+    <InternalActivityRelatedCarousel v-if="relatedArticles.length" :articles="relatedArticles" />
   </main>
 </template>
 </template>
@@ -291,40 +293,6 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
   margin: 0 auto;
 }
 
-.activity-detail-body h4 {
-  margin: 60px 0 32px;
-  color: #1c1c1d;
-  font-family: var(--font-cjk-serif);
-  font-size: 25px;
-  font-weight: 400;
-  line-height: 32px;
-}
-
-.activity-detail-body p {
-  margin: 0 0 30px;
-  color: #59585d;
-  font-family: var(--font-cjk-sans);
-  font-size: 15px;
-  line-height: 26px;
-}
-
-.activity-detail-body ul {
-  margin: 0 0 30px;
-  padding-left: 22px;
-  list-style: disc;
-}
-
-.activity-detail-body li {
-  margin-bottom: 8px;
-  padding-left: 3px;
-  color: #59585d;
-  font-family: var(--font-cjk-sans);
-  font-size: 15px;
-  line-height: 26px;
-}
-
-.activity-detail-body li:last-child { margin-bottom: 0; }
-
 .activity-detail-links {
   display: flex;
   flex-wrap: wrap;
@@ -347,23 +315,6 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 .activity-detail-links a:focus-visible {
   color: #caa05c;
 }
-
-.activity-detail-media {
-  display: grid;
-  gap: 30px;
-  margin-top: 35px;
-}
-
-.activity-detail-media--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-.activity-detail-media figure {
-  overflow: hidden;
-  border-radius: 24px;
-  background: #e3e3e8;
-}
-
-.activity-detail-media :deep(.antra-news-image) { width: 100%; height: auto; }
-.activity-detail-media :deep(.antra-news-image img) { height: auto; object-fit: contain; }
 
 .activity-detail-categories {
   display: flex;
@@ -436,15 +387,6 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
   .activity-detail-meta .categories-link a { min-height: 28px; padding: 7px 12px; font-size: 13px; }
   .activity-detail-cover { border-radius: 18px; }
 
-  .activity-detail-body h4 {
-    margin: 45px 0 24px;
-    font-size: 25px;
-    line-height: 32px;
-  }
-
-  .activity-detail-media { gap: 15px; margin-top: 28px; }
-  .activity-detail-media--pair { grid-template-columns: minmax(0, 1fr); }
-  .activity-detail-media figure { border-radius: 18px; }
   .activity-detail-categories { margin-top: 50px; padding-bottom: 45px; }
 }
 

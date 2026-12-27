@@ -367,11 +367,23 @@ const styles=await content('data-kitchenStyles')
 assert.equal(styles.KITCHEN_STYLES.find(i=>i.slug==='premium').image,series.KITCHEN_SERIES_PAGES.find(i=>i.slug==='premium').heroSlides[0])
 assert.equal((await content('view-components-home-HomeWhatWeDo')).copy.text3,'Brand Commitment')
 
-const pages=await Promise.all([1,2,3,4].map(async p=>(await get('/api/design-inspiration/cases?page='+p)).json()))
-assert.deepEqual(pages.map(p=>p.items.length),[9,9,9,1])
+const firstCasePage=await(await get('/api/design-inspiration/cases?page=1')).json()
+assert.equal(firstCasePage.pageSize,9)
+assert.equal(firstCasePage.totalPages,Math.ceil(firstCasePage.total/9))
+const pages=[firstCasePage]
+for(let page=2;page<=firstCasePage.totalPages;page++){
+  pages.push(await(await get('/api/design-inspiration/cases?page='+page)).json())
+}
+for(const [index,page] of pages.entries()){
+  assert.equal(page.page,index+1)
+  assert.equal(page.total,firstCasePage.total)
+  assert.equal(page.items.length,Math.min(9,firstCasePage.total-index*9))
+}
 const cases=pages.flatMap(p=>p.items)
-assert.equal(new Set(cases.map(i=>i.id)).size,28)
-assert.deepEqual(cases.filter(i=>i.storeSlug).map(i=>i.storeSlug).sort(),['case10','case35','case56'])
+assert.equal(new Set(cases.map(i=>i.id)).size,firstCasePage.total)
+const publishedStores=(await content('data-storeCases')).storeCases.map(item=>item.slug)
+assert.deepEqual(cases.filter(i=>i.storeSlug).map(i=>i.storeSlug),publishedStores)
+assert(cases.some(i=>!i.storeSlug),'需包含設計靈感案例')
 const filters=await(await get('/api/design-inspiration/filters')).json()
 let empty=false
 for(const form of filters.forms)for(const style of filters.styles){
@@ -380,14 +392,14 @@ for(const form of filters.forms)for(const style of filters.styles){
   if(!result.total)empty=true
 }
 assert(empty)
-for(const q of ['page=0','page=5','style=bad','page=1&page=2'])await get('/api/design-inspiration/cases?'+q,400)
+for(const q of ['page=0','page='+(pages.length+1),'style=bad','page=1&page=2'])await get('/api/design-inspiration/cases?'+q,400)
 for(const item of cases.filter(i=>i.storeSlug)){
   const html=await(await get(`/gallery/${item.storeSlug}?from=inspiration&style=${encodeURIComponent(item.style)}`)).text()
   assert(html.includes('/design-inspiration?style='),'門市故事返回列表遺失篩選')
   assert(html.includes('門市案例'))
 }
 const html=await(await get('/design-inspiration')).text()
-for(const slug of ['case10','case35','case56'])assert(html.includes(`/gallery/${slug}?from=inspiration`))
+for(const slug of publishedStores.slice(0,9))assert(html.includes(`/gallery/${slug}?from=inspiration`))
 const catalogue=(await content('data-productCatalogues')).PRODUCT_CATALOGUES.find(i=>i.id==='kitchenware-2026')
 const previewResponse=await get(cataloguePreviewHref(catalogue.pdfUrl))
 assert(!/^attachment/i.test(previewResponse.headers.get('content-disposition')||''),'預覽應開啟 PDF 頁面')
@@ -631,7 +643,7 @@ assert(/\.brand-advantage-faq :deep\(\.antra-faq-title\) \{[^}]*width: 100%;[^}]
 const caseRelatedHeadingSource=headingMarkup(await readFile(new URL('../pages/gallery/[slug].vue',import.meta.url),'utf8'))
 assert(caseRelatedHeadingSource.includes('精選廚房案例</b></span>')&&caseRelatedHeadingSource.includes('Real <span>Spaces</span><br /> <span>That</span> Inspire Living'),'門市案例保留中英文、金色與桌面That起行，手機英文不斷詞')
 assert(/\.case-detail-related__heading > h2 \{[^}]*font-size: 50px;[^}]*line-height: 1.2;/.test(caseRelatedHeadingSource)&&/\.case-related-chinese \{[^}]*top: -.06em;[^}]*font-size: 40px;[^}]*font-weight: 600;/.test(caseRelatedHeadingSource),'門市相關案例標題50／40px600及同列基線補償')
-assert(caseRelatedHeadingSource.includes('emblaCarouselVue({ loop: true, align: \u0027start\u0027, duration: 18 })')&&caseRelatedHeadingSource.includes('v-for="(related, relatedIndex) in storeCases"'),'保留原相關案例資料與循環輪播')
+assert(caseRelatedHeadingSource.includes('emblaCarouselVue({ loop: true, align: \u0027start\u0027, duration: 18 })')&&caseRelatedHeadingSource.includes('v-for="(related, relatedIndex) in relatedCases"')&&caseRelatedHeadingSource.includes('storeCases.filter(entry => entry.slug !== item.slug)'),'門市推薦保留原順序與輪播並排除目前案例')
 assert(serviceFaqHeadingSource.includes('<slot name="title">Quick And Clear <span>Answers<br /> To Your Key</span> Questions</slot>'),'共用FAQ保留舊標題fallback，其他頁不可一起改')
 assert(serviceIntroHeadingSource.includes('<InternalFaqAccordion id="service-guide" safe-rail class="service-guide-faq">')&&serviceIntroHeadingSource.includes('<InternalHeadingText text="服務指南" />')&&['Answers','Main'].every(text=>serviceIntroHeadingSource.includes(`<span class="service-faq-accent"><InternalHeadingText text="${text}" /></span>`))&&serviceIntroHeadingSource.includes('.service-guide-faq :deep(.service-faq-accent) { color: #caa05c; }'),'服務流程的服務指南具備官網定位、原有標題與金色範圍')
 assert(/\.service-guide-faq :deep\(\.antra-faq-title\) \{[^}]*font-size: 50px;[^}]*text-transform: none;/.test(serviceIntroHeadingSource),'FAQ英文50px，保留原大小寫')
@@ -1074,4 +1086,4 @@ const invalidApplication=await fetch(base+'/api/forms/franchise',{method:'POST',
 assert.equal(invalidApplication.status,400)
 assert((await invalidApplication.text()).includes('經營團隊'))
 console.log('PASS 加盟欄位 SSR、共用必填／複選／長度／條件驗證與 API 非法選項拒收')
-console.log('PASS 背景、君璽圖、英文小標、28 案例／篩選／門市返回連結、錯誤參數、PDF 預覽下載一致、翻牌鎖定規則')
+console.log('PASS 背景、君璽圖、英文小標、案例分頁／篩選／門市返回連結、錯誤參數、PDF 預覽下載一致、翻牌鎖定規則')

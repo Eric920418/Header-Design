@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { visibleSections } from '~/shared/cms/editorial-content.mjs'
 const cmsCopy = await useCmsResource('view-pages-design-inspiration-id-', {"copy":{"text1":"此案例尚未提供圖片。","text2":"案例規格","text3":"返回設計靈感"},"cmsSettings":{"visible":true,"seoTitle":"","seoDescription":""}})
 
 import { inspirationBreadcrumb } from '~/shared/cms/page-breadcrumbs.mjs'
@@ -16,6 +17,7 @@ const { data: item, error, status, refresh } = await useFetch<DesignCaseDetail>(
 const listRoute = computed(() => router.resolve({ path: '/design-inspiration', query: Object.fromEntries(
   ['form', 'style', 'page'].flatMap(key => typeof route.query[key] === 'string' ? [[key, route.query[key]]] : []),
 ) }).fullPath)
+const sections = computed(() => visibleSections(item.value?.article))
 const paragraphs = computed(() => item.value?.description.split(/\r?\n/).filter(line => line.trim()) ?? [])
 if (import.meta.server && error.value) setResponseStatus(error.value.statusCode ?? 500)
 useSeoMeta({
@@ -50,9 +52,9 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
               </section>
             </div>
           </aside>
-          <article v-if="paragraphs.length||item.article?.length" aria-label="案例設計說明">
+          <article v-if="paragraphs.length || sections.length" aria-label="案例設計說明">
             <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
-            <section v-for="(section,i) in item.article" :key="i">
+            <section v-for="{ section, index } in sections" :key="index">
               <h2 v-if="section.title">{{ section.title }}</h2>
               <p v-for="(line,j) in section.paragraphs" :key="j">{{ line }}</p>
               <img v-for="(src,j) in section.images" :key="src+j" loading="lazy" :src="src" :alt="section.title||item.title" />

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { hasListMarker, relatedNewsArticles, visibleLines, visibleSections } from '~/shared/cms/editorial-content.mjs'
 const cmsCopy = await useCmsResource('view-pages-news-video-slug-', {"copy":{"text1":"Media","field2":"/news","text3":"優惠消息","field4":"/news/video","text5":"媒體影音","field6":"/news/activities","text7":"優惠活動","field8":"/news/latest","text9":"最新消息","field10":"/news/video","text11":"媒體影音"},"cmsSettings":{"visible":true,"seoTitle":"","seoDescription":""}})
 
 import { Camera, Images, PlaySquare } from 'lucide-vue-next'
@@ -22,7 +23,9 @@ if (!detail || !article) {
 
 const articleCategory = computed(() => newsCategories.value.find(category => category.id === article.category))
 
-const videoArticles = newsArticles.filter(entry => entry.category === 'video')
+const relatedArticles = relatedNewsArticles(newsArticles, article)
+const sections = visibleSections(detail.sections)
+const paragraphs = visibleLines(detail.paragraphs)
 
 useSeoMeta({
   title: `${article.title}｜SAKURA 整體廚房`,
@@ -83,14 +86,21 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
         </div>
 
         <div class="media-detail-body entry-content">
-          <section class="media-detail-copy" v-reveal="{ anim: 'opalMoveUp' }">
-            <p v-for="paragraph in detail.paragraphs" :key="paragraph">{{ paragraph }}</p>
-            <section v-for="(section,index) in detail.sections||[]" :key="index" :id="'cms-article-section-'+(index+1)">
-              <h2 v-if="section.heading">{{ section.heading }}</h2><p v-for="(paragraph,i) in section.paragraphs" :key="i">{{ paragraph }}</p>
+          <section class="media-detail-copy news-copy" v-reveal="{ anim: 'opalMoveUp' }">
+            <p v-for="(paragraph, i) in paragraphs" :key="i">{{ paragraph }}</p>
+            <section v-for="{ section, index } in sections" :key="index" :id="'cms-article-section-'+(index+1)">
+              <h2 v-if="section.heading">{{ section.heading }}</h2>
+              <p v-for="(paragraph,i) in section.paragraphs" :key="i">{{ paragraph }}</p>
               <InternalArticleTable v-if="section.table" :table="section.table" />
-              <ul v-if="section.bullets?.length"><li v-for="(bullet,i) in section.bullets" :key="i">{{ bullet }}</li></ul>
+              <ul v-if="section.bullets.length">
+                <li v-for="(bullet, i) in section.bullets" :key="i" :class="{ 'has-marker': hasListMarker(bullet) }">{{ bullet }}</li>
+              </ul>
               <p v-for="(link,i) in section.links" :key="i"><a :href="link.url" target="_blank" rel="noopener noreferrer">{{ link.label }}</a></p>
-              <figure v-for="(image,i) in section.images" :key="i"><InternalGuideImage :src="image.src" :alt="image.alt" /></figure>
+              <div v-if="section.images.length" class="news-copy-media" :class="{ 'news-copy-media--pair': section.images.length === 2 }">
+                <figure v-for="(image, i) in section.images" :key="i">
+                  <InternalNewsImage :src="image.src" :alt="image.alt" />
+                </figure>
+              </div>
             </section>
             <a v-if="detail.caseLink?.url?.trim() && detail.caseLink?.label?.trim()" id="video-case-link" :href="detail.caseLink.url" target="_blank" rel="noopener noreferrer">
               {{ detail.caseLink.label }}
@@ -104,7 +114,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
       </div>
     </article>
 
-    <InternalMediaRelatedCarousel :articles="videoArticles" :current-id="article.id" />
+    <InternalMediaRelatedCarousel v-if="relatedArticles.length" :articles="relatedArticles" />
   </main>
 </template>
 </template>
@@ -245,14 +255,6 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 .media-detail-body { width: min(930px, 100%); margin: 0 auto; }
 
 .media-detail-copy { padding-top: 3px; }
-
-.media-detail-copy p {
-  margin: 0 0 30px;
-  color: #59585d;
-  font-family: var(--font-cjk-sans);
-  font-size: 15px;
-  line-height: 26px;
-}
 
 .media-detail-copy a {
   color: #1c1c1d;

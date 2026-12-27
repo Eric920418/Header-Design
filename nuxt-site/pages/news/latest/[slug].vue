@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { hasListMarker, relatedNewsArticles, visibleSections } from '~/shared/cms/editorial-content.mjs'
 const cmsCopy = await useCmsResource('view-pages-news-latest-slug-', {"copy":{"text1":"News","field2":"/news","text3":"優惠消息","field4":"/news/latest","text5":"最新消息","text6":" 報名QR code ","field7":"/news/activities","text8":"優惠活動","field9":"/news/latest","text10":"最新消息","field11":"/news/video","text12":"媒體影音"},"cmsSettings":{"visible":true,"seoTitle":"","seoDescription":""}})
 
 import { Camera, Images, PlaySquare } from 'lucide-vue-next'
@@ -25,7 +26,8 @@ if (!detail || !article) {
 
 const articleCategory = computed(() => newsCategories.value.find(category => category.id === article.category))
 
-const latestArticles = newsArticles.filter(entry => entry.category === 'latest')
+const relatedArticles = relatedNewsArticles(newsArticles, article)
+const sections = visibleSections(detail.sections)
 const isFranchiseSeminar = detail.id === 'franchise-seminar-2026'
 const isKaohsiungBrandHall = detail.id === 'kaohsiung-brand-hall'
 
@@ -85,18 +87,18 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           <h1 :id="`latest-title-${article.id}`" class="entry-title"><InternalHeadingText :text="article.title" /></h1>
         </header>
 
-        <div class="latest-detail-cover post-thumbnail" v-reveal="{ anim: 'opalScaleUp', delay: 100 }">
+        <div v-if="detail.cover?.src?.trim()" class="latest-detail-cover post-thumbnail" v-reveal="{ anim: 'opalScaleUp', delay: 100 }">
           <InternalNewsImage :src="detail.cover.src" :alt="detail.cover.alt" eager />
         </div>
 
         <div class="latest-detail-body entry-content">
           <template
-            v-for="(section, sectionIndex) in detail.sections"
-            :key="section.heading ?? `section-${sectionIndex}`"
+            v-for="{ section, index: sectionIndex } in sections"
+            :key="sectionIndex"
           >
             <section
               :id="isFranchiseSeminar && sectionIndex === 3 ? 'article-registration' : undefined"
-              class="latest-detail-section"
+              class="latest-detail-section news-copy"
               :class="{
                 'latest-detail-section--franchise-register': isFranchiseSeminar && sectionIndex === 3,
                 'latest-detail-section--franchise-session': isFranchiseSeminar && sectionIndex < 3,
@@ -105,10 +107,10 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
               v-reveal="{ anim: 'opalMoveUp' }"
             >
               <h4 v-if="section.heading"><InternalHeadingText :text="section.heading" /></h4>
-              <p v-for="paragraph in section.paragraphs" :key="paragraph">{{ paragraph }}</p>
-          <InternalArticleTable v-if="section.table" :table="section.table" />
+              <p v-for="(paragraph, i) in section.paragraphs" :key="i">{{ paragraph }}</p>
+              <InternalArticleTable v-if="section.table" :table="section.table" />
               <ul v-if="section.bullets?.length">
-                <li v-for="bullet in section.bullets" :key="bullet">{{ bullet }}</li>
+                <li v-for="(bullet, i) in section.bullets" :key="i" :class="{ 'has-marker': hasListMarker(bullet) }">{{ bullet }}</li>
               </ul>
 
               <div
@@ -133,8 +135,8 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
                 v-reveal="{ anim: 'opalScaleUp', delay: 100 }"
               >
                 <div
-                  class="latest-detail-media"
-                  :class="{ 'latest-detail-media--pair': section.images.length === 2 }"
+                  class="latest-detail-media news-copy-media"
+                  :class="{ 'news-copy-media--pair': section.images.length === 2 }"
                 >
                   <figure v-for="image in section.images" :key="image.src">
                     <InternalNewsImage :src="image.src" :alt="image.alt" />
@@ -155,7 +157,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
       </div>
     </article>
 
-    <InternalLatestRelatedCarousel :articles="latestArticles" :current-id="article.id" />
+    <InternalLatestRelatedCarousel v-if="relatedArticles.length" :articles="relatedArticles" />
   </main>
 </template>
 </template>
@@ -317,40 +319,6 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 
 .latest-detail-section { margin: 0; }
 
-.latest-detail-section h4 {
-  margin: 60px 0 32px;
-  color: #1c1c1d;
-  font-family: var(--font-cjk-serif);
-  font-size: 25px;
-  font-weight: 400;
-  line-height: 32px;
-}
-
-.latest-detail-section p {
-  margin: 0 0 30px;
-  color: #59585d;
-  font-family: var(--font-cjk-sans);
-  font-size: 15px;
-  line-height: 26px;
-}
-
-.latest-detail-section ul {
-  margin: 0 0 30px;
-  padding-left: 22px;
-  list-style: disc;
-}
-
-.latest-detail-section li {
-  margin-bottom: 8px;
-  padding-left: 3px;
-  color: #59585d;
-  font-family: var(--font-cjk-sans);
-  font-size: 15px;
-  line-height: 26px;
-}
-
-.latest-detail-section li:last-child { margin-bottom: 0; }
-
 .latest-detail-links {
   display: flex;
   flex-wrap: wrap;
@@ -373,30 +341,6 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
 .latest-detail-links a:focus-visible { color: #caa05c; }
 
 .latest-detail-media-reveal { width: 100%; }
-
-.latest-detail-media {
-  display: grid;
-  width: 100%;
-  gap: 30px;
-  margin: 35px 0 30px;
-}
-
-.latest-detail-media--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-.latest-detail-media figure {
-  display: flex;
-  overflow: hidden;
-  border-radius: 24px;
-  background: #e3e3e8;
-}
-
-.latest-detail-media :deep(.antra-news-image),
-.latest-detail-media :deep(.antra-news-image img) {
-  width: 100%;
-  height: auto;
-}
-
-.latest-detail-media :deep(.antra-news-image img) { object-fit: contain; }
 
 .latest-detail-section--franchise-register .latest-detail-media,
 .latest-detail-section--franchise-session .latest-detail-media {
@@ -509,20 +453,6 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
   .latest-detail-header h1 { font-size: 30px; line-height: 41px; }
   .latest-detail-meta .categories-link a { min-height: 28px; padding: 7px 12px; font-size: 13px; }
   .latest-detail-cover { border-radius: 18px; }
-
-  .latest-detail-section h4 {
-    margin: 45px 0 24px;
-    font-size: 25px;
-    line-height: 32px;
-  }
-
-  .latest-detail-media {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 15px;
-    margin-top: 28px;
-  }
-
-  .latest-detail-media figure { border-radius: 18px; }
 
   .latest-detail-section--franchise-register .latest-detail-media figure,
   .latest-detail-section--franchise-session .latest-detail-media figure { border-radius: 0; }
