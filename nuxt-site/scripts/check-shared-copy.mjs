@@ -78,7 +78,8 @@ for(const [key,fallback] of Object.entries(defaultsByLevel)){
  const shared='shared_'+key, rows=levels.draft.PRODUCT_BRANDS
  assert.equal(resolvedCopy(productFields,levels.data,rows.teka)[key],fallback)
  levels.draft[shared]='共用設定'
- levels.check('products-shared')
+ if(key==='allLabel')assert.throws(()=>levels.check('products-shared'),/目前頁面以外/)
+ else levels.check('products-shared')
  assert.equal(resolvedCopy(productFields,levels.draft,rows.svago)[key],'共用設定')
  rows.teka[key]='品牌自訂'
  assert.deepEqual(copyScope(productDoc,shared,levels.draft).retained,['TEKA'])
@@ -91,6 +92,8 @@ const products=fixture(productDoc)
 for(const key of ['shared','sakura','svago','teka']){
  const common=key==='shared', prefix=common?'shared_':'PRODUCT_BRANDS.'+key+'.'
  const blocks=pageBlocks(pageEditor('products-'+key),seed)
+ assert(!blocks.some(b=>b.name==='全部商品搜尋'||[b.href,b.previewPage].some(h=>h?.includes('/all'))))
+ assert(!blocks.flatMap(b=>b.fields).some(f=>/(?:shared_|\.)(?:allLabel|searchLabel|searchHint|searchButton|noResults)$/.test(f.path)))
  const list=blocks.find(b=>b.name==='商品列表')
  const headingBrands=common?['sakura','svago','teka']:[key]
  assert.deepEqual(list.fields.map(f=>[f.path,f.label]),[
@@ -145,7 +148,7 @@ for(const brand of ['sakura','svago','teka']){
  Object.assign(row.productDetails,{p12_title:'官網品名',p12_features:'特色一\n特色二',p12_gallery:gallery,p13_title:'另一件商品'})
  validate(draft,prodSchema)
  const page=pageEditor('products-'+brand)
- checkPageBody(page,productDoc,before,draft,prodSchema)
+ assert.throws(()=>checkPageBody(page,productDoc,before,draft,prodSchema),e=>e.statusCode===403)
  for(const other of ['products-shared',brand==='sakura'?'products-teka':'products-sakura'])
   assert.throws(()=>checkPageBody(pageEditor(other),productDoc,before,draft,prodSchema))
  const source={id:12,title:'原名',features:['同步'],image:'來源',gallery:['來源'],price:100,model:'A',variants:[{price:100}],properties:[{label:'尺寸',value:'大'}],attachments:[]}
@@ -159,20 +162,27 @@ for(const brand of ['sakura','svago','teka']){
  const fields=pageBlocks(page,[{id:productDoc,schema:prodSchema}]).flatMap(b=>b.fields)
  const plan=keys=>savedPublication({id:productDoc,revision:2,publishedBody:before,body:draft,schema:editingSchema(prodSchema,productDoc)},fields,new Set(keys))
  const options=plan([]).options
- assert.equal(options.length,4)
- const one=plan([options.find(o=>o.changes[0].path===path).key]).target
- assert.deepEqual(one.PRODUCT_BRANDS[brand].productDetails,{p12_title:'官網品名'})
+ assert.deepEqual(options,[])
+ const changed=structuredClone(draft)
+ changed.PRODUCT_BRANDS[brand].productDetails.p12_title='改名'
  const restore=structuredClone(draft)
  delete restore.PRODUCT_BRANDS[brand].productDetails.p12_title
- assert.deepEqual(projectPublication(one,draft,restore),before)
+ for(const [old,next] of [[before,draft],[draft,changed],[draft,restore],[draft,before]]){
+  assert.throws(()=>checkDetailTargets(old,next),e=>e.statusCode===403)
+  assert.throws(()=>checkPageBody(page,productDoc,old,next,prodSchema),e=>e.statusCode===403)
+ }
+ const common=structuredClone(draft)
+ common.PRODUCT_BRANDS[brand].featuresTitle='商品特色'
+ checkPageBody(page,productDoc,draft,common,prodSchema)
+ checkDetailTargets(draft,common)
  for(const [key,value] of [['p12_price','0'],['p12_model','A'],['p12_properties','改規格'],['p12_features',' '],['p12_gallery','https://example.com/x.png'],['p12_title','a\nb'],['p012_title','錯誤編號']]){
   const bad=structuredClone(before)
   bad.PRODUCT_BRANDS[brand].productDetails[key]=value
   assert.throws(()=>validate(bad,prodSchema))
  }
- await checkDetailTargets(draft,draft)
+ checkDetailTargets(draft,draft)
 }
-console.log('PASS 三品牌詳情、來源保護、單欄發布、恢復沿用及商品隔離')
+console.log('PASS 三品牌單品詳情唯讀、歷史版本保留及共用標題可編輯')
 {
  const base=parseVersionBody(productDoc,JSON.stringify(products.data))
  const next=structuredClone(base),tree={}
@@ -209,7 +219,8 @@ console.log('PASS 三品牌詳情、來源保護、單欄發布、恢復沿用�
  await checkHeadingTargets(base,next,null,tree)
  assert.throws(()=>checkPageBody(pageEditor('products-sakura'),productDoc,base,next,prodSchema))
  const report=copyScope(productDoc,'shared_listEnglish',next,{},tree)
- assert.equal(report.targets.length,9)
+ assert.equal(report.targets.length,6)
+ assert(!report.targets.some(t=>t.href.includes('/all')))
  assert.equal(report.retained.length,3)
  assert(report.retained.every(label=>label.endsWith('同名系列')))
  const fields=pageBlocks(pageEditor('products-sakura'),[{id:productDoc,schema:prodSchema}]).flatMap(b=>b.fields)
@@ -244,7 +255,7 @@ for(const [brand,expected] of Object.entries(lines)){
  assert.throws(()=>checkPageBody(pageEditor('products-shared'),productDoc,converted,next,prodSchema))
  const path='PRODUCT_BRANDS.'+brand+'.catalogueLabel',root='/products/'+brand
  assert.deepEqual(copyScope(productDoc,path,next,{[brand]:root+'/item/1'}).targets.map(t=>t.href),
-   [root+'/all#product-catalogue-heading',root+'/item/1#product-catalogue-heading'])
+   [root+'/item/1#product-catalogue-heading'])
 }
 assert.deepEqual(copyScope(productDoc,'shared_catalogueFirst',converted).retained,['SAKURA 廚電','SVAGO'])
 delete converted.PRODUCT_BRANDS.sakura.catalogueFirst

@@ -24,15 +24,13 @@ const brandName=computed(()=>productNames[props.brand as Brand])
 const brandRow=computed(()=>props.body.PRODUCT_BRANDS[props.brand])
 const pages=computed(()=>props.levels?.[props.brand]?.pages||[])
 const current=computed(()=>pages.value.find(p=>p.path===props.page))
-const trail=computed(()=>productTrail(pages.value,props.page)||'全部商品')
+const trail=computed(()=>productTrail(pages.value,props.page))
 const local=computed(()=>props.scope==='page')
-const steps=computed(()=>productPreviewSteps(local.value?pages.value:[
-  ...pages.value,{label:'全部商品',path:'/products/'+props.brand+'/all'}
-],props.page))
+const steps=computed(()=>productPreviewSteps(pages.value,props.page))
 const scopeName=computed(()=>local.value?brandName.value+' › '+trail.value:props.scope==='brand'?brandName.value+'預設':'三品牌共用')
 const baseEnglish=computed(()=>copyValue(props.body,{...productFields.listEnglish,key:'listEnglish'},undefined))
 const brandEnglish=computed(()=>brandRow.value.listEnglish||baseEnglish.value)
-const baseChinese=computed(()=>current.value?defaultCategoryTitle(props.brand,current.value.id,current.value.title):brandRow.value.name+' 全部產品')
+const baseChinese=computed(()=>current.value?defaultCategoryTitle(props.brand,current.value.id,current.value.title):'')
 const previewSources=computed(()=>{
   if(local.value)return []
   const sources=[]
@@ -49,13 +47,13 @@ function field(lang:Language){
   const raw=path?valueAt(props.body,path):undefined
   const inherited=lang==='zh'?baseChinese.value:local.value?brandEnglish.value:baseEnglish.value
   const custom=raw!==undefined
-  const source=lang==='zh'?current.value?'商品系統的分類名稱':'品牌名稱與「全部產品」'
+  const source=lang==='zh'?'商品系統的分類名稱'
     :local.value&&brandRow.value.listEnglish?brandName.value+'的品牌預設':'三品牌共用設定'
   return {lang,path,raw,inherited,custom,source,
     value:raw??inherited,locked:!path||(props.scope!=='common'&&!custom),
     issue:custom?headingIssue(lang,raw):''}
 }
-const fields=computed(()=>languages.map(field))
+const fields=computed(()=>languages.filter(lang=>current.value||lang==='en').map(field))
 const unsaved=computed(()=>fields.value.filter(f=>f.path&&f.raw!==valueAt(props.baseline,f.path)))
 const pending=ref<null|(()=>void)>(null)
 function change(fn:()=>void,previewOnly=false){
@@ -120,12 +118,12 @@ function stepLabel(index:number){
     </select>
    </label>
   </div>
-  <p v-if="local&&!current" class="cms-field-help" role="status">目前沒有可選擇的商品分類，請確認商品同步狀態。右側顯示全部商品頁。</p>
-  <template v-else>
+  <p v-if="!current" class="cms-field-help" role="status">目前沒有可選擇的商品分類，請確認商品同步狀態。右側顯示品牌首頁。</p>
+  <template v-if="current||!local">
    <div class="heading-scope" role="status">
     <strong>{{ scopeName }}</strong>
     <p v-if="local">只修改這一頁的主標題，其他層級、麵包屑和商品資料維持原樣。</p>
-    <p v-else>預覽頁面只切換右側畫面。修改會套用到{{ scope==='common'?'三品牌':'這個品牌' }}沿用此設定的分類、系列與全部商品頁。</p>
+    <p v-else>預覽頁面只切換右側畫面。修改會套用到{{ scope==='common'?'三品牌':'這個品牌' }}沿用此設定的分類與系列列表。</p>
     <p v-if="previewSources.length">{{ previewSources.join('、') }}已自訂，預覽保留自訂值。</p>
    </div>
    <h3>區塊標題設定</h3>

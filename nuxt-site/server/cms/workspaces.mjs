@@ -1,6 +1,7 @@
 import {pavilionImpact,pavilionDoc} from '../../shared/cms/pavilion-sharing.mjs'
 import {editorVersionColumn,editorVersionId,syncedProductMessage} from './catalog-source.mjs'
 import {copyChange,copyScope,productDoc} from '../../shared/cms/shared-copy.mjs'
+import {checkDetailTargets} from './product-details.mjs'
 import {readProductLevels,checkProductTargets} from './product-headings.mjs'
 import {fieldImpacts} from '../../shared/cms/impact-targets.mjs'
 import {projectPublication,savedPublication,withdrawalColumn} from './publication.mjs'
@@ -59,6 +60,7 @@ export async function changeDocumentGroup(w,input,user,connection,checkScope,bra
     const previous=versionBody(versionId)??{},publishedBody=versionBody(d.publishedId)
     const changed=!sameContent(previous,item.body)
     if(live&&changed)fail(403,syncedProductMessage)
+    if(d.id===productDoc&&changed&&!checkScope)checkDetailTargets(previous,item.body)
     if(checkScope&&changed)await checkScope(d,previous,item.body,validationSchema,tx)
     const body=changed?normalizeVideos(structuredClone(item.body),validationSchema):previous
     if(action==='preview'||changed){

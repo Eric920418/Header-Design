@@ -289,6 +289,8 @@ export function pageBlocks(p,documents){
   const add=(path,s)=>{
    if(s.hidden||Object.hasOwn(s,'fixed'))return
    const copy=copyInfo(d.id,path)
+   // Retain legacy all-products copy in stored versions, outside the storefront editor.
+   if(d.id===productDoc&&(copy?.area==='search'||copy?.page==='all'))return
    if(d.id===productDoc && !(p.id==='products-shared' ? copy?.common||copy?.area==='list' : p.brand && path.startsWith('PRODUCT_BRANDS.'+p.brand+'.')))return
    if(['builders','pavilions'].includes(p.id)&&d.id==='data-brandPavilions'&&path==='brandPavilions'){
     const fields=s.item.fields
@@ -312,7 +314,7 @@ export function pageBlocks(p,documents){
    const id=p.id+':'+name,location=positionField(d.id,path)
    let block=blocks.find(b=>b.id===id)
    if(!block){block={id,name,secondary:name==='顯示與搜尋設定',href:p.id==='home'?resourceGuide(workspaceFor(d.id).id).href:p.href,...(p.id==='inspiration'?inspirationSections[name]:{}),fields:[]};blocks.push(block)}
-   if(copy&&d.id===productDoc&&!s.productDetails&&!block.previewPage){
+   if(copy&&d.id===productDoc&&!block.previewPage){
     const href=productPreview(p.brand||'sakura',copy)
     Object.assign(block,{href,previewPage:href,kind:'shared-copy',hint:copy.common?'沿用設定的品牌會同步更新':'可逐欄沿用或自訂'})
    }

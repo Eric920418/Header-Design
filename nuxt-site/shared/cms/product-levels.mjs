@@ -2,6 +2,9 @@
 // reach an item list directly, or through several nested series.
 export const brandRoots = { sakura: [83301,83300], svago: [81002], teka: [83312] }
 const sakuraDisplayCategories = [6, 7, 162, 8, 48, 83307, 5, 83227, 9]
+// The catalogue editor has no brand selector. Link its cross-page example to
+// the first storefront category, never the legacy all-products search page.
+export const cataloguePreviewPath = '/products/sakura/category/'+sakuraDisplayCategories[0]+'#product-catalogue-heading'
 export const productClassIds = path => String(path ?? '').split(',').filter(id => /^\d+$/.test(id.trim())).map(Number)
 
 /** @template {{id:number, parentId:number}} T
@@ -46,7 +49,7 @@ export function productPreviewOptions(brand, area, levels) {
   const root = '/products/'+brand
   const options = []
   if (area === 'hero' || area === 'breadcrumb') options.push({label:'品牌首頁', path:root})
-  options.push(...(levels?.pages || []), {label:'全部商品',path:root+'/all'})
+  options.push(...(levels?.pages || []))
   if (levels?.detail && ['breadcrumb','catalogue'].includes(area)) options.push({label:'商品內頁', path:levels.detail})
   return options
 }

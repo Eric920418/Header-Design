@@ -148,7 +148,7 @@ export function sharedCopySchema(id,schema) {
   if(id===productDoc){
     const brands=fields.PRODUCT_BRANDS
     if(!brands?.fields)return schema
-    overrides.productDetails={type:'object',fields:{},productDetails:true,optional:true,label:'商品詳情'}
+    overrides.productDetails={type:'object',fields:{},productDetails:true,hidden:true,readOnly:true,optional:true,label:'商品詳情'}
     overrides.categoryHeadings={type:'object',fields:{},categoryHeadings:true,optional:true,label:'分類與系列中英文主標題'}
     fields.PRODUCT_BRANDS={...brands,fields:Object.fromEntries(Object.entries(brands.fields).map(([k,v])=>[k,extend(v)]))}
   }else{
@@ -158,16 +158,14 @@ export function sharedCopySchema(id,schema) {
   }
   return {...schema,fields}
 }
-function listPreview(root,info) {
-  const query=info.key==='noResults'?'?q=NO_MATCH_PREVIEW_000000':''
-  return root+'/all'+query+'#'+(info.area==='hero'?'near-suction-page-title':info.anchor)
-}
 export function productPreview(brand,info,example='',page='') {
   const root='/products/'+brand
-  if(info.area==='detail'||info.area==='related'||info.page==='detail')return example ? example+'#'+info.anchor : root+'/all'
-  if(info.area==='search'||info.page==='all')return listPreview(root,info)
-  if(page) return page+'#'+(info.area==='hero'&&page!==root?'near-suction-page-title':info.anchor)
-  return ['hero','breadcrumb','story'].includes(info.area)?root+'#'+info.anchor:listPreview(root,info)
+  if(info.area==='detail'||info.area==='related'||info.page==='detail')return example ? example+'#'+info.anchor : root
+  if(info.area==='search'||info.page==='all')return root
+  if(page&&(page===root||page.startsWith(root+'/category/')||page.startsWith(root+'/item/'))) {
+    return page+'#'+(info.area==='hero'&&page!==root?'near-suction-page-title':info.anchor)
+  }
+  return ['hero','breadcrumb','story'].includes(info.area)?root+'#'+info.anchor:root
 }
 export const catalogueCards = items => (items||[]).filter(i=>['sakura-kitchen-2026','kitchenware-2026'].includes(i.id))
   .map(i=>i.id==='kitchenware-2026'?{...i,title:'櫻花整廚廚房配備型錄'}:i)
@@ -214,7 +212,7 @@ export function copyScope(id,path,body,examples={},levels={}) {
         const row=body?.PRODUCT_BRANDS?.[key]
         const skipBrand=spec.common&&isCustom(spec,row?.listEnglish)
         const pages=group?.pages||[]
-        add(key,name,row,[[pages.length?'全部商品':'全部商品、分類及系列列表',listPreview('/products/'+key,spec)]])
+        add(key,name,row,[])
         if(!skipBrand)for(const page of pages){
           const custom=!!row?.categoryHeadings?.[headingKey(page.id,'en')]
           const label=name+' → '+productTrail(pages,page.path)
@@ -227,16 +225,15 @@ export function copyScope(id,path,body,examples={},levels={}) {
         add(key,name,body?.PRODUCT_BRANDS?.[key],[[spec.section,productPreview(key,spec)]])
         continue
       }
-      const root='/products/'+key, detail=examples[key], links=[]
-      if(spec.area==='hero'||spec.area==='breadcrumb'&&!spec.page)links.push(['品牌首頁',root+'#'+spec.anchor])
-      const listLabel=spec.area==='catalogue'
-        ? '全部商品、搜尋、分類及系列列表 → '+(spec.url?'型錄按鈕及卡片':'商品型錄')
-        : spec.area==='search'?spec.key==='noResults'?'無搜尋結果的商品列表':'全部商品搜尋欄'
-        : spec.page==='all'?'全部商品頁麵包屑':'全部商品、分類及系列列表'
-      const detailOnly=['detail','related'].includes(spec.area)||spec.page==='detail'
-      if(!detailOnly)links.push([listLabel,listPreview(root,spec)])
-      if(detailOnly&&!detail)links.push(['商品內頁',root+'/all'])
-      if((detailOnly||spec.area==='catalogue'||spec.area==='breadcrumb'&&!spec.page)&&detail)links.push(['商品內頁',detail+'#'+spec.anchor])
+      const root='/products/'+key, detail=examples[key]||levels?.[key]?.detail, links=[]
+      const category=levels?.[key]?.pages?.[0]?.path
+      const navigation=spec.area==='hero'||spec.area==='breadcrumb'&&!spec.page
+      if(navigation)links.push(['品牌首頁',root+'#'+spec.anchor])
+      if(category&&(navigation||spec.area==='catalogue')){
+        const label=spec.area==='catalogue'?'分類及系列列表 → '+(spec.url?'型錄按鈕及卡片':'商品型錄'):'分類及系列列表'
+        links.push([label,productPreview(key,spec,detail,category)])
+      }
+      if((['detail','related','catalogue'].includes(spec.area)||spec.area==='breadcrumb'&&spec.page!=='all')&&detail)links.push(['商品內頁',detail+'#'+spec.anchor])
       add(key,name,body?.PRODUCT_BRANDS?.[key],links)
     }
   }else{

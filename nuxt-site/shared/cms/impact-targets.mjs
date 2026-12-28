@@ -1,3 +1,4 @@
+import {cataloguePreviewPath} from './product-levels.mjs'
 import {pavilionImpact,pavilionDoc} from './pavilion-sharing.mjs'
 import {copyScope} from './shared-copy.mjs'
 import {knowledgeRelatedDocument,knowledgeRelatedHref,isKnowledgeRelatedField} from './knowledge-related.mjs'
@@ -168,14 +169,14 @@ export function fieldImpacts({ documentId, path = '', category, slug, rowId, blo
    !['title','cover',undefined].includes(property) ||
    rowId==='kitchenware-2026'&&property==='title'
   )) return [catalogue]
-  return [catalogue,target('三品牌商品列表與內頁 → 推薦型錄卡片', '/products/sakura/all#near-suction-catalogue-title')]
+  return [catalogue,target('三品牌商品列表與內頁 → 推薦型錄卡片', cataloguePreviewPath)]
  }
  if (documentId === 'data-productBrands' && path && key === 'PRODUCT_BRANDS' && index) {
   const root='/products/'+index, brand=index.toUpperCase()
-  const products=target(brand+' → 商品列表與內頁',root+'/all')
-  if(property==='catalogueDestination')return [target(brand+' → 商品列表與內頁的型錄按鈕及卡片',root+'/all#near-suction-catalogue-title')]
-  if(property==='image')return [target(brand+' → 品牌首頁',root)]
-  return [target(brand+' → 品牌首頁',root),products]
+  const category=context.productLevels?.[index]?.pages?.[0]?.path
+  const links=[target(brand+' → 品牌首頁',root)]
+  if(category&&property!=='image')links.push(target(brand+' → 商品列表',category))
+  return links
  }
  if (documentId === 'news-articles' && category) {
   const list='/news/'+category, detail=slug&&target('文章內頁',list+'/'+encodeURIComponent(slug))

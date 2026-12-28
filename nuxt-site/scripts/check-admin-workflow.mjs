@@ -200,9 +200,16 @@ if(process.env.CMS_PAGE_HTTP){
  assert.notEqual(h1(await pageHtml('/home-style/basic-plus')),basic.title)
  assert.equal(h1(await pageHtml('/home-style/aikitchen'+heroQuery)),h1(await pageHtml('/home-style/aikitchen')))
  console.log('PASS: published series with dedicated hero stories ignore a changed homepage title, while the default title is used by Basic+')
+ for(const brand of ['sakura','svago','teka']){
+  const url='/products/'+brand+'/all'
+  const oldPreview=await pageHtml(url+'?cmsPreview=page:products-'+brand)
+  assert(oldPreview.includes('id="sakura-product-story-title"')&&!oldPreview.includes('class="product-search"'),brand+' legacy preview must use the brand homepage')
+  assert((await pageHtml(url)).includes('class="product-search"'),brand+' public product search must still work')
+ }
+ console.log('PASS: old product previews omit the all-products search without changing public links')
  const fixedLinks=[
   ['series','data-kitchenSeries','KITCHEN_SERIES_PAGES.0.buttonDestinations.explore','/home-style/aikitchen'],
-  ['products-sakura','data-productBrands','PRODUCT_BRANDS.sakura.catalogueDestination','/products/sakura/all'],
+  ['products-sakura','data-productBrands','PRODUCT_BRANDS.sakura.catalogueDestination','/products/sakura/category/6'],
   ['store-cases','view-pages-gallery-slug-','copy.storeBookingDestination','/gallery/case10'],
   ['pavilions','view-pages-about-exhibition','copy.bookingDestination','/about/exhibition'],
   ['knowledge','view-pages-knowledge-design-slug-','copy.moreDestination','/knowledge/design/systemcabinet'],
@@ -225,6 +232,14 @@ if(process.env.CMS_PAGE_HTTP){
   assert(r.body.documents.every(d=>Object.hasOwn(d,'publishedBody')&&!Object.hasOwn(d.body,'publishedBody')),'Published status is read-only information, outside editable content')
   assert.equal(r.body.pending,p.pending,'The dashboard and editor must agree on actual pending content')
   assert(r.body.documents.every(d=>!Object.hasOwn(d.body,'positionPresentation')&&!Object.hasOwn(d.body,'rowPresentation')),'Preview photographs cannot be added to stored bodies')
+  if(p.brand&&p.id==='products-'+p.brand){
+   const documents=r.body.documents.map(d=>({id:d.id,revision:d.revision,body:structuredClone(d.body)}))
+   const row=documents.find(d=>d.id==='data-productBrands').body.PRODUCT_BRANDS[p.brand]
+   row.productDetails.p12_title='唯讀驗證'+(row.productDetails.p12_title||'')
+   const denied=await call('/api/admin/page-editors/'+p.id,'admin',{action:'preview',documents})
+   assert.equal(denied.status,403)
+   assert.match(denied.body.message,/原系統/)
+  }
   const snapshot=await call('/api/admin/page-editors/'+p.id,'admin',{action:'preview',documents:r.body.documents.map(d=>({id:d.id,revision:d.revision,body:d.body}))});assert.equal(snapshot.status,200,p.id+':'+JSON.stringify(snapshot.body));assert(snapshot.body.previewToken);assert(Array.isArray(snapshot.body.review.current)&&Array.isArray(snapshot.body.review.saved));console.log('Verified page read/preview/review: '+p.id)
  }
  const input={action:'preview',documents:home.documents.map(d=>({id:d.id,revision:d.revision,body:d.body}))}

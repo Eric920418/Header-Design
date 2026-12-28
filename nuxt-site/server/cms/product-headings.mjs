@@ -33,7 +33,7 @@ export function validateHeadingMap(value) {
 // Allow a previously stored exception to remain dormant after a sync removes
 // its category. Only new or changed text needs a live target.
 export async function checkProductTargets(previous,next,connection,levels) {
-  await checkDetailTargets(previous,next,connection)
+  checkDetailTargets(previous,next)
   await checkHeadingTargets(previous,next,connection,levels)
 }
 

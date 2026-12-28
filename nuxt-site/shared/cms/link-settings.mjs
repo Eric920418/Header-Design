@@ -81,7 +81,7 @@ export function linkSetting(id,path){
   return label?{...defs[key],label}:defs[key]
  }
  const product=id===productDoc&&copyInfo(id,key)
- if(product?.url)return link(product.label,'near-suction-catalogue-title','',{button:'廚房商品型錄下載',fallback:'/catalogues/catalog',shared:true})
+ if(product?.url)return link(product.label,'product-catalogue-heading','',{button:'廚房商品型錄下載',fallback:'/catalogues/catalog',shared:true})
  if(/(?:^|\.)(?:pdfUrl|brochureUrl)$/.test(key))return link('型錄預覽與下載 PDF 檔案','','',{file:true})
 }
 export function fixedDestinationName(schema,value){
@@ -180,7 +180,6 @@ export function linkSettingLocation(target,block,bodies,base='/'){
  if(target.documentId==='data-kitchenSeries'&&target.item?.slug)path='/home-style/'+encodeURIComponent(target.item.slug)
  if(target.documentId==='news-articles'&&target.item?.slug)path='/news/'+target.item.summary.category+'/'+encodeURIComponent(target.item.slug)
  if(target.documentId==='knowledge-articles'&&target.item?.slug)path='/knowledge/design/'+encodeURIComponent(target.item.slug)
- if(target.documentId==='data-productBrands')path='/products/'+(target.path.split('.')[1]||'sakura')+'/all'
  if(['view-components-SiteHeader','view-components-SiteFooter'].includes(target.documentId))path='/'
  if(target.documentId==='view-pages-knowledge-design-systemcabinet'||target.documentId==='data-kitchenSystemCabinet')path='/knowledge/design/systemcabinet'
  const anchor=target.anchor||block?.anchor

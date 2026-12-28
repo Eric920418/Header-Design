@@ -1,3 +1,4 @@
+import {cataloguePreviewPath} from './product-levels.mjs'
 import {sharedCopySchema} from './shared-copy.mjs'
 import {brandPageSchema,brandPageFields} from './brand-pages.mjs'
 import {headerSubmenuSchema} from './header-submenus.mjs'
@@ -46,9 +47,9 @@ const guides={
  'data-franchise':{title:'加盟內容與申請、下載連結',location:['我要加盟','加盟介紹','優勢、資格與申請連結'],href:'/franchising/intro',visual:'page',summary:'修改加盟優勢、夥伴分享、行銷案例、資格、問答與申請／型錄連結；各頁標題及加盟流程圖另在頁面版面內容編輯。',impacts:[target('加盟介紹 → 優勢、分享、資格、問答及申請入口','/franchising/intro'),target('加盟申請 → 表單相關入口','/franchising/form'),target('加盟資料下載 → PDF 來源連結','/franchising/download')],related:['view-pages-franchising-intro','view-pages-franchising-form','view-pages-franchising-download']},
  'data-builders':{title:'建商預約連結',location:['建商專區','建商首頁','預約入口'],href:'/builders#appointment',visual:'cards',summary:'設定建商首頁主視覺預約按鈕的前往位置。',impacts:[target('建商專區首頁 → 預約區入口','/builders#appointment')],related:['view-pages-builders-index']},
  'data-catalogues':{title:'品牌系列型錄檔案',location:['設計案例','品牌系列型錄','封面與 PDF 下載'],href:'/catalogues/kitchenware-catalog',visual:'cards',summary:'修改系列型錄的名稱、封面、說明與 PDF 檔案。',impacts:[target('品牌系列型錄 → 型錄卡片與下載','/catalogues/kitchenware-catalog'),target('品牌系列型錄 → 各型錄下載檔案','/catalogues/kitchenware-catalog')],related:['view-pages-catalogues-kitchenware-catalog']},
- 'data-productCatalogues':{title:'廚房商品型錄與保養問答',location:['廚房產品','商品型錄','型錄檔案與保養問答'],href:'/catalogues/catalog',visual:'faq',summary:'修改商品型錄封面、PDF 來源與產品清潔保養問題；保養問答只顯示在型錄頁。三品牌商品頁只引用推薦型錄的封面與指定名稱。',impacts:[target('廚房商品型錄 → 型錄卡片及保養問答','/catalogues/catalog'),target('三品牌商品列表與內頁 → 推薦型錄卡片','/products/sakura/all#near-suction-catalogue-title')],related:['view-pages-catalogues-catalog']},
+ 'data-productCatalogues':{title:'廚房商品型錄與保養問答',location:['廚房產品','商品型錄','型錄檔案與保養問答'],href:'/catalogues/catalog',visual:'faq',summary:'修改商品型錄封面、PDF 來源與產品清潔保養問題；保養問答只顯示在型錄頁。三品牌商品頁只引用推薦型錄的封面與指定名稱。',impacts:[target('廚房商品型錄 → 型錄卡片及保養問答','/catalogues/catalog'),target('三品牌商品列表與內頁 → 推薦型錄卡片',cataloguePreviewPath)],related:['view-pages-catalogues-catalog']},
  'data-kitchenSystemCabinet':{title:'系統櫃專題文章內容',location:['廚房裝修指南','系統櫃文章','材質、比較與案例'],href:'/knowledge/design/systemcabinet',visual:'article',summary:'修改系統櫃的重點說明、材質比較、挑選步驟與案例內容。',impacts:[target('系統櫃專題 → 文章內文、比較表與案例','/knowledge/design/systemcabinet')],related:['knowledge-articles','view-pages-knowledge-design-systemcabinet']},
- 'data-productBrands':{title:'廚電品牌介紹',location:['廚房產品','三品牌商品頁','品牌名稱、圖片與介紹'],href:'/products/sakura',visual:'cards',summary:'修改櫻花、SVAGO、TEKA 的品牌介紹；不修改來源商品規格。',impacts:[target('三品牌首頁 → 品牌介紹與圖片','/products/sakura'),target('三品牌商品列表 → 品牌資訊','/products/sakura/all'),target('三品牌商品內頁 → 品牌資訊','/products/sakura')],related:['catalog-sakura','catalog-svago','catalog-teka']},
+ 'data-productBrands':{title:'廚電品牌介紹',location:['廚房產品','三品牌商品頁','品牌名稱、圖片與介紹'],href:'/products/sakura',visual:'cards',summary:'修改櫻花、SVAGO、TEKA 的品牌介紹；不修改來源商品規格。',impacts:[target('三品牌首頁 → 品牌介紹與圖片','/products/sakura'),target('三品牌商品內頁 → 品牌資訊','/products/sakura')],related:['catalog-sakura','catalog-svago','catalog-teka']},
  'news-articles':{title:'消息、活動與影音文章',location:['優惠消息','文章列表與內頁','標題、封面與內文'],href:'/news',visual:'article',summary:'同一篇文章的列表資訊與內文在此一起管理。加盟頁只引用指定的加盟文章。',impacts:[target('優惠消息總覽 → 文章列表','/news'),target('最新消息 → 列表及全部文章內頁','/news/latest'),target('優惠活動 → 列表及全部活動內頁','/news/activities'),target('媒體影音 → 列表及全部影片內頁','/news/video'),target('加盟介紹 → 指定的最新加盟消息','/franchising/intro#franchise-news')],related:['view-pages-news-index','view-pages-news-latest-index','view-pages-news-activities-index','view-pages-news-video-index']},
  'knowledge-articles':{title:'廚房知識文章',location:['廚房裝修指南','文章列表與內頁','標題、封面與內文'],href:'/knowledge',visual:'article',summary:'管理知識文章列表資訊與一般文章內文。系統櫃的詳細內文使用專題編輯入口。',impacts:[target('廚房裝修指南 → 全部文章卡片','/knowledge'),target('知識文章內頁 → 文章資訊、內文與相關文章','/knowledge/design/kitchen-outlet-planning'),target('系統櫃專題 → 文章標題、摘要與相關文章','/knowledge/design/systemcabinet')],related:['data-kitchenSystemCabinet','view-pages-knowledge-index','view-pages-knowledge-design-slug-']},
  'custom-cases':{title:'自建設計案例',location:['設計案例','設計靈感','新增案例與內文'],href:'/design-inspiration',visual:'article',summary:'新增獨立設計案例，管理圖片、說明、型式與風格；會與來源案例一起出現在搜尋結果。',impacts:[target('設計靈感 → 案例列表、篩選與搜尋','/design-inspiration'),target('設計靈感 → 自建案例內頁','/design-inspiration')],related:['view-pages-design-inspiration-index','view-pages-design-inspiration-id-']},
@@ -102,7 +103,7 @@ for(const[key,title,contents,href,visual]of [
  ['SiteFooter','頁尾','網站地圖、版權文字與社群連結','/#footer-navigation','footer'],
  ['FloatingButtons','浮動服務入口','側邊按鈕、圖示與連結','/','navigation'],
 ])guides['view-components-'+key]={title:title+'・'+contents,location:['全站設定',title,contents],href,visual,summary:'共用元件：發布後會同步影響所有使用此元件的官網頁面。',impacts:[target('所有官網頁面 → '+title,href)],related:key==='SiteHeader'?['data-kitchenStyles']:[]}
-for(const[key,name]of [['sakura','櫻花'],['svago','SVAGO'],['teka','TEKA'],['cases','來源設計案例']]){const cases=key==='cases',href=cases?'/design-inspiration':'/products/'+key+'/all';guides['catalog-'+key]={title:cases?'串接案例（由原系統管理）':name+'・商品清單（唯讀）',location:[cases?'設計案例':'廚房產品',cases?name:name+'商品',cases?'由原系統管理':'外部系統同步'],href,visual:'cards',summary:cases?'官網依原系統資料與既有發布設定顯示串接案例。':'商品資料由外部系統同步，僅供查詢與預覽。請回原系統修改。',impacts:[target(name+' → 分類、列表與搜尋結果',href),target(name+' → 內容內頁的公開狀態',href)],related:cases?['custom-cases']:['data-productBrands']}}
+for(const[key,name]of [['sakura','櫻花'],['svago','SVAGO'],['teka','TEKA'],['cases','來源設計案例']]){const cases=key==='cases',href=cases?'/design-inspiration':'/products/'+key;guides['catalog-'+key]={title:cases?'串接案例（由原系統管理）':name+'・商品同步資訊（唯讀）',location:[cases?'設計案例':'廚房產品',cases?name:name+'商品',cases?'由原系統管理':'外部系統同步'],href,visual:'cards',summary:cases?'官網依原系統資料與既有發布設定顯示串接案例。':'僅顯示品牌同步筆數，商品資料請回原系統修改。',impacts:[target(name+' → 分類與商品列表',href),target(name+' → 內容內頁的公開狀態',href)],related:cases?['custom-cases']:['data-productBrands']}}
 
 guides['view-components-home-HomeProject'].summary='修改首頁品牌系列的標題、介紹與系列卡片。'
 guides['view-components-home-HomeProject'].relatedLabels={'data-kitchenStyles':'修改卡片圖片與文字','data-kitchenSeries':'修改系列內頁內容'}
@@ -187,7 +188,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  const normalized=path.replace(/^\./,'').replace(/\.\d+(?=\.|$)/g,'.*'),key=normalized.split('.').at(-1)
  if(normalized.startsWith('copy.')&&brandPageFields[resourceId]?.[key])return {label:brandPageFields[resourceId][key].label}
  if(/^catalog-(sakura|svago|teka)$/.test(resourceId)){
-  if(normalized==='items')return{label:'商品清單',searchLabel:'搜尋商品名稱或型號',readOnly:true}
+  if(normalized==='items')return{label:'商品同步資訊',readOnly:true}
   if(normalized==='items.*.name')return{label:'商品名稱',help:'商品名稱由產品系統同步。'}
  }
  if(resourceId==='data-storeCases'&&normalized==='storeCases.*.address')return{label:'門市地址'}

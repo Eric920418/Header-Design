@@ -214,11 +214,10 @@ export const pagePositions={
    section('麵包屑編輯設定','首頁、品牌及各層頁面的位置導覽','page-breadcrumb','product-brand-breadcrumb'),
    section('品牌介紹',shared?'品牌首頁的英文標籤與中英文標題':'品牌首頁的標題、介紹、圖片與品牌名稱','cards','sakura-product-story-title',shared?undefined:['data-productBrands','PRODUCT_BRANDS.'+key+'.image']),
    {...section('商品列表','列表英文預設與各層中英文標題','shared-copy'),displayName:'分類、系列與商品列表',aliases:[id+':商品分類頁',id+':商品系列列表頁']},
-   section('全部商品搜尋','搜尋欄、按鈕與查無商品的提示','shared-copy'),
-   ...(shared?[]:[{...section('商品清單','外部系統同步，可編輯商品詳情','products'),displayName:'同步商品清單',aliases:[id+':商品顯示與排序'],href:root+'/all#near-suction-products-title'}]),
-   section('商品內頁','產品特色、附件、規格與返回按鈕','shared-copy'),
+   ...(shared?[]:[{...section('商品清單','查看外部系統同步筆數','products'),displayName:'商品同步資訊',aliases:[id+':商品顯示與排序'],href:root}]),
+   {...section('商品內頁','產品特色、附件、規格與返回按鈕','shared-copy'),displayName:'商品內頁共用文字'},
    section('相關商品','商品內頁下方的推薦區標籤與標題','shared-copy'),
-   {...section(shared?'商品型錄':'商品頁型錄按鈕','各層列表與商品內頁底部共用','catalogue'),displayName:'商品型錄',previewPage:root+'/all#product-catalogue-heading',fixedAction:'廚房商品型錄下載'},
+   {...section(shared?'商品型錄':'商品頁型錄按鈕','各層列表與商品內頁底部共用','catalogue'),displayName:'商品型錄',previewPage:root,fixedAction:'廚房商品型錄下載'},
   ]}]
  })),
  'product-catalogue':{hero:commonHero,sections:[

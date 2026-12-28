@@ -1,8 +1,8 @@
-import {validateProductDetails} from './product-details.mjs'
+import {checkDetailTargets} from './product-details.mjs'
 import {pavilionValues} from '../../shared/cms/pavilion-sharing.mjs'
 import {readProductLevels,validateHeadingMap,checkProductTargets} from './product-headings.mjs'
 import {catalogueCards,productDoc} from '../../shared/cms/shared-copy.mjs'
-import {catalogBrands,catalogProductFilter,editorVersionColumn,syncedProductMessage} from './catalog-source.mjs'
+import {catalogBrands,editorVersionColumn,syncedProductMessage} from './catalog-source.mjs'
 import {isKitchenBrand} from './kitchen-brands.mjs'
 import {BUILDER_SERIES_ID} from '../../shared/cms/builder-series.mjs'
 import {withdrawalColumn} from './publication.mjs'
@@ -38,15 +38,6 @@ export async function pageEditorSummaries(){
 function parameters(p,brand){
  if(brand!==undefined&&(p.id!=='builder-series'||!isKitchenBrand(brand)||p.ids.length!==1||p.ids[0]!==BUILDER_SERIES_ID))fail(400,'品牌識別碼無效。')
  return Object.fromEntries(p.ids.map((id,i)=>['id'+i,brand??id]))
-}
-async function rowPresentation(p){
- const result={}
- for(const id of p.ids.filter(id=>id.startsWith('catalog-'))){
-  const brand=catalogBrands[id]
-  const rows=brand?(await query(`SELECT CONVERT(nvarchar(80),p.id) AS id,p.model,(SELECT TOP(1) url FROM sync.BuyKitchenPublicFiles WHERE product_id=p.id AND type IN ('main','product_images') ORDER BY CASE WHEN type='main' THEN 0 ELSE 1 END,COALESCE(sort,2147483647),id) AS image FROM sync.BuyKitchenProducts p WHERE ${catalogProductFilter}`,{brand})).recordset:[]
-  result[id]=Object.fromEntries(rows.map(r=>[r.id,{model:r.model?.trim()||'',image:r.image||'',href:'/products/'+id.slice(8)+'/item/'+r.id}]))
- }
- return result
 }
 async function menuSeriesCards(){
  const {recordset:[document]}=await query("SELECT p.body AS published,v.body AS draft FROM cms.Documents d LEFT JOIN cms.Versions p ON p.id=d.publishedId LEFT JOIN cms.Versions v ON v.id=d.draftId WHERE d.id=N'data-kitchenStyles'")
@@ -152,7 +143,7 @@ export async function readPageEditor(id,brand){
   const published=d.publishedBody?parseVersionBody(d.id,d.publishedBody):null,aligned=id.startsWith('catalog-')?await alignSource(id,body):body
   return{id,revision:d.revision,draftId:d.draftId,publishedId:d.publishedId,withdrawn:d.withdrawn,updatedAt:d.updatedAt,schema:editorSchema(d),body:aligned,publishedBody:published&&id.startsWith('catalog-')?sameContent(body,published)?aligned:await alignSource(id,published):published,versions:history.recordset.filter(v=>v.documentId===(brand??id))}
  }))
- const [rowsForDisplay,position,seriesCards]=await Promise.all([rowPresentation(p),positionPresentation(p),p.id==='menu'?menuSeriesCards():undefined]),summary=pageSummary(p,summaries,documents)
+ const [position,seriesCards]=await Promise.all([positionPresentation(p),p.id==='menu'?menuSeriesCards():undefined]),summary=pageSummary(p,summaries,documents)
  if(brand){
   position.heroImage=firstImage(documents[0].body.copy.field1)||''
   summary.href=rows[0].route
@@ -175,12 +166,11 @@ export async function readPageEditor(id,brand){
   }
   return b
  })
- return{...summary,documents,rowPresentation:rowsForDisplay,positionPresentation:position}
+ return{...summary,documents,positionPresentation:position}
 }
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 function editable(previous,next,schema,newItem=false){
  if(equal(previous,next))return
- if(schema.productDetails)return validateProductDetails(next)
  if(schema.categoryHeadings)return validateHeadingMap(next)
  if(!newItem&&(schema.hidden||schema.readOnly||schema.identity&&!schema.articleSlug||Object.hasOwn(schema,'fixed')))fail(400,'這項內容的固定資料不可從此位置修改；目前輸入仍保留。')
  if(schema.fields&&next&&Object.keys(next).some(k=>!Object.hasOwn(schema.fields,k)))fail(400,'修改包含不支援的欄位；目前輸入仍保留。')
@@ -201,6 +191,7 @@ export function checkPageBody(p,id,previous,next,schema){
   if(!sameContent(previous,next))fail(403,syncedProductMessage)
   return
  }
+ if(id===productDoc)checkDetailTargets(previous,next)
  const blocks=pageBlocks(p,[{id,schema}]),fields=blocks.flatMap(b=>b.fields)
  let merged=structuredClone(previous)
  for(const f of fields){

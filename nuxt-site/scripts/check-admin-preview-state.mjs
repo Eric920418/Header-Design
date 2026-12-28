@@ -121,7 +121,7 @@ routeState.focusedLink.value={path:'items.0.detail.sections.0.links.0.url'};rout
 assert.equal(routeState.publicPath.value,'/news/latest/new-test#cms-article-links-1');assert.equal(routeState.privatePath.value,'/news/latest/new-test#cms-article-links-1')
 console.log('PASS: new and hidden content cannot expose a public 404 link; published links use the actual published identity')
 for(const brand of ['sakura','svago','teka']){
- const id='catalog-'+brand,href='/products/'+brand+'/all#near-suction-products-title'
+ const id='catalog-'+brand,href='/products/'+brand
  const product={id:'1',enabled:true},detail='/products/'+brand+'/item/1'
  routeState.props.id='products-'+brand
  routeState.focusedLink.value=null
@@ -148,6 +148,11 @@ for(const [brand,id,parentId] of [['sakura',5,83301],['svago',82001,81002],['tek
  assert.equal(levels.related,true)
  assert.deepEqual(levels.pages.map(p=>p.path),[cat,child,leaf])
  assert.deepEqual(levels.pages.map(p=>p.label),['分類 · 家電','系列 · 電器','商品列表 · 系列A'])
+ for(const area of ['hero','breadcrumb','catalogue','list']){
+  for(const group of [levels,{pages:[]},undefined]){
+   assert(!productPreviewOptions(brand,area,group).some(p=>p.path.endsWith('/all')))
+  }
+ }
  const options=productPreviewOptions(brand,'breadcrumb',levels)
  assert.deepEqual(productPreviewSteps(options,leaf).map(s=>s.value),[cat,child,leaf])
  assert.deepEqual(productPreviewSteps(options,cat).map(s=>s.value),[cat,cat])
@@ -158,10 +163,10 @@ for(const [brand,id,parentId] of [['sakura',5,83301],['svago',82001,81002],['tek
   routeState.activeDocs.value=[{publishedBody:{}}]
   for(const [key,page,expected] of [
     ['heroTitle',root,root+'#sakura-product-title'],['heroTitle',child,child+'#near-suction-page-title'],
-    ['homeLabel',leaf,leaf+'#product-brand-breadcrumb'],['allLabel',leaf,root+'/all#product-brand-breadcrumb'],
+    ['homeLabel',leaf,leaf+'#product-brand-breadcrumb'],['allLabel',leaf,root],
     ['detailLabel',child,levels.detail+'#product-brand-breadcrumb'],['listEnglish',leaf,leaf+'#near-suction-products-title'],
     ['catalogueButton',child,child+'#product-catalogue-heading'],['catalogueTitle',levels.detail,levels.detail+'#product-catalogue-heading'],
-    ['noResults',leaf,root+'/all?q=NO_MATCH_PREVIEW_000000#near-suction-products-title'],
+    ['noResults',leaf,root],
     ['relatedLabel',leaf,levels.detail+'#related-products-title'],['specsLabel',root,levels.detail+'#product-attachments-title'],
   ]){
    routeState.selectedProductPage.value=page
@@ -169,6 +174,14 @@ for(const [brand,id,parentId] of [['sakura',5,83301],['svago',82001,81002],['tek
    assert.equal(routeState.privatePath.value,expected,key)
    assert.equal(routeState.publicPath.value,expected,key)
   }
+  routeState.selectedProductPage.value=root+'/all'
+  for(const key of ['catalogueTitle','listEnglish']){
+   routeState.active.value={fields:[{documentId:productDoc,path:(common?'shared_':'PRODUCT_BRANDS.'+brand+'.')+key,schema:{sharedCopy:true}}]}
+   assert.equal(routeState.privatePath.value.split('#')[0],cat)
+   assert.equal(routeState.publicPath.value.split('#')[0],cat)
+  }
+  routeState.pageData.value.positionPresentation.productLevels[brand]={published:true,pages:[]}
+  assert.equal(routeState.privatePath.value,root)
   routeState.pageData.value.positionPresentation.productLevels[brand].published=false
   assert.equal(routeState.publicPath.value,'')
  }

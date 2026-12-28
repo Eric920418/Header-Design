@@ -7,8 +7,8 @@ import {seriesEditorSchema,seriesEditorSection} from '~/shared/cms/series-editor
 import {sameContent,itemPublication} from '~/shared/cms/changes.mjs'
 import {compareNewsDates} from '~/shared/cms/public-content.mjs'
 import {GripVertical,Plus} from 'lucide-vue-next'
-const props=defineProps<{modelValue:any[];schema:any;documentId?:string;path?:string;hasRelatedChanges?:(value:any)=>boolean;displayName?:(value:any)=>string;seriesPart?:string;fallbackImage?:string;displayLimit?:number;hideHeading?:boolean;editableDetails?:boolean}>()
-const emit=defineEmits<{'update:modelValue':[value:any[]];'cancel-related':[value:any];'edit-detail':[id:string]}>()
+const props=defineProps<{modelValue:any[];schema:any;documentId?:string;path?:string;hasRelatedChanges?:(value:any)=>boolean;displayName?:(value:any)=>string;seriesPart?:string;fallbackImage?:string;displayLimit?:number;hideHeading?:boolean}>()
+const emit=defineEmits<{'update:modelValue':[value:any[]];'cancel-related':[value:any]}>()
 const route=useRoute(),router=useRouter(),cancelOpen=ref(false),moreOpen=ref(false),directTarget=ref(''),itemNotice=ref('')
 const depth=inject('cms-array-depth',0);provide('cms-array-depth',depth+1)
 const workbench=depth===0?inject<any>('cms-workbench',null):null
@@ -181,7 +181,6 @@ watch(()=>route.query.create,async target=>{if(!workbench||props.schema.source||
        <span v-if="readOnlySource&&r.value.enabled!==false&&metadata(r).href" class="cms-source-preview">{{ selected===r.key?'返回列表':'預覽' }}</span>
        <small v-else-if="!schema.newsOverview&&typeof r.value?.enabled==='boolean'">{{ publication(r).label }}</small>
       </button>
-      <button v-if="readOnlySource&&editableDetails&&r.value.enabled!==false&&metadata(r).href" type="button" class="cms-button cms-item-edit" :aria-label="'編輯詳情：'+caption(r)" @click="choose(r,true);emit('edit-detail',String(r.value.id))">編輯詳情</button>
       <button v-if="workbench&&!readOnlySource" type="button" class="cms-button cms-item-edit" :aria-label="(schema.newsOverview?'編輯文章：':'編輯')+caption(r)" @click="choose(r,true)">{{ schema.newsOverview?'編輯文章':'編輯' }}</button>
       <div v-if="$slots['row-settings']" class="cms-item-row-settings"><slot name="row-settings" :row="r" /></div>
      </div>
