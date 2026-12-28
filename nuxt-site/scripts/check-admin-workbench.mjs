@@ -1,3 +1,4 @@
+import {editableTemplate,blankStore} from '../shared/cms/case-editing.mjs'
 import './check-card-fields.mjs'
 import {systemCabinetDocument,systemCabinetSectionsPath,systemCabinetSections,systemCabinetSectionDefinition,systemCabinetSectionTitle,withSystemCabinetSections} from '../shared/cms/system-cabinet-sections.mjs'
 import {newsCategoryDocument,newsOverviewEntry,effectiveNewsOverviewBody} from '../shared/cms/news-categories.mjs'
@@ -1150,10 +1151,10 @@ thumbnailProps.contain=false;thumbnailProps.alt='品牌標誌縮圖';assert.equa
 thumbnailProps.alt='一般照片';assert.equal(thumbnailContext.mark.value,false)
 const source=await readFile(new URL('../components/admin/AdminItems.vue',import.meta.url),'utf8')
 const script=source.match(/<script setup[^>]*>([\s\S]*?)<\/script>/)[1].replace(/^import .*$/gm,'')
-const code=ts.transpileModule(script+'\nthis.ui={choose,back,item,add,move,remove,articleActions,rows,active,visible,page,search,itemSchema,reorder,startDrag,drop,toggleVisibility,dragged,cancelItem,changed,focusRow,root};',{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText
+const code=ts.transpileModule(script+'\nthis.ui={copyKey,choose,back,item,add,move,remove,articleActions,rows,active,visible,page,search,itemSchema,reorder,startDrag,drop,toggleVisibility,dragged,cancelItem,changed,focusRow,root};',{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText
 const model=reactive({modelValue:Array.from({length:8},(_,i)=>({id:'row-'+i,title:'內容 '+i,image:'/image.webp'})),schema:{type:'array',label:'輪播內容',item:{type:'object',fields:{id:{type:'string'},title:{type:'string'}}},template:{id:'',title:''}},documentId:'home',path:'slides'})
 const route=reactive({query:{}}),state=ref({}),errors=ref([]),workbench={rows:ref({}),baseline:ref({home:{slides:JSON.parse(JSON.stringify(model.modelValue))}}),focused:ref(''),editing:ref(''),selection:ref(null),metadata:ref({}),busy:ref(false),select:()=>{}},emitted=[]
-const context={ref,computed,watch,nextTick,useRoute:()=>route,useRouter:()=>({replace:async value=>{route.query=value.query}}),sameContent,itemPublication,compareNewsDates,recentArticleIndexes,defineProps:()=>model,defineEmits:()=>((_,v)=>{emitted.push(v);model.modelValue=v}),inject:(key,fallback)=>({'cms-workbench':workbench,'cms-item-selections':state,'cms-field-errors':errors}[key]??fallback),provide:()=>{},valueAt,pageFieldValue,itemKey,itemCaption,itemThumbnail,freshArticleValue,articleDateLabel,newStoreId:()=>123,crypto:{randomUUID},CSS:{escape:x=>x},document:{querySelector:()=>null},window:{confirm:()=>true},JSON}
+const context={editableTemplate,blankStore,ref,computed,watch,nextTick,useRoute:()=>route,useRouter:()=>({replace:async value=>{route.query=value.query}}),sameContent,itemPublication,compareNewsDates,recentArticleIndexes,defineProps:()=>model,defineEmits:()=>((_,v)=>{emitted.push(v);model.modelValue=v}),inject:(key,fallback)=>({'cms-workbench':workbench,'cms-item-selections':state,'cms-field-errors':errors}[key]??fallback),provide:()=>{},valueAt,pageFieldValue,itemKey,itemCaption,itemThumbnail,freshArticleValue,articleDateLabel,newStoreId:()=>123,crypto:{randomUUID},CSS:{escape:x=>x},document:{querySelector:()=>null},window:{confirm:()=>true},JSON}
 const scope=effectScope();scope.run(()=>runInNewContext(code,context))
 await nextTick();const ui=context.ui
 assert.equal(ui.visible.value.length,6);assert.equal(workbench.selection.value.caption,'內容 0');assert.equal(workbench.editing.value,'')
@@ -1190,7 +1191,17 @@ const protectedSnapshot=JSON.stringify(model.modelValue);ui.startDrag(dragEvent,
 for(const [from,to]of [[-1,2],[0,99],[NaN,0],[0,1.5]])ui.reorder(from,to);assert.equal(JSON.stringify(model.modelValue),protectedSnapshot)
 const renamedRow=ui.rows.value.find(r=>r.key==='case-0');ui.search.value=renamedRow.value.title;await nextTick();ui.choose(ui.active.value,true);let automaticOpens=0;workbench.select=()=>automaticOpens++
 ui.item(ui.active.value.index,{...ui.active.value.value,title:'改名後仍可找到'});await nextTick();assert.equal(ui.rows.value.length,0);await ui.back();await nextTick();assert.equal(ui.search.value,'');assert.equal(ui.active.value.key,'case-0');assert(ui.visible.value.some(r=>r.key==='case-0'));assert.equal(automaticOpens,0,'Returning from a renamed filtered item must not open the position dialog')
-ui.add();await nextTick();assert.equal(ui.active.value.value.title,'新增案例');assert.equal(ui.active.value.value.enabled,true);assert.equal(workbench.editing.value,'custom-cases:items')
+ui.add();await nextTick();assert.equal(ui.active.value.value.title,'','空白新增不能寫入範例標題');assert.equal(ui.active.value.value.enabled,true);assert.equal(workbench.editing.value,'custom-cases:items')
+
+const originalCase=ui.rows.value[0]
+const originalCaseJson=JSON.stringify(originalCase.value)
+ui.copyKey.value=originalCase.key
+ui.add()
+await nextTick()
+assert.notEqual(ui.active.value.value.id,originalCase.value.id)
+assert.equal(ui.active.value.value.title,originalCase.value.title)
+assert.equal(ui.copyKey.value,'')
+assert.equal(JSON.stringify(originalCase.value),originalCaseJson)
 
 // Cancellation must restore only this record, even after moving a row without an ID.
 model.documentId='cancel-test';model.path='items';model.schema={type:'array',label:'測試清單',item:{type:'object',fields:{title:{type:'string',label:'名稱'}}},template:{title:''}}

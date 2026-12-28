@@ -27,13 +27,13 @@ function remove(index:number){if(props.modelValue.length>1&&window.confirm('移�
     <AdminItems :model-value="modelValue" :schema="listSchema" :document-id="documentId" :path="path" @update:model-value="emit('update:modelValue',$event)">
       <template #add><button type="button" class="cms-button" @click="open(-1,$event)">新增案例</button></template>
       <template #editor="{row}">
-        <div class="cms-actions"><button type="button" class="cms-button" @click="open(row.index,$event)">更換案例</button><a :href="galleryCaseRoute(row.value)" target="_blank" rel="noopener noreferrer" class="cms-button">查看案例 ↗</a></div>
+        <div class="cms-actions"><button type="button" class="cms-button" @click="open(row.index,$event)">更換案例</button><a :href="sourceRow(row.value)?.route||galleryCaseRoute(row.value)" target="_blank" rel="noopener noreferrer" class="cms-button">查看案例 ↗</a></div>
         <div class="cms-fields cms-home-case-fields cms-card-fields">
           <label v-if="sourceRow(row.value)?.title||row.value.title" class="cms-field">{{ listSchema.item.fields.title.label }}<input :value="sourceRow(row.value)?.title||row.value.title" readonly /></label>
           <label v-if="sourceRow(row.value)?.store||row.value.store" class="cms-field">{{ listSchema.item.fields.store.label }}<input :value="sourceRow(row.value)?.store||row.value.store" readonly /></label>
           <p class="cms-field-help">名稱與連結由案例庫帶入，換圖只影響首頁。</p>
           <AdminFields :model-value="row.value.image" :schema="listSchema.item.fields.image" :document-id="documentId" :path="`${path}.${row.index}.image`" label="image" @update:model-value="setImage(row.index,$event)" />
-          <label class="cms-field" :data-cms-document="documentId" :data-cms-path="`${path}.${row.index}.route`">{{ listSchema.item.fields.route.label }}<input :value="galleryCaseRoute(row.value)" readonly /></label>
+          <label class="cms-field" :data-cms-document="documentId" :data-cms-path="`${path}.${row.index}.route`">{{ listSchema.item.fields.route.label }}<input :value="sourceRow(row.value)?.route||galleryCaseRoute(row.value)" readonly /></label>
         </div>
       </template>
     </AdminItems>

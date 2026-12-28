@@ -1,4 +1,12 @@
-export const videoLimit=100*1024*1024
+export const videoLimitMB=500
+export const videoLimit=videoLimitMB*1024*1024
+// Some file pickers report a legacy MIME type or none. Decode and verify bytes independently.
+export function uploadFile(file){
+ const alias={'image/x-png':'image/png','image/jpg':'image/jpeg','image/pjpeg':'image/jpeg'}
+ const ext=file.name?.split('.').pop()?.toLowerCase()
+ const type=alias[file.type]||(!file.type||file.type==='application/octet-stream'?{png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'}[ext]:null)
+ return type?new File([file],file.name,{type,lastModified:file.lastModified}):file
+}
 const formats={'video/mp4':'MP4','image/jpeg':'JPG','image/png':'PNG','image/webp':'WebP','application/pdf':'PDF'}
 
 // Only sniff the signature here. The server still decodes images and validates PDF content.
@@ -18,7 +26,7 @@ export async function checkUpload(file,kind){
  if(!Object.hasOwn(formats,file.type)||kind==='image'&&(pdf||video)||kind==='pdf'&&!pdf||kind==='video'&&!video){
   throw Error(kind==='video'?'請選擇 MP4 影片。':kind==='pdf'?'請選擇未加密的 PDF 檔案。':kind==='image'?'請選擇 JPG、PNG 或 WebP 圖片。':'請選擇 JPG、PNG、WebP 圖片、PDF 或 MP4 檔案。')
  }
- const limit=video?100:pdf?30:10
+ const limit=video?videoLimitMB:pdf?30:10
  if(file.size>limit*1024*1024)throw Error(`這份檔案太大，最大可上傳 ${limit} MB。`)
  const actual=signature(new Uint8Array(await file.slice(0,12).arrayBuffer()))
  if(!actual)throw Error(`無法辨識檔案內容，請使用原始檔重新匯出為 ${formats[file.type]}。`)

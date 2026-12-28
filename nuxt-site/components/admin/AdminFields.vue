@@ -67,14 +67,20 @@ function set(key:string,value:any){
   <AdminHeaderSeriesCards />
   <AdminItems v-if="modelValue?.length" :model-value="modelValue" :schema="{...schema,label:'自訂品牌圖文選單'}" :document-id="documentId" :path="path" @update:model-value="emit('update:modelValue',$event)" />
  </template>
- <AdminParagraphText v-else-if="schema.editor==='paragraph-text'" :model-value="modelValue||[]" :label="title" :readonly="schema.readOnly" :invalid="!!fieldError" :describedby="describedby" @update:model-value="emit('update:modelValue',$event)" />
+ <AdminParagraphText v-else-if="documentId==='custom-cases'&&path?.endsWith('.description')" links :model-value="[modelValue||'']" :label="title" :readonly="schema.readOnly" :invalid="!!fieldError" :describedby="describedby" @update:model-value="emit('update:modelValue',$event.join('\n'))" />
+ <AdminParagraphText :links="documentId==='custom-cases'||documentId==='data-storeCases'" v-else-if="schema.editor==='paragraph-text'" :model-value="modelValue||[]" :label="title" :readonly="schema.readOnly" :invalid="!!fieldError" :describedby="describedby" @update:model-value="emit('update:modelValue',$event)" />
  <template v-else-if="schema.type==='array'">
   <AdminImageBatch v-if="schema.item?.format==='media'&&!schema.fixedItems&&!schema.readOnly" :model-value="modelValue||[]" :max="schema.max" @update:model-value="emit('update:modelValue',$event)" />
   <AdminItems :model-value="modelValue||[]" :schema="schema" :document-id="documentId" :path="path" @update:model-value="emit('update:modelValue',$event)" />
  </template>
+ <div v-else-if="schema.caseSlug" class="cms-field">
+  <label>自訂案例網址<input type="text" autocomplete="off" :value="modelValue||''" :placeholder="schema.fallback" maxlength="160" :readonly="schema.readOnly" :aria-invalid="!!fieldError" :aria-describedby="describedby" @input="emit('update:modelValue',($event.target as HTMLInputElement).value.trim())" /></label>
+  <p class="cms-field-help">{{ schema.readOnly?'自訂網址已發布並鎖定。':'只填最後一段，可用英數字、連字號與底線。留白使用原網址，自訂網址發布後鎖定。' }}</p>
+  <code style="overflow-wrap:anywhere">/gallery/{{ modelValue||schema.fallback }}</code>
+ </div>
  <AdminArticleUrl v-else-if="schema.articleSlug" :model-value="modelValue||''" :prefix="schema.articlePrefix" :readonly="schema.readOnly" :invalid="!!fieldError" :describedby="describedby" @update:model-value="emit('update:modelValue',$event)" />
  <div v-else-if="schema.fixedDestination" class="cms-field" role="group" :aria-label="title" :aria-describedby="describedby" tabindex="0"><strong>{{ title }}</strong><p>{{ fixedDestinationName(schema,modelValue) }}</p></div>
- <div v-else-if="schema.enum" class="cms-field"><label :for="hintId+'-select'">{{ title }}</label><select :id="hintId+'-select'" :value="modelValue" :disabled="schema.readOnly" :aria-describedby="describedby" :aria-invalid="!!fieldError" @change="emit('update:modelValue',($event.target as HTMLSelectElement).value)"><option v-if="schema.optionLabels&&!schema.enum.includes(modelValue)" :value="modelValue">目前自訂尺寸（保留）</option><option v-for="(v,index) in schema.enum" :key="v" :value="v">{{ schema.optionLabels?.[index]||({latest:'最新消息',activities:'優惠活動',video:'影片'} as any)[v]||v }}</option></select></div>
+ <div v-else-if="schema.enum" class="cms-field"><label :for="hintId+'-select'">{{ title }}</label><select :id="hintId+'-select'" :value="modelValue" :disabled="schema.readOnly" :aria-describedby="describedby" :aria-invalid="!!fieldError" @change="emit('update:modelValue',($event.target as HTMLSelectElement).value)"><option v-if="schema.optionLabels&&!schema.enum.includes(modelValue)" :value="modelValue">{{ path?.endsWith('.imageLayout')?'預設單張顯示':'目前自訂尺寸（保留）' }}</option><option v-for="(v,index) in schema.enum" :key="v" :value="v">{{ schema.optionLabels?.[index]||({latest:'最新消息',activities:'優惠活動',video:'影片'} as any)[v]||v }}</option></select></div>
  <div v-else-if="schema.type==='boolean'" class="cms-field"><label class="cms-checkbox"><input type="checkbox" :checked="modelValue" :aria-describedby="describedby" :aria-invalid="!!fieldError" @change="emit('update:modelValue',($event.target as HTMLInputElement).checked)" />{{ title }}</label></div>
  <label v-else-if="schema.type==='number'" class="cms-field">{{ title }}<input type="number" :value="modelValue" :aria-invalid="!!fieldError" :aria-describedby="describedby" @input="emit('update:modelValue',Number(($event.target as HTMLInputElement).value))" /></label>
  <div v-else-if="schema.videoFile" class="cms-field">

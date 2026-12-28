@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {copyGuideDetail} from '~/shared/cms/copy-guide.mjs'
+import {blankStore,editableTemplate} from '~/shared/cms/case-editing.mjs'
 import {valueAt,pageFieldValue} from '~/shared/cms/page-editors.mjs'
 import {itemKey,itemCaption,itemThumbnail,freshArticleValue,articleDateLabel,recentArticleIndexes} from '~/shared/cms/workbench.mjs'
 import {newStoreId} from '~/shared/cms/store-location.mjs'
@@ -40,6 +42,12 @@ const active=computed(()=>(props.schema.homeStoreRegion&&workbench?.editing.valu
 const editing=computed(()=>!readOnlySource.value&&active.value&&(!workbench||workbench.editing.value===scope.value))
 const itemSchema=computed(()=>{
  const s=JSON.parse(JSON.stringify(props.schema.item))
+ if(s.fields?.urlSlug?.caseSlug){
+  const row=active.value?.value
+  const document=workbench?.documents?.value.find((d:any)=>d.id===props.documentId)
+  const current=document?.publishedBody?.[props.path||'']?.find((v:any)=>(v.id??v.slug)===(row?.id??row?.slug))
+  Object.assign(s.fields.urlSlug,{fallback:row?.slug||row?.id,readOnly:!!current?.urlSlug})
+ }
  if(s.fields?.slug?.articleSlug){const document=workbench?.documents?.value.find((d:any)=>d.id===props.documentId);Object.assign(s.fields.slug,{articlePrefix:articleUrlPrefix(props.documentId,active.value?.value),readOnly:document?articleUrlLocked(document.publishedBody,active.value?.value):true})}
  if(props.schema.editor==='article-sections'&&s.fields?.table)s.fields={heading:s.fields.heading,table:s.fields.table,...s.fields}
  if(props.documentId==='view-components-SiteHeader'&&props.path==='leftNav'&&active.value?.value.seriesMega){
@@ -91,14 +99,22 @@ async function clearCaseSearch(){
  root.value?.querySelector<HTMLInputElement>('input[type=search]')?.focus()
 }
 function item(index:number,value:any){const next=[...props.modelValue];next[index]=value;emit('update:modelValue',next)}
+const hasTemplates=computed(()=>editableTemplate(props.documentId,props.path))
+const copyKey=ref('')
+const templates=computed(()=>allRows.value.filter(row=>row.value?.slug!=='systemcabinet'||!!workbench?.bodies?.value?.['data-kitchenSystemCabinet']))
 function add(action?:{template?:any}|Event){
  const custom=!!action&&'template'in action&&action.template!==undefined
- const template=JSON.parse(JSON.stringify(custom?(action as {template:any}).template:props.schema.template??'')),t=!custom&&['news-articles','knowledge-articles'].includes(props.documentId||'')?freshArticleValue(template,props.schema.item):template
+ const source=hasTemplates.value&&copyKey.value?templates.value.find(row=>row.key===copyKey.value)?.value:null
+ copyKey.value=''
+ const template=JSON.parse(JSON.stringify(source||(custom?(action as {template:any}).template:props.schema.template??'')))
+ const t=source?template:props.documentId==='data-storeCases'&&props.path==='storeCases'?blankStore(template):!custom&&['news-articles','knowledge-articles'].includes(props.documentId||'')?freshArticleValue(template,props.schema.item):template
  if(t&&typeof t==='object'&&!Array.isArray(t)){
+  if(source?.slug==='systemcabinet'&&props.documentId==='knowledge-articles')t.detail=copyGuideDetail(t.summary,workbench.bodies.value)
+  if(hasTemplates.value)delete t.urlSlug
   if('id'in t)t.id=props.schema.idGenerator==='store'?newStoreId(props.modelValue):typeof t.id==='number'?Math.max(0,...props.modelValue.map(v=>Number(v.id)||0))+1:crypto.randomUUID()
   if('slug'in t)t.slug='new-'+crypto.randomUUID().slice(0,8)
-  if(t.summary){t.summary.title='新增'+(props.schema.newItemLabel||'文章');if(props.schema.newCategory)t.summary.category=props.schema.newCategory;t.summary.categoryLabel=({latest:'最新消息',activities:'優惠活動',video:'媒體影音'} as any)[t.summary.category]||'廚房知識';t.summary.publishedAt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());t.summary.displayDate=articleDateLabel(t.summary.publishedAt)}
-  if('title'in t)t.title=props.documentId==='custom-cases'?(props.path==='items'?'新增案例':''):props.documentId==='view-components-home-HomeHero'?'新增輪播':'新增內容';if('name'in t)t.name=props.schema.homeStoreRegion?'新增門市':'新增內容'
+  if(t.summary){if(!source)t.summary.title=hasTemplates.value?'':'新增'+(props.schema.newItemLabel||'文章');if(props.schema.newCategory)t.summary.category=props.schema.newCategory;t.summary.categoryLabel=({latest:'最新消息',activities:'優惠活動',video:'媒體影音'} as any)[t.summary.category]||'廚房知識';t.summary.publishedAt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());t.summary.displayDate=articleDateLabel(t.summary.publishedAt)}
+  if(!source&&'title'in t)t.title=hasTemplates.value?'':props.documentId==='custom-cases'?(props.path==='items'?'新增案例':''):props.documentId==='view-components-home-HomeHero'?'新增輪播':'新增內容';if('name'in t)t.name=props.schema.homeStoreRegion?'新增門市':'新增內容'
  }
  const index=props.schema.newsOverview?allRows.value.filter(row=>compareNewsDates(row.value.summary.publishedAt,t.summary.publishedAt)<=0).length:allRows.value.length
  const key=tracking.value&&!(t&&typeof t==='object'&&(t.id??t.slug)!==undefined)?crypto.randomUUID():itemKey(t,props.modelValue.length);tracking.value?.order.push(key);emit('update:modelValue',[...props.modelValue,t]);search.value='';page.value=Math.floor(index/pageSize)+1;choose({key},true)
@@ -155,6 +171,12 @@ watch(()=>route.query.create,async target=>{if(!workbench||props.schema.source||
 <template>
  <section ref="root" :data-cms-document="schema.editor==='builder-brands'||documentId?.startsWith('view-pages-builders')||documentId==='data-brandPavilions'&&route.query.sitePage==='builders'?documentId:undefined" :data-cms-path="schema.editor==='builder-brands'||documentId?.startsWith('view-pages-builders')||documentId==='data-brandPavilions'&&route.query.sitePage==='builders'?path:undefined" class="cms-items" :class="{'cms-items-workbench':workbench,'cms-case-manager':caseTable}">
   <template v-if="workbench||!active">
+   <label v-if="hasTemplates" class="cms-field">選擇版型
+    <select v-model="copyKey"><option value="">空白新增（不帶入圖文）</option>
+     <option v-for="row in templates" :key="row.key" :value="row.key">複製「{{ row.value.summary?.title || row.value.title }}」{{ row.value.slug==='systemcabinet'?'（轉為一般知識文）':'' }}</option>
+    </select>
+    <span class="cms-field-help">選好後按新增。複製會帶入圖文並產生獨立網址，原稿會保留。</span>
+   </label>
    <slot name="list" :rows="allRows" :choose="choose" :add="add" :reorder="reorder" :publication="publication">
    <div v-if="caseTable&&!allRows.length" class="cms-case-empty">
     <h3>還沒有自建案例</h3>

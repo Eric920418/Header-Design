@@ -3,6 +3,7 @@ export interface DesignCase {
   id: string; title: string; description: string; cover: string | null;
   form: string | null; style: string | null;
   storeSlug?: string;
+  urlSlug?: string;
 }
 export interface DesignCasePage {
   items: DesignCase[]; total: number; page: number; pageSize: number; totalPages: number;

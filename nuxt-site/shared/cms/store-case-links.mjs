@@ -4,5 +4,5 @@ export function storeCaseLinkPosition(block,selected,relative,cases=[]){
  const match=modes[relative];if(!match)return
  const [name,linkMode,anchor]=match,item=selected.value,example=linkMode==='recommendation'?cases.find(row=>row.slug!==item.slug)||item:item
  const absent=linkMode==='line'&&!item.contact?.lineUrl||linkMode==='map'&&!item.contact?.mapUrl||linkMode==='phone'&&!item.contact?.phone
- return {...block,name,kind:'store-case-links',linkMode,previewPage:'/gallery/'+encodeURIComponent(example.slug)+'#'+(absent?'case-store-title':anchor)}
+ return {...block,name,kind:'store-case-links',linkMode,previewPage:'/gallery/'+encodeURIComponent(example.urlSlug||example.slug)+'#'+(absent?'case-store-title':anchor)}
 }

@@ -9,7 +9,12 @@ export function seriesListKind(id,path=''){
 export function libraryIndex(products,cases){
  const models=new Map()
  for(const row of products)models.set(row.model,models.has(row.model)?null:row)
- return {models,byRoute:new Map(products.map(p=>[p.route,p])),cases:new Map(cases.map(c=>[c.route,c]))}
+ const byCase=new Map(cases.map(c=>[c.route,c]))
+ for(const row of cases)if(row.slug){
+  byCase.set('/gallery/'+encodeURIComponent(row.slug),row)
+  if(row.source!=='門市案例')byCase.set('/design-inspiration/'+encodeURIComponent(row.slug),row)
+ }
+ return {models,byRoute:new Map(products.map(p=>[p.route,p])),cases:byCase}
 }
 
 export function sourceFor(kind,value,library){

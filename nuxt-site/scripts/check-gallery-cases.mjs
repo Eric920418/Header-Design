@@ -18,7 +18,7 @@ const library=original.data.cases.map(i=>({...i,title:'門市案例',route:galle
 validateGalleryCases(original.data.cases,library)
 assert.equal(galleryCaseLabel(library[0]),'安康店')
 assert.equal(galleryCaseRoute(original.data.cases[0]),'/gallery/case10')
-const option={slug:'11111111-1111-1111-1111-111111111111',store:'',title:'來源案例',image:'/image.webp',route:'/design-inspiration/11111111-1111-1111-1111-111111111111',source:'來源案例'}
+const option={slug:'11111111-1111-1111-1111-111111111111',store:'',title:'來源案例',image:'/image.webp',route:'/gallery/11111111-1111-1111-1111-111111111111',source:'來源案例'}
 const entry=galleryCaseEntry(option),body=structuredClone(original.data)
 assert(!Object.hasOwn(entry,'source'))
 assert.equal(galleryCaseLabel(entry),'來源案例')
@@ -26,6 +26,7 @@ assert.equal(galleryCaseLabel({store:'  安康店  ',title:'案例名稱',slug:'
 assert.equal(galleryCaseLabel({store:'   ',title:'  案例名稱  ',slug:'case10'}),'案例名稱')
 assert.equal(galleryCaseLabel({store:'',title:'  ',slug:'case10'}),'case10')
 assert.equal(galleryCaseRoute({slug:entry.slug}),entry.route)
+assert.equal(galleryCaseRoute({...entry,route:'/design-inspiration/'+entry.slug}),entry.route)
 body.cases.push(entry);validate(body,schema);validateGalleryCases(body.cases,[...library,option])
 assert.throws(()=>validate({...body,cases:[...body.cases,entry]},schema),e=>e.statusCode===400)
 assert.throws(()=>validateGalleryCases([entry],library),e=>e.statusCode===400)

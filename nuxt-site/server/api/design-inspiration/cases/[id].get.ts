@@ -1,3 +1,4 @@
+import {uuidPattern} from '~/shared/cms/case-editing.mjs'
 import {cmsCatalog,cmsCases} from '../../../utils/cmsCatalog'
 import {caseSpecs} from '~/shared/cms/gallery-cases.mjs'
 import sql from 'mssql'
@@ -6,8 +7,8 @@ import { caseSelect, withDesignDb } from '../../../utils/designCloud'
 
 export default defineEventHandler(async event => {
   const id = (getRouterParam(event, 'id') ?? '').toLowerCase()
-  if (!/^[a-f\d]{8}(-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(id)) throw createError({ statusCode: 400, message: '案例 ID 格式錯誤，必須是 UUID' })
-  const custom=(await cmsCases(event)).find(i=>i.id===id)
+  const custom=(await cmsCases(event)).find(i=>i.id===id||i.urlSlug?.toLowerCase()===id)
+  if(!custom&&!uuidPattern.test(id))throw createError({statusCode:404,message:'案例不存在或尚未公開'})
   if(custom)return {...custom, source: 'custom',specs:caseSpecs(custom).filter(s=>s.value?.trim())} as DesignCaseDetail
   if((await cmsCatalog('cases',event)).items.some(i=>i.id===id&&!i.enabled))throw createError({statusCode:404,message:'案例已下架'})
   return withDesignDb(event, async pool => {

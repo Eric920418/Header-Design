@@ -10,5 +10,5 @@ export function storeCaseContentPosition(block,selected,field='',cases=[]){
  const images=story?section?.images:item.images
  const imageIndex=photoIndex<(images?.length||0)?photoIndex:0
  const anchor=story?(relative.includes('.images')&&section?.images?.length?'case-article-images-':'case-article-')+(sectionIndex+1):'case-carousel'
- return {...block,name:story?'文章段落圖片':'頁首輪播圖片',kind:story?'store-case-story':'store-case-carousel',sectionIndex,photoIndex:imageIndex,previewPage:'/gallery/'+encodeURIComponent(item.slug)+'#'+anchor}
+ return {...block,name:story?'文章段落圖片':'頁首輪播圖片',kind:story?'store-case-story':'store-case-carousel',sectionIndex,photoIndex:imageIndex,previewPage:'/gallery/'+encodeURIComponent(item.urlSlug||item.slug)+'#'+anchor}
 }

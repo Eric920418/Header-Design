@@ -78,7 +78,7 @@ const views=[
  ['catalogues-catalog','廚房商品型錄','區塊標題與操作文字','/catalogues/catalog','data-productCatalogues'],
  ['catalogues-kitchenware-catalog','品牌系列型錄','區塊標題與操作文字','/catalogues/kitchenware-catalog','data-catalogues','data-kitchenStyles'],
  ['design-inspiration-index','設計靈感列表','篩選與列表提示文字','/design-inspiration','custom-cases'],
- ['design-inspiration-id-','設計靈感內頁','規格標題與返回按鈕','/design-inspiration/01cd4a16-6c56-4af9-b8bf-f60a45b7296c','custom-cases'],
+ ['design-inspiration-id-','設計靈感內頁','規格標題與返回按鈕','/gallery/01cd4a16-6c56-4af9-b8bf-f60a45b7296c','custom-cases'],
  ['franchising-download','加盟資料下載','主視覺、檔案介紹與預覽圖片','/franchising/download','data-franchise'],
  ['franchising-form','加盟申請表單','標題、說明與下載入口','/franchising/form','data-franchise'],
  ['franchising-intro','加盟介紹','各區塊標題、圖片與按鈕','/franchising/intro','data-franchise','news-articles'],
@@ -184,8 +184,10 @@ const contentFieldOrder={
 }
 
 export function fieldPresentation(resourceId,path,schema={}){
+ if(schema.caseSlug)return{label:'自訂案例網址'}
  if(schema.articleSlug)return{label:'自訂文章網址'}
  const normalized=path.replace(/^\./,'').replace(/\.\d+(?=\.|$)/g,'.*'),key=normalized.split('.').at(-1)
+ if(resourceId==='data-storeCases'&&normalized==='storeCases.*.article.*.imageLayout')return{label:'圖片排版方式',optionLabels:['單張顯示','兩張並排']}
  if(normalized.startsWith('copy.')&&brandPageFields[resourceId]?.[key])return {label:brandPageFields[resourceId][key].label}
  if(/^catalog-(sakura|svago|teka)$/.test(resourceId)){
   if(normalized==='items')return{label:'商品同步資訊',readOnly:true}
@@ -324,7 +326,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(contextual[normalized])return{label:contextual[normalized]}
  if(key==='id'&&schema.format==='youtube')return{label:'YouTube 影片連結或識別碼'}
  if(resourceId==='view-components-home-HomeServices'&&normalized==='services.*.alt')return{label:'品牌名稱',singleLine:true}
- if(resourceId==='data-storeCases'&&normalized==='storeCases')return{label:labels.storeCases,searchLabel:'搜尋案例名稱',rowImage:'images'}
+ if(resourceId==='data-storeCases'&&normalized==='storeCases')return{label:labels.storeCases,newItemLabel:'案例',searchLabel:'搜尋案例名稱',rowImage:'images'}
  if(resourceId==='data-storeCases'&&normalized.startsWith('storeCases.*.meta.')){const label={series:'設計系列',form:'設計形式',budget:'廚具預算'}[key];if(label)return{label}}
  if(resourceId==='data-storeCases'&&normalized==='storeCases.*.cover')return{label:'案例門市列表封面',help:'用於案例門市列表；設計靈感列表使用下方圖片集中的第一張圖片。'}
  if(resourceId==='data-storeCases'&&normalized==='storeCases.*.images')return{label:'頁首輪播圖片',help:'案例內頁最上方的輪播；第一張也用於設計靈感案例卡片。文章段落圖片需另外編輯。'}
@@ -377,7 +379,7 @@ export function editingSchema(schema,resourceId,path=''){
  if(path==='items'&&['news-articles','knowledge-articles','custom-cases'].includes(resourceId)){result.label=resourceId==='news-articles'?'消息、活動與影片':resourceId==='knowledge-articles'?'廚房知識文章':'自行建置案例';result.newItemLabel=resourceId==='news-articles'?'消息或活動':resourceId==='knowledge-articles'?'文章':'案例'}
  if(resourceId==='data-builders'&&['builderProjectCards','builderPartners'].includes(path)||resourceId==='data-franchise'&&path==='franchiseProcessSteps')result.hidden=true
  if(path==='sitemapGroups.*.links.*')result.itemLabels=['頁尾網站地圖項目文字','頁尾網站地圖項目連結']
- if(path.split('.').at(-1)==='imageLayout'||path.split('.').at(-1)==='logoClass'&&!(resourceId==='view-components-home-HomeServices'&&path==='services.*.logoClass'))result.hidden=true
+ if(resourceId!=='data-storeCases'&&path.split('.').at(-1)==='imageLayout'||path.split('.').at(-1)==='logoClass'&&!(resourceId==='view-components-home-HomeServices'&&path==='services.*.logoClass'))result.hidden=true
  if(['id','articleId','slug','code'].includes(path.split('.').at(-1))&&schema.format!=='youtube'&&!schema.articleSlug)result.hidden=true
  if(resourceId==='data-kitchenStyles'&&path==='KITCHEN_STYLES.*.route')result.destinationScope='series'
  const imageAlt=['alt','imageAlt'].includes(path.split('.').at(-1))&&!(resourceId===HOME_SERVICES_ID&&path==='services.*.alt')

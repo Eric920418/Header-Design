@@ -109,7 +109,7 @@ function changeStoreRegion(event:Event){
  if(typeof route.query.list==='string'&&(route.query.list.startsWith(cityListScope)||route.query.list===homeStoreScope))
   void router.replace({query:{...route.query,list:undefined,item:undefined}})
 }
-const workbench={focused:ref(''),editing:ref(''),selection:ref<any>(null),rows:ref<Record<string,any>>({}),baseline,documents:docs,metadata:computed(()=>pageData.value?.rowPresentation||{}),busy,returnFocus:()=>{},position:()=>{positionOpen.value=true},select:(edit:boolean)=>{positionOpen.value=!edit&&window.innerWidth<1024}}
+const workbench={focused:ref(''),editing:ref(''),selection:ref<any>(null),rows:ref<Record<string,any>>({}),baseline,bodies,documents:docs,metadata:computed(()=>pageData.value?.rowPresentation||{}),busy,returnFocus:()=>{},position:()=>{positionOpen.value=true},select:(edit:boolean)=>{positionOpen.value=!edit&&window.innerWidth<1024}}
 provide('cms-workbench',workbench)
 provide('cms-shared-bodies',bodies)
 import {sourceGuide} from '~/shared/cms/source-guide.mjs'

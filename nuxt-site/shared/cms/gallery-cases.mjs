@@ -20,7 +20,7 @@ export function homeGallerySchema(id, schema) {
 }
 
 export function galleryCaseRoute(item) {
- return item.route || (/^[a-f\d]{8}(-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(item.slug) ? '/design-inspiration/' : '/gallery/') + encodeURIComponent(item.slug)
+ return item.route?.replace(/^\/design-inspiration\//,'/gallery/') || '/gallery/' + encodeURIComponent(item.slug)
 }
 
 export function galleryCaseLabel(item) { return item.store?.trim() || item.title?.trim() || item.slug }

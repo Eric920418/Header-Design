@@ -26,7 +26,7 @@ const withdrawal=computed(()=>withdrawalLabel(docs.value))
 const status=computed(()=>dirty.value?'尚未儲存':pending.value?'已儲存，官網尚未更新':'官網已更新')
 const choices=computed(()=>{const all:any[]=[];for(const d of docs.value){const b=bodies.value[d.id];if(!b)continue
  const items=d.id==='data-kitchenSeries'?b.KITCHEN_SERIES_PAGES:d.id==='data-storeCases'?b.storeCases:d.id==='custom-cases'||d.id==='knowledge-articles'||d.id==='news-articles'?b.items:[]
- for(const i of items||[]){const path=d.id==='news-articles'?`/news/${i.summary.category}/${i.slug}`:d.id==='knowledge-articles'?`/knowledge/design/${i.slug}`:d.id==='data-kitchenSeries'?`/home-style/${i.slug}`:d.id==='data-storeCases'?`/gallery/${i.slug}`:`/design-inspiration/${i.id}`;all.push({label:i.summary?.title||i.title||i.name||i.slug,path})}
+ for(const i of items||[]){const path=d.id==='news-articles'?`/news/${i.summary.category}/${i.slug}`:d.id==='knowledge-articles'?`/knowledge/design/${i.slug}`:d.id==='data-kitchenSeries'?`/home-style/${i.slug}`:`/gallery/${encodeURIComponent(i.urlSlug||i.slug||i.id)}`;all.push({label:i.summary?.title||i.title||i.name||i.slug,path})}
  }return all})
 const previewUrl=computed(()=>{const [path,anchor]=(previewPath.value||workspace.value?.href||'/').split('#');return`${path}${path.includes('?')?'&':'?'}cmsPreview=${encodeURIComponent(props.id)}${initialToken.value?'&cmsDraft='+encodeURIComponent(initialToken.value):''}${anchor?'#'+anchor:''}`})
 function setPart(id:string){active.value=id;void router.replace({query:{...route.query,part:id===workspace.value?.id?undefined:id}})}

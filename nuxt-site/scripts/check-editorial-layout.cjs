@@ -52,7 +52,7 @@ async function inventory(request) {
     const result = await get('/api/design-inspiration/cases?page=' + page)
     jobs.push({ path: page === 1 ? '/design-inspiration' : '/design-inspiration?page=' + page })
     for (const item of result.items.filter(item => !item.storeSlug)) {
-      jobs.push({ path: '/design-inspiration/' + item.id })
+      jobs.push({ path: '/gallery/' + (item.urlSlug || item.id) })
     }
     if (page >= result.totalPages) break
   }

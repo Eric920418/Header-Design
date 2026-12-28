@@ -9,7 +9,7 @@ export default defineEventHandler(event=>cmsHandler(event,async()=>{
  const user=await cmsWrite(event)
  if(!process.env.BLOB_READ_WRITE_TOKEN)fail(503,'影片儲存服務尚未設定。')
  const b=await readBody(event)
- if(typeof b?.name!=='string'||!b.name.trim()||b.name.length>255||b.mime!=='video/mp4'||!Number.isSafeInteger(b.size)||b.size<=0||b.size>videoLimit)fail(400,'請選擇有效的 MP4，單檔最多 100 MB。')
+ if(typeof b?.name!=='string'||!b.name.trim()||b.name.length>255||b.mime!=='video/mp4'||!Number.isSafeInteger(b.size)||b.size<=0||b.size>videoLimit)fail(400,'請選擇有效的 MP4，單檔最多 500 MB。')
  const path=(id:string)=>'cms-pending/'+user.id+'/'+id+'.mp4'
  if(event.method==='POST'){
   await throttle('video:'+user.id,10,3600)

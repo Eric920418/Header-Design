@@ -103,6 +103,7 @@ export interface CaseArticleBlock {
 }
 
 export interface StoreCaseSummary {
+  originalSlug?: string
   slug: 'case10' | 'case56' | 'case35'
   title: string
   storeName: string

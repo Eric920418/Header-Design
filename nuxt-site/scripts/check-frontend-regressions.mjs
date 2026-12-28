@@ -229,7 +229,7 @@ for(const path of ['components/internal/ProductListPage.vue','components/interna
   assert(source.includes('site-cta-icon'),path+' 需使用共用 CTA 動畫')
 }
 console.log('PASS 三品牌／商品詳情／型錄列表同名、操作名稱、PDF、CMS 不變及共用金色 CTA 動畫')
-const storeCaseSource=await readFile(new URL('../pages/gallery/[slug].vue',import.meta.url),'utf8')
+const storeCaseSource=await readFile(new URL('../components/internal/StoreCaseDetail.vue',import.meta.url),'utf8')
 assert(storeCaseSource.includes('.case-detail-store-booking:hover :deep(svg),'),'滑鼠 Hover 需與鍵盤焦點共用箭頭轉向規則')
 assert(storeCaseSource.includes('.case-detail-store-booking:focus-visible :deep(svg) { transform: rotate(45deg); }'),'門市資訊預約箭頭需在 hover／鍵盤焦點轉向右')
 assert(!storeCaseSource.includes('.case-detail-store-booking:hover { background:'),'門市資訊 CTA hover 應保留原金色')

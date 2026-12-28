@@ -33,6 +33,7 @@ export function publicContent(id,input){
   const types={'data-latestArticles':['latest','latestArticleDetails'],'data-activityArticles':['activities','activityArticleDetails'],'data-mediaVideos':['video','mediaVideoDetails']},[category,key]=types[id]
   return{[key]:all.filter(i=>i.summary.category===category).map(i=>({...i.detail,id:i.id,slug:i.slug,cover:i.detail.cover||{src:i.summary.cover,alt:i.summary.title},sections:i.detail.sections||[],paragraphs:i.detail.paragraphs||[]}))}
  }
+ if(id==='data-storeCases')body.storeCases=body.storeCases.map(row=>row.urlSlug?{...row,originalSlug:row.slug,slug:row.urlSlug}:row)
  if(id==='data-storeCases')body.storeCaseSummaries=body.storeCases.map(({images,meta,contact,article,...summary})=>summary)
  if(id==='data-aboutUs')body.brandHistoryHighlights=body.brandHistory.filter(i=>highlightedYears.includes(i.year))
  if(id==='data-kitchenSeries')body.AI_KITCHEN_PAGE=body.KITCHEN_SERIES_PAGES.find(i=>i.slug===body.AI_KITCHEN_PAGE.slug)||body.KITCHEN_SERIES_PAGES[0]

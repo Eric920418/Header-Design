@@ -4,7 +4,7 @@ import {fail} from './database.mjs'
 import {videoLimit} from '../../shared/cms/upload-check.mjs'
 
 export async function inspectVideo(stream,size){
- if(!Number.isSafeInteger(size)||size<=0||size>videoLimit)fail(413,'MP4 單檔最多 100 MB。')
+ if(!Number.isSafeInteger(size)||size<=0||size>videoLimit)fail(413,'MP4 單檔最多 500 MB。')
  const hash=createHash('sha256'),mp4=createFile(false)
  let offset=0,invalid=false
  mp4.onError=()=>{invalid=true}

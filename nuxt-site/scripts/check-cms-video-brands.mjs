@@ -12,16 +12,16 @@ import {mediaLibrary} from '../shared/cms/media-library.mjs'
 import {BUILDER_SERIES_ID} from '../shared/cms/builder-series.mjs'
 import {pageEditorLink} from '../shared/cms/page-editors.mjs'
 
-assert.equal(videoLimit,104857600)
+assert.equal(videoLimit,524288000)
 assert.equal(videoRange(undefined,100),null)
 for(const r of ['bytes=-','bytes=-0','bytes=100-','bytes=10-9','bytes=1-2,3-4','items=0-10'])assert.equal(videoRange(r,100),false)
 assert.deepEqual(videoRange('bytes=9-10',100),{start:9,end:10,length:2})
 for(const r of ['bytes=-10','bytes=90-','bytes=90-105'])assert.deepEqual(videoRange(r,100),{start:90,end:99,length:10})
 const header=new File(['0000ftypisom'],'invalid.mp4',{type:'video/mp4'})
 await assert.rejects(checkUpload(header,'image'),/圖片/)
-await assert.rejects(checkUpload({size:videoLimit+1,type:'video/mp4'},'video'),/100 MB/)
+await assert.rejects(checkUpload({size:videoLimit+1,type:'video/mp4'},'video'),/500 MB/)
 await assert.rejects(inspectVideo(header.stream(),header.size),/格式不符/)
-await assert.rejects(inspectVideo(header.stream(),videoLimit+1),/100 MB/)
+await assert.rejects(inspectVideo(header.stream(),videoLimit+1),/500 MB/)
 const movie=new URL('../../public/section-3/service-process/video/service-guide-2027-20261027.mp4',import.meta.url)
 if(existsSync(movie))assert.match(await inspectVideo(createReadStream(movie),statSync(movie).size),/^[a-f0-9]{64}$/)
 

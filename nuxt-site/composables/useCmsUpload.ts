@@ -1,4 +1,4 @@
-import {checkUpload} from '~/shared/cms/upload-check.mjs'
+import {checkUpload,uploadFile} from '~/shared/cms/upload-check.mjs'
 
 export function useCmsUpload(){
  const {api,message}=useCmsAdmin(),uploading=ref(false),progress=ref(0),uploadError=ref('')
@@ -8,6 +8,7 @@ export function useCmsUpload(){
   uploadError.value=''
   let stage='檔案檢查'
   try{
+   file=uploadFile(file)
    await checkUpload(file,kind)
    if(file.type==='video/mp4'){
     stage='取得影片上傳授權'

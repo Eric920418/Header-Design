@@ -33,8 +33,9 @@ function choose(e:Event){
 </script>
 <template>
  <label class="cms-field">{{ imagesOnly?'上傳圖片':'上傳檔案' }}（可多選）
-  <input type="file" multiple :disabled="running" :accept="imagesOnly?'image/png,image/jpeg,image/webp':'image/png,image/jpeg,image/webp,application/pdf,video/mp4'" @change="choose" />
+  <input type="file" multiple :disabled="running" :accept="imagesOnly?'.jpg,.jpeg,.png,.webp,image/png,image/jpeg,image/webp':'.jpg,.jpeg,.png,.webp,image/png,image/jpeg,image/webp,application/pdf,video/mp4'" @change="choose" />
  </label>
+ <p class="cms-field-help">{{ imagesOnly?'可混選 JPG、PNG、WebP，每張最多 10 MB，限 4,000 萬像素內。':'圖片最多 10 MB，PDF 30 MB，H.264 MP4 500 MB。' }}</p>
  <ul aria-live="polite">
   <li v-for="(job,i) in jobs" :key="i" class="cms-field-help">
    {{ job.name }} · {{ job.status }} <span v-if="job.status==='上傳中'">{{ progress===100?'驗證及儲存中…':progress+'%' }}</span>

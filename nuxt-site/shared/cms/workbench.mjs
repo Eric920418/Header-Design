@@ -90,13 +90,13 @@ export function updateFranchiseFaqDestination(body,value){
 export const itemKey=(value,index)=>String(value&&typeof value==='object'?(value.id??value.slug??index):index)
 export function itemWebsitePath(documentId,item){
  if(!item)return ''
- if(documentId==='custom-cases'&&item.id)return `/design-inspiration/${encodeURIComponent(item.id)}`
+ if(documentId==='custom-cases'&&item.id)return `/gallery/${encodeURIComponent(item.urlSlug||item.id)}`
  if(!item.slug)return ''
  const slug=encodeURIComponent(item.slug)
  if(documentId==='news-articles'&&item.summary?.category)return `/news/${item.summary.category}/${slug}`
  if(documentId==='knowledge-articles')return `/knowledge/design/${slug}`
  if(documentId==='data-kitchenSeries')return `/home-style/${slug}`
- if(documentId==='data-storeCases')return `/gallery/${slug}`
+ if(documentId==='data-storeCases')return `/gallery/${encodeURIComponent(item.urlSlug||item.slug)}`
  return ''
 }
 export function articleDateLabel(value){

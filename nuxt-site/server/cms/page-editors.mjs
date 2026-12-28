@@ -68,7 +68,7 @@ async function positionPresentation(p){
   result.bookingUrl=(await readContent('shared-case-booking')).copy.field1
   const cases=await caseLibrary(),stores=bodies['data-storeCases']?.storeCases||[],custom=bodies['custom-cases']?.items||[]
   const describe=c=>({...c,description:stores.find(i=>i.slug===c.slug)?.article?.[0]?.paragraphs?.[0]||custom.find(i=>i.id===c.slug)?.excerpt||''})
-  return{...result,heroImage:bodies['site-visuals']?.images?.asset_7692def0||'/section-3/store-songzhu.jpg',cases:cases.slice(0,3).map(describe),caseLibrary:cases.map(describe),detailCase:cases.find(c=>c.route.startsWith('/design-inspiration/'))}
+  return{...result,heroImage:bodies['site-visuals']?.images?.asset_7692def0||'/section-3/store-songzhu.jpg',cases:cases.slice(0,3).map(describe),caseLibrary:cases.map(describe),detailCase:cases.find(c=>c.source!=='門市案例')}
  }
  const articles=bodies['news-articles']?.items?.filter(i=>i.enabled&&(!p.category||i.summary.category===p.category))||[]
  if(p.id==='news'){
@@ -232,7 +232,7 @@ export function pageEditorInput(id,input){
 async function pageImpactContext(p,connection){
  if(p.id==='home')return homeImpactContext(connection)
  if(p.id==='inspiration'||p.id===storeCasesPageId){
-  const route=(await caseLibrary(connection)).find(c=>c.route.startsWith('/design-inspiration/'))?.route
+  const route=(await caseLibrary(connection)).find(c=>c.source!=='門市案例')?.route
   return p.id==='inspiration'?{caseDetailRoute:route}:{inspirationRoute:route}
  }
  return {}
