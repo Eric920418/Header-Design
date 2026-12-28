@@ -1,3 +1,4 @@
+import {hasReferences,validateReferences} from './series-sources.mjs'
 import {validateProductDetails,checkDetailTargets} from './product-details.mjs'
 import {productDoc,withCatalogueLines} from '../../shared/cms/shared-copy.mjs'
 import {checkProductTargets,validateHeadingMap} from './product-headings.mjs'
@@ -162,6 +163,10 @@ export async function changeDocument(id,input,user,connection,publication){
  if(input.action==='restore'){const v=(await query('SELECT body FROM cms.Versions WHERE id=@version AND documentId=@id',{version:input.version,id},tx)).recordset[0];if(!v)fail(404,'版本不存在');body=parseVersionBody(d.id,v.body)}
  await validateEditorialLinks(d.id,body,tx)
  body=normalizeVideos(body,schema);validate(body,schema)
+ if(hasReferences(d.id)&&draft){
+  const before=parseVersionBody(d.id,(await query('SELECT body FROM cms.Versions WHERE id=@id',{id:draft},tx)).recordset[0].body)
+  await validateReferences(d.id,before,body,tx)
+ }
  if(d.id===productDoc){
   const previous=draft?JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:draft},tx)).recordset[0].body):null
   if(input.action==='restore')checkDetailTargets(previous,body)

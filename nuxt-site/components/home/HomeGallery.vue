@@ -7,7 +7,8 @@ import { ArrowLeft, ArrowRight } from 'lucide-vue-next'
 import { galleryCaseRoute, galleryCaseLabel } from '~/shared/cms/gallery-cases.mjs'
 
 const cases = cmsCopy.cases
-const active = ref(0)
+const galleryFocus = useCmsFocus('home')
+const active = ref(cases[Number(galleryFocus.value)] ? Number(galleryFocus.value) : 0)
 const reduced = useReducedMotion()
 const dragStart = ref<number | null>(null)
 const dragged = ref(false)
@@ -19,7 +20,7 @@ const next = () => active.value = (active.value + 1) % cases.length
 const prev = () => active.value = (active.value - 1 + cases.length) % cases.length
 watch(reduced, (isReduced) => {
   if (timer) clearInterval(timer)
-  if (import.meta.client && !isReduced) timer = setInterval(() => { if (!pointerHeld.value) next() }, 3200)
+  if (import.meta.client && !galleryFocus.value && !isReduced) timer = setInterval(() => { if (!pointerHeld.value) next() }, 3200)
 }, { immediate: true })
 onBeforeUnmount(() => timer && clearInterval(timer))
 function pointerUp(event: PointerEvent) { pointerHeld.value = false; if (dragStart.value === null) return; const delta = event.clientX - dragStart.value; dragged.value = Math.abs(delta) > 40; if (delta < -40) next(); else if (delta > 40) prev(); dragStart.value = null }

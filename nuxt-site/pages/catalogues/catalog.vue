@@ -10,8 +10,10 @@ const catalogueList = PRODUCT_CATALOGUES.map(item => ({ ...item, title: productC
 const breadcrumb = productCatalogueBreadcrumb(cmsCopy.copy)
 const careText = (key: string) => productCatalogueText(cmsCopy.copy, key)
 
-const activeCategoryIndex = ref(1)
-const activeQuestionIndex = ref(0)
+const careFocus = useCmsFocus('product-catalogue')
+const [category = 1, question = 0] = careFocus.value.split('-').map(Number)
+const activeCategoryIndex = ref(careFocus.value && PRODUCT_CARE_CATEGORIES[category] ? category : 1)
+const activeQuestionIndex = ref(PRODUCT_CARE_CATEGORIES[activeCategoryIndex.value]?.questions[question] ? question : 0)
 
 const activeCategory = computed(() => PRODUCT_CARE_CATEGORIES[activeCategoryIndex.value] ?? PRODUCT_CARE_CATEGORIES[0])
 const activeQuestion = computed(() => activeCategory.value?.questions[activeQuestionIndex.value] ?? activeCategory.value?.questions[0])

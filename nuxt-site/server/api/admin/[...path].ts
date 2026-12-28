@@ -3,6 +3,7 @@ import { documentSchema } from '../../../shared/cms/document-schema.mjs'
 import { editorVersionId } from '../../cms/catalog-source.mjs'
 import { withdrawalColumn } from '../../cms/publication.mjs'
 import { changeDocument, alignSource, parseVersionBody } from '../../cms/content.mjs'
+import {seriesProducts} from '../../cms/series-sources.mjs'
 import { caseLibrary } from '../../cms/case-library.mjs'
 import { cmsHandler, cmsUser, cmsWrite, sameOrigin, cmsSession } from '../../utils/cms'
 import {workspaceSummaries,changeWorkspace} from '../../cms/workspaces.mjs'
@@ -26,6 +27,7 @@ export default defineEventHandler(event=>cmsHandler(event,async()=>{
   if(!checkPassword(b.currentPassword,u.password))fail(400,'目前密碼不正確');if(b.currentPassword===b.password)fail(400,'新密碼不可與目前密碼相同')
   const hash=passwordHash(b.password);await transaction(async(tx:any)=>{await query('UPDATE cms.Users SET password=@hash,mustChange=0,revision=revision+1 WHERE id=@id; DELETE cms.Sessions WHERE userId=@id',{id:user.id,hash},tx);await audit(user.id,'password-change',user.email,tx)});await cmsSession(event,user.id);return{ok:true}
  }
+ if(path[0]==='series-products'&&method==='GET')return seriesProducts()
  if(path[0]==='case-library'&&method==='GET')return caseLibrary()
  if(path[0]==='page-editors'){
   const brand=getQuery(event).brand

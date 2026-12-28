@@ -253,7 +253,7 @@ export function fieldPresentation(resourceId,path,schema={}){
  if(resourceId==='data-franchise'&&/^franchiseAdvantages\.\*\.(number|title|summary)$/.test(normalized))return{label:{number:'卡片編號',title:'卡片標題',summary:'卡片說明文字'}[key],...(key==='title'?{singleLine:true}:{})}
  if(resourceId==='data-franchise'&&/^franchiseTestimonials\.\*\.(name|portrait|quote)$/.test(normalized))return{label:{name:'加盟夥伴姓名',portrait:'加盟夥伴照片',quote:'加盟經驗分享'}[key],...(key==='name'?{singleLine:true}:{})}
  if(resourceId==='data-franchise'&&/^franchiseSupportHighlights\.\*\.(heading|emphasis|description)$/.test(normalized))return franchiseSupportFields[key]
- if(resourceId==='data-franchise'&&normalized==='franchiseMarketingStories.*.excerpt')return{label:'文章摘要（官網輪播未顯示）',help:'保留原內容；此欄位不會顯示在品牌信賴輪播。'}
+ if(resourceId==='data-franchise'&&normalized==='franchiseMarketingStories.*.excerpt')return{hidden:true,label:'文章摘要（官網輪播未顯示）',help:'保留原內容；此欄位不會顯示在品牌信賴輪播。'}
  if(resourceId==='data-franchise'&&normalized==='franchiseMarketingStories')return{label:'文章清單',searchLabel:'搜尋文章標題',newItemLabel:'文章'}
  if(resourceId==='data-franchise'&&normalized==='franchiseFaqItems')return{label:'加盟問答',searchLabel:'搜尋加盟問題',newItemLabel:'問題'}
  if(resourceId==='view-pages-news-latest-slug-'&&normalized==='copy.text6')return{label:'報名 QR Code 下方文字',hidden:true,readOnly:true}
@@ -402,7 +402,7 @@ export function editingSchema(schema,resourceId,path=''){
  if(schema.format==='youtube')result.label='YouTube 影片連結'
  if(resourceId==='news-articles'&&schema.format==='youtube')Object.assign(result,{inlineHelp:true,help:'請貼上完整 YouTube 分享網址或 11 碼影片 ID，並確認影片允許嵌入播放。'})
  if(result.label){const label=auxiliaryFieldLabel(headingFieldLabel(result.label));if(label!==result.label){result.positionLegacyLabel ||= result.label;result.label=label}}
- if(resourceId==='site-visuals'&&path==='brandVideoId')Object.assign(result,{label:'YouTube 影片連結',advanced:true,disclosureTitle:'首頁舊版影片（保留資料）',help:'目前首頁使用影片檔案；此欄保留舊設定，不會取代目前播放的影片。'})
+ if(resourceId==='site-visuals'&&path==='brandVideoId')Object.assign(result,{hidden:true,label:'YouTube 影片連結',advanced:true,disclosureTitle:'首頁舊版影片（保留資料）',help:'目前首頁使用影片檔案；此欄保留舊設定，不會取代目前播放的影片。'})
  if(resourceId==='data-aboutUs'&&path==='brandValues.*.title')result.singleLine=false
  else if(result.imageReading&&result.readingGroup!=='圖片')result.singleLine=false
  else if(result.type==='string'&&!result.format&&/名稱|標題|英文標籤|按鈕|日期/.test(result.label))result.singleLine=true

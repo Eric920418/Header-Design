@@ -80,6 +80,17 @@ async function run(){
    await page.goto(base+'/admin/content?'+query,{waitUntil:'domcontentloaded'})
    await form.locator('.cms-block-title').filter({hasText:block}).waitFor()
    if(!nav)await form.getByRole('button',{name:/^編輯/}).nth(nested==='mega'?1:0).click()
+   if(id==='series'&&['cases','equipment'].includes(nested)){
+    const rows=page.locator('#cms-item-editor .source-row')
+    await rows.first().getByText(/唯讀/).waitFor()
+    for(const width of [1440,390]){
+     await page.setViewportSize({width,height:925})
+     assert.equal(await rows.locator('input,textarea,[contenteditable=true]').count(),0)
+     assert(await rows.first().getByRole('button',{name:/更換/}).isEnabled())
+     assert(await rows.evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)))
+    }
+    continue
+   }
    if(nested){
     const items=page.locator('#cms-item-editor .cms-items')
     const list=nested==='mega'?items.filter({hasText:'圖文選單'}):items

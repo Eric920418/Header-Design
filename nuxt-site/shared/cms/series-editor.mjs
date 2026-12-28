@@ -4,8 +4,8 @@ export const seriesEditorSections = [
   { id: 'intro', name: '探索廚房美學', hint: '主視覺下方的系列介紹', anchor: 'ai-kitchen-intro', fields: ['intro'], buttons: [] },
   { id: 'suites', name: '套系與特色', hint: '可切換的套系照片、特色與配備', anchor: 'series-suites', fields: ['suites'], buttons: [] },
   { id: 'finishes', name: '板材顏色選擇', hint: '門板色卡與立即預約按鈕', anchor: 'finish-heading', fields: ['finishes'], buttons: ['booking'] },
-  { id: 'equipment', name: '廚房電器推薦', hint: '電器圖片、型號與連結', anchor: 'equipment-heading', fields: ['equipment'], buttons: [] },
-  { id: 'cases', name: '風格廚房實例', hint: '案例圖片、介紹與連結', anchor: 'cases-heading', fields: ['cases'], buttons: ['moreCases'] },
+  { id: 'equipment', name: '廚房電器推薦', hint: '選擇同步商品與調整順序', anchor: 'equipment-heading', fields: ['equipment'], buttons: [] },
+  { id: 'cases', name: '風格廚房實例', hint: '從案例庫選取與排序', anchor: 'cases-heading', fields: ['cases'], buttons: ['moreCases'] },
 ]
 
 export function seriesEditorSection(id) {

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import {previewLocation,mobileMenuBlock} from '~/shared/cms/preview-focus.mjs'
+const nestedFocus=ref('')
+provide('cms-nested-focus',nestedFocus)
 import {headerSeriesFields,headerSeriesEditorTarget,usesSeriesSettings} from '~/shared/cms/header-submenus.mjs'
 import {sectionHeadingLabel} from '~/shared/cms/heading-labels.mjs'
 import {builderCommonTarget,builderCommonGroups} from '~/shared/cms/builder-common.mjs'
@@ -427,6 +430,7 @@ function trackField(event:FocusEvent){
  if(target.closest('[data-cms-keep-field]'))return
  const path=target.closest('[data-cms-path]')?.getAttribute('data-cms-path')||''
  if(!path)return
+ nestedFocus.value=''
  focusedField.value=path
  if(newsOverviewSettings.value&&path==='copy.text3'){workbench.focused.value='news-category-title';if(workbench.editing.value==='view-pages-news-index:newsCategories')workbench.editing.value=''}
  focusedDocument.value=target.closest('[data-cms-document]')?.getAttribute('data-cms-document')||''
@@ -439,7 +443,7 @@ function trackField(event:FocusEvent){
 }
 watch([()=>active.value?.id,storeRegion],()=>{workbench.focused.value='';workbench.editing.value='';workbench.selection.value=null;focusedField.value=''},{flush:'sync'})
 function closeItem(){workbench.editing.value='';workbench.returnFocus()}
-function preparePreview(){previewPath.value=props.id==='home'||locationHref.value===active.value?.href?'':locationHref.value;showPreview()}
+function preparePreview(){previewPath.value=frameHref.value===active.value?.href?'':frameHref.value;showPreview()}
 const title=computed(()=>props.id==='builder-series'?(brand?pageData.value?.title||'廚房品牌':'SAKURA KITCHEN'):namedPages.value?.find(p=>p.id===props.id)?.title||pageData.value?.title||(props.id==='home'?'首頁':'修改頁面'))
 const modified=computed(()=>blocks.value.filter(b=>editableBlockFields(b).some((f:any)=>{
  const value=(source:Record<string,any>)=>{
@@ -521,7 +525,9 @@ const locationHref=computed(()=>{
  const selected=positionSelection.value,item=selected?.value
  if(positionBlock.value?.kind==='products')return item?.enabled===false?positionBlock.value.href:selected?.href||positionBlock.value.href
  if(item?.enabled===false||item?.available===false)return pageData.value?.href||'/';return seriesLocation(positionBlock.value?.previewPage||(props.id==='home'?'':selected?.href||itemWebsitePath(selected?.documentId,item))||positionBlock.value?.href||pageData.value?.href||'/')})
-provide('cms-live-position-preview',{editorApi,pageId:computed(()=>props.id),documents:computed(()=>docs.value.map(d=>({id:d.id,revision:d.revision,body:bodies.value[d.id]}))),href:locationHref,enabled:computed(()=>!previewOpen.value),slide:computed(()=>props.id==='home'&&active.value?.id==='home:主視覺輪播'?workbench.selection.value?.index||0:undefined)})
+watch(()=>[active.value?.id,workbench.selection.value?.index],()=>{nestedFocus.value=''}, {flush:'sync'})
+const frameHref=computed(()=>previewLocation(locationHref.value,active.value?.id,focusedField.value,positionSelection.value,focusedGroup.value,nestedFocus.value))
+provide('cms-live-position-preview',{editorApi,pageId:computed(()=>props.id),documents:computed(()=>docs.value.map(d=>({id:d.id,revision:d.revision,body:bodies.value[d.id]}))),href:frameHref,enabled:computed(()=>!previewOpen.value),slide:computed(()=>props.id==='home'&&active.value?.id==='home:主視覺輪播'?workbench.selection.value?.index||0:undefined)})
 const publicLocation=computed(()=>{
  if(productField.value)return productLevels.value?.published&&activeDocs.value.every(d=>d.publishedBody)?locationHref.value:''
  const selected=positionSelection.value
@@ -549,7 +555,7 @@ async function checkPreview(show=previewOpen.value){
  controller?.abort();controller=new AbortController();const n=++sequence,snapshot=JSON.stringify(payload('preview'));if(show)previewState.value='正在準備目前輸入…'
  try{const r=await api(editorApi,{method:'POST',body:payload('preview'),timeout:20000,retry:0,signal:controller.signal});if(n!==sequence||snapshot!==JSON.stringify(payload('preview')))return;if(!Array.isArray(r?.documents)||typeof r?.previewToken!=='string')throw Error('官網效果未收到完整回應，請確認連線後重試；目前輸入仍保留。');fieldErrors.value=[];if(show&&previewOpen.value){previewResult.value=r;previewError.value='';if(!initialToken.value||needsReload||!previewReady.value){needsReload=false;previewReady.value=false;initialToken.value=r.previewToken;previewState.value='正在載入官網畫面…';clearTimeout(previewTimer);previewTimer=setTimeout(()=>failPreview('官網畫面載入超過 20 秒，請重試；你仍可繼續修改。'),20000)}else sendPreview()}return r}catch(e:any){if(n!==sequence)return;fieldErrors.value=e.data?.data?.fieldErrors||[];if(show)failPreview(message(e));else error.value=message(e);await focusError()}
 }
-function showPreview(){mobile.value=window.innerWidth<768;previewOpen.value=true;void checkPreview(true);nextTick(()=>document.querySelector<HTMLElement>('.cms-effect-panel')?.scrollIntoView({block:'nearest'}))}
+function showPreview(){mobile.value=active.value?.id===mobileMenuBlock||window.innerWidth<768;previewOpen.value=true;void checkPreview(true);nextTick(()=>document.querySelector<HTMLElement>('.cms-effect-panel')?.scrollIntoView({block:'nearest'}))}
 function closePreview(){previewOpen.value=false;sequence++;controller?.abort();clearTimeout(timer);clearTimeout(previewTimer);observer?.disconnect();previewReady.value=false;previewResult.value=null;initialToken.value='';previewError.value='';nextTick(()=>document.querySelector<HTMLElement>('.cms-savebar .cms-preview-button')?.focus())}
 async function reloadPreview(manual=true){if(manual)recovery=0;needsReload=true;previewReady.value=false;await checkPreview(true)}
 watch(bodies,()=>{if(!previewOpen.value)return;clearTimeout(timer);timer=setTimeout(()=>void checkPreview(true),400)},{deep:true})
@@ -943,7 +949,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
  <AdminDialog :open="changesOpen" title="本頁尚未儲存的修改" wide @close="changesOpen=false"><AdminChangeList :changes="changeDetails" /><p v-if="!dirty" role="status">目前沒有尚未儲存的修改。</p></AdminDialog>
  </template>
  <AdminDialog :open="positionOpen" title="官網位置示意" @close="positionOpen=false"><AdminPositionPreview :block="positionBlock" :bodies="bodies" :selected="positionSelection" :page-title="title" :presentation="positionPresentation" :focused-field="focusedField" :link-target="focusedLink" :shared-target="sharedFocus" /></AdminDialog>
- <AdminDialog :open="previewOpen" title="預覽效果" wide class="cms-live-preview" @close="closePreview"><aside v-if="previewOpen" class="cms-effect-panel" aria-label="官網效果"><div class="cms-effect-toolbar"><strong>完整官網效果</strong><button type="button" class="cms-button" @click="mobile=!mobile">{{ mobile?'看桌機':'看手機' }}</button><button type="button" class="cms-button" @click="reloadPreview()">重試</button><button type="button" class="cms-button" @click="closePreview">返回修改</button></div><select v-if="choices.length" v-model="previewPath" aria-label="選擇預覽頁面"><option value="">目前頁面</option><option v-for="p in choices" :key="p.path" :value="p.path">{{ p.label }}</option></select><p class="cms-field-help" role="status">{{ previewState }}</p><p v-if="previewError" class="cms-error" role="alert">{{ previewError }} <a v-if="previewResult&&initialToken" :href="previewUrl" target="_blank" rel="noopener noreferrer" class="cms-button">另開效果畫面 ↗</a></p><div class="cms-effect-viewport" :class="{'cms-effect-mobile':mobile}"><iframe v-if="previewResult" :key="initialToken" ref="previewFrame" :style="frameStyle" :src="previewUrl" title="目前輸入的官網效果" @error="failPreview('預覽載入失敗，請重試；目前輸入仍保留。')" /></div></aside></AdminDialog>
+ <AdminDialog :open="previewOpen" title="預覽效果" wide class="cms-live-preview" @close="closePreview"><aside v-if="previewOpen" class="cms-effect-panel" aria-label="官網效果"><div class="cms-effect-toolbar"><strong>完整官網效果</strong><button type="button" class="cms-button" @click="mobile=!mobile">{{ mobile?'看桌機':'看手機' }}</button><button type="button" class="cms-button" @click="reloadPreview()">重試</button><button type="button" class="cms-button" @click="closePreview">返回修改</button></div><select v-if="choices.length" v-model="previewPath" aria-label="選擇預覽頁面"><option value="">目前頁面</option><option v-for="p in choices" :key="p.path" :value="p.path">{{ p.label }}</option></select><p class="cms-field-help" role="status">{{ previewState }}</p><p v-if="previewError" class="cms-error" role="alert">{{ previewError }} <a v-if="previewResult&&initialToken" :href="previewUrl" target="_blank" rel="noopener noreferrer" class="cms-button">另開效果畫面 ↗</a></p><div class="cms-effect-viewport" :class="{'cms-effect-mobile':mobile}"><iframe v-if="previewResult" :key="initialToken+mobile" ref="previewFrame" :style="frameStyle" :src="previewUrl" title="目前輸入的官網效果" @error="failPreview('預覽載入失敗，請重試；目前輸入仍保留。')" /></div></aside></AdminDialog>
  <AdminDialog :open="locationOpen" title="選擇要修改的位置" @close="locationOpen=false"><nav class="cms-block-nav cms-block-picker" aria-label="選擇官網區塊"><button v-for="b in navigationBlocks" :key="b.id" type="button" :aria-current="currentLocation===b.id?'location':undefined" @click="chooseLocation(b.id)"><AdminThumbnail :src="blockPicture(b)" :alt="b.name+'縮圖'" /><span><strong>{{ b.displayName||b.name }}</strong><small>{{ b.hint }}</small><span v-if="modified.some(m=>m.id===b.id)" class="cms-block-unsaved">未儲存</span></span></button></nav></AdminDialog>
  <AdminDialog :open="confirming" :title="confirmMode==='unpublish'?'確認暫停本頁內容':confirmMode==='save'?'確認儲存共用內容':repost?'確認重新上架':'確認要更新到官網的內容'" wide @close="confirming=false"><p v-if="confirmMode==='publish'&&repost" class="cms-withdrawn">確認後，訪客就能再次看到本次選擇上架的內容。</p><AdminPublicationReview v-if="confirmMode==='publish'" v-model="selectedChanges" :review="confirmation" />
  <template v-else><p>{{ confirmMode==='unpublish'?(pageData?.unpublishIds?'暫停後，官網將隱藏此頁面。請先確認下方的使用位置。':'這會暫停本頁管理的所有內容。使用共用資料的頁面也可能無法載入。'):'儲存草稿後，官網不會立即改變。' }}</p>

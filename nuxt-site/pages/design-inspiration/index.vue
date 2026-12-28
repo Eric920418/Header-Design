@@ -28,7 +28,8 @@ const loading = computed(() => filterStatus.value === 'pending' || casesStatus.v
 const error = computed(() => filterError.value || casesError.value)
 const currentPage = computed(() => result.value?.page ?? 1)
 const totalPages = computed(() => result.value?.totalPages ?? 0)
-const paginatedCases = computed(() => result.value?.items ?? [])
+const previewFocus = useCmsFocus('inspiration')
+const paginatedCases = computed(() => previewFocus.value === 'empty' ? [] : result.value?.items ?? [])
 const detailRoute = (item: DesignCase) => item.storeSlug
   ? { path: `/gallery/${item.storeSlug}`, query: { ...route.query, from: 'inspiration' } }
   : { path: `/design-inspiration/${item.id}`, query: { ...route.query } }
@@ -100,7 +101,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           </button>
         </form>
 
-        <p v-if="!loading && !error" id="design-projects-result" class="sr-only" aria-live="polite">{{ cmsCopy.copy.text6 }}{{ result?.total ?? 0 }}{{ cmsCopy.copy.text7 }}</p>
+        <p v-if="!loading && !error" id="design-projects-result" class="sr-only" aria-live="polite">{{ cmsCopy.copy.text6 }}{{ previewFocus === 'empty' ? 0 : result?.total ?? 0 }}{{ cmsCopy.copy.text7 }}</p>
 
         <InternalDesignLoadState :pending="loading" :error="error" @retry="retry" />
         <ul
@@ -149,7 +150,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           <button type="button" @click="draftForm = ''; draftStyle = ''; applyFilters()">{{ cmsCopy.copy.text11 }}</button>
         </div>
 
-        <InternalListPagination v-if="!loading && !error && result?.total" :current-page="currentPage" :total-pages="totalPages" label="案例分頁" />
+        <InternalListPagination v-if="!loading && !error && previewFocus !== 'empty' && result?.total" :current-page="currentPage" :total-pages="totalPages" label="案例分頁" />
       </div>
     </section>
   </main>

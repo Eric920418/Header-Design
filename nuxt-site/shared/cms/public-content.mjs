@@ -1,3 +1,4 @@
+import {highlightedYears} from './preview-focus.mjs'
 import {productDoc,withCatalogueLines} from './shared-copy.mjs'
 import {productCataloguePdfUrl} from './product-catalogue.mjs'
 export const contentAliases={'data-kitchenGuides':'knowledge-articles','data-kitchenGuideDetails':'knowledge-articles','data-news':'news-articles','data-latestArticles':'news-articles','data-activityArticles':'news-articles','data-mediaVideos':'news-articles'}
@@ -33,7 +34,7 @@ export function publicContent(id,input){
   return{[key]:all.filter(i=>i.summary.category===category).map(i=>({...i.detail,id:i.id,slug:i.slug,cover:i.detail.cover||{src:i.summary.cover,alt:i.summary.title},sections:i.detail.sections||[],paragraphs:i.detail.paragraphs||[]}))}
  }
  if(id==='data-storeCases')body.storeCaseSummaries=body.storeCases.map(({images,meta,contact,article,...summary})=>summary)
- if(id==='data-aboutUs')body.brandHistoryHighlights=body.brandHistory.filter(i=>['1978','1992','2016','2020'].includes(i.year))
+ if(id==='data-aboutUs')body.brandHistoryHighlights=body.brandHistory.filter(i=>highlightedYears.includes(i.year))
  if(id==='data-kitchenSeries')body.AI_KITCHEN_PAGE=body.KITCHEN_SERIES_PAGES.find(i=>i.slug===body.AI_KITCHEN_PAGE.slug)||body.KITCHEN_SERIES_PAGES[0]
  return body
 }

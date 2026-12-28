@@ -61,11 +61,21 @@ function receive(event:MessageEvent){
   if(event.data.previewExpired&&recovery<1){recovery++;void prepare(true)}
  }
 }
+const mobileMenu=computed(()=>props.href.includes('cmsFocus=mobile-menu'))
+watch(mobileMenu,active=>{if(active)mobile.value=true})
+watch(mobile,()=>{
+ if(mounted&&frameUrl.value&&result.value){
+  ready=false
+  current.value=false
+  state.value='正在切換預覽尺寸…'
+  armDeadline()
+ }
+})
 watch(snapshot,schedule)
 watch(()=>props.pageId,()=>{sequence++;controller?.abort();clearTimeout(timer);clearTimeout(deadline);ready=false;result.value=undefined;prepared='';loadedPath='';frameUrl.value='';error.value='';schedule()})
 watch(()=>[props.href,props.slide],()=>{if(ready&&current.value)locate()})
 onMounted(()=>{
- mounted=true;mobile.value=window.innerWidth<768;window.addEventListener('message',receive)
+ mounted=true;mobile.value=mobileMenu.value||window.innerWidth<768;window.addEventListener('message',receive)
  observer=new ResizeObserver(entries=>{
   const previous=width.value;width.value=Math.max(0,(entries[0]?.contentRect.width||0)-2)
   if(!width.value){sequence++;controller?.abort();clearTimeout(timer);clearTimeout(deadline);ready=false;current.value=false}
@@ -84,7 +94,7 @@ onBeforeUnmount(()=>{mounted=false;sequence++;controller?.abort();observer?.disc
   </div>
   <p class="cms-live-position-state" role="status">{{ state }} · 不會更新官網</p>
   <div v-if="error" class="cms-error" role="alert"><p>{{ error }}</p><ul v-if="fieldErrors.length"><li v-for="(issue,index) in fieldErrors" :key="index">{{ issue.label||issue.path }}：{{ issue.message }}</li></ul><button type="button" class="cms-button" @click="retry">重試預覽</button></div>
-  <div v-if="frameUrl&&width" class="cms-live-position-viewport" :class="{'is-stale':!current}" :style="viewportStyle"><iframe ref="frame" :key="frameUrl" :src="frameUrl" :style="frameStyle" title="右側目前輸入的官網畫面" @error="fail('官網畫面載入失敗，請重試；目前輸入仍保留。')" /></div>
+  <div v-if="frameUrl&&width" class="cms-live-position-viewport" :class="{'is-stale':!current}" :style="viewportStyle"><iframe ref="frame" :key="frameUrl+mobile" :src="frameUrl" :style="frameStyle" title="右側目前輸入的官網畫面" @error="fail('官網畫面載入失敗，請重試；目前輸入仍保留。')" /></div>
   <p v-else-if="!error" class="cms-empty" role="status">正在載入實際官網版面…</p>
  </section>
 </template>

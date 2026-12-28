@@ -85,7 +85,12 @@ function handleOutsidePointerDown(event: PointerEvent) {
   if (event.target instanceof Node && !headerElement.value?.contains(event.target)) closeDesktopMenu()
 }
 
+const menuFocus = useCmsFocus('menu')
 onMounted(() => {
+  if (menuFocus.value === 'mobile-menu' && window.innerWidth < 1024) {
+    mobileOpen.value = true
+    expanded.value = allNav.value.findIndex(item => item.seriesMega)
+  }
   window.addEventListener('scroll', closeDesktopMenuOnScroll, { passive: true })
   document.addEventListener('pointerdown', handleOutsidePointerDown)
   document.addEventListener('keydown', handleHeaderKeydown)

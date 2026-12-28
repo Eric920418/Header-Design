@@ -3,6 +3,8 @@ function videoUrl(value:string){
  const url=value.trim()
  return url.startsWith(location.origin+'/media/')?url.slice(location.origin.length):url
 }
+import {seriesListKind} from '~/shared/cms/series-sources.mjs'
+import {highlightedYears} from '~/shared/cms/preview-focus.mjs'
 import {fixedDestinationName} from '~/shared/cms/link-settings.mjs'
 import {auxiliarySettingsTitle,auxiliarySettingsHelp} from '~/shared/cms/auxiliary-labels.mjs'
 import {imageReadingHelp} from '~/shared/cms/presentation.mjs'
@@ -12,7 +14,10 @@ const emit=defineEmits<{'update:modelValue':[value:any]}>()
 const picker=ref(false),title=computed(()=>props.schema.label||'內容項目'),hintId=useId(),errors=inject<any>('cms-field-errors',ref([]))
 const fieldError=computed(()=>errors.value?.filter((e:any)=>e.documentId===props.documentId&&([(props.path||'').replace(/^\./,''),...props.errorPaths||[]].includes(e.path)||props.schema.editor==='paragraph-text'&&e.path.startsWith(props.path+'.'))).map((e:any)=>e.message).join('；'))
 const describedby=computed(()=>[props.schema.help?hintId+'-help':'',fieldError.value?hintId:''].filter(Boolean).join(' ')||undefined)
-const fields=computed(()=>Object.entries(props.schema.fields||{}).filter(([,s]:any)=>!Object.hasOwn(s,'fixed')&&!s.hidden) as [string,any][])
+const fields=computed(()=>Object.entries(props.schema.fields||{}).filter(([key,s]:any)=>{
+ if(props.documentId==='data-aboutUs'&&/^brandHistory\.\d+$/.test(props.path||'')&&['templateQuestion','summary'].includes(key)&&!highlightedYears.includes(props.modelValue?.year))return false
+ return !Object.hasOwn(s,'fixed')&&!s.hidden
+}) as [string,any][])
 const contentFields=computed(()=>fields.value.filter(([,field])=>!field.imageReading||field.inlineReading))
 const imageReadingGroups=computed(()=>{
  const groups=new Map<string,[string,any][]>()
@@ -55,6 +60,7 @@ function set(key:string,value:any){
    <AdminFields v-for="[key,field] in imageReadingFields" :key="key" :model-value="modelValue?.[key]" :schema="field" :document-id="documentId" :label="key" :path="`${path?path+'.':''}${key}`" @update:model-value="set(key,$event)" />
   </details>
  </fieldset>
+ <AdminSeriesSources v-else-if="seriesListKind(documentId,path)" :kind="seriesListKind(documentId,path)" :title="title" :rows="modelValue||[]" :min="schema.min||0" @update="emit('update:modelValue',$event)" />
  <AdminHomeCases v-else-if="schema.editor==='home-cases'" :model-value="modelValue" :schema="schema" :document-id="documentId" :path="path" :label="title" :invalid="!!fieldError" @update:model-value="emit('update:modelValue',$event)" />
  <AdminNavigationChildren v-else-if="schema.editor==='design-submenus'" :model-value="modelValue||[]" :schema="schema" :document-id="documentId" :path="path" @update:model-value="emit('update:modelValue',$event)" />
  <template v-else-if="schema.editor==='header-series-cards'">

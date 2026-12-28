@@ -19,7 +19,7 @@ data-brandAdvantage:brandFamilies.*|title=卡片中文標題|englishTitle=卡片
 data-builders:builderBrandCards.*|type=品牌狀態|title=品牌名稱|subtitle=卡片介紹文字|image=卡片圖片|logo=品牌標誌|href=卡片連結
 data-catalogues:KITCHEN_CATALOGUES.*|title=卡片標題|description=卡片介紹文字|cover=卡片圖片|pdfUrl=型錄預覽與下載 PDF 檔案|downloadFilename=下載檔案名稱
 data-franchise:franchiseAdvantages.*|number=卡片編號|title=卡片標題|summary=卡片介紹文字|image=卡片圖片|imageAlt=卡片圖片替代文字|features=特色說明|badge=標籤文字
-data-franchise:franchiseMarketingStories.*|shortTitle=卡片小標|title=卡片標題|image=卡片圖片|excerpt=文章摘要（官網輪播未顯示）
+data-franchise:franchiseMarketingStories.*|shortTitle=卡片小標|title=卡片標題|image=卡片圖片
 data-franchise:franchiseQualifications.*|title=卡片標題|detail=卡片介紹文字|icon=圖示圖片
 data-kitchenSeries:KITCHEN_SERIES_PAGES.*.cases.*|title=卡片標題|excerpt=卡片介紹文字|image=卡片圖片|url=卡片連結
 data-kitchenSeries:KITCHEN_SERIES_PAGES.*.equipment.*|model=產品型號|name=產品名稱|image=產品圖片|route=產品連結

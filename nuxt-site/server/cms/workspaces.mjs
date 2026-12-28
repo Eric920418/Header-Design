@@ -1,3 +1,4 @@
+import {hasReferences,validateReferences} from './series-sources.mjs'
 import {pavilionImpact,pavilionDoc} from '../../shared/cms/pavilion-sharing.mjs'
 import {editorVersionColumn,editorVersionId,syncedProductMessage} from './catalog-source.mjs'
 import {copyChange,copyScope,productDoc} from '../../shared/cms/shared-copy.mjs'
@@ -66,6 +67,7 @@ export async function changeDocumentGroup(w,input,user,connection,checkScope,bra
     if(action==='preview'||changed){
      await validateEditorialLinks(d.id,body,tx)
      validate(body,validationSchema)
+     if(changed&&hasReferences(d.id))await validateReferences(d.id,previous,body,tx)
     }
     documents.push({d,previous,body,publishedBody,validationSchema,schema,changed:!sameContent(previous,body)})
    }catch(e){throw readableError(e,d.id,schema,item.body)}

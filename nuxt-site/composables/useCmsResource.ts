@@ -4,7 +4,8 @@ export async function useCmsResource<T extends object>(id: string, _sample: T, p
   const route = useRoute()
   const preview = typeof route.query.cmsPreview === 'string' ? route.query.cmsPreview : undefined
   const baseline=import.meta.client&&preview?useState<Record<string,any>>('cms-preview-baseline:'+preview,()=>({})):undefined
-  if(import.meta.client&&preview){
+  // The server resolves published product and case references for each draft.
+  if(import.meta.client&&preview&&id!=='data-kitchenSeries'&&id!=='view-components-home-HomeGallery'){
     const bodies=useState<Record<string,any>>('cms-unsaved-preview',()=>({}))
     const body=bodies.value[(sharedSources as Record<string,string>)[id]||(contentAliases as Record<string,string>)[id]||id]||(id.startsWith('builder-brand-')?bodies.value['view-pages-builders-sakura-kitchen']:undefined)
     if(body)return publicContent(id,body) as T

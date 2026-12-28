@@ -1,3 +1,4 @@
+import {hasReferences,validateReferences} from './series-sources.mjs'
 import {checkDetailTargets} from './product-details.mjs'
 import {pavilionValues} from '../../shared/cms/pavilion-sharing.mjs'
 import {readProductLevels,validateHeadingMap,checkProductTargets} from './product-headings.mjs'
@@ -247,7 +248,7 @@ export async function changePageEditor(id,input,user,connection,brand){
    const schema=editorSchema(d),previous=d.body?parseVersionBody(d.id,d.body):{}
    if(d.id===productDoc)await checkProductTargets(previous,item.body,connection)
    await validateEditorialLinks(d.id,item.body,connection)
-   try{checkPageBody(p,d.id,d.id.startsWith('catalog-')?await alignSource(d.id,previous,connection):previous,item.body,schema);const body=normalizeVideos(structuredClone(item.body),schema);validate(body,schema);return{id:d.id,revision:d.revision,body,title:resourceGuide(d.id).tabTitle||resourceGuide(d.id).location[0],changes:changedItems(d.publishedBody?parseVersionBody(d.id,d.publishedBody):null,body,editingSchema(schema,d.id))}}catch(e){throw readableError(e,d.id,editingSchema(schema,d.id),item.body)}
+   try{checkPageBody(p,d.id,d.id.startsWith('catalog-')?await alignSource(d.id,previous,connection):previous,item.body,schema);const body=normalizeVideos(structuredClone(item.body),schema);validate(body,schema);if(hasReferences(d.id)&&!sameContent(previous,body))await validateReferences(d.id,previous,body,connection);return{id:d.id,revision:d.revision,body,title:resourceGuide(d.id).tabTitle||resourceGuide(d.id).location[0],changes:changedItems(d.publishedBody?parseVersionBody(d.id,d.publishedBody):null,body,editingSchema(schema,d.id))}}catch(e){throw readableError(e,d.id,editingSchema(schema,d.id),item.body)}
   }))
   const stored=await Promise.all(rows.map(async d=>{let body=parseVersionBody(d.id,d.body||'{}'),publishedBody=d.publishedBody?parseVersionBody(d.id,d.publishedBody):null;if(d.id.startsWith('catalog-')){body=await alignSource(d.id,body,connection);if(publishedBody)publishedBody=await alignSource(d.id,publishedBody,connection)}return{id:d.id,schema:editorSchema(d),body,publishedBody}})),blocks=pageBlocks(p,stored)
   const context=brand?{brandRoute:rows[0].route,brandTitle:rows[0].title}:await pageImpactContext(p,connection)

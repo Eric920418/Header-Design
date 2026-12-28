@@ -2,6 +2,8 @@
 import { galleryCaseRoute, galleryCaseLabel, galleryCaseEntry } from '~/shared/cms/gallery-cases.mjs'
 import { caseSourceDisplayLabel } from '~/shared/cms/case-management.mjs'
 const props=defineProps<{modelValue:any[];label:string;schema:any;documentId?:string;path?:string}>()
+const sourceRow=(row:any)=>library.value.find(item=>item.slug===row.slug)
+onMounted(load)
 const selections=inject<any>('cms-item-selections',ref({})),workbench=inject<any>('cms-workbench',null)
 const listSchema=computed(()=>({...props.schema,label:props.label,min:1,rowLabel:'store',rowImage:'image'}))
 const emit=defineEmits<{'update:modelValue':[value:any[]]}>()
@@ -14,21 +16,23 @@ watch(query,()=>page.value=1)
 async function load(){loading.value=true;error.value='';try{library.value=await api('case-library')}catch(e){error.value=message(e)}finally{loading.value=false}}
 function open(index:number,event:Event){(event.currentTarget as HTMLButtonElement).focus();query.value='';page.value=1;picking.value=index;void load()}
 function choose(option:any){if(selected.value.has(option.slug)||!option.image)return;const entry=galleryCaseEntry(option),next=[...props.modelValue];if(picking.value===-1)next.push(entry);else if(picking.value!==null)next[picking.value]=entry;else return;emit('update:modelValue',next);openSlug.value=entry.slug;const scope=props.documentId+':'+props.path;selections.value[scope]=entry.slug;if(workbench){workbench.focused.value=scope;workbench.editing.value=scope}picking.value=null}
-function set(index:number,key:string,value:string){emit('update:modelValue',props.modelValue.map((item,i)=>i===index?{...item,[key]:value}:item))}
+function setImage(index:number,image:string){emit('update:modelValue',props.modelValue.map((item,i)=>i===index?{...item,image}:item))}
 function move(index:number,step:number){const next=[...props.modelValue],other=index+step;if(other<0||other>=next.length)return;[next[index],next[other]]=[next[other],next[index]];emit('update:modelValue',next)}
 function remove(index:number){if(props.modelValue.length>1&&window.confirm('移除這個首頁案例？儲存並更新官網後才會生效。'))emit('update:modelValue',props.modelValue.filter((_,i)=>i!==index))}
 </script>
 
 <template>
-  <section class="cms-home-cases" :aria-label="'首頁'+label">
+  <p v-if="error&&picking===null" role="alert" class="cms-error">{{ error }}</p>
+  <section class="cms-home-cases"  :aria-label="'首頁'+label">
     <AdminItems :model-value="modelValue" :schema="listSchema" :document-id="documentId" :path="path" @update:model-value="emit('update:modelValue',$event)">
       <template #add><button type="button" class="cms-button" @click="open(-1,$event)">新增案例</button></template>
       <template #editor="{row}">
         <div class="cms-actions"><button type="button" class="cms-button" @click="open(row.index,$event)">更換案例</button><a :href="galleryCaseRoute(row.value)" target="_blank" rel="noopener noreferrer" class="cms-button">查看案例 ↗</a></div>
         <div class="cms-fields cms-home-case-fields cms-card-fields">
-          <label v-if="row.value.title" class="cms-field">{{ listSchema.item.fields.title.label }}<input :value="row.value.title" readonly /></label>
-          <label class="cms-field">{{ listSchema.item.fields.store.label }}<input :value="row.value.store" @input="set(row.index,'store',($event.target as HTMLInputElement).value)" /></label>
-          <AdminFields :model-value="row.value.image" :schema="listSchema.item.fields.image" :document-id="documentId" :path="`${path}.${row.index}.image`" label="image" @update:model-value="set(row.index,'image',$event)" />
+          <label v-if="sourceRow(row.value)?.title||row.value.title" class="cms-field">{{ listSchema.item.fields.title.label }}<input :value="sourceRow(row.value)?.title||row.value.title" readonly /></label>
+          <label v-if="sourceRow(row.value)?.store||row.value.store" class="cms-field">{{ listSchema.item.fields.store.label }}<input :value="sourceRow(row.value)?.store||row.value.store" readonly /></label>
+          <p class="cms-field-help">名稱與連結由案例庫帶入，換圖只影響首頁。</p>
+          <AdminFields :model-value="row.value.image" :schema="listSchema.item.fields.image" :document-id="documentId" :path="`${path}.${row.index}.image`" label="image" @update:model-value="setImage(row.index,$event)" />
           <label class="cms-field" :data-cms-document="documentId" :data-cms-path="`${path}.${row.index}.route`">{{ listSchema.item.fields.route.label }}<input :value="galleryCaseRoute(row.value)" readonly /></label>
         </div>
       </template>

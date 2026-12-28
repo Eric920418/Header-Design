@@ -16,7 +16,9 @@ const props = withDefaults(defineProps<{
 })
 
 const groups = computed(() => props.groups ?? faqGroups)
-const openId = ref<string | null>(groups.value[0] ? `${groups.value[0].id}-0` : null)
+const [groupIndex = 0, itemIndex = 0] = useCmsFocus('advantage').value.split('-').map(Number)
+const selectedGroup = groups.value[groupIndex] ?? groups.value[0]
+const openId = ref<string | null>(selectedGroup ? `${selectedGroup.id}-${selectedGroup.items[itemIndex] ? itemIndex : 0}` : null)
 const toggle = (id: string) => openId.value = openId.value === id ? null : id
 </script>
 

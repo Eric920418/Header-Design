@@ -67,8 +67,10 @@ function publication(r:any){return workbench?.documents?itemPublication(workbenc
 function cancelItem(){const row=active.value,t=tracking.value;if(!row||!t)return;const before=t.saved[row.key];if(props.hasRelatedChanges?.(row.value))emit('cancel-related',row.value);if(before===undefined){t.order.splice(row.index,1);emit('update:modelValue',props.modelValue.filter((_,i)=>i!==row.index));void back()}else{const restored=JSON.parse(JSON.stringify(before));if(props.schema.source)restored.sort=row.value.sort;item(row.index,restored);itemNotice.value='已取消這一筆的未儲存修改，其他修改仍保留。';nextTick(()=>document.querySelector<HTMLElement>('#cms-item-editor .cms-item-editor-heading')?.focus())}cancelOpen.value=false}
 function announce(){if(!workbench||workbench.focused.value!==scope.value)return;workbench.selection.value=active.value?{scope:scope.value,caption:caption(active.value),image:thumbnail(active.value),value:active.value.value,documentId:props.documentId,path:props.path,index:active.value.index,href:metadata(active.value).href}:null}
 function focusRow(){nextTick(()=>{const row=root.value?.querySelector<HTMLElement>(`[data-row-key="${CSS.escape(selected.value||'')}"] .cms-item-open`);(row||root.value?.querySelector<HTMLElement>('.cms-case-empty button,.cms-items-tools button,input[type=search]'))?.focus()})}
+const nestedFocus=inject<Ref<string>|null>('cms-nested-focus',null)
 function choose(row:any,edit=false,openPosition=true){
  if(!row)return
+ if(nestedFocus&&depth>0&&/\.(questions|items)$/.test(props.path||''))nestedFocus.value=props.path+'.'+row.index
  if(readOnlySource.value){
   if(!workbench||row.value.enabled===false||!metadata(row).href)return
   // Legacy edit links open the same read-only preview as a click.

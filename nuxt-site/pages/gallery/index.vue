@@ -27,7 +27,8 @@ const selectedCity = computed(() => {
 
 const availableCities = computed(() => selectedRegion.value ? regionCities[selectedRegion.value] ?? [] : [])
 
-const filteredCases = computed(() => storeCaseSummaries.filter(item =>
+const previewFocus = useCmsFocus('stores')
+const filteredCases = computed(() => previewFocus.value === 'empty' ? [] : storeCaseSummaries.filter(item =>
   (!selectedRegion.value || item.region === selectedRegion.value)
   && (!selectedCity.value || item.city === selectedCity.value),
 ))

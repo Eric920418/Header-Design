@@ -11,7 +11,10 @@ const { brandHistory, brandHistoryHighlights, brandIdentities, brandValues } = a
 
 const about = computed(() => aboutPageCopy(cmsCopy.copy))
 const trail = computed(() => aboutBreadcrumb(cmsCopy.copy))
-const activeHistoryYear = ref<(typeof brandHistoryHighlights)[number]['year']>('1978')
+const historyFocus = useCmsFocus('about')
+const historyIndex = Number(historyFocus.value)
+const historyYear = brandHistory[historyIndex]?.year
+const activeHistoryYear = ref(brandHistoryHighlights.find(row => row.year === historyYear)?.year ?? '1978')
 const activeHistory = computed(() => brandHistoryHighlights.find(item => item.year === activeHistoryYear.value) ?? brandHistoryHighlights[0]!)
 const [historyEmblaRef, historyEmblaApi] = emblaCarouselVue({ align: 'start', loop: false, slidesToScroll: 1 })
 const historyPaused = ref(false)
@@ -185,6 +188,10 @@ watch(reducedMotion, refreshValuesLayout)
 watch([historyEmblaApi, reducedMotion], ([api, isReduced]) => {
   if (historyTimer) clearInterval(historyTimer)
   historyResetPhase.value = 'idle'
+  if (api && historyFocus.value && brandHistory[historyIndex]) {
+    api.scrollTo(historyIndex, true)
+    return
+  }
   if (api && !isReduced) historyTimer = setInterval(() => {
     if (!historyPaused.value) moveHistory(1)
   }, 3500)
@@ -291,7 +298,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
     <section class="about-history" aria-label="櫻花整體廚房品牌紀事">
       <div class="about-rail">
         <div v-reveal="{ anim: 'fadeIn' }" class="about-history__carousel" @focusin="updateHistoryFocus" @focusout="historyPaused = false">
-          <div ref="historyEmblaRef" class="about-history__viewport" :class="{ 'is-resetting': historyResetPhase === 'out', 'is-transitioning': historyResetPhase !== 'idle' }" :aria-busy="historyResetPhase !== 'idle'" role="region" aria-label="櫻花整體廚房品牌紀事輪播" tabindex="0" @transitionend.self="finishHistoryReset" @keydown.left.prevent="moveHistory(-1)" @keydown.right.prevent="moveHistory(1)">
+          <div id="about-history-carousel" ref="historyEmblaRef" class="about-history__viewport" :class="{ 'is-resetting': historyResetPhase === 'out', 'is-transitioning': historyResetPhase !== 'idle' }" :aria-busy="historyResetPhase !== 'idle'" role="region" aria-label="櫻花整體廚房品牌紀事輪播" tabindex="0" @transitionend.self="finishHistoryReset" @keydown.left.prevent="moveHistory(-1)" @keydown.right.prevent="moveHistory(1)">
             <div class="about-history__grid">
               <article
                 v-for="item in brandHistory"
