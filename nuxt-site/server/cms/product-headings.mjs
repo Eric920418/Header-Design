@@ -1,3 +1,4 @@
+import {syncBreakdown} from '../../shared/cms/product-sync.mjs'
 import {checkDetailTargets} from './product-details.mjs'
 import { productLevels } from '../../shared/cms/product-levels.mjs'
 import { headingKeyPattern, headingIssue } from '../../shared/cms/product-headings.mjs'
@@ -7,7 +8,7 @@ import { query, fail } from './database.mjs'
 
 // Only offer categories reachable from the same public catalogue as the preview.
 // A transaction can have only one active SQL request at a time.
-export async function readProductLevels(connection, brand) {
+export async function readProductLevels(connection, brand, includeSync=false) {
   const catalogues=await query(`SELECT d.id,d.publishedId,v.body FROM cms.Documents d JOIN cms.Versions v ON v.id=${editorVersionColumn} WHERE d.id IN ('catalog-sakura','catalog-svago','catalog-teka')`,{},connection)
   const classes=await query("SELECT id,parent_id AS parentId,name FROM sync.BuyKitchenClasses WHERE channel=N'展板' ORDER BY sort,id",{},connection)
   const result={}
@@ -15,9 +16,10 @@ export async function readProductLevels(connection, brand) {
     const key=row.id.slice(8)
     if(brand&&key!==brand)continue
     const hidden=new Set(JSON.parse(row.body).items.filter(item=>item.enabled===false).map(item=>String(item.id)))
-    const live=await query(`SELECT CONVERT(nvarchar(80),p.id) AS id,p.model,p.product_class_id_group AS classPath FROM sync.BuyKitchenProducts p WHERE ${catalogProductFilter} ORDER BY p.name,p.id`,{brand:catalogBrands[row.id]},connection)
+    const price=includeSync?',(SELECT MIN(price) FROM sync.BuyKitchenProductPrices WHERE product_id=p.id AND price>0) AS price':''
+    const live=await query(`SELECT CONVERT(nvarchar(80),p.id) AS id,p.model,p.product_class_id_group AS classPath${price} FROM sync.BuyKitchenProducts p WHERE ${catalogProductFilter} ORDER BY p.name,p.id`,{brand:catalogBrands[row.id]},connection)
     const levels=productLevels(key,classes.recordset,live.recordset.filter(item=>!hidden.has(item.id)))
-    result[key]={...levels,published:!!row.publishedId,models:Object.fromEntries(live.recordset.map(item=>[item.id,item.model?.trim()]))}
+    result[key]={...levels,...(includeSync?{sync:syncBreakdown(key,classes.recordset,live.recordset)}:{}),published:!!row.publishedId,models:Object.fromEntries(live.recordset.map(item=>[item.id,item.model?.trim()]))}
   }
   return result
 }

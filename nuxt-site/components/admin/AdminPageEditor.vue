@@ -261,7 +261,7 @@ const editableBlockFields=(block:any)=>block?.fields||[]
 const guidance=computed(()=>sourceGuide(active.value?.id,active.value?.kind))
 const sampleBrand=ref('sakura')
 const syncInfo=computed(()=>active.value?.kind==='products')
-const syncedCount=computed(()=>bodies.value['catalog-'+productBrand.value]?.items?.length)
+const syncedProducts=computed(()=>bodies.value['catalog-'+productBrand.value]?.items)
 const productHeadingScope=ref<'common'|'brand'|'page'>('page')
 const productBrand=computed(()=>props.id==='products-shared'?sampleBrand.value:props.id.slice(9))
 const productLevels=computed(()=>pageData.value?.positionPresentation?.productLevels?.[productBrand.value])
@@ -637,11 +637,7 @@ onBeforeRouteUpdate((to,from)=>to.query.sitePage===from.query.sitePage||!dirty.v
   <nav class="cms-block-nav cms-panel" aria-label="官網區塊"><h2>選擇{{ title==='首頁'?'首頁':'官網' }}區塊</h2><button v-for="b in navigationBlocks.filter(b=>!('secondary' in b&&b.secondary))" :key="b.id" type="button" :aria-current="currentLocation===b.id?'location':undefined" @click="chooseLocation(b.id)"><AdminThumbnail :src="blockPicture(b)" :alt="b.name+'區塊縮圖'" /><span><strong>{{ b.displayName||b.name }}</strong><small>{{ b.hint }}</small><span v-if="modified.some(m=>m.id===b.id)" class="cms-block-unsaved">未儲存</span></span></button><details v-if="blocks.some(b=>b.secondary)"><summary>其他設定</summary><button v-for="b in blocks.filter(b=>b.secondary)" :key="b.id" type="button" @click="selectBlock(b.id)"><AdminThumbnail :src="blockPicture(b)" :alt="b.name+'區塊縮圖'" /><span>{{ b.displayName||b.name }}<span v-if="modified.some(m=>m.id===b.id)" class="cms-block-unsaved">未儲存</span></span></button></details></nav>
   <section v-if="syncInfo" class="cms-page-form cms-panel cms-sync-summary" aria-label="商品同步資訊">
    <div class="cms-block-heading"><h2 class="cms-block-title" tabindex="-1">商品同步資訊</h2></div>
-   <div class="cms-product-source">
-    <strong v-if="syncedCount!=null">{{ title }} 已同步 <span class="cms-count">{{ syncedCount }}</span> 筆商品</strong>
-    <p v-else role="alert" class="cms-error">無法取得同步商品筆數，請重新載入頁面。</p>
-    <p>{{ guidance?.[0] }}</p>
-   </div>
+   <AdminProductSync :key="productBrand" :brand="productBrand" :title="title" :items="syncedProducts" :levels="productLevels" :guidance="guidance?.[0]" />
   </section>
   <div v-else class="cms-page-form cms-panel">
    <div class="cms-block-heading"><div><h2 class="cms-block-title" tabindex="-1">{{ seriesPart?.name||active?.editorTitle||active?.displayName||active?.name }}</h2></div><button type="button" class="cms-button cms-position-toggle" data-cms-keep-field @click="positionOpen=true">看位置</button></div>

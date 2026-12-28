@@ -1,3 +1,4 @@
+import {syncBreakdown,syncGroups} from '../shared/cms/product-sync.mjs'
 import assert from 'node:assert/strict'
 import {previewFocus,previewLocation} from '../shared/cms/preview-focus.mjs'
 import {libraryIndex,projectSeries,seriesListKind,sourceFor,sourceValue} from '../shared/cms/series-sources.mjs'
@@ -52,4 +53,24 @@ for(const [item,key] of [[row.equipment[1],'model'],[row.equipment[1],'name'],[r
 const home={cases:[galleryCaseEntry(c)]}
 checkReferences(HOME_GALLERY_ID,home,{cases:[{...home.cases[0],image:'custom'}]},library)
 for(const key of ['store','title','route'])denied(()=>checkReferences(HOME_GALLERY_ID,home,{cases:[{...home.cases[0],[key]:'other'}]},library))
+// Count a product once, even when the source assigns multiple categories.
+const classes=[
+ {id:6,parentId:83300,name:'除油煙機'},{id:7,parentId:83300,name:'瓦斯爐'},
+ {id:100,parentId:6,name:'--- 斜背式'},{id:83100,parentId:83300,name:'水槽'}
+]
+const source=[
+ {id:'1',classPath:'83300,6,100,100',price:8900},
+ {id:'2',classPath:'83100'}, {id:'3',classPath:'7,6'}, {id:'4',classPath:'83300,999999'}
+]
+const {rows,order}=syncBreakdown('sakura',classes,source)
+assert.deepEqual(rows['1'],{category:'除油煙機',home:true,path:'除油煙機 › 斜背式',price:8900})
+assert.equal(rows['2'].price,null)
+assert.deepEqual(syncGroups(Object.values(rows),order).map(g=>[g.home,g.title,g.items.length]),[
+ [true,'除油煙機',2],[false,'水槽',1],[false,'未對應分類',1]
+])
+for(const [brand,parentId] of [['teka',83312],['svago',81002]]){
+ const brandData=syncBreakdown(brand,[{id:6,name:'烤箱',parentId}],[{id:1,classPath:parentId+',6'}])
+ assert.equal(brandData.rows[1].home,true)
+ assert.equal(brandData.rows[1].path,'烤箱')
+}
 console.log('PASS: scoped states, nested questions, legacy preservation, ambiguous models and read-only source references')

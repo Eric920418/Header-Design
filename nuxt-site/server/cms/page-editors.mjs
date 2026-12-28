@@ -55,7 +55,7 @@ async function positionPresentation(p){
  const result={heroImage,blockImages:Object.fromEntries((definition?.sections||[]).map(s=>[p.id+':'+s.name,firstImage(positionImage(s.image,bodies))])),sections:definition?.sections||[]}
  if(p.ids.includes(productDoc)){
   result.catalogueCovers=catalogueCards(bodies['data-productCatalogues']?.PRODUCT_CATALOGUES).map(i=>({title:i.title,image:i.cover}))
-  result.productLevels=await readProductLevels(undefined,p.brand)
+  result.productLevels=await readProductLevels(undefined,p.brand,!!p.brand)
   result.productExamples={}
   for(const [key,levels] of Object.entries(result.productLevels)){
    if(levels.detail&&levels.published)result.productExamples[key]=levels.detail
