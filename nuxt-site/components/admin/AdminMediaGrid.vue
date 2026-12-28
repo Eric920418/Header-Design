@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {videoLimitMB} from '~/shared/cms/upload-check.mjs'
 import {mediaUseLabels,mediaUnits,mediaInCollection,mediaLocationSummary,pdfUseCategories,pdfMediaCategories,pdfCategoryLabels,isRetiredMedia} from '~/shared/cms/media-library.mjs'
 const props=defineProps<{selected?:string;picking?:boolean;kind?:'image'|'pdf'|'video';multiple?:boolean;picks?:string[]}>()
 const emit=defineEmits<{select:[media:any]}>()
@@ -47,7 +48,7 @@ else if(props.picking&&!local.value.length)scope.value=props.selected&&props.kin
 </script>
 <template>
  <div v-if="picking&&!multiple" class="cms-actions"><button type="button" class="cms-button" :disabled="uploading" @click="uploadInput?.click()">{{ uploading?(progress===100?'驗證及儲存中…':`上傳中 ${progress}%`):'上傳新檔案' }}</button><input ref="uploadInput" type="file" :accept="kind==='video'?'video/mp4':kind==='pdf'?'application/pdf':'image/jpeg,image/png,image/webp'" class="cms-sr-only" aria-label="選擇要上傳的檔案" @change="uploadFile" /></div>
- <p v-if="picking" class="cms-field-help">{{ kind==='video'?'支援 H.264 MP4，音訊請使用 AAC，單檔最多 500 MB。':kind==='pdf'?'請選擇未加密的 PDF，單檔最多 30 MB。':'支援 JPG、PNG、WebP，單張最多 10 MB、4,000 萬像素。' }}</p>
+ <p v-if="picking" class="cms-field-help">{{ kind==='video'?'支援 H.264 MP4，音訊請使用 AAC，單檔最多 '+videoLimitMB+' MB。':kind==='pdf'?'請選擇未加密的 PDF，單檔最多 30 MB。':'支援 JPG、PNG、WebP，單張最多 10 MB、4,000 萬像素。' }}</p>
  <p v-if="uploadError" class="cms-error" role="alert">{{ uploadError }}</p>
  <div v-if="picking&&kind!=='video'" class="cms-media-scopes" role="group" aria-label="找圖片或檔案的方式"><button v-for="s in [{id:'page',label:kind==='pdf'?'本頁檔案':'本頁圖片'},{id:'current',label:'目前使用'},{id:'recent',label:'最近上傳'},{id:'all',label:'全部素材'}]" :key="s.id" type="button" class="cms-button" :aria-pressed="scope===s.id" @click="scope=s.id;category='全部'">{{ s.label }}</button></div>
  <div v-else-if="!picking" class="cms-media-scopes" role="group" aria-label="檔案類型"><button type="button" class="cms-button" :aria-pressed="fileType==='image'" @click="fileType='image'">圖片</button><button type="button" class="cms-button" :aria-pressed="fileType==='pdf'" @click="fileType='pdf'">PDF</button><button type="button" class="cms-button" :aria-pressed="fileType==='video'" @click="show('video')">影片</button></div>

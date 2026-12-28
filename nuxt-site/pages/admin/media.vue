@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {videoLimitMB} from '~/shared/cms/upload-check.mjs'
 import {mediaUseLabels,pdfUseCategories,pdfCategoryLabels} from '~/shared/cms/media-library.mjs'
 import {imageDescriptionTitle,imageDescriptionHelp} from '~/shared/cms/auxiliary-labels.mjs'
 import {workspaceFor} from '~/shared/cms/workflow.mjs'
@@ -17,7 +18,7 @@ function open(item:any){original.value=item.src;selected.value={...item};baselin
 function close(){if(!busy.value&&(!dirty.value||window.confirm('檔案說明尚未儲存，確定關閉？')))selected.value=null}
 async function save(archive=false){if(busy.value||selected.value?.linkedOnly)return;if(archive&&!window.confirm('收起後將無法在修改內容時選用，確定收起這個檔案？'))return;error.value='';busy.value=true;try{await api('media',{method:'PATCH',body:{...selected.value,archived:archive}});selected.value=null;await refreshNuxtData('cms-media');notice.value=archive?'已收起這個檔案。':'檔案說明已儲存。'}catch(e){error.value=message(e)}finally{busy.value=false}}
 </script>
-<template><div class="cms-page"><div class="cms-heading"><div><h1>圖片與檔案</h1><p class="cms-muted">依官網單元查找，點選檔案查看使用位置。JPG、PNG、WebP 每張最多 10 MB、4,000 萬像素，未加密的 PDF 最多 30 MB，MP4 最多 100 MB。</p></div></div>
+<template><div class="cms-page"><div class="cms-heading"><div><h1>圖片與檔案</h1><p class="cms-muted">依官網單元查找，點選檔案查看使用位置。JPG、PNG、WebP 每張最多 10 MB、4,000 萬像素，未加密的 PDF 最多 30 MB，MP4 最多 {{ videoLimitMB }} MB。</p></div></div>
 <AdminUploadQueue @uploaded="uploaded" />
 <p v-if="error&&!selected" class="cms-error" role="alert">{{ error }}</p><p v-if="notice" class="cms-notice" role="status">{{ notice }}</p><AdminMediaGrid ref="grid" @select="open" /><AdminDialog :open="!!selected" title="檔案用途與使用位置" wide @close="close"><form v-if="selected" class="cms-form" @submit.prevent="save()"><p v-if="error" class="cms-error" role="alert">{{ error }}</p><div class="cms-media-library-detail"><div class="cms-form"><div class="cms-media-photo cms-media-detail-preview"><video v-if="video" controls playsinline preload="metadata" :src="selected.src" @error="error='影片載入失敗，請檢查連線或重新登入。'" /><div v-else-if="selected.linkedOnly&&!selected.previewCover&&/^https?:/.test(selected.src)" class="cms-media-preview"><span class="cms-media-preview-state">未提供獨立封面，請由下方開啟 PDF 查看內容。</span></div><AdminMediaPreview v-else :src="selected.previewCover||selected.src" :origin-url="selected.previewCover?undefined:selected.originUrl" :name="selected.alt||selected.name" :pdf="pdf&&!selected.previewCover" @source="!selected.linkedOnly&&(original=$event)" /></div>
 <template v-if="video"><p>{{ (selected.size/1048576).toFixed(1) }} MB · MP4</p><AdminCopyLink :path="selected.src" label="影片網址" /><p class="cms-field-help">尚未發布引用前僅登入後台可播放。請將網址貼到首頁品牌承諾或服務流程的影片網址欄位。</p></template>

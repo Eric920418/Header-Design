@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import {videoLimitMB} from '~/shared/cms/upload-check.mjs'
+const ready=ref(false)
+onMounted(()=>{ready.value=true})
 const props=defineProps<{imagesOnly?:boolean}>()
 const emit=defineEmits<{uploaded:[item:any],busy:[state:boolean]}>()
 const {upload,progress,uploadError}=useCmsUpload()
@@ -33,13 +36,13 @@ function choose(e:Event){
 </script>
 <template>
  <label class="cms-field">{{ imagesOnly?'上傳圖片':'上傳檔案' }}（可多選）
-  <input type="file" multiple :disabled="running" :accept="imagesOnly?'.jpg,.jpeg,.png,.webp,image/png,image/jpeg,image/webp':'.jpg,.jpeg,.png,.webp,image/png,image/jpeg,image/webp,application/pdf,video/mp4'" @change="choose" />
+  <input type="file" multiple :disabled="!ready||running" :accept="imagesOnly?'.jpg,.jpeg,.png,.webp,image/png,image/jpeg,image/webp':'.jpg,.jpeg,.png,.webp,image/png,image/jpeg,image/webp,application/pdf,video/mp4'" @change="choose" />
  </label>
- <p class="cms-field-help">{{ imagesOnly?'可混選 JPG、PNG、WebP，每張最多 10 MB，限 4,000 萬像素內。':'圖片最多 10 MB，PDF 30 MB，H.264 MP4 500 MB。' }}</p>
+ <p class="cms-field-help">{{ imagesOnly?'可混選 JPG、PNG、WebP，每張最多 10 MB，限 4,000 萬像素內。':'圖片最多 10 MB，PDF 30 MB，H.264 MP4 '+videoLimitMB+' MB。' }}</p>
  <ul aria-live="polite">
   <li v-for="(job,i) in jobs" :key="i" class="cms-field-help">
    {{ job.name }} · {{ job.status }} <span v-if="job.status==='上傳中'">{{ progress===100?'驗證及儲存中…':progress+'%' }}</span>
-   <template v-if="job.error"><p class="cms-error" role="alert">{{ job.error }}</p><button class="cms-button" type="button" :disabled="running" @click="run([job])">重試</button></template>
+   <template v-if="job.error"><p class="cms-error" role="alert">{{ job.error }}</p><button class="cms-button" type="button" :disabled="!ready||running" @click="run([job])">重試</button></template>
   </li>
  </ul>
  <button v-if="jobs.length&&!running" type="button" class="cms-button" @click="jobs=[]">清除上傳清單</button>

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {createReadStream,existsSync,statSync} from 'node:fs'
+import {createReadStream,readFileSync,existsSync,statSync} from 'node:fs'
 import seed from '../shared/cms/seed.json' with {type:'json'}
 import {brandSlug,isKitchenBrand} from '../server/cms/kitchen-brands.mjs'
 import {inspectVideo,videoRange} from '../server/cms/video.mjs'
@@ -13,6 +13,11 @@ import {BUILDER_SERIES_ID} from '../shared/cms/builder-series.mjs'
 import {pageEditorLink} from '../shared/cms/page-editors.mjs'
 
 assert.equal(videoLimit,524288000)
+for(const path of ['pages/admin/media.vue','components/admin/AdminUploadQueue.vue','components/admin/AdminMediaGrid.vue']){
+ const component=readFileSync(new URL('../'+path,import.meta.url),'utf8')
+ assert.match(component, /videoLimitMB.*MB/,path)
+ assert.doesNotMatch(component, /MP4[^。\n]*\d+ MB/,path)
+}
 assert.equal(videoRange(undefined,100),null)
 for(const r of ['bytes=-','bytes=-0','bytes=100-','bytes=10-9','bytes=1-2,3-4','items=0-10'])assert.equal(videoRange(r,100),false)
 assert.deepEqual(videoRange('bytes=9-10',100),{start:9,end:10,length:2})
