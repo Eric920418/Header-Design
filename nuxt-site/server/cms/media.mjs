@@ -1,3 +1,4 @@
+import {imageTypes,compatibleImageTypes} from '../../shared/cms/upload-check.mjs'
 import {writeMediaBytes} from './upload-storage.mjs'
 import { mkdir, writeFile, unlink } from 'node:fs/promises'
 import { homedir } from 'node:os'
@@ -16,8 +17,7 @@ export async function normalizeMedia(bytes, type) {
  if(bytes.length>10*1024*1024)fail(413,'圖片不可超過 10MB')
  try{
   const image=sharp(bytes,{limitInputPixels:40000000,failOn:'warning'}),meta=await image.metadata()
-  const allowed={jpeg:'image/jpeg',png:'image/png',webp:'image/webp'}
-  if(!allowed[meta.format]||allowed[meta.format]!==type)fail(400,`圖片實際格式（${meta.format}）與宣告格式（${type}）不符，請從原圖重新匯出為 JPG、PNG 或 WebP。`)
+  if(!compatibleImageTypes(type,imageTypes[meta.format]))fail(400,`圖片實際格式（${meta.format}）與宣告格式（${type}）不符，請從原圖重新匯出為 JPG、PNG 或 WebP。`)
   return {bytes:await image.rotate().webp({quality:90}).toBuffer(),mime:'image/webp',ext:'webp'}
  }catch(error){fail(400,error.statusCode?error.message:/pixel limit/i.test(error.message)?'圖片超過 4,000 萬像素，請縮小尺寸後重試。':'圖片無法完整解碼，請重新匯出有效的 JPEG、PNG 或 WebP')}
 }

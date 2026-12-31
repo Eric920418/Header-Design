@@ -50,7 +50,8 @@ for(const [ext,mime]of [['jpg','image/jpeg'],['png','image/png'],['PNG','image/x
  if(ext!=='jpg')assert.equal((await sharp(saved.bytes).metadata()).hasAlpha,true)
 }
 const wrong=new File([await image.clone().jpeg().toBuffer()],'wrong.png',{type:'image/png'})
-await assert.rejects(checkUpload(wrong,'image'),/檔案內容是 JPG/)
+await checkUpload(wrong,'image')
+assert.equal((await normalizeMedia(Buffer.from(await wrong.arrayBuffer()),wrong.type)).mime,'image/webp')
 const mp4=new File(['0000ftypisom'],'video.mp4',{type:'video/mp4'})
 for(const size of [282*1024**2,videoLimit])await checkUpload({size,type:mp4.type,slice:mp4.slice.bind(mp4)},'video')
 assert.equal(videoLimit,500*1024**2)

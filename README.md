@@ -1,3 +1,9 @@
+## 案例圖片、型錄原檔名與申請列表
+
+- JPG、PNG、WebP 之間的格式標示不一致時，依檔案實際內容驗證並轉為 WebP。前端檢查檔頭，後端以 Sharp 完整解碼，保留 10 MB、4,000 萬像素及格式限制。PDF 和影片不適用圖片容錯。
+- 部署前備份並核對 cms.Media，依 nuxt-site/server/cms/schema.sql 新增可空的 originalName 欄位。首次修改素材資料時保留修改前的名稱，既有檔案沿用現存名稱，無法追溯先前已被覆寫的名字。/media/{id} 的 GET、HEAD、預覽與下載回傳 ASCII 備用檔名及 UTF-8 檔名，網址與權限不變。
+- 後台「加盟與建案申請」只列出兩種申請，舊留言分頁網址導回申請列表。保留留言資料與 API。驗證指令為 node scripts/check-case-editing.mjs、node scripts/check-media-chunks.mjs、node scripts/check-media-disposition.mjs、pnpm typecheck 及 pnpm build，均在 nuxt-site 執行。建置後可在獨立的 SakuraWebsiteDev 執行 `node --env-file=.env scripts/check-upload-http.mjs`，檢查 JPG/PNG 互換及 PDF 改名後的預覽與下載。
+
 ## 知識文、門市案例與設計靈感上稿
 
 - 在「選擇版型」保留「空白新增」或選取要複製的文章／案例，再按新增。空白稿不帶入舊圖文，複製稿使用獨立識別碼與網址。系統櫃專題複製後轉為可編輯的一般知識文。門市案例可先存草稿，發布前需補齊標題、門市名稱、列表封面與輪播圖。

@@ -33,6 +33,8 @@ IF OBJECT_ID('cms.Comments') IS NULL CREATE TABLE cms.Comments (
 IF OBJECT_ID('cms.Audit') IS NULL CREATE TABLE cms.Audit (
  sequence bigint IDENTITY PRIMARY KEY,actor uniqueidentifier NULL,action nvarchar(80) NOT NULL,subject nvarchar(255) NOT NULL,createdAt datetime2 NOT NULL DEFAULT SYSUTCDATETIME());
 IF OBJECT_ID('cms.RateLimits') IS NULL CREATE TABLE cms.RateLimits (id varchar(64) PRIMARY KEY,hits int NOT NULL,until datetime2 NOT NULL);
+-- Preserve the upload filename on the first metadata edit, including legacy rows.
+IF COL_LENGTH('cms.Media','originalName') IS NULL ALTER TABLE cms.Media ADD originalName nvarchar(255) NULL;
 IF COL_LENGTH('cms.Media','originUrl') IS NULL ALTER TABLE cms.Media ADD originUrl nvarchar(1000) NULL;
 IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE name='cms_media_origin') EXEC('CREATE UNIQUE INDEX cms_media_origin ON cms.Media(originUrl) WHERE originUrl IS NOT NULL');
 IF OBJECT_ID('cms.MediaBytes') IS NULL CREATE TABLE cms.MediaBytes (

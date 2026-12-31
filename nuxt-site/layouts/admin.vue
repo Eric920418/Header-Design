@@ -28,7 +28,7 @@ const navigation=computed(()=>[
  {to:'/admin',label:'工作首頁',shortLabel:'工作首頁',icon:LayoutDashboard,group:''},{to:'/admin/home',label:'首頁',shortLabel:'首頁',icon:PanelsTopLeft,group:'修改網站'},
  ...sections.value.filter(s=>s.key!=='shared').map(s=>({to:'/admin/content?section='+s.key,label:s.label,shortLabel:s.shortLabel,icon:sectionIcons[s.key as keyof typeof sectionIcons]||Files,group:'修改網站'})),
  {to:'/admin/media',label:'圖片與檔案',shortLabel:'檔案',icon:Images,group:'日常處理'},
- ...(session.value?.role==='admin'?[{to:'/admin/inbox',label:'申請與留言',shortLabel:'申請',icon:Inbox,group:'日常處理'}]:[]),
+ ...(session.value?.role==='admin'?[{to:'/admin/inbox',label:'加盟與建案申請',shortLabel:'申請',icon:Inbox,group:'日常處理'}]:[]),
  {to:'/admin/content?section=shared',label:'網站共用設定',shortLabel:'共用',icon:Settings2,group:'管理設定'},
  ...(session.value?.role==='admin'?[{to:'/admin/users',label:'帳號',shortLabel:'帳號',icon:Users,group:'管理設定'},{to:'/admin/audit',label:'操作紀錄',shortLabel:'紀錄',icon:History,group:'管理設定'}]:[]),
 ])

@@ -40,6 +40,21 @@ async function verify(bytes,mime,name){
  const media=await request(url,'PATCH')
  assert.equal((await request(url,'PATCH')).id,media.id)
  const out=await request(media.src)
+ if(mime==='application/pdf'){
+  await request('/api/admin/media','PATCH',{id:media.id,revision:1,name:'重新命名',alt:'',category:'測試',archived:false})
+  const headers={Cookie:[...cookies].map(([k,v])=>k+'='+v).join('; ')}
+  for(const [suffix,action] of [['','attachment'],['?preview=1','inline']]){
+   for(const method of ['HEAD','GET']){
+    const response=await fetch(base+media.src+suffix,{method,headers})
+    assert.equal(response.status,200)
+    const disposition=response.headers.get('content-disposition')
+    assert(disposition?.startsWith(action+'; filename="'))
+    assert.equal(decodeURIComponent(disposition.split("filename*=UTF-8''")[1]),name)
+    await response.body?.cancel()
+   }
+  }
+  console.log('PASS original PDF name after rename, HEAD/GET preview and download')
+ }
  const expected=await normalizeMedia(bytes,mime)
  assert.equal(digest(out),digest(expected.bytes))
  assert.equal(media.mime,expected.mime)
@@ -67,13 +82,13 @@ try{
    {id,bytes,size:bytes.length+1,hours:n===0?1:-1})
  }
  const image=sharp(randomBytes(1800*1800*3),{raw:{width:1800,height:1800,channels:3}})
- await verify(await image.png().toBuffer(),'image/png','large.png')
- await verify(await image.resize(128).jpeg().toBuffer(),'image/jpeg','small.jpg')
+ await verify(await image.png().toBuffer(),'image/jpeg','large.jpg')
+ await verify(await image.resize(128).jpeg().toBuffer(),'image/png','small.png')
  await verify(await image.webp().toBuffer(),'image/webp','small.webp')
  if(process.argv[2])await verify(await readFile(process.argv[2]),'application/pdf','reference.pdf')
  const pdf=await PDFDocument.create();pdf.addPage()
  const content=Buffer.from(await pdf.save()),end=Buffer.from('\n%%EOF')
- await verify(Buffer.concat([content,Buffer.alloc(30*1024*1024-content.length-end.length,32),end]),'application/pdf','limit.pdf')
+ await verify(Buffer.concat([content,Buffer.alloc(30*1024*1024-content.length-end.length,32),end]),'application/pdf','配備型錄 (下載).pdf')
  let rows
  for(let n=0;n<100;n++){
   rows=(await query('SELECT SUBSTRING(bytes,1,6) AS head,DATALENGTH(bytes) AS size,mediaId FROM cms.MediaUploads WHERE userId=@id',{id})).recordset

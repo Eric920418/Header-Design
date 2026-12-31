@@ -7,6 +7,11 @@ export function uploadFile(file){
  const type=alias[file.type]||(!file.type||file.type==='application/octet-stream'?{png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'}[ext]:null)
  return type?new File([file],file.name,{type,lastModified:file.lastModified}):file
 }
+export const imageTypes = { jpeg:'image/jpeg', png:'image/png', webp:'image/webp' }
+export function compatibleImageTypes(declared, actual) {
+ const allowed = Object.values(imageTypes)
+ return allowed.includes(declared) && allowed.includes(actual)
+}
 const formats={'video/mp4':'MP4','image/jpeg':'JPG','image/png':'PNG','image/webp':'WebP','application/pdf':'PDF'}
 
 // Only sniff the signature here. The server still decodes images and validates PDF content.
@@ -30,5 +35,5 @@ export async function checkUpload(file,kind){
  if(file.size>limit*1024*1024)throw Error(`這份檔案太大，最大可上傳 ${limit} MB。`)
  const actual=signature(new Uint8Array(await file.slice(0,12).arrayBuffer()))
  if(!actual)throw Error(`無法辨識檔案內容，請使用原始檔重新匯出為 ${formats[file.type]}。`)
- if(actual!==file.type)throw Error(`檔案內容是 ${formats[actual]}，上傳格式卻是 ${formats[file.type]}。請從原始檔重新匯出，勿直接修改副檔名。`)
+ if(actual!==file.type && !compatibleImageTypes(file.type,actual))throw Error(`檔案內容是 ${formats[actual]}，上傳格式卻是 ${formats[file.type]}。請從原始檔重新匯出，勿直接修改副檔名。`)
 }
