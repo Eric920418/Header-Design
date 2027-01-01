@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {copyGuideDetail} from '~/shared/cms/copy-guide.mjs'
-import {blankStore,editableTemplate} from '~/shared/cms/case-editing.mjs'
+import {blankStore,editableTemplate,isCaseList} from '~/shared/cms/case-editing.mjs'
 import {valueAt,pageFieldValue} from '~/shared/cms/page-editors.mjs'
 import {itemKey,itemCaption,itemThumbnail,freshArticleValue,articleDateLabel,recentArticleIndexes} from '~/shared/cms/workbench.mjs'
 import {newStoreId} from '~/shared/cms/store-location.mjs'
@@ -116,8 +116,16 @@ function add(action?:{template?:any}|Event){
   if(t.summary){if(!source)t.summary.title=hasTemplates.value?'':'新增'+(props.schema.newItemLabel||'文章');if(props.schema.newCategory)t.summary.category=props.schema.newCategory;t.summary.categoryLabel=({latest:'最新消息',activities:'優惠活動',video:'媒體影音'} as any)[t.summary.category]||'廚房知識';t.summary.publishedAt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());t.summary.displayDate=articleDateLabel(t.summary.publishedAt)}
   if(!source&&'title'in t)t.title=hasTemplates.value?'':props.documentId==='custom-cases'?(props.path==='items'?'新增案例':''):props.documentId==='view-components-home-HomeHero'?'新增輪播':'新增內容';if('name'in t)t.name=props.schema.homeStoreRegion?'新增門市':'新增內容'
  }
- const index=props.schema.newsOverview?allRows.value.filter(row=>compareNewsDates(row.value.summary.publishedAt,t.summary.publishedAt)<=0).length:allRows.value.length
- const key=tracking.value&&!(t&&typeof t==='object'&&(t.id??t.slug)!==undefined)?crypto.randomUUID():itemKey(t,props.modelValue.length);tracking.value?.order.push(key);emit('update:modelValue',[...props.modelValue,t]);search.value='';page.value=Math.floor(index/pageSize)+1;choose({key},true)
+ const prepend=isCaseList(props.documentId,props.path)
+ if(prepend)t.caseListedAt=0
+ const index=prepend?0:props.schema.newsOverview?allRows.value.filter(row=>compareNewsDates(row.value.summary.publishedAt,t.summary.publishedAt)<=0).length:allRows.value.length
+ const key=tracking.value&&!(t&&typeof t==='object'&&(t.id??t.slug)!==undefined)?crypto.randomUUID():itemKey(t,props.modelValue.length)
+ const at=prepend?0:props.modelValue.length
+ const next=[...props.modelValue]
+ next.splice(at,0,t)
+ tracking.value?.order.splice(at,0,key)
+ emit('update:modelValue',next)
+ search.value='';page.value=Math.floor(index/pageSize)+1;orderNotice.value='';choose({key},true)
 }
 function reorder(from:number,to:number,focusHandle=false){
  if(!caseTable.value||search.value||workbench?.busy.value||!Number.isInteger(from)||!Number.isInteger(to)||from===to||from<0||to<0||from>=props.modelValue.length||to>=props.modelValue.length)return
@@ -215,7 +223,7 @@ watch(()=>route.query.create,async target=>{if(!workbench||props.schema.source||
     </div>
     <p v-else-if="!rows.length" class="cms-empty">{{ search?'找不到符合的項目':readOnlySource?'目前沒有同步商品。':fixedArticleIds?'這個區塊目前沒有可編輯的文章。':'目前沒有內容，可從上方新增。' }}</p>
     <div v-if="(!caseTable||rows.length)&&(workbench||pages>1)" class="cms-list-footer"><span>共 {{ rows.length }} 筆<template v-if="rows.length"> · 顯示 {{ (page-1)*pageSize+1 }}–{{ Math.min(page*pageSize,rows.length) }} 筆</template></span><div v-if="pages>1" class="cms-actions"><button type="button" class="cms-button" :disabled="page===1" @click="page--">上一頁</button><button type="button" class="cms-button" :disabled="page===pages" @click="page++">下一頁 ›</button></div></div>
-    <p v-if="caseTable&&rows.length&&allRows.length>1" id="cms-custom-case-order-help" class="cms-case-sort-help">{{ search?'清除搜尋後可調整順序。':'拖曳或用上下方向鍵移動順序。官網會把自建案例排在門市案例之後。' }}</p>
+    <p v-if="caseTable&&rows.length&&allRows.length>1" id="cms-custom-case-order-help" class="cms-case-sort-help">{{ search?'清除搜尋後可調整順序。':'拖曳或用上下方向鍵移動順序。新案例預設排在最前面。' }}</p>
     <p v-if="caseTable&&rows.length&&orderNotice" class="cms-field-help" role="status">{{ orderNotice }}</p>
    </template>
    </slot>

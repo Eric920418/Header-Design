@@ -1,7 +1,21 @@
 export const caseLists={'data-storeCases':'storeCases','custom-cases':'items'}
 export const uuidPattern=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+export function isCaseList(id,path){
+ return !!path&&caseLists[id]===path
+}
 export function editableTemplate(id,path){
- return (id==='knowledge-articles'&&path==='items')||caseLists[id]===path&&!!path
+ return (id==='knowledge-articles'&&path==='items')||isCaseList(id,path)
+}
+
+// A zero marks a new draft, while existing cases without a date keep their old slots.
+// Order the source slots, then fill them in manual order. Sorting the actual cards by
+// date would undo an editor's moves on every reload.
+export function mergeCaseLists(stores,custom){
+ const rank=row=>row.caseListedAt===0?Infinity:row.caseListedAt??0
+ const slots=[...stores.map(row=>({store:true,rank:rank(row)})),...custom.map(row=>({store:false,rank:rank(row)}))]
+ slots.sort((a,b)=>b.rank-a.rank)
+ let s=0,c=0
+ return slots.map(slot=>slot.store?stores[s++]:custom[c++])
 }
 
 // Keep each record's internal identity stable. The public slug is an optional alias.
@@ -10,7 +24,7 @@ export function caseEditingSchema(id,schema){
  if(!key||!schema.fields[key]?.item?.fields)return schema
  const list=structuredClone(schema.fields[key])
  const fields=list.item.fields
- list.item.fields={urlSlug:{type:'string',label:'自訂案例網址',caseSlug:true},...fields}
+ list.item.fields={caseListedAt:{type:'number',min:0,hidden:true},urlSlug:{type:'string',label:'自訂案例網址',caseSlug:true},...fields}
  if(id==='custom-cases'){
   list.template.images=[]
   fields.images.template=''

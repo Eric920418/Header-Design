@@ -116,6 +116,7 @@ export interface StoreCaseSummary {
 }
 
 export interface StoreCaseDetail extends StoreCaseSummary {
+  caseListedAt?: number
   images: string[]
   meta?: CaseMeta
   contact?: StoreContact

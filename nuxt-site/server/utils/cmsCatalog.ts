@@ -11,7 +11,7 @@ export async function cmsCatalog(key:string,event?:H3Event){return await read('c
 export async function cmsCases(event?:H3Event){return (await read('custom-cases',event)).items as any[]}
 export async function cmsStoreCases(event?:H3Event):Promise<DesignCase[]>{
  const {storeCases}=await read('data-storeCases',event) as {storeCases:StoreCaseDetail[]}
- return storeCases.map(item=>({id:item.slug,title:item.title,description:casePlainText(item.article?.[0]?.paragraphs[0]),cover:item.images[0]||item.cover,form:item.meta?.form?.trim()||null,style:item.meta?.style?.trim()||null,storeSlug:item.slug}))
+ return storeCases.map(item=>({id:item.slug,caseListedAt:item.caseListedAt,title:item.title,description:casePlainText(item.article?.[0]?.paragraphs[0]),cover:item.images[0]||item.cover,form:item.meta?.form?.trim()||null,style:item.meta?.style?.trim()||null,storeSlug:item.slug}))
 }
 export function applyCatalog<T extends {id:string|number}>(items:T[],policy:{items:{id:string;enabled:boolean;featured:boolean;sort:number}[]}){
  const settings=new Map(policy.items.map(p=>[String(p.id).toLowerCase(),p]))

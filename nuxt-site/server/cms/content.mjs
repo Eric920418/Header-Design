@@ -1,3 +1,5 @@
+import {caseLists} from '../../shared/cms/case-editing.mjs'
+import {publishCaseOrder} from './publication.mjs'
 import {hasReferences,validateReferences} from './series-sources.mjs'
 import {validateProductDetails,checkDetailTargets} from './product-details.mjs'
 import {productDoc,withCatalogueLines} from '../../shared/cms/shared-copy.mjs'
@@ -185,7 +187,12 @@ export async function changeDocument(id,input,user,connection,publication){
  if(!versionId)fail(400,'請先儲存草稿')
  // Only the locked group operation can supply a partial version, never the HTTP payload.
  const saved=parseVersionBody(d.id,(await query('SELECT body FROM cms.Versions WHERE id=@id',{id:versionId},tx)).recordset[0].body)
- const body=synced?saved:publication??saved
+ let body=synced?saved:publication??saved
+ // Group publications already include the server-assigned order in both versions.
+ if(!publication&&Object.hasOwn(caseLists,d.id)){
+  const live=published?JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:published},tx)).recordset[0].body):null
+  body=publishCaseOrder(d.id,live,saved,saved).target
+ }
  await validateEditorialLinks(d.id,body,tx);validate(body,schema)
  if(d.id===productDoc){
   const previous=published?JSON.parse((await query('SELECT body FROM cms.Versions WHERE id=@id',{id:published},tx)).recordset[0].body):null
@@ -209,6 +216,7 @@ export async function changeDocument(id,input,user,connection,publication){
  // Validate every local media reference again at publication time.
  for(const mid of mediaIds(body)){const m=(await query('SELECT archived FROM cms.Media WHERE id=@id',{id:mid},tx)).recordset[0];if(!m||m.archived)managedMediaError(d.id,body,schema,mid,undefined,'發布內容包含不存在或封存素材')}
  published=isDeepStrictEqual(body,saved)?versionId:await version(tx,d,body,schema,user.id)
+ if(!publication&&body!==saved&&Object.hasOwn(caseLists,d.id))draft=published
  }else{
   if(published&&(synced||Object.values(sharedSources).includes(d.id))){
    if(!Object.hasOwn(d,'sharedVersionId'))fail(409,'資料庫尚未啟用共用欄位保留功能，請先套用 sharedVersionId 欄位。此頁仍在線上。')

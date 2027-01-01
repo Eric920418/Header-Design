@@ -27,7 +27,7 @@ function choose(row:any,openPosition=true){
  workbench.selection.value={scope:'case-library',caption:row.title,image:row.image,source:row.source,value:{...row,id:row.slug},documentId:row.source==='門市案例'?'data-storeCases':'catalog-cases',path:row.source==='門市案例'?'storeCases':'items',index:-1,href:row.route}
  if(openPosition)workbench.select?.(false)
 }
-async function addCase(){source.value='自建案例';search.value='';props.add();await nextTick();page.value=Math.floor(Math.max(0,props.customRows.length-1)/pageSize)+1}
+function addCase(){source.value='自建案例';search.value='';page.value=1;props.add()}
 function moveCase(from:number,to:number){
  if(!sortable.value||to<0||to>=props.customRows.length)return
  props.reorder(from,to);page.value=Math.floor(to/pageSize)+1
@@ -90,7 +90,7 @@ watch([visible,()=>workbench?.focused.value,()=>workbench?.editing.value],()=>{i
    <p v-if="!filtered.length" class="cms-empty">{{ search?'找不到符合的案例。':source==='自建案例'?'尚未從本後台新增案例，請點選「新增案例」。':'目前沒有這個來源的案例。' }}</p>
   </div>
   <div class="cms-list-footer"><span>共 {{ filtered.length }} 筆<template v-if="filtered.length"> · 顯示 {{ (page-1)*pageSize+1 }}–{{ Math.min(page*pageSize,filtered.length) }} 筆</template></span><div v-if="pages>1" class="cms-actions"><button type="button" class="cms-button" :disabled="page===1" @click="page--">上一頁</button><button type="button" class="cms-button" :disabled="page===pages" @click="page++">下一頁 ›</button></div></div>
-  <p v-if="source==='自建案例'" class="cms-field-help">拖曳序號或按上下方向鍵調整本後台新增案例的順序。搜尋時請先清除關鍵字。</p>
+  <p v-if="source==='自建案例'" class="cms-field-help">新案例預設排在最前面。拖曳序號或按上下方向鍵可調整順序。搜尋時請先清除關鍵字。</p>
  </section>
 </template>
 

@@ -1,6 +1,8 @@
+import {publishCaseOrder,projectPublication} from '../server/cms/publication.mjs'
+import {caseManagementRows} from '../shared/cms/case-management.mjs'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
-import {caseUrlIssue,blankStore,editableTemplate} from '../shared/cms/case-editing.mjs'
+import {caseUrlIssue,blankStore,editableTemplate,mergeCaseLists,isCaseList} from '../shared/cms/case-editing.mjs'
 import {caseLinkAllowed,caseParts} from '../shared/cms/case-links.mjs'
 import {publicContent} from '../shared/cms/public-content.mjs'
 import {normalizeMedia} from '../server/cms/media.mjs'
@@ -20,6 +22,38 @@ assert.equal(blank.contact.phone,'')
 assert.equal(blank.title,'')
 assert(editableTemplate('knowledge-articles','items')&&editableTemplate(id,'storeCases')&&editableTemplate(custom,'items'))
 assert(!editableTemplate('catalog-cases','items'))
+assert(!isCaseList(id,'storeCases.0.images')&&!isCaseList(custom,'items.0.article')&&!isCaseList('knowledge-articles','items'))
+const oldStores=[{slug:'s1'},{slug:'s2'}],oldCustom=[{id:'a'},{id:'b'}]
+const keys=rows=>rows.map(r=>r.id??r.slug)
+const merge=(stores,items)=>keys(mergeCaseLists(stores,items))
+assert.deepEqual(merge(oldStores,oldCustom),['s1','s2','a','b'])
+const saved={items:[{id:'d',caseListedAt:0},{id:'c',caseListedAt:0},...oldCustom]}
+const live={items:oldCustom}
+const onlyD=projectPublication(live,live,saved,path=>path==='items.0')
+const first=publishCaseOrder(custom,live,saved,onlyD,100)
+assert.deepEqual(merge(oldStores,first.target.items),['d','s1','s2','a','b'])
+assert.deepEqual(keys(first.draft.items),['c','d','a','b'])
+assert.equal(saved.items[0].caseListedAt,0)
+const storeDraft={storeCases:[{slug:'s3',caseListedAt:0},...oldStores]}
+const stores=publishCaseOrder(id,{storeCases:oldStores},storeDraft,storeDraft,200).target.storeCases
+assert.deepEqual(merge(stores,first.target.items),['s3','d','s1','s2','a','b'])
+const second=publishCaseOrder(custom,first.target,first.draft,first.draft,300)
+assert.deepEqual(merge(stores,second.target.items),['c','s3','d','s1','s2','a','b'])
+const manual=structuredClone(second.target)
+manual.items.push(manual.items.shift())
+manual.items[0].title='修改舊案例'
+const edited=publishCaseOrder(custom,second.target,manual,manual,400)
+assert.deepEqual(edited.target,manual)
+assert.deepEqual(merge(stores,manual.items),['d','s3','a','s1','s2','b','c'])
+const rows=caseManagementRows([...stores.map(r=>({...r,source:'門市案例'})),{source:'來源案例',slug:'cloud'}],manual.items.map((value,index)=>({value,index})),manual.items)
+assert.deepEqual(keys(rows),[...merge(stores,manual.items),'cloud'])
+assert.deepEqual(keys(mergeCaseLists(stores,saved.items)),['d','c','s3','s1','s2','a','b'])
+const mixed={items:[saved.items[0],{...saved.items[1],enabled:false},...oldCustom]}
+const posted=publishCaseOrder(custom,live,mixed,mixed,500)
+assert.deepEqual(posted.draft,posted.target,'A hidden case in the release must not create a phantom draft order change')
+assert.equal(posted.target.items[1].caseListedAt,0)
+assert.deepEqual(keys(publicContent(custom,posted.target).items),['d','a','b'])
+assert.deepEqual(publishCaseOrder(custom,null,manual,manual,600).target,manual)
 const next=structuredClone(store.data)
 next.storeCases[0].article.reverse()
 next.storeCases.push({...blank,slug:'new-copy',urlSlug:'my-gallery'})

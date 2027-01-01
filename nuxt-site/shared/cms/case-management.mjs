@@ -1,3 +1,4 @@
+import {mergeCaseLists} from './case-editing.mjs'
 import {pageEditorLink,storeCasesPageId} from './page-editors.mjs'
 export const caseSources=['門市案例','自建案例','系統同步']
 export const caseManagementBlock='inspiration:案例管理'
@@ -11,8 +12,8 @@ export function caseManagementRows(library=[],customRows=[],publishedCustom){
  const publishedRows=publishedCustom===undefined?library.filter(row=>row.source==='自建案例'):publishedCustom.filter(row=>row.enabled!==false).map(row=>({slug:row.id,title:row.title,image:row.cover||row.images?.[0]||'',route:'/gallery/'+encodeURIComponent(row.urlSlug||row.id),source:'自建案例'}))
  const published=new Map(publishedRows.map(row=>[row.slug,row]))
  const removed=[...published.values()].filter(row=>!customRows.some(item=>item.value.id===row.slug)).map(row=>({...row,key:'自建案例:'+row.slug,published:true,draftRemoved:true}))
- const custom=customRows.map(row=>({key:'自建案例:'+row.value.id,slug:row.value.id,source:'自建案例',title:row.value.title,image:row.value.cover||row.value.images?.[0]||'',description:row.value.description,route:'/gallery/'+encodeURIComponent(row.value.urlSlug||row.value.id),published:published.has(row.value.id),customRow:row}))
- return [...external.filter(row=>row.source==='門市案例'),...custom,...removed,...external.filter(row=>row.source!=='門市案例')]
+ const custom=customRows.map(row=>({key:'自建案例:'+row.value.id,caseListedAt:row.value.caseListedAt,slug:row.value.id,source:'自建案例',title:row.value.title,image:row.value.cover||row.value.images?.[0]||'',description:row.value.description,route:'/gallery/'+encodeURIComponent(row.value.urlSlug||row.value.id),published:published.has(row.value.id),customRow:row}))
+ return [...mergeCaseLists(external.filter(row=>row.source==='門市案例'),custom),...removed,...external.filter(row=>row.source!=='門市案例')]
 }
 export function filterCaseManagement(rows,source='',search=''){
  const term=search.trim().toLocaleLowerCase()

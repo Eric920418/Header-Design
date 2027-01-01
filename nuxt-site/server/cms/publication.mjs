@@ -1,3 +1,4 @@
+import {caseLists} from '../../shared/cms/case-editing.mjs'
 import {pavilionPathAllowed} from '../../shared/cms/pavilion-sharing.mjs'
 import {copyChange} from '../../shared/cms/shared-copy.mjs'
 import {sameContent,contentChanges} from '../../shared/cms/changes.mjs'
@@ -6,6 +7,35 @@ import {fail} from './database.mjs'
 
 const identity=row=>row && typeof row==='object' ? row.id??row.slug : undefined
 const conflict=()=>fail(409,'此項目尚未刊登，或清單已有其他草稿，無法安全合併。請先儲存草稿，再勾選要發布的項目。')
+
+// Assign the cross-list position only on first publication. Keep partial drafts
+// independent and never refresh a case's position on a text edit or manual move.
+export function publishCaseOrder(id,live,draft,target,now=Date.now()){
+ const key=caseLists[id]
+ if(!key)return {draft,target}
+ const previous=new Map((live?.[key]||[]).map(row=>[identity(row),row]))
+ const newlyListed=new Set()
+ for(const row of target[key]){
+  const old=previous.get(identity(row))
+  // A whole-page restore must preserve existing slots, including undated legacy cases.
+  if(row.enabled!==false&&(old?old.caseListedAt===0:live||row.caseListedAt===0))newlyListed.add(identity(row))
+ }
+ if(!newlyListed.size)return {draft,target}
+ const stamp=row=>newlyListed.has(identity(row))?{...row,caseListedAt:now}:row
+ // When only some new drafts are published, the remaining ones must still
+ // default to the front on their own release. Leave manual moves past older rows intact.
+ const included=new Set(target[key].map(identity))
+ const pending=[],released=[]
+ let end=0
+ for(const row of draft[key]){
+  if(row.caseListedAt!==0)break
+  if(included.has(identity(row)))released.push(row)
+  else pending.push(row)
+  end++
+ }
+ const rows=[...pending,...released,...draft[key].slice(end)]
+ return {draft:{...draft,[key]:rows.map(stamp)},target:{...target,[key]:target[key].map(stamp)}}
+}
 
 // Apply only the edits from before → after to a separate live tree. Never copy
 // an entire draft parent just because one of its descendants changed.

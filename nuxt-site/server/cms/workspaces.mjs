@@ -5,7 +5,7 @@ import {copyChange,copyScope,productDoc} from '../../shared/cms/shared-copy.mjs'
 import {checkDetailTargets} from './product-details.mjs'
 import {readProductLevels,checkProductTargets} from './product-headings.mjs'
 import {fieldImpacts} from '../../shared/cms/impact-targets.mjs'
-import {projectPublication,savedPublication,withdrawalColumn} from './publication.mjs'
+import {projectPublication,publishCaseOrder,savedPublication,withdrawalColumn} from './publication.mjs'
 import {pageBlocks} from '../../shared/cms/page-editors.mjs'
 import {workspaceNames} from '../../shared/cms/navigation.mjs'
 import { documentSchema } from '../../shared/cms/document-schema.mjs'
@@ -93,7 +93,8 @@ export async function changeDocumentGroup(w,input,user,connection,checkScope,bra
     const publish=publishing&&!sameContent(target,publishedBody)
     if(review&&publish&&id===productDoc)await checkProductTargets(publishedBody,target,tx,levels)
     if(publish&&checkScope&&publishedBody)await checkScope(d,publishedBody,target,validationSchema,tx)
-    plans.push({d,body,changed,publish,target,schema,title,publishedBody})
+    const ordered=publish?publishCaseOrder(id,publishedBody,body,target):{draft:body,target}
+    plans.push({d,body:ordered.draft,changed:changed||ordered.draft!==body,publish,target:ordered.target,schema,title,publishedBody})
    }catch(e){throw readableError(e,id,schema,body)}
   }
   const reviewing=review&&input.publicationPreview===true
