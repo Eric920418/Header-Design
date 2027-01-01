@@ -5,6 +5,7 @@ import { storeBreadcrumb } from '~/shared/cms/page-breadcrumbs.mjs'
 const breadcrumb=computed(()=>storeBreadcrumb(cmsCopy.copy))
 
 import { MapPin } from 'lucide-vue-next'
+import type { StoreCaseSummary } from '~/types/content'
 import { regionCities as cmsSeed_regionCities, storeCaseSummaries as cmsSeed_storeCaseSummaries } from '~/data/storeCases'
 const { regionCities, storeCaseSummaries } = await useCmsResource('data-storeCases', { regionCities: cmsSeed_regionCities, storeCaseSummaries: cmsSeed_storeCaseSummaries })
 
@@ -20,32 +21,49 @@ const selectedRegion = computed(() => {
   return regions.includes(value) ? value : ''
 })
 
-const selectedCity = computed(() => {
-  const value = queryString(route.query.city)
-  return selectedRegion.value && regionCities[selectedRegion.value]?.includes(value) ? value : ''
-})
+// 門市案例可能使用「台北市」，縣市選單則使用「臺北市」。
+const cityKey = (city: string) => city.trim().replace(/^台/, '臺')
+const storeLabel = (item: StoreCaseSummary) => {
+  const name = item.storeName.trim().replace(/^櫻花整體廚房\s*/, '')
+  return [cityKey(item.city), name].filter(Boolean).join('・')
+}
 
 const availableCities = computed(() => selectedRegion.value ? regionCities[selectedRegion.value] ?? [] : [])
+const selectedCity = computed(() => {
+  const value = queryString(route.query.city)
+  return availableCities.value.find(city => cityKey(city) === cityKey(value)) ?? ''
+})
 
 const previewFocus = useCmsFocus('stores')
-const filteredCases = computed(() => previewFocus.value === 'empty' ? [] : storeCaseSummaries.filter(item =>
+const areaCases = computed(() => previewFocus.value === 'empty' ? [] : storeCaseSummaries.filter(item =>
   (!selectedRegion.value || item.region === selectedRegion.value)
-  && (!selectedCity.value || item.city === selectedCity.value),
+  && (!selectedCity.value || cityKey(item.city) === cityKey(selectedCity.value)),
 ))
+const availableStores = computed(() => [...new Set(areaCases.value.map(storeLabel))])
+const selectedStore = computed(() => {
+  const value = queryString(route.query.store)
+  return availableStores.value.includes(value) ? value : ''
+})
+const filteredCases = computed(() => selectedStore.value
+  ? areaCases.value.filter(item => storeLabel(item) === selectedStore.value)
+  : areaCases.value)
 const { currentPage, totalPages, paginatedItems: paginatedCases } = useListPagination(filteredCases)
 
-const updateFilters = async (region = '', city = '') => {
+const updateFilters = async (region = '', city = '', store = '') => {
   const query = { ...route.query }
   delete query.region
   delete query.city
+  delete query.store
   delete query.page
   if (region) query.region = region
   if (city) query.city = city
+  if (store) query.store = store
   await router.push({ query })
 }
 
 const selectRegion = (region: string) => updateFilters(region)
 const selectCity = (city: string) => updateFilters(selectedRegion.value, city)
+const selectStore = (event: Event) => updateFilters(selectedRegion.value, selectedCity.value, (event.target as HTMLSelectElement).value)
 
 useSeoMeta({
   title: '案例門市｜SAKURA 整體廚房',
@@ -94,13 +112,23 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
               <button v-for="city in availableCities" :key="city" type="button" :aria-pressed="selectedCity === city" :class="{ 'is-active': selectedCity === city }" @click="selectCity(city)">{{ city }}</button>
             </div>
           </div>
+
+          <div v-if="availableStores.length" class="antra-store-filter__row">
+            <label for="gallery-store" class="antra-store-filter__label">門市</label>
+            <select id="gallery-store" :value="selectedStore" @change="selectStore">
+              <option value="">全部門市</option>
+              <option v-for="store in availableStores" :key="store" :value="store">{{ store }}</option>
+            </select>
+          </div>
         </div>
 
-        <div aria-live="polite" class="antra-store-gallery__result-count" v-reveal="{ anim: 'opalMoveUp', delay: 80 }">{{ filteredCases.length }}{{ cmsCopy.copy.text6 }}</div>
+        <div aria-live="polite" class="antra-store-gallery__result-count" v-reveal="{ anim: 'opalMoveUp', delay: 80 }">
+          {{ selectedStore ? 1 : availableStores.length }}{{ cmsCopy.copy.text6 }}，共 {{ filteredCases.length }} 筆案例
+        </div>
 
         <div
           v-if="filteredCases.length"
-          :key="`grid-${selectedRegion}-${selectedCity}-${currentPage}`"
+          :key="`grid-${selectedRegion}-${selectedCity}-${selectedStore}-${currentPage}`"
           class="antra-store-grid"
           v-reveal="{ anim: 'opalMoveUp', delay: 100 }"
         >
@@ -204,7 +232,27 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
   align-items: center;
 }
 
-.antra-store-filter__row--cities { border-top: 1px solid #e3e3e8; }
+.antra-store-filter__row + .antra-store-filter__row { border-top: 1px solid #e3e3e8; }
+
+.antra-store-filter select {
+  box-sizing: border-box;
+  width: min(100%, 320px);
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 18px;
+  border: 1px solid #d0d0d5;
+  border-radius: 24px;
+  background-color: #fff;
+  color: #59585d;
+  font-family: var(--font-cjk-sans);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.antra-store-filter select:focus-visible {
+  outline: 2px solid #986d2a;
+  outline-offset: 2px;
+}
 
 .antra-store-filter__label {
   color: #59585d;

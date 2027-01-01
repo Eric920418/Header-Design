@@ -1,5 +1,5 @@
 import {audit,query,fail,transaction,randomUUID} from './database.mjs'
-import {BUILDER_SERIES_ID} from '../../shared/cms/builder-series.mjs'
+import {BUILDER_SERIES_ID,builderBookingDefault} from '../../shared/cms/builder-series.mjs'
 import {withdrawalColumn} from './publication.mjs'
 import {documentSchema} from '../../shared/cms/document-schema.mjs'
 
@@ -38,7 +38,7 @@ export async function saveKitchenBrand(input,user,create){
    const schema=documentSchema(BUILDER_SERIES_ID,JSON.parse(source.schemaJson))
    schema.fields.series.template={name:'',image:''}
    const copy=Object.fromEntries(schema.fields.copy.required.map(key=>[key,'']))
-   Object.assign(copy,{text3:name,field5:name,field9:'/builders#appointment',text10:'立即',text11:'預約',field12:'/about/advantage',text15:'Brand Commitment',text17:'Our Advantages',field24:'/builders#appointment',text25:'立即預約',text26:'EXPLORE OUR COLLECTIONS',field30:'/builders#appointment',text31:'立即預約'})
+   Object.assign(copy,{text3:name,field5:name,field9:'/builders#appointment',text10:'立即',text11:'預約',field12:'/about/advantage',text15:'Brand Commitment',text17:'Our Advantages',field24:builderBookingDefault,text25:'立即預約',text26:'EXPLORE OUR COLLECTIONS',field30:builderBookingDefault,text31:'立即預約'})
    const body={copy,series:[{name:'',image:''}],cmsSettings:{visible:true,seoTitle:'',seoDescription:''}}
    await query(`INSERT cms.Documents(id,title,category,route,schemaJson,draftId) VALUES(@id,@name,@category,@route,@schema,@version);
     INSERT cms.Versions(id,documentId,body,actor) VALUES(@version,@id,@body,@actor)`,

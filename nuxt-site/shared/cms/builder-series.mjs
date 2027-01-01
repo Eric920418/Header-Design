@@ -1,3 +1,4 @@
+export const builderBookingDefault = '/builders#appointment'
 export const BUILDER_SERIES_ID = 'view-pages-builders-sakura-kitchen'
 
 // Optional additions keep existing published versions and restored single-image cards valid.

@@ -42,14 +42,21 @@ add(builderSeriesDocument,'品牌承諾導覽卡片',[
  ['copy.field13','卡片圖片','builder-sakura-commitment','主視覺右下方卡片的照片'],['copy.field14','卡片圖片說明','builder-sakura-commitment','卡片照片的替代文字'],['copy.text15','卡片標題','builder-sakura-commitment','卡片文字區上方的標題'],['copy.text16','卡片說明文字','builder-sakura-commitment','卡片文字區中間的說明'],['copy.text17','導覽連結文字','builder-sakura-commitment','卡片文字區底部帶箭頭的導覽文字'],
 ])
 add(builderSeriesDocument,'品牌優勢',[
- ['copy.text18','區塊中文主標題（第一段）','builder-advantage-chinese-first','中文主標題第一行'],['copy.text19','區塊中文主標題（第二段）','builder-advantage-chinese-second','中文主標題第二行'],['copy.text20','介紹文字（第一段）','builder-advantage-intro-first','標題下方第一段介紹'],['copy.text21','介紹文字（第二段）','builder-advantage-intro-second','標題下方第二段介紹'],['copy.field22','區塊圖片','builder-advantage-image','介紹下方的廚房全景圖片'],['copy.field23','圖片說明','builder-advantage-image','全景圖片的替代文字'],['copy.text25','預約按鈕文字','builder-advantage-booking','全景圖片下方的預約按鈕'],
+ ['copy.text18','區塊中文主標題（第一段）','builder-advantage-chinese-first','中文主標題第一行'],['copy.text19','區塊中文主標題（第二段）','builder-advantage-chinese-second','中文主標題第二行'],['copy.text20','介紹文字（第一段）','builder-advantage-intro-first','標題下方第一段介紹'],['copy.text21','介紹文字（第二段）','builder-advantage-intro-second','標題下方第二段介紹'],['copy.field22','區塊圖片','builder-advantage-image','介紹下方的廚房全景圖片'],['copy.field23','圖片說明','builder-advantage-image','全景圖片的替代文字'],['copy.text25','預約按鈕文字','builder-advantage-booking','全景圖片上的預約按鈕'],
+ ['copy.field24','預約按鈕網址','builder-advantage-booking','全景圖片上的預約按鈕'],
 ])
 add(builderSeriesDocument,'品牌系列',[
  ['copy.text26',headingLabels.englishLabel,'builder-series-label','標題上方的英文標籤'],...Object.entries(builderSeriesHeadingFields).map(([key,f])=>['copy.'+key,f.label,f.anchor,f.label]),['copy.text29','介紹文字','builder-series-introduction','標題下方的介紹'],['copy.text31','預約按鈕文字','builder-series-booking','系列圖片下方的預約按鈕'],
+ ['copy.field30','預約按鈕網址','builder-series-booking','系列圖片下方的預約按鈕'],
 ])
 add(builderCataloguesDocument,'型錄管理',[
  ['copy.previewButtonText','預覽按鈕文字','builder-catalogue-list','各張型錄封面上的預覽按鈕'],['copy.text3','下載按鈕文字','builder-catalogue-list','各張型錄卡片的下載按鈕'],['copy.noticeFirst','型錄使用說明（第一段）','builder-catalogue-notice-first','型錄清單下方的第一段說明'],['copy.noticeSecond','型錄使用說明（第二段）','builder-catalogue-notice-second','型錄清單下方的第二段說明'],
 ])
+for(const path of ['copy.field24','copy.field30']){
+ const field=builderCommonFields[builderSeriesDocument][path]
+ field.help='可貼上完整網址或以 / 開頭的站內路徑。留白會連到建商專區的「品牌館資訊與預約」。'
+ field.scope='僅此品牌的「'+field.block+'」使用'
+}
 builderCommonFields[builderSeriesDocument]['copy.text17'].help='顯示在卡片文字區底部，與卡片標題分開設定；整張卡片共用下方的導覽連結位置。'
 for(const key of ['copy.field4','copy.field6'])builderCommonFields[builderSeriesDocument][key].previewTone='dark'
 builderCommonFields[builderIndexDocument]['copy.field28'].help='此區可見文字包含在圖片中；更換整張圖片才能修改，替代文字不會改變圖片上的字。'

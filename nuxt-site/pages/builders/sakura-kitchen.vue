@@ -9,7 +9,7 @@ const cmsCopy = props.documentId
 import { ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-vue-next'
 import {builderSeriesHeading} from '~/shared/cms/builder-common.mjs'
 import {builderBrandTitleParts} from '~/shared/cms/builder-brands.mjs'
-import { builderSeriesImages } from '~/shared/cms/builder-series.mjs'
+import { builderBookingDefault, builderSeriesImages } from '~/shared/cms/builder-series.mjs'
 
 type BuilderKitchenSeries = { name: string; image: string; subtitle?: string; images?: string[] }
 const series: BuilderKitchenSeries[] = cmsCopy.series
@@ -113,7 +113,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
           />
           <span class="sakura-kitchen-panorama__shade" aria-hidden="true" />
           <NuxtLink
-            id="builder-advantage-booking" :to="cmsCopy.copy.field24"
+            id="builder-advantage-booking" :to="cmsCopy.copy.field24 || builderBookingDefault"
             class="site-content-cta sakura-kitchen-content-cta sakura-kitchen-content-cta--photo"
           >
             <span>{{ cmsCopy.copy.text25 }}</span>
@@ -151,7 +151,7 @@ useHead(() => ({ ...(cmsCopy.cmsSettings.seoTitle ? {title:cmsCopy.cmsSettings.s
         </div>
 
         <div v-reveal="{ anim: 'opalMoveUp', delay: 160 }" data-ev="opalMoveUp" class="sakura-kitchen-series__cta ev" style="animation-delay:160ms">
-          <NuxtLink id="builder-series-booking" :to="cmsCopy.copy.field30" class="site-content-cta sakura-kitchen-content-cta">
+          <NuxtLink id="builder-series-booking" :to="cmsCopy.copy.field30 || builderBookingDefault" class="site-content-cta sakura-kitchen-content-cta">
             <span>{{ cmsCopy.copy.text31 }}</span>
             <span class="site-cta-icon sakura-kitchen-content-cta__icon"><ArrowRight aria-hidden="true" /></span>
           </NuxtLink>

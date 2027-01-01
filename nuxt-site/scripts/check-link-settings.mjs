@@ -1,6 +1,7 @@
 import {isRetiredNewsCategoryField,newsCategoryEntries,newsCategoryIds,newsCategoryDestination} from '../shared/cms/news-categories.mjs'
 import {newsBreadcrumbPosition} from '../shared/cms/workbench.mjs'
-import {editorSchema} from '../server/cms/page-editors.mjs'
+import {validate} from '../server/cms/content.mjs'
+import {checkPageBody,editorSchema} from '../server/cms/page-editors.mjs'
 import {workbenchBlocks} from '../shared/cms/workbench.mjs'
 import assert from 'node:assert/strict'
 import {fieldImpacts} from '../shared/cms/impact-targets.mjs'
@@ -84,9 +85,38 @@ assert.equal(fixedDestinationName(fixedSeries.schema,''),'尚未設定連結');a
 
 const commitment=block('builder-series:品牌承諾導覽卡片');for(const path of ['copy.field12','copy.text17']){const target=focusedLinkSetting(commitment,bodies,null,path,'view-pages-builders-sakura-kitchen');assert.equal(target.caption,bodies['view-pages-builders-sakura-kitchen'].copy.text17);assert.equal(target.raw,bodies['view-pages-builders-sakura-kitchen'].copy.field12);assert.equal(linkSettingLocation(target,commitment,bodies,'/builders/sakura-kitchen'),'/builders/sakura-kitchen#builder-sakura-commitment')}for(const path of ['copy.text15','copy.text16'])assert.equal(focusedLinkSetting(commitment,bodies,null,path,'view-pages-builders-sakura-kitchen'),undefined);console.log('PASS commitment card destination pairs with actual bottom navigation text, preserving separate title/description and original URL');
 
-const advantage=block('builder-series:品牌優勢'),fixedAdvantage=advantage.fields.find(f=>f.path==='copy.field24');assert.equal(advantage.fields.find(f=>f.path==='copy.text25').label,'預約按鈕文字');assert.equal(fixedAdvantage.label,'固定連結位置');assert.equal(fixedAdvantage.schema.readOnly,true);assert.equal(fixedDestinationName(fixedAdvantage.schema,'/builders#appointment'),'建商專區 → 品牌館資訊與預約');for(const path of ['copy.field24','copy.text25']){const target=focusedLinkSetting(advantage,bodies,null,path,'view-pages-builders-sakura-kitchen');assert.equal(target.raw,bodies['view-pages-builders-sakura-kitchen'].copy.field24);assert.equal(target.caption,bodies['view-pages-builders-sakura-kitchen'].copy.text25);assert.equal(target.destinationTitle,'建商專區 → 品牌館資訊與預約');assert.equal(linkSettingLocation(target,advantage,bodies,'/builders/sakura-kitchen'),'/builders/sakura-kitchen#builder-advantage-booking')}assert.equal(fixedDestinationName(fixedAdvantage.schema,'https://example.test/original'),'https://example.test/original');assert.equal(JSON.stringify(seed),original);console.log('PASS brand advantage readonly original booking location, editable caption pairing, exact image button anchor and retained custom URL');
-
-const seriesCollection=block('builder-series:品牌系列'),fixedCollection=seriesCollection.fields.find(f=>f.path==='copy.field30');assert.equal(fixedCollection.label,'固定連結位置');assert.equal(fixedCollection.schema.readOnly,true);assert.equal(fixedDestinationName(fixedCollection.schema,'/builders#appointment'),'建商專區 → 品牌館資訊與預約');for(const path of ['copy.field30','copy.text31']){const target=focusedLinkSetting(seriesCollection,bodies,null,path,'view-pages-builders-sakura-kitchen');assert.equal(target.raw,bodies['view-pages-builders-sakura-kitchen'].copy.field30);assert.equal(target.caption,bodies['view-pages-builders-sakura-kitchen'].copy.text31);assert.equal(target.destinationTitle,'建商專區 → 品牌館資訊與預約');assert.equal(linkSettingLocation(target,seriesCollection,bodies,'/builders/sakura-kitchen'),'/builders/sakura-kitchen#builder-series-booking')}assert.equal(fixedDestinationName(fixedCollection.schema,'https://example.test/original'),'https://example.test/original');assert.equal(JSON.stringify(seed),original);console.log('PASS series collection readonly original booking location, editable caption pairing, real footer action anchor and retained custom URL');
+const brandId='view-pages-builders-sakura-kitchen'
+const brandDoc=seed.find(d=>d.id===brandId)
+const brandPage=pageEditors.find(p=>p.id==='builder-series')
+const brandSchema=editorSchema({id:brandId,schemaJson:JSON.stringify(brandDoc.schema)})
+for(const [section,key,text,anchor] of [
+ ['品牌優勢','field24','text25','builder-advantage-booking'],
+ ['品牌系列','field30','text31','builder-series-booking'],
+]){
+ const sectionBlock=block('builder-series:'+section)
+ const field=sectionBlock.fields.find(f=>f.path==='copy.'+key)
+ assert.equal(field.label,'預約按鈕網址')
+ assert.equal(field.schema.directUrl,true)
+ assert.equal(fieldImpacts(field,{brandRoute:'/builders/demo'})[0].href,'/builders/demo#'+anchor)
+ assert(!field.schema.readOnly&&!field.schema.fixedDestination)
+ assert.equal(sectionBlock.fields.find(f=>f.path==='copy.'+text).label,'預約按鈕文字')
+ for(const url of ['/builders#appointment','https://example.test/book?brand=a#time','/contact','']){
+  const draft=structuredClone(brandDoc.data)
+  draft.copy[key]=url
+  checkPageBody(brandPage,brandId,brandDoc.data,draft,brandSchema)
+  validate(draft,brandSchema)
+  for(const path of ['copy.'+key,'copy.'+text]){
+   const target=focusedLinkSetting(sectionBlock,{[brandId]:draft},null,path,brandId)
+   assert.equal(target.raw,url)
+   assert.equal(target.effective,url||'/builders#appointment')
+   assert.equal(target.caption,draft.copy[text])
+   assert.equal(linkSettingLocation(target,sectionBlock,bodies,'/builders/demo'),'/builders/demo#'+anchor)
+  }
+ }
+ for(const invalid of ['javascript:alert(1)','//example.test','bad url'])assert.throws(()=>validate(invalid,field.schema),/網址/)
+}
+assert.equal(JSON.stringify(seed),original)
+console.log('PASS editable brand booking URLs, defaults, validation, caption pairing and scoped preview anchors')
 
 for(const path of ['copy.text46','copy.supportDestination'])assert.equal(fieldImpacts({documentId:'view-pages-franchising-intro',path})[0].href,'/franchising/intro#franchise-support-action')
 
